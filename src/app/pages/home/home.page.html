@@ -1,1 +1,50 @@
-Home Page
+<section class="hero">
+  <h1>{{ languageService.translate('pages.home.heading') }}</h1>
+  <p class="hero__lead">{{ languageService.translate('pages.home.lead') }}</p>
+
+  <div class="hero__actions no-print">
+    <a mat-flat-button [routerLink]="'/about' | localizedRoute: languageService.language()">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      {{ languageService.translate('nav.about') }}
+    </a>
+  </div>
+</section>
+
+<section class="feature-grid" aria-labelledby="starter-status-heading">
+  <h2 id="starter-status-heading" class="section-heading">
+    {{ languageService.translate('appearance.colorMode.label') }} &amp;
+    {{ languageService.translate('appearance.language') }}
+  </h2>
+
+  <div class="cards">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">language</mat-icon>
+        <mat-card-title>{{ languageService.translate('appearance.language') }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ languageService.activeLanguageOption().nativeLabel }} ({{ languageService.language() }})</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">palette</mat-icon>
+        <mat-card-title>{{ languageService.translate('appearance.colorMode.label') }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ languageService.translate(`appearance.colorMode.${colorModeService.mode()}`) }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">format_size</mat-icon>
+        <mat-card-title>{{ languageService.translate('appearance.textSize.label') }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ languageService.translate(`appearance.textSize.${textSizeService.textSize()}`) }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</section>

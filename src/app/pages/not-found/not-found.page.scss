@@ -1,0 +1,14 @@
+.not-found {
+  max-width: 40rem;
+  padding-block: var(--app-space-8);
+}
+
+.not-found__message {
+  font-size: 1.125rem;
+  margin-bottom: var(--app-space-5);
+}
+
+.not-found__actions {
+  display: flex;
+  gap: var(--app-space-3);
+}

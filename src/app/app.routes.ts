@@ -1,13 +1,39 @@
 import type { Routes } from '@angular/router';
 
-export const routes: Routes = [
+import { MasterLayoutComponent } from '@layouts/master-layout/master-layout.component';
+
+const localizedPageRoutes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage)
   },
   {
+    path: 'about',
+    data: {
+      secondaryHeaderKey: 'pages.about.title'
+    },
+    loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage)
+  },
+  {
     path: '404',
     loadComponent: () => import('./pages/not-found/not-found.page').then((m) => m.NotFoundPage)
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found.page').then((m) => m.NotFoundPage)
+  }
+];
+
+export const routes: Routes = [
+  {
+    path: 'my',
+    component: MasterLayoutComponent,
+    children: localizedPageRoutes
+  },
+  {
+    path: '',
+    component: MasterLayoutComponent,
+    children: localizedPageRoutes
   }
 ];

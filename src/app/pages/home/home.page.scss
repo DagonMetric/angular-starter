@@ -1,0 +1,35 @@
+@use 'mixins' as m;
+
+.hero {
+  padding-block: var(--app-space-6);
+  max-width: 48rem;
+}
+
+.hero__lead {
+  font-size: 1.125rem;
+  margin-bottom: var(--app-space-5);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+}
+
+.feature-grid {
+  margin-top: var(--app-space-6);
+}
+
+.section-heading {
+  margin-bottom: var(--app-space-4);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--app-space-4);
+
+  @include m.respond-above(m.$breakpoint-tablet) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

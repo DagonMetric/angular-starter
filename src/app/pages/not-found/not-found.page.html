@@ -1,1 +1,11 @@
-404
+<section class="not-found">
+  <h1>{{ languageService.translate('pages.notFound.heading') }}</h1>
+  <p class="not-found__message">{{ languageService.translate('pages.notFound.message') }}</p>
+
+  <div class="not-found__actions no-print">
+    <a mat-flat-button [routerLink]="'/' | localizedRoute: languageService.language()">
+      <mat-icon aria-hidden="true">home</mat-icon>
+      {{ languageService.translate('pages.notFound.backHome') }}
+    </a>
+  </div>
+</section>

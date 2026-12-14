@@ -6,7 +6,9 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
-// import { convenienceRedirectsMiddleware } from './server/middleware/redirects';
+
+import { htmlCacheControlMiddleware } from './server/middleware/cache-control.middleware';
+import { securityHeadersMiddleware } from './server/middleware/security-headers.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -14,21 +16,9 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Reusable security headers for all responses
  */
-
-/**
- * Convenience 301 redirects for common legal URL aliases
- */
-// app.use(convenienceRedirectsMiddleware);
+app.use(securityHeadersMiddleware);
 
 /**
  * Serve static files from /browser
@@ -36,10 +26,16 @@ const angularApp = new AngularNodeAppEngine();
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
+    immutable: true,
     index: false,
     redirect: false
   })
 );
+
+/**
+ * Default HTML revalidation cache header for SSR responses
+ */
+app.use(htmlCacheControlMiddleware);
 
 /**
  * Handle all other requests by rendering the Angular application.

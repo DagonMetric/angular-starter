@@ -1,0 +1,20 @@
+.about-article {
+  max-width: 48rem;
+  padding-block: var(--app-space-4);
+}
+
+.about-article__header {
+  margin-bottom: var(--app-space-6);
+}
+
+.about-article__lead {
+  font-size: 1.125rem;
+}
+
+.about-article__section {
+  margin-bottom: var(--app-space-6);
+}
+
+.about-article__actions {
+  margin-top: var(--app-space-5);
+}
