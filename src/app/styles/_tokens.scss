@@ -1,0 +1,38 @@
+:root {
+  // Font stacks
+  --app-font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --app-font-myanmar: 'Noto Sans Myanmar', 'Padauk', system-ui, sans-serif;
+  --app-font-family: var(--app-font-latin);
+
+  // Spacing scale (rem-based so it harmonizes with text size)
+  --app-space-1: 0.25rem;
+  --app-space-2: 0.5rem;
+  --app-space-3: 0.75rem;
+  --app-space-4: 1rem;
+  --app-space-5: 1.5rem;
+  --app-space-6: 2rem;
+  --app-space-8: 3rem;
+
+  // Border radii
+  --app-radius-sm: 0.375rem;
+  --app-radius-md: 0.75rem;
+  --app-radius-lg: 1rem;
+  --app-radius-pill: 9999px;
+
+  // Layout dimensions
+  --app-topbar-height: 4rem;
+  --app-secondary-bar-height: 3rem;
+  --app-drawer-width: 17.5rem;
+  --app-rail-width: 5.5rem;
+  --app-content-max-width: 75rem;
+
+  // Z-index layers
+  --app-z-base: 1;
+  --app-z-sticky: 100;
+  --app-z-header: 200;
+  --app-z-skip-link: 1000;
+
+  // Motion
+  --app-transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --app-transition-normal: 250ms cubic-bezier(0.2, 0, 0, 1);
+}

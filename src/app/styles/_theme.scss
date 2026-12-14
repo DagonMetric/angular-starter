@@ -1,0 +1,42 @@
+@use '@angular/material' as mat;
+
+// Single rebrand entry point: swap primary/tertiary palettes here for new projects.
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette
+      ),
+      typography: (
+        plain-family: (
+          'Inter',
+          'Noto Sans Myanmar',
+          system-ui,
+          sans-serif
+        ),
+        brand-family: (
+          'Inter',
+          'Noto Sans Myanmar',
+          system-ui,
+          sans-serif
+        )
+      ),
+      density: 0
+    )
+  );
+}
+
+html[data-color-mode='light'] {
+  color-scheme: light;
+}
+
+html[data-color-mode='dark'] {
+  color-scheme: dark;
+}
+
+html[data-color-mode='system'] {
+  color-scheme: light dark;
+}

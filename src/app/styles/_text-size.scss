@@ -1,0 +1,13 @@
+// Accessible root font-size scales synchronized with TextSizeService (`data-text-size`)
+html,
+html[data-text-size='default'] {
+  font-size: 100%;
+}
+
+html[data-text-size='small'] {
+  font-size: 87.5%;
+}
+
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}

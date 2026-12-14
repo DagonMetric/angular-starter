@@ -1,0 +1,36 @@
+@media print {
+  .no-print,
+  .skip-link,
+  mat-sidenav,
+  header,
+  nav {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    background: #fff !important;
+    color: #000 !important;
+    color-scheme: light !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  li {
+    color: #000 !important;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+}
