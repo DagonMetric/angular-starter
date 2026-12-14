@@ -1,0 +1,134 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.layout-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.layout-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--app-z-header);
+}
+
+.topbar {
+  height: var(--app-topbar-height);
+  padding-inline: var(--app-space-3);
+  gap: var(--app-space-3);
+  justify-content: space-between;
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  min-width: 0;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.brand-link__logo {
+  flex-shrink: 0;
+}
+
+.brand-link__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__nav {
+  display: none;
+  align-items: center;
+  gap: var(--app-space-1);
+
+  @include m.respond-above(m.$breakpoint-desktop) {
+    display: flex;
+  }
+}
+
+.topbar__nav-link--active {
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+}
+
+.secondary-bar {
+  min-height: var(--app-secondary-bar-height);
+  display: flex;
+  align-items: center;
+  background-color: var(--mat-sys-surface-container-low);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.secondary-bar__inner {
+  @include m.content-container;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--app-space-2);
+}
+
+.secondary-bar__title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.layout-body {
+  flex: 1 1 auto;
+  background-color: var(--mat-sys-surface);
+}
+
+.layout-drawer {
+  width: var(--app-drawer-width);
+  background-color: var(--mat-sys-surface-container-low);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  padding: var(--app-space-2);
+}
+
+.drawer-link--active {
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  border-radius: var(--app-radius-pill);
+}
+
+.layout-content-column {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--app-topbar-height));
+}
+
+.layout-main {
+  @include m.content-container;
+
+  flex: 1 0 auto;
+  padding-block: var(--app-space-6);
+
+  &:focus {
+    outline: none;
+  }
+}

@@ -1,0 +1,118 @@
+<a class="skip-link" href="#main-content">
+  {{ languageService.translate('common.skipToContent') }}
+</a>
+
+<div class="rail-shell">
+  @if (!showRail()) {
+    <header class="mobile-header no-print">
+      <mat-toolbar class="mobile-topbar">
+        <div class="mobile-topbar__left">
+          <button
+            type="button"
+            mat-icon-button
+            [attr.aria-label]="languageService.translate(mobileDrawerOpen() ? 'common.closeMenu' : 'common.openMenu')"
+            [attr.aria-expanded]="mobileDrawerOpen()"
+            (click)="toggleMobileDrawer()"
+          >
+            <mat-icon aria-hidden="true">{{ mobileDrawerOpen() ? 'menu_open' : 'menu' }}</mat-icon>
+          </button>
+
+          <a class="brand-link" [routerLink]="'/' | localizedRoute: languageService.language()">
+            <img
+              [ngSrc]="siteConfig.brand.logoPath"
+              [width]="siteConfig.brand.logoWidth"
+              [height]="siteConfig.brand.logoHeight"
+              [alt]="languageService.translate(siteConfig.brand.logoAltKey)"
+              priority
+            />
+            <span class="brand-link__name">{{ languageService.translate(siteConfig.brand.nameKey) }}</span>
+          </a>
+        </div>
+
+        <div class="mobile-topbar__actions">
+          <app-language-switcher />
+          <app-color-mode-switcher />
+          <app-text-size-switcher />
+        </div>
+      </mat-toolbar>
+    </header>
+  }
+
+  <mat-sidenav-container class="rail-container">
+    <mat-sidenav
+      class="mobile-drawer no-print"
+      mode="over"
+      [opened]="!showRail() && mobileDrawerOpen()"
+      (closedStart)="mobileDrawerOpen.set(false)"
+    >
+      <nav [attr.aria-label]="languageService.translate('nav.primary')">
+        <mat-nav-list>
+          @for (item of siteConfig.navigation; track item.id) {
+            <a
+              mat-list-item
+              [routerLink]="item.path | localizedRoute: languageService.language()"
+              routerLinkActive="drawer-link--active"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              (click)="mobileDrawerOpen.set(false)"
+            >
+              @if (item.icon) {
+                <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+              }
+              <span matListItemTitle>{{ languageService.translate(item.labelKey) }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      </nav>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="rail-workspace">
+      @if (showRail()) {
+        <aside class="nav-rail no-print">
+          <a
+            class="nav-rail__brand"
+            [routerLink]="'/' | localizedRoute: languageService.language()"
+            [attr.aria-label]="languageService.translate(siteConfig.brand.nameKey)"
+          >
+            <img
+              [ngSrc]="siteConfig.brand.logoPath"
+              [width]="siteConfig.brand.logoWidth"
+              [height]="siteConfig.brand.logoHeight"
+              [alt]="languageService.translate(siteConfig.brand.logoAltKey)"
+              priority
+            />
+          </a>
+
+          <nav class="nav-rail__nav" [attr.aria-label]="languageService.translate('nav.primary')">
+            @for (item of siteConfig.navigation; track item.id) {
+              <a
+                class="nav-rail__item"
+                [routerLink]="item.path | localizedRoute: languageService.language()"
+                routerLinkActive="nav-rail__item--active"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              >
+                <span class="nav-rail__icon-pill">
+                  <mat-icon aria-hidden="true">{{ item.icon ?? 'link' }}</mat-icon>
+                </span>
+                <span class="nav-rail__label">{{ languageService.translate(item.labelKey) }}</span>
+              </a>
+            }
+          </nav>
+
+          <div class="nav-rail__actions">
+            <app-language-switcher />
+            <app-color-mode-switcher />
+            <app-text-size-switcher />
+          </div>
+        </aside>
+      }
+
+      <div class="rail-content-column">
+        <main id="main-content" class="rail-main" tabindex="-1">
+          <router-outlet />
+        </main>
+
+        <app-site-footer />
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
