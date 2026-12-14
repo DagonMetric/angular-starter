@@ -1,0 +1,8 @@
+# Firebase App Hosting configuration for Hybrid SSR / Full SSR deployments.
+# See https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  concurrency: 80
+  minInstances: 0
+  maxInstances: 10

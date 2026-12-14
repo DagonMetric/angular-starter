@@ -1,0 +1,53 @@
+name: Deploy to Firebase Hosting
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: true
+        default: 'static'
+        type: choice
+        options:
+          - static
+          - spa
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy to Firebase Hosting
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint and tests
+        run: |
+          npm run lint
+          npm run prettier:check
+          npm test
+
+      - name: Build static output
+        run: npm run build:${{ inputs.build_mode || 'static' }}
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live
