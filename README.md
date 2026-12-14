@@ -80,6 +80,18 @@ The project is structured so that cloning the template for a new application pri
 | **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, and redirects                |
 | **Tooling & AI (`.agents/`, `AGENTS.md`)** | Coding standards, lint/format rules, and agent skills                                                     | Generic Angular rules live in portable skills; project specifics stay isolated |
 
+## Documentation
+
+Detailed design and architecture specifications live in [`docs/`](./docs/):
+
+- [01-prd.md](./docs/01-prd.md) — Product requirements, built-in features, example pages, and non-functional requirements
+- [02-architecture.md](./docs/02-architecture.md) — Layer boundaries, dependency rules, white-label config, and core services
+- [03-design-system.md](./docs/03-design-system.md) — Material Design 3 theming, Color Mode, Text Size, SCSS tokens, and typography
+- [04-layouts.md](./docs/04-layouts.md) — Reusable master layouts (Topbar + Secondary Bar + Side Drawer; Left Navigation Rail)
+- [05-i18n.md](./docs/05-i18n.md) — Multi-language architecture (English & Myanmar) and `LanguageService` contract
+- [06-template-guide.md](./docs/06-template-guide.md) — Step-by-step guide to clone and rebrand this template for a new project
+- [07-ssr-and-deployment.md](./docs/07-ssr-and-deployment.md) — Hybrid SSR/prerendering, Express middleware, security headers, caching, and deployment
+
 ## Reusing This Template for a New Project
 
 When starting a new Angular application from this template:

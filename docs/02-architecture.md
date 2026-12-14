@@ -1,0 +1,112 @@
+# Architecture Specification
+
+## 1. Guiding Principle: White-Label Layer Separation
+
+The codebase is divided into **Reusable Layers** (brand-agnostic, portable across projects) and **Project-Specific Layers** (replaced or customized per application).
+
+```text
+src/
+├── app/
+│   ├── config/              # [Project-Specific] Brand identity, nav, i18n defaults, Zod-validated config tokens
+│   ├── core/                # [Reusable] Brand-agnostic infrastructure
+│   │   ├── tokens/          # SSR-safe browser tokens (WINDOW, LOCAL_STORAGE, NAVIGATOR) & config tokens
+│   │   ├── services/        # Single-responsibility services (each with co-located models & specs)
+│   │   └── interceptors/    # Reusable HTTP / transfer-state / error interceptors
+│   ├── layouts/             # [Reusable] Pluggable route-level master layouts
+│   ├── shared/              # [Reusable] Pure UI components, directives, and pipes
+│   ├── styles/              # [Reusable] SCSS design system (tokens, M3 theme, text scales, mixins, print)
+│   └── pages/               # [Project-Specific] Routed feature/example pages (Home, About, NotFound)
+├── environments/            # [Project-Specific] Build-time environment values
+└── server/
+    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, redirects)
+```
+
+## 2. Dependency Rules
+
+To keep reusable layers cleanly extractable, imports must strictly follow a one-way dependency graph:
+
+```mermaid
+flowchart TD
+  pages["pages/ (Project-Specific)"] --> layouts["layouts/ (Reusable)"]
+  pages --> shared["shared/ (Reusable)"]
+  pages --> core["core/ (Reusable)"]
+  pages --> config["config/ (Project-Specific)"]
+
+  layouts --> shared
+  layouts --> core
+
+  shared --> core
+
+  core --> tokens["core/tokens/ (Interfaces & InjectionTokens)"]
+  config -. "provides values for" .-> tokens
+```
+
+### Hard Constraints
+
+- `core/`, `shared/`, and `layouts/` **must never** import project-specific data files directly from `config/` or `pages/`. They consume configuration exclusively through `InjectionToken`s defined in `core/tokens/` (or co-located with the service).
+- `core/` **must never** import from `layouts/`, `shared/`, or `pages/`.
+- `shared/` **must never** import from `layouts/` or `pages/`.
+- Every reusable service owns its own domain types and option interfaces (co-located inside that service's folder).
+
+## 3. TypeScript Path Aliases
+
+Configure clean path aliases in `tsconfig.json` so imports remain readable and easy to move across projects:
+
+| Alias        | Target Path         |
+| ------------ | ------------------- |
+| `@config/*`  | `src/app/config/*`  |
+| `@core/*`    | `src/app/core/*`    |
+| `@layouts/*` | `src/app/layouts/*` |
+| `@shared/*`  | `src/app/shared/*`  |
+
+## 4. Configuration & White-Label DI (`src/app/config/`)
+
+All project-specific settings are provided once at bootstrap in `app.config.ts` and validated at startup using **Zod**:
+
+- **Site Identity**: `appName` (or i18n key), `domain`, `defaultTitle`, `defaultDescription`, `logo` metadata
+- **Storage**: `storagePrefix` (e.g., `app:` — used by `ColorModeService`, `TextSizeService`, `LanguageService` so keys never collide or hardcode a company name)
+- **Layout**: `layout` (`'topbar-drawer' | 'nav-rail'` — selects the active master layout globally for the entire application)
+- **Localization**: `defaultLanguage` (`'en'`), `supportedLanguages` (`['en', 'my']`), optional URL prefix routing (`/` for default `'en'`, `/my/...` for Myanmar)
+- **Appearance Defaults**: `defaultColorMode` (`'system'`), `defaultTextSize` (`'default'`)
+- **Navigation & Footer**: Typed navigation items and footer metadata consumed by master layouts
+
+## 5. Core Services Architecture (`src/app/core/services/`)
+
+Each service lives in its own folder with its models and unit tests:
+
+```text
+src/app/core/services/
+├── color-mode/
+│   ├── color-mode.models.ts
+│   ├── color-mode.service.ts
+│   └── color-mode.service.spec.ts
+├── text-size/
+│   ├── text-size.models.ts
+│   ├── text-size.service.ts
+│   └── text-size.service.spec.ts
+├── language/
+│   ├── language.models.ts
+│   ├── language.service.ts
+│   └── language.service.spec.ts
+└── seo/
+    ├── seo.models.ts
+    ├── seo.service.ts
+    └── seo.service.spec.ts
+```
+
+### Core Service Standards
+
+- Use Angular v22+ `@Service` decorator for singleton services and `inject()` for dependency injection.
+- Expose reactive state via read-only signals (`signal.asReadonly()` / `computed()`).
+- Never access `window`, `document`, `localStorage`, or `navigator` directly; inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `src/app/core/tokens/browser-tokens.ts` and `DOCUMENT` from `@angular/core`.
+- Guard browser-only DOM mutations and media query listeners with `isPlatformBrowser` or `afterNextRender`.
+- Clean up event listeners via `DestroyRef` (`onDestroy`).
+
+## 6. SSR & Server Architecture (`src/server/`)
+
+- `src/server.ts` serves the Angular SSR application via Express 5.
+- Reusable middleware under `src/server/middleware/` handles:
+  - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, etc.)
+  - Static asset caching headers
+  - Canonical / trailing-slash redirects (when configured)
+- Prerendered static routes (`/`, `/about`, `/404`, `/my`, `/my/about`, `/my/404`) are declared in `src/app/app.routes.server.ts`. See [07-ssr-and-deployment.md](./07-ssr-and-deployment.md) for full middleware and deployment details.
