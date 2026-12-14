@@ -1,55 +1,76 @@
-# SSR, Security & Deployment Specification
+# Rendering Modes, PWA, Security & Deployment Specification
 
-## 1. Hybrid Rendering Strategy (`@angular/ssr`)
+## 1. Multi-Mode Rendering Architecture
 
-This project builds with `outputMode: "server"` (`angular.json`), combining **static prerendering** for public pages with **Express 5 SSR** for dynamic routes and fallback handling.
+This starter is designed so derived projects can select the rendering mode that best fits their requirements—without rewriting components, services, or layouts. Because all core code is SSR-safe and brand-agnostic, switching modes is purely a build/route configuration choice.
 
-### Server Routes (`src/app/app.routes.server.ts`)
+### Mode Comparison Matrix
 
-| Route Pattern | Render Mode            | Notes                                                  |
-| ------------- | ---------------------- | ------------------------------------------------------ |
-| `''`          | `RenderMode.Prerender` | English Home (`/`)                                     |
-| `'about'`     | `RenderMode.Prerender` | English About (`/about`)                               |
-| `'404'`       | `RenderMode.Prerender` | English 404 (`/404`), status `404` when served on miss |
-| `'my'`        | `RenderMode.Prerender` | Myanmar Home (`/my`)                                   |
-| `'my/about'`  | `RenderMode.Prerender` | Myanmar About (`/my/about`)                            |
-| `'my/404'`    | `RenderMode.Prerender` | Myanmar 404 (`/my/404`)                                |
-| `'**'`        | `RenderMode.Server`    | Catch-all 404 response with HTTP `404` status          |
+| Mode                       | Build Command               | Output                                                | Server Required?     | Best For                                                         | Recommended Firebase Target |
+| -------------------------- | --------------------------- | ----------------------------------------------------- | -------------------- | ---------------------------------------------------------------- | --------------------------- |
+| **Hybrid SSR** _(Default)_ | `npm run build`             | `dist/app/browser` + `dist/app/server`                | Yes (Express 5)      | Public sites with both static SEO pages and dynamic routes       | Firebase App Hosting        |
+| **Full SSR**               | `npm run build:ssr`         | `dist/app/browser` + `dist/app/server`                | Yes (Express 5)      | Personalized / request-dependent pages rendered on every request | Firebase App Hosting        |
+| **Prerendered (SSG)**      | `npm run build:static`      | `dist/app/browser` only                               | No (Static CDN)      | Marketing sites, docs, blogs needing fast CDN + SEO              | Classic Firebase Hosting    |
+| **Pure SPA (CSR)**         | `npm run build:spa`         | `dist/app/browser` only                               | No (Static CDN)      | Authenticated dashboards, internal tools, client-only apps       | Classic Firebase Hosting    |
+| **PWA** _(Add-on)_         | Combine with any mode above | Adds `manifest.webmanifest` + optional Service Worker | Depends on base mode | Installable, offline-capable web apps                            | Any target above            |
 
-## 2. Reusable Express SSR Middleware (`src/server/middleware/`)
+### Server Route Presets
 
-Keep Express middleware modular and brand-agnostic under `src/server/middleware/` so it can be reused across projects:
+Each rendering mode has a ready-to-use server route preset under `src/app/`:
+
+- `app.routes.server.ts` — **Hybrid SSR** (default): prerenders EN/MY static pages (`/`, `/about`, `/404`, `/my`, `/my/about`, `/my/404`), serves `**` dynamically with HTTP `404`.
+- `app.routes.server.ssr.ts` — **Full SSR**: renders all routes dynamically on the server (`RenderMode.Server`), returning HTTP `404` for `/404` and `/my/404`.
+- `app.routes.server.static.ts` — **Prerendered (SSG)**: prerenders static routes at build time (`outputMode: "static"`), falls back `**` to `RenderMode.Client`.
+- `app.routes.server.spa.ts` — **Pure SPA (CSR)**: renders `**` with `RenderMode.Client` (`outputMode: "static"`), emitting a client-only bundle.
+
+When cloning this template for a new project, you can either keep the build scripts or copy your chosen preset directly into `src/app/app.routes.server.ts` and set `outputMode` in `angular.json`.
+
+## 2. Progressive Web App (PWA) Support
+
+PWA is **orthogonal** to rendering mode—it works cleanly with Hybrid SSR, Full SSR, Prerendered (SSG), or Pure SPA:
+
+- **Included out of the box**:
+  - White-label Web App Manifest at `public/manifest.webmanifest`
+  - `<link rel="manifest" href="/manifest.webmanifest" />` and light/dark `<meta name="theme-color">` tags in `src/index.html`
+- **Enabling Offline Caching & Service Worker (`@angular/service-worker`)**:
+  1. Run `ng add @angular/pwa` (or install `@angular/service-worker` and add `ngsw-config.json`).
+  2. Register `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })` in `src/app/app.config.ts`.
+  3. Keep `SwUpdate` subscriptions guarded by `isPlatformBrowser` and cleaned up with `DestroyRef` so SSR remains unaffected.
+  4. Replace icons in `public/icons/` (and `public/manifest.webmanifest`) with 192×192 and 512×512 PNG icons from `media-files/exports/app-icons/`.
+
+## 3. Reusable Express SSR Middleware (`src/server/middleware/`)
+
+Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`):
 
 ```text
 src/server/
 └── middleware/
     ├── security-headers.middleware.ts   # Hardened HTTP response headers
-    ├── cache-control.middleware.ts      # Immutable hashed assets vs. HTML revalidation
-    └── redirect.middleware.ts           # Optional trailing-slash / canonical host redirects
+    └── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
 ```
 
 ### Security Headers Baseline
 
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
-- `X-Frame-Options: DENY` (or CSP `frame-ancestors 'none'`)
-- `Permissions-Policy`: restrict unused browser features (`camera=()`, `microphone=()`, `geolocation=()`)
-- `Strict-Transport-Security`: enabled in production behind HTTPS
+- `X-Frame-Options: DENY`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 - `angular.json` `security.allowedHosts`: keep updated with production domain(s) and `localhost` / `127.0.0.1`
+
+_(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, configure equivalent headers and SPA rewrites in `firebase.json`.)_
 
 ### Caching Strategy
 
 - **Hashed static bundles** (`*.js`, `*.css` with `outputHashing: "all"`): `Cache-Control: public, max-age=31536000, immutable`
-- **Public assets** (`public/icons/*`, `favicon.ico`): moderate max-age (e.g., `public, max-age=86400`)
-- **HTML / SSR responses**: `Cache-Control: public, max-age=0, must-revalidate` (or CDN `s-maxage` when deployed behind a CDN)
+- **HTML / SSR responses**: `Cache-Control: public, max-age=0, must-revalidate`
 
-## 3. SSR Safety Checklist
+## 4. SSR Safety Checklist
 
 - Never reference `window`, `document`, `localStorage`, or `navigator` directly; use `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `src/app/core/tokens/browser-tokens.ts` and Angular's `DOCUMENT`.
-- Guard browser-only effects (e.g., `matchMedia` listeners, focus traps) with `isPlatformBrowser` or `afterNextRender`.
-- Use the inline anti-FOUC script in `src/index.html` for `data-color-mode` and `data-text-size` so hydrated HTML matches user preferences immediately without layout shift.
+- Guard browser-only effects (`matchMedia` listeners, `SwUpdate`) with `isPlatformBrowser` or `afterNextRender`.
+- Keep the inline anti-FOUC script in `src/index.html` synchronized with `SITE_CONFIG.storagePrefix`.
 
-## 4. Build, Run & Deployment Verification
+## 5. Build, Verification & Deployment
 
 ### Local Production SSR Smoke Test
 
@@ -60,15 +81,16 @@ npm run serve:ssr:app
 
 Verify:
 
-1. `/` and `/my` return HTTP `200` with `<html lang="en">` and `<html lang="my">` respectively.
-2. `/about` and `/my/about` return HTTP `200` with localized `<title>`, meta description, and `hreflang` links.
-3. Unknown routes (e.g., `/non-existent`) return HTTP `404` with the Not Found page.
-4. Security headers and static asset `Cache-Control` headers are present.
+1. `/` and `/my` return HTTP `200` with `<html lang="en">` and `<html lang="my">`.
+2. `/about` and `/my/about` return HTTP `200` with localized `<title>`, meta description, canonical, and `hreflang` links.
+3. Unknown routes (e.g., `/does-not-exist`) return HTTP `404` with the Not Found page.
+4. Security headers and `Cache-Control` headers are present.
 
 ### Deployment Targets
 
-Because `dist/app/server/server.mjs` is a standard Node.js Express 5 server (with prerendered assets in `dist/app/browser/`), it deploys cleanly to:
-
-- **Firebase App Hosting** (recommended for Google Cloud / Firebase workflows)
-- **Cloud Run / Docker** (Node LTS container running `node dist/app/server/server.mjs`)
-- **Any Node.js hosting provider** supporting ESM (`"type": "module"`)
+- **Hybrid SSR / Full SSR (`dist/app/server/server.mjs`)**:
+  - **Firebase App Hosting** (native Angular SSR support)
+  - **Cloud Run / Docker** (Node LTS running `node dist/app/server/server.mjs`)
+- **Prerendered SSG / Pure SPA (`dist/app/browser/`)**:
+  - **Classic Firebase Hosting** (`public: "dist/app/browser"`, free Spark tier supported)
+  - **Cloudflare Pages / Netlify / GitHub Pages / S3 + CloudFront**

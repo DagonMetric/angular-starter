@@ -48,6 +48,14 @@ Follow these patterns whenever extending this repository or any project cloned f
 3. Add a prefixed parent route `{ path: '<code>', component: MasterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
 4. Add prerender entries for `'<code>'` and `'<code>/<subpage>'` in `src/app/app.routes.server.ts`.
 
-## Recipe 5: Rebrand for a New Project
+## Recipe 5: Choose Rendering Mode & Enable PWA
+
+- **Hybrid SSR (default)**: `npm run build` (`src/app/app.routes.server.ts`, `outputMode: "server"`).
+- **Full SSR**: `npm run build:ssr` (`src/app/app.routes.server.ssr.ts`, `outputMode: "server"`).
+- **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`).
+- **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
+- **PWA**: `public/manifest.webmanifest` and `<link rel="manifest">` are pre-wired; to add offline caching, run `ng add @angular/pwa` and guard any `SwUpdate` code with `isPlatformBrowser`.
+
+## Recipe 6: Rebrand for a New Project
 
 See `docs/06-template-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` (including `layout` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.

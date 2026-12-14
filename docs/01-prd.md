@@ -66,7 +66,8 @@ Include three reference pages demonstrating layouts, i18n, and appearance contro
 
 ## 4. Non-Functional Requirements
 
-- **SSR & Prerendering**: All services, layouts, and pages must render cleanly on the server without direct browser global access. Static routes are registered in `src/app/app.routes.server.ts`.
+- **Flexible Rendering & App Modes**: Support **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, **Pure SPA (CSR)**, and **PWA** (manifest included; optional `@angular/service-worker`) via build configurations without changing application code.
+- **SSR & Prerendering Safety**: All services, layouts, and pages must render cleanly on the server without direct browser global access. Static routes are registered in `src/app/app.routes.server.ts`.
 - **SEO**: Every routed page sets an accurate `<title>`, meta description, semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), and single `<h1>` heading hierarchy.
 - **Accessibility (WCAG AA)**: Pass automated AXE checks, maintain AA color contrast across both light and dark modes, support full keyboard navigation, and provide visible focus indicators and proper ARIA attributes.
 - **Print Support**: Clean print stylesheet hiding non-essential chrome (drawers, interactive controls) and preserving readable typography.

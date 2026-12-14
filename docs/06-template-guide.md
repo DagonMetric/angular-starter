@@ -46,8 +46,10 @@ Edit `src/app/styles/_theme.scss` (and `_tokens.scss` if needed):
 - Place editable source files (AI/SVG/Figma exports, fonts) in `media-files/`.
 - Replace served static assets (`favicon.ico`, `icons/favicon.svg`, OG images, logos) in `public/`.
 
-## 6. Build Your Feature Pages & Routes
+## 6. Choose Rendering Mode & Build Your Feature Pages
 
+- Pick your rendering mode (`npm run build` for Hybrid SSR, `build:ssr` for Full SSR, `build:static` for Prerendered SSG, `build:spa` for Pure SPA) and optionally enable `@angular/pwa` for offline caching (see [07-ssr-and-deployment.md](./07-ssr-and-deployment.md)).
+- Update `public/manifest.webmanifest` with your app's name, theme colors, and PWA icons.
 - Keep or replace the example pages in `src/app/pages/` (`home`, `about`, `not-found`).
 - Register all static prerendered routes (both default `'en'` and prefixed `'/my/...'` routes) in `src/app/app.routes.server.ts`.
 

@@ -80,6 +80,35 @@
               "ssr": {
                 "entry": "src/server.ts"
               }
+            },
+            "ssr": {
+              "outputMode": "server",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.server.ts",
+                  "with": "src/app/app.routes.server.ssr.ts"
+                }
+              ]
+            },
+            "static": {
+              "outputMode": "static",
+              "ssr": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.server.ts",
+                  "with": "src/app/app.routes.server.static.ts"
+                }
+              ]
+            },
+            "spa": {
+              "outputMode": "static",
+              "ssr": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.server.ts",
+                  "with": "src/app/app.routes.server.spa.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

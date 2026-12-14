@@ -17,6 +17,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 ## Built-in Features
 
+- **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ready for `@angular/service-worker`.
 - **UI Design System**: Built with **Angular Material (Material Design 3)** and token-driven SCSS theming.
 - **Reusable Master Layouts** _(extensible with additional layouts over time)_:
   - **Layout 1**: Top Header Bar + Secondary Header Bar + Side Drawer + Main Content + Footer
@@ -117,13 +118,16 @@ npm install
 
 ### Available Scripts
 
-| Command                  | Description                                                     |
-| ------------------------ | --------------------------------------------------------------- |
-| `npm run ng -- serve`    | Start the local Angular development server                      |
-| `npm run build`          | Build the application (browser + SSR server)                    |
-| `npm run watch`          | Build in development watch mode                                 |
-| `npm run serve:ssr:app`  | Run the built Express SSR server (`dist/app/server/server.mjs`) |
-| `npm run test`           | Run unit tests with Vitest                                      |
-| `npm run lint`           | Run ESLint across TypeScript and HTML templates                 |
-| `npm run prettier:check` | Check formatting with Prettier                                  |
-| `npm run prettier:write` | Format all files with Prettier                                  |
+| Command                  | Description                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `npm run ng -- serve`    | Start the local Angular development server                                      |
+| `npm run build`          | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR) |
+| `npm run build:ssr`      | Build in **Full SSR** mode (all routes rendered dynamically on Express server)  |
+| `npm run build:static`   | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)     |
+| `npm run build:spa`      | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)        |
+| `npm run watch`          | Build in development watch mode                                                 |
+| `npm run serve:ssr:app`  | Run the built Express SSR server (`dist/app/server/server.mjs`)                 |
+| `npm run test`           | Run unit tests with Vitest                                                      |
+| `npm run lint`           | Run ESLint across TypeScript and HTML templates                                 |
+| `npm run prettier:check` | Check formatting with Prettier                                                  |
+| `npm run prettier:write` | Format all files with Prettier                                                  |
