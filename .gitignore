@@ -1,0 +1,63 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/temp
+/out-tsc
+*.tsbuildinfo
+
+# Dependencies & package manager logs
+/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Angular & test/lint caches
+/.angular/
+/.sass-cache/
+/coverage
+/test-results
+/playwright-report
+.eslintcache
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# AI agent local overrides (keep shared .agents/, .mcp.json, etc. tracked)
+AGENTS.local.md
+GEMINI.local.md
+.gemini/*.local.*
+.antigravity/*.local.*
+.claude/*.local.*
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.history/*
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Firebase
+.firebase/
+*-debug.log
+.runtimeconfig.json

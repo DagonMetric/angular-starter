@@ -1,0 +1,23 @@
+# Build outputs & caches
+/dist
+/.angular
+/out-tsc
+/coverage
+/tmp
+/temp
+/test-results
+/playwright-report
+/.firebase
+*.tsbuildinfo
+
+# Dependencies & lockfile
+/node_modules
+/package-lock.json
+
+# Minified assets
+*.min.js
+*.min.css
+
+# External vendor skills (tracked by skills-lock.json)
+.agents/skills/angular-developer/
+.agents/skills/angular-new-app/

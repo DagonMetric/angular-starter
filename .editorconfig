@@ -1,0 +1,26 @@
+# Stop the editor from looking for .editorconfig files in the parent directories
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+max_line_length = 120
+# Keep false globally so editors do not strip whitespace inside TS template literals;
+# Prettier handles normal code trailing whitespace on save.
+trim_trailing_whitespace = false
+
+[*.{ts,js,mjs,cjs}]
+quote_type = single
+
+[*.{html,scss,css,json,yml,yaml}]
+trim_trailing_whitespace = true
+
+[*.json]
+quote_type = double
+
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
