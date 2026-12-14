@@ -1,0 +1,61 @@
+import type { SiteConfig } from '@core/tokens/site-config.token';
+
+export const SITE_CONFIG_VALUE: SiteConfig = {
+  siteUrl: 'https://angular-untitled-project.dagonmetric.dev',
+  storagePrefix: 'app:',
+  layout: 'topbar-drawer',
+  brand: {
+    nameKey: 'brand.name',
+    organizationName: 'DagonMetric',
+    logoPath: '/icons/favicon.svg',
+    logoAltKey: 'brand.logoAlt',
+    logoWidth: 32,
+    logoHeight: 32
+  },
+  seo: {
+    titleKey: 'seo.defaultTitle',
+    descriptionKey: 'seo.defaultDescription'
+  },
+  defaultLanguage: 'en',
+  supportedLanguages: [
+    {
+      code: 'en',
+      nativeLabel: 'English',
+      englishLabel: 'English',
+      dir: 'ltr'
+    },
+    {
+      code: 'my',
+      nativeLabel: 'မြန်မာ',
+      englishLabel: 'Myanmar',
+      dir: 'ltr'
+    }
+  ],
+  defaultColorMode: 'system',
+  defaultTextSize: 'default',
+  navigation: [
+    {
+      id: 'home',
+      labelKey: 'nav.home',
+      path: '/',
+      icon: 'home',
+      exact: true
+    },
+    {
+      id: 'about',
+      labelKey: 'nav.about',
+      path: '/about',
+      icon: 'info'
+    }
+  ],
+  footerLinks: [
+    {
+      labelKey: 'nav.home',
+      path: '/'
+    },
+    {
+      labelKey: 'nav.about',
+      path: '/about'
+    }
+  ]
+};
