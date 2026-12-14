@@ -2,15 +2,30 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Project Context
 
-- **Repository**: Angular Untitled Project (`angular-untitled-project`) — an Angular v22+ SSR/Prerendered public website.
-- **Stack**: Angular `^22.3`, `@angular/ssr` (`outputMode: "server"`, `RenderMode.Prerender` in `src/app/app.routes.server.ts`, Express server in `src/server.ts`), TypeScript, SCSS (`src/app/styles` configured in `stylePreprocessorOptions.includePaths`), Vitest, ESLint, and Prettier.
+<!-- Keep project-specific details inside this section only so everything below remains reusable across projects. -->
+
+- **Overview & Stack**: See `README.md`, `package.json`, and `angular.json` for the project name, dependencies, scripts, and SSR/prerendering setup.
+- **Role**: Reusable white-label Angular SSR starter/template project — design all shared infrastructure so it can be reused in other projects with minimal changes.
 - **Assets**: Place source media/brand assets in `media-files/` and served static assets in `public/`.
+- **AI Config Maintenance**: Keep `AGENTS.md` as the single source of truth for always-on rules (generic below this section). Put detailed reusable workflows/patterns into `.agents/skills/`.
+
+## Architecture & Folder Structure
+
+Strictly separate reusable, brand-agnostic layers from project-specific configuration and pages:
+
+- `src/app/config/` — Project-specific brand metadata, site config, navigation, and Zod-validated config tokens.
+- `src/app/core/` — Brand-agnostic infrastructure: SSR-safe tokens (`core/tokens/browser-tokens.ts`), reusable single-responsibility services (`core/services/`), and interceptors (`core/interceptors/`).
+- `src/app/layouts/` — Pluggable route-level page shells using `<ng-content>` and `<router-outlet>`.
+- `src/app/shared/` — Pure reusable UI components, directives, and pipes driven by `input()` / `model()` and CSS custom properties.
+- `src/app/styles/` — Reusable SCSS design system (tokens, theme bridge, mixins, base, print; configured in `stylePreprocessorOptions.includePaths`).
+- `src/app/pages/` — Project-specific routed page components.
+- `src/server/middleware/` — Reusable Express SSR middleware (security headers, caching, redirects).
 
 ## TypeScript Best Practices
 
-- Use strict type checking
-- Prefer type inference when the type is obvious
-- Avoid the `any` type; use `unknown` when type is uncertain
+- Use strict type checking.
+- Prefer type inference when the type is obvious.
+- Avoid the `any` type; use `unknown` when type is uncertain.
 
 ## ESLint, Naming & Formatting Conventions
 
@@ -22,64 +37,66 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Angular Best Practices
 
-- Always use standalone components over NgModules
-- Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
-- Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly. `OnPush` is the default in Angular v22+.
-- Use signals for state management
-- Implement lazy loading for feature routes
-- Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
-- Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
+- Always use standalone components over NgModules.
+- Must NOT set `standalone: true` inside Angular decorators (default in Angular v20+).
+- Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly (`OnPush` is the default in Angular v22+).
+- Use signals for state management.
+- Implement lazy loading for feature routes.
+- Do NOT use the `@HostBinding` and `@HostListener` decorators; put host bindings inside the `host` object of `@Component` or `@Directive`.
+- Use `NgOptimizedImage` for all static images (not applicable to inline base64 images).
 
 ## SSR, Prerendering & SEO
 
-- Keep all components and services SSR-safe: never access `window`, `document`, `localStorage`, or DOM APIs directly during server rendering; guard browser-only code with `isPlatformBrowser`, `afterNextRender`, or Angular's `DOCUMENT` token.
+- Keep all components and services SSR-safe: never access `window`, `document`, `localStorage`, or `navigator` directly during server rendering. Reuse the tokens in `src/app/core/tokens/browser-tokens.ts` (`WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR`), Angular's `DOCUMENT` token, `isPlatformBrowser`, or `afterNextRender`.
 - Register static routes for prerendering in `src/app/app.routes.server.ts`.
 - Ensure every routed page sets an accurate `<title>` and SEO meta description, uses semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), maintains a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`), and supports clean print styling.
 
 ## Accessibility Requirements
 
-- It MUST pass all AXE checks.
-- It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+- Must pass all AXE checks.
+- Must follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
 
 ## Components
 
-- Keep components small and focused on a single responsibility
-- Use `input()` and `output()` functions instead of decorators
-- Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
-- Use `computed()` for derived state
-- Use `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized
-- Prefer inline templates for small components
-- Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
-- When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
-- Do NOT use `ngClass`, use `class` bindings instead
-- Do NOT use `ngStyle`, use `style` bindings instead
-- Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
+- Keep components small and focused on a single responsibility.
+- Use `input()` and `output()` functions instead of decorators.
+- Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`.
+- Use `computed()` for derived state.
+- Use `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized.
+- Prefer inline templates for small components.
+- Prefer Signal Forms (`@angular/forms/signals`) for new forms; when not using Signal Forms, prefer Reactive Forms over Template-driven Forms.
+- Do NOT use `ngClass` or `ngStyle`; use `class` and `style` bindings instead.
+- Do NOT import `CommonModule`; import only the specific directives and pipes the template uses.
 - When using external templates/styles, use paths relative to the component TS file.
 
-## State Management
+## State Management & Templates
 
-- Use signals for local component state
-- Use `computed()` for derived state
-- Keep state transformations pure and predictable
-- Do NOT use `mutate` on signals, use `update` or `set` instead
-
-## Templates
-
-- Keep templates simple and avoid complex logic
-- Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
-- Use the async pipe to handle observables
-- Do not assume globals like (`new Date()`) are available.
+- Use signals for local component state and `computed()` for derived state; keep state transformations pure and predictable.
+- Do NOT use `mutate` on signals; use `update` or `set` instead.
+- Keep templates simple and use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`.
+- Use the `async` pipe to handle observables.
+- Do not assume globals like `new Date()` are available in templates.
 
 ## Services & Reusability (White-Label Architecture)
 
-- Design services around a single responsibility
-- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
-- Use the `inject()` function instead of constructor injection
-- **Zero Hardcoded Company / Brand Values**: Never hardcode company names, logo paths/dimensions, illustration/OG image paths, external website URLs, contact emails, or company-specific `localStorage` prefixes inside reusable services or components.
-- **Service-Owned Models**: Keep each reusable service's domain types and option interfaces co-located with that service (or in a dedicated model file per concern rather than mixing unrelated service models into a single shared file.
+- Design services around a single responsibility.
+- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+).
+- Use the `inject()` function instead of constructor injection.
+- **Zero Hardcoded Company / Brand Values**: Never hardcode company names, logo paths/dimensions, illustration/OG image paths, external website URLs, contact emails, or company-specific `localStorage` prefixes inside reusable services, layouts, or components.
+- **Service-Owned Models**: Keep each reusable service's domain types and option interfaces co-located with that service (or in a dedicated model file per concern rather than mixing unrelated service models into a single shared file).
+
+## Git Commit Convention
+
+Follow the Angular commit message standard: `<type>(<optional-scope>): <imperative lowercase summary without trailing period>`.
+
+- Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Keep the header concise (≤ 72 characters) and add a short body when useful to explain what and why.
 
 ## Verification Before Completion
 
-- Before concluding any code or config change, run and verify:
-  - `npm run lint`
+Before concluding any code or config change, run and verify:
+
+- `npm run lint`
+- `npm run prettier:check`
+- `npm test` (when changing application logic, services, or components)
+- `npm run build` (when changing routing, SSR, styles, or build/config files)
