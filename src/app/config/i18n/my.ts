@@ -1,0 +1,49 @@
+import type { TranslationDictionary } from '@core/services/language/language.models';
+
+export const MY_TRANSLATIONS: TranslationDictionary = {
+  'brand.name': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်',
+  'brand.logoAlt': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက် လိုဂို',
+
+  'seo.defaultTitle': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်',
+  'seo.defaultDescription':
+    'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
+
+  'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
+  'common.openMenu': 'မီနူး ဖွင့်ရန်',
+  'common.closeMenu': 'မီနူး ပိတ်ရန်',
+  'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
+
+  'nav.primary': 'အဓိက လမ်းညွှန်',
+  'nav.secondary': 'ဒုတိယ လမ်းညွှန်',
+  'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
+  'nav.home': 'ပင်မစာမျက်နှာ',
+  'nav.about': 'အကြောင်းအရာ',
+
+  'appearance.language': 'ဘာသာစကား',
+  'appearance.colorMode.label': 'အရောင်မုဒ်',
+  'appearance.colorMode.light': 'အလင်း',
+  'appearance.colorMode.dark': 'အမှောင်',
+  'appearance.colorMode.system': 'စနစ်အတိုင်း',
+  'appearance.textSize.label': 'စာလုံးအရွယ်အစား',
+  'appearance.textSize.small': 'အသေး',
+  'appearance.textSize.default': 'ပုံမှန်',
+  'appearance.textSize.large': 'အကြီး',
+
+  'pages.home.title': 'ပင်မစာမျက်နှာ',
+  'pages.home.description': 'ပြန်လည်အသုံးပြုနိုင်သော Angular SSR starter project မှ ကြိုဆိုပါသည်။',
+  'pages.home.heading': 'Angular SSR Starter Template',
+  'pages.home.lead':
+    'ပြန်သုံးနိုင်သော Master Layouts၊ အင်္ဂလိပ်/မြန်မာ ဘာသာစကားစုံ နှင့် အရောင်/စာလုံးအရွယ်အစား ထိန်းချုပ်မှုများ ပါဝင်သော Angular Material (M3) အခြေခံ template ဖြစ်ပါသည်။',
+
+  'pages.about.title': 'အကြောင်းအရာ',
+  'pages.about.description': 'ဒီ Angular starter ရဲ့ white-label architecture နဲ့ reusable layer များအကြောင်း လေ့လာပါ။',
+  'pages.about.heading': 'ဒီ Starter အကြောင်း',
+  'pages.about.lead':
+    'ပရောဂျက်အသစ်များကို လျင်မြန်စွာ စတင်နိုင်ရန် reusable infrastructure နှင့် project-specific config များကို စနစ်တကျ ခွဲခြားတည်ဆောက်ထားပါသည်။',
+
+  'pages.notFound.title': 'စာမျက်နှာ မတွေ့ပါ',
+  'pages.notFound.description': 'သင်ရှာဖွေနေသော စာမျက်နှာကို မတွေ့ရှိပါ။',
+  'pages.notFound.heading': '၄၀၄ — စာမျက်နှာ မတွေ့ပါ',
+  'pages.notFound.message': 'တောင်းဆိုထားသော စာမျက်နှာ မရှိတော့ပါ သို့မဟုတ် နေရာပြောင်းသွားပါပြီ။',
+  'pages.notFound.backHome': 'ပင်မစာမျက်နှာသို့ ပြန်သွားရန်'
+};
