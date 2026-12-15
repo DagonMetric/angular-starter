@@ -19,6 +19,8 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
 
+  'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
+  'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',
   'appearance.language': 'ဘာသာစကား',
   'appearance.colorMode.label': 'အရောင်မုဒ်',
   'appearance.colorMode.light': 'အလင်း',

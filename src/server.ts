@@ -9,6 +9,7 @@ import express from 'express';
 import { join } from 'node:path';
 
 import { htmlCacheControlMiddleware } from './server/middleware/cache-control.middleware';
+import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
 import {
   applyCspNonceToHtml,
   buildContentSecurityPolicy,
@@ -25,6 +26,19 @@ const angularApp = new AngularNodeAppEngine();
  * Reusable security headers (including per-request nonce-based CSP) for all responses
  */
 app.use(createSecurityHeadersMiddleware({ isDev: isDevMode() }));
+
+/**
+ * Lightweight health check endpoint for Cloud Run / Firebase App Hosting / load balancers
+ */
+app.get('/healthz', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json({ status: 'ok' });
+});
+
+/**
+ * Optional 301/302 URL alias redirects (configure project-specific rules as needed)
+ */
+app.use(createRedirectsMiddleware([]));
 
 /**
  * Serve static files from /browser

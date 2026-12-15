@@ -1,0 +1,115 @@
+import type { NextFunction, Request, Response } from 'express';
+
+import { htmlCacheControlMiddleware } from './cache-control.middleware';
+import { createRedirectsMiddleware } from './redirects.middleware';
+import {
+  CSP_NONCE_PLACEHOLDER,
+  applyCspNonceToHtml,
+  buildContentSecurityPolicy,
+  createSecurityHeadersMiddleware,
+  generateCspNonce,
+  isHttpsRequest
+} from './security-headers.middleware';
+
+function createMockResponse(): {
+  res: Response;
+  headers: Map<string, string>;
+  redirectCalls: { status: number; url: string }[];
+} {
+  const headers = new Map<string, string>();
+  const redirectCalls: { status: number; url: string }[] = [];
+
+  const res = {
+    locals: {},
+    getHeader: (name: string) => headers.get(name.toLowerCase()),
+    setHeader: (name: string, value: string) => {
+      headers.set(name.toLowerCase(), value);
+    },
+    redirect: (status: number, url: string) => {
+      redirectCalls.push({ status, url });
+    }
+  } as unknown as Response;
+
+  return { res, headers, redirectCalls };
+}
+
+function createMockRequest(options: {
+  path?: string;
+  originalUrl?: string;
+  secure?: boolean;
+  forwardedProto?: string;
+}): Request {
+  return {
+    path: options.path ?? '/',
+    originalUrl: options.originalUrl ?? options.path ?? '/',
+    secure: options.secure ?? false,
+    get: (header: string) => (header.toLowerCase() === 'x-forwarded-proto' ? options.forwardedProto : undefined)
+  } as unknown as Request;
+}
+
+describe('Express SSR middleware', () => {
+  it('sets default HTML revalidation Cache-Control header when absent', () => {
+    const { res, headers } = createMockResponse();
+    const next = vi.fn() as unknown as NextFunction;
+
+    htmlCacheControlMiddleware(createMockRequest({}), res, next);
+    expect(headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(next).toHaveBeenCalledTimes(1);
+
+    res.setHeader('Cache-Control', 'no-store');
+    htmlCacheControlMiddleware(createMockRequest({}), res, next);
+    expect(headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('redirects matching paths with status and preserved query string, and passes through unmatched paths', () => {
+    const middleware = createRedirectsMiddleware([
+      { from: '/old-about', to: '/about' },
+      { from: '/temp', to: '/home', status: 302, preserveQuery: false }
+    ]);
+
+    const first = createMockResponse();
+    const next1 = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/old-about/', originalUrl: '/old-about/?lang=my' }), first.res, next1);
+    expect(first.redirectCalls).toEqual([{ status: 301, url: '/about?lang=my' }]);
+    expect(next1).not.toHaveBeenCalled();
+
+    const second = createMockResponse();
+    const next2 = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/temp', originalUrl: '/temp?foo=1' }), second.res, next2);
+    expect(second.redirectCalls).toEqual([{ status: 302, url: '/home' }]);
+
+    const third = createMockResponse();
+    const next3 = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/about' }), third.res, next3);
+    expect(third.redirectCalls).toEqual([]);
+    expect(next3).toHaveBeenCalledTimes(1);
+  });
+
+  it('generates CSP nonces, applies placeholders, detects HTTPS, and sets security headers', () => {
+    const nonce = generateCspNonce();
+    expect(nonce.length).toBeGreaterThan(10);
+
+    expect(applyCspNonceToHtml(`<script nonce="${CSP_NONCE_PLACEHOLDER}"></script>`, 'abc123')).toBe(
+      '<script nonce="abc123"></script>'
+    );
+
+    const prodCsp = buildContentSecurityPolicy({ nonce: 'abc123', upgradeInsecureRequests: true });
+    expect(prodCsp).toContain("'nonce-abc123'");
+    expect(prodCsp).toContain('upgrade-insecure-requests');
+
+    expect(isHttpsRequest(createMockRequest({ secure: true }))).toBe(true);
+    expect(isHttpsRequest(createMockRequest({ forwardedProto: 'https, http' }))).toBe(true);
+    expect(isHttpsRequest(createMockRequest({ forwardedProto: 'http' }))).toBe(false);
+
+    const { res, headers } = createMockResponse();
+    const next = vi.fn() as unknown as NextFunction;
+    createSecurityHeadersMiddleware()(createMockRequest({ forwardedProto: 'https' }), res, next);
+
+    expect(typeof res.locals['cspNonce']).toBe('string');
+    expect(headers.get('x-content-type-options')).toBe('nosniff');
+    expect(headers.get('x-frame-options')).toBe('DENY');
+    expect(headers.get('strict-transport-security')).toContain('max-age=31536000');
+    expect(headers.get('content-security-policy')).toContain(`'nonce-${String(res.locals['cspNonce'])}'`);
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+});

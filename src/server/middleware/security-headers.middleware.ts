@@ -1,5 +1,4 @@
 import type { NextFunction, Request, Response } from 'express';
-import { randomBytes } from 'node:crypto';
 
 export const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
 
@@ -21,7 +20,9 @@ export interface SecurityHeadersMiddlewareOptions {
 }
 
 export function generateCspNonce(): string {
-  return randomBytes(16).toString('base64');
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes));
 }
 
 export function isHttpsRequest(req: Request): boolean {

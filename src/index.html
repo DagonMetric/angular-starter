@@ -9,6 +9,7 @@
     <!-- Favicons & PWA Manifest -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#005cbb" media="(prefers-color-scheme: light)" />
@@ -27,42 +28,7 @@
     />
 
     <!-- Anti-FOUC: apply query param or persisted color mode and text size before first paint -->
-    <script>
-      (function () {
-        try {
-          var prefix = 'app:';
-          var params = new URLSearchParams(window.location.search);
-          var getParam = function (name) {
-            var target = name.toLowerCase();
-            var match = null;
-            params.forEach(function (value, key) {
-              if (match === null && key.toLowerCase() === target) {
-                match = value;
-              }
-            });
-            return match;
-          };
-          var rawColorMode = getParam('color-mode');
-          var queryColorMode = rawColorMode ? rawColorMode.toLowerCase() : null;
-          var colorMode =
-            queryColorMode === 'light' || queryColorMode === 'dark' || queryColorMode === 'system'
-              ? queryColorMode
-              : localStorage.getItem(prefix + 'color-mode');
-          if (colorMode === 'light' || colorMode === 'dark' || colorMode === 'system') {
-            document.documentElement.setAttribute('data-color-mode', colorMode);
-          }
-          var rawTextSize = getParam('text-size');
-          var queryTextSize = rawTextSize ? rawTextSize.toLowerCase() : null;
-          var textSize =
-            queryTextSize === 'small' || queryTextSize === 'default' || queryTextSize === 'large'
-              ? queryTextSize
-              : localStorage.getItem(prefix + 'text-size');
-          if (textSize === 'small' || textSize === 'default' || textSize === 'large') {
-            document.documentElement.setAttribute('data-text-size', textSize);
-          }
-        } catch (_e) {}
-      })();
-    </script>
+    <script src="/appearance-init.js" nonce="__CSP_NONCE__"></script>
   </head>
   <body class="mat-typography">
     <app-root ngCspNonce="__CSP_NONCE__"></app-root>

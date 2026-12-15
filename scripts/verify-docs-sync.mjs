@@ -298,15 +298,21 @@ function verifyIndexHtmlContract(queryParamConsts) {
     return;
   }
   const indexHtml = readFileSync(indexHtmlPath, 'utf8');
+  const appearanceInitPath = join(ROOT, 'public', 'appearance-init.js');
+  const antiFoucSource = existsSync(appearanceInitPath) ? readFileSync(appearanceInitPath, 'utf8') : indexHtml;
+
+  if (existsSync(appearanceInitPath) && !indexHtml.includes('/appearance-init.js')) {
+    fail('src/index.html does not load public/appearance-init.js.');
+  }
 
   const colorModeParam = queryParamConsts['COLOR_MODE_QUERY_PARAM'];
   const textSizeParam = queryParamConsts['TEXT_SIZE_QUERY_PARAM'];
 
-  if (colorModeParam && !indexHtml.includes(`'${colorModeParam}'`)) {
-    fail(`src/index.html anti-FOUC script does not reference COLOR_MODE_QUERY_PARAM ('${colorModeParam}').`);
+  if (colorModeParam && !antiFoucSource.includes(`'${colorModeParam}'`)) {
+    fail(`Anti-FOUC script does not reference COLOR_MODE_QUERY_PARAM ('${colorModeParam}').`);
   }
-  if (textSizeParam && !indexHtml.includes(`'${textSizeParam}'`)) {
-    fail(`src/index.html anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
+  if (textSizeParam && !antiFoucSource.includes(`'${textSizeParam}'`)) {
+    fail(`Anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
   }
 }
 

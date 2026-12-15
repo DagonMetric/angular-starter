@@ -19,6 +19,8 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.home': 'Home',
   'nav.about': 'About',
 
+  'appearance.settings.title': 'Appearance & language',
+  'appearance.settings.close': 'Close settings',
   'appearance.language': 'Language',
   'appearance.colorMode.label': 'Color mode',
   'appearance.colorMode.light': 'Light',

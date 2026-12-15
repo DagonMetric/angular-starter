@@ -51,9 +51,9 @@ src/app/core/services/color-mode/
 | `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial `?color-mode=` on SSR & pre-navigation boot |
 | `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query string utilities    |
 
-### Anti-FOUC Companion (`src/index.html`)
+### Anti-FOUC Companion (`public/appearance-init.js`)
 
-The inline `<script>` in `src/index.html` mirrors the same precedence (case-insensitive `?color-mode=` query param -> `localStorage['app:color-mode']`) to set `data-color-mode` before first paint.
+The external script `public/appearance-init.js` (loaded in `src/index.html` with `nonce="__CSP_NONCE__"`) mirrors the same precedence (case-insensitive `?color-mode=` query param -> `localStorage['app:color-mode']`) to set `data-color-mode` and `meta[name="color-scheme"]` before first paint without requiring `'unsafe-inline'` scripts.
 
 ## 3. Public API
 
