@@ -1,10 +1,15 @@
-import { DOCUMENT } from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { Component, DOCUMENT, PLATFORM_ID, REQUEST } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { ColorModeService } from './color-mode.service';
+
+@Component({ selector: 'app-test-dummy', template: '' })
+class TestDummyComponent {}
 
 const createTestSiteConfig = (defaultColorMode: SiteConfig['defaultColorMode'] = 'system'): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -75,6 +80,124 @@ describe('ColorModeService', () => {
 
     expect(service.mode()).toBe('dark');
     expect(service.resolvedMode()).toBe('dark');
+  });
+
+  it('prioritizes URL query param over storage on init (including SSR) and persists in browser', () => {
+    const storage = createMemoryStorage({ 'test:color-mode': 'light' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('system')),
+        { provide: LOCAL_STORAGE, useValue: storage },
+        {
+          provide: PlatformLocation,
+          useValue: {
+            pathname: '/',
+            search: '?colorMode=dark',
+            getBaseHrefFromDOM: () => '/',
+            onPopState: () => () => undefined,
+            onHashChange: () => () => undefined
+          }
+        }
+      ]
+    });
+
+    const service = TestBed.inject(ColorModeService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(service.mode()).toBe('dark');
+    expect(doc.documentElement.getAttribute('data-color-mode')).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBe('dark');
+  });
+
+  it('reads query param safely during SSR without touching localStorage', () => {
+    const storage = createMemoryStorage({ 'test:color-mode': 'light' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        provideSiteConfig(createTestSiteConfig('system')),
+        { provide: LOCAL_STORAGE, useValue: storage },
+        {
+          provide: PlatformLocation,
+          useValue: {
+            pathname: '/',
+            search: '?colorMode=dark',
+            getBaseHrefFromDOM: () => '/',
+            onPopState: () => () => undefined,
+            onHashChange: () => () => undefined
+          }
+        }
+      ]
+    });
+
+    const service = TestBed.inject(ColorModeService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(service.mode()).toBe('dark');
+    expect(doc.documentElement.getAttribute('data-color-mode')).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBe('light');
+  });
+
+  it('restores preference from SSR REQUEST Cookie header without query params', () => {
+    const mockRequest = new Request('https://example.test/', {
+      headers: { cookie: 'test%3Acolor-mode=dark' }
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: REQUEST, useValue: mockRequest },
+        provideSiteConfig(createTestSiteConfig('light'))
+      ]
+    });
+
+    const service = TestBed.inject(ColorModeService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(service.mode()).toBe('dark');
+    expect(doc.documentElement.getAttribute('data-color-mode')).toBe('dark');
+  });
+
+  it('syncs mode when navigating to a URL with colorMode query param and updates URL on setMode', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('light')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(ColorModeService);
+
+    await router.navigateByUrl('/about?colorMode=dark');
+    expect(service.mode()).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBe('dark');
+
+    service.setMode('light');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?colorMode=light');
+  });
+
+  it('supports persist: false and explicit syncQueryParam: true options', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('light')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(ColorModeService);
+
+    await router.navigateByUrl('/about');
+    service.setMode('dark', { persist: false, syncQueryParam: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(service.mode()).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBeNull();
+    expect(router.url).toBe('/about?colorMode=dark');
   });
 
   it('persists updates and cycles through light -> dark -> system', () => {

@@ -15,7 +15,8 @@
     "watch": "ng build --watch --configuration development",
     "serve:ssr:app": "node dist/app/server/server.mjs",
     "prettier:check": "npx prettier . --check",
-    "prettier:write": "npx prettier . --write"
+    "prettier:write": "npx prettier . --write",
+    "verify:docs-sync": "node scripts/verify-docs-sync.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^22.3.3",

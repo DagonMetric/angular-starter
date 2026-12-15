@@ -1,0 +1,463 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import process from 'node:process';
+import ts from 'typescript';
+
+const ROOT = process.cwd();
+const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
+const DOCS_DIR = join(ROOT, 'docs');
+const SERVICES_DIR_PATTERN = /^(?:\d+-)?services$/;
+
+/** @type {string[]} */
+const errors = [];
+
+/** @param {string} message */
+function fail(message) {
+  errors.push(message);
+}
+
+/** @param {string} dir @returns {string[]} */
+function listSubdirs(dir) {
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir)
+    .filter((entry) => statSync(join(dir, entry)).isDirectory())
+    .sort();
+}
+
+/** @param {string} dir @param {string} ext @returns {string[]} */
+function walkFiles(dir, ext) {
+  /** @type {string[]} */
+  const results = [];
+  if (!existsSync(dir)) {
+    return results;
+  }
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const stat = statSync(full);
+    if (stat.isDirectory()) {
+      results.push(...walkFiles(full, ext));
+    } else if (entry.endsWith(ext)) {
+      results.push(full);
+    }
+  }
+  return results.sort();
+}
+
+/** @param {string} filePath */
+function parseSourceFile(filePath) {
+  const content = readFileSync(filePath, 'utf8');
+  return ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+}
+
+/**
+ * Extracts exported symbols, public class members, and inject() tokens from a TS file.
+ * @param {string} filePath
+ */
+function analyzeTsFile(filePath) {
+  const sf = parseSourceFile(filePath);
+  /** @type {string[]} */
+  const exportsList = [];
+  /** @type {string[]} */
+  const publicMembers = [];
+  /** @type {string[]} */
+  const injectedTokens = [];
+  /** @type {string[]} */
+  const imports = [];
+  /** @type {Record<string, string>} */
+  const stringConsts = {};
+
+  /** @param {ts.Node} node */
+  function hasExportModifier(node) {
+    if (!ts.canHaveModifiers(node)) {
+      return false;
+    }
+    return (ts.getModifiers(node) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  }
+
+  /** @param {ts.Node} node */
+  function isPrivateOrProtected(node) {
+    if (!ts.canHaveModifiers(node)) {
+      return false;
+    }
+    return (ts.getModifiers(node) ?? []).some(
+      (m) => m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ProtectedKeyword
+    );
+  }
+
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      imports.push(node.moduleSpecifier.text);
+    }
+
+    if (ts.isClassDeclaration(node) && node.name && hasExportModifier(node)) {
+      exportsList.push(node.name.text);
+      for (const member of node.members) {
+        if (ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)) {
+          if (!isPrivateOrProtected(member)) {
+            publicMembers.push(member.name.text);
+          }
+          if (member.initializer && ts.isCallExpression(member.initializer)) {
+            const expr = member.initializer.expression;
+            if (ts.isIdentifier(expr) && expr.text === 'inject' && member.initializer.arguments.length > 0) {
+              const firstArg = member.initializer.arguments[0];
+              if (ts.isIdentifier(firstArg)) {
+                injectedTokens.push(firstArg.text);
+              }
+            }
+          }
+        } else if (ts.isMethodDeclaration(member) && ts.isIdentifier(member.name) && !isPrivateOrProtected(member)) {
+          publicMembers.push(member.name.text);
+        }
+      }
+    }
+
+    if (
+      (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isFunctionDeclaration(node)) &&
+      node.name &&
+      hasExportModifier(node)
+    ) {
+      exportsList.push(node.name.text);
+    }
+
+    if (ts.isVariableStatement(node) && hasExportModifier(node)) {
+      for (const decl of node.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name)) {
+          exportsList.push(decl.name.text);
+          if (decl.initializer && ts.isStringLiteral(decl.initializer)) {
+            stringConsts[decl.name.text] = decl.initializer.text;
+          }
+        }
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+  return { exportsList, publicMembers, injectedTokens, imports, stringConsts };
+}
+
+/** @param {string} specFilePath @returns {number} */
+function countItTests(specFilePath) {
+  const sf = parseSourceFile(specFilePath);
+  let count = 0;
+
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'it') {
+      count += 1;
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+  return count;
+}
+
+/** @param {string} markdown @returns {number} */
+function countMarkdownTestRows(markdown) {
+  // Count table rows starting with "| <number> |"
+  const matches = markdown.match(/^\|\s*\d+\s*\|/gm);
+  return matches ? matches.length : 0;
+}
+
+/** @returns {string | null} */
+function resolveDocsServicesDir() {
+  const matches = listSubdirs(DOCS_DIR).filter((name) => SERVICES_DIR_PATTERN.test(name));
+  if (matches.length === 0) {
+    fail('Missing services docs directory under docs/ matching docs/<NN>-services/ or docs/services/.');
+    return null;
+  }
+  if (matches.length > 1) {
+    fail(`Ambiguous services docs directories under docs/: ${matches.map((m) => `docs/${m}/`).join(', ')}.`);
+    return null;
+  }
+  return join(DOCS_DIR, matches[0]);
+}
+
+// ============================================================================
+// Suite 1 & 2: Core Services Structure, Exported API, DI Tokens & Test Matrix
+// ============================================================================
+function verifyCoreServices() {
+  /** @type {Record<string, string>} */
+  const allQueryParamConsts = {};
+
+  const docsServicesDir = resolveDocsServicesDir();
+  if (!docsServicesDir) {
+    return allQueryParamConsts;
+  }
+
+  const docsServicesRel = relative(ROOT, docsServicesDir).replaceAll('\\', '/');
+  const codeServices = listSubdirs(SRC_SERVICES_DIR);
+  const docServices = listSubdirs(docsServicesDir);
+  const indexPath = join(docsServicesDir, 'README.md');
+  const indexContent = existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : '';
+
+  if (!existsSync(indexPath)) {
+    fail(`Missing ${docsServicesRel}/README.md index file.`);
+  }
+
+  for (const docService of docServices) {
+    if (!codeServices.includes(docService)) {
+      fail(
+        `Orphaned service doc folder ${docsServicesRel}/${docService}/ has no matching src/app/core/services/${docService}/ folder.`
+      );
+    }
+  }
+
+  for (const serviceName of codeServices) {
+    const codeDir = join(SRC_SERVICES_DIR, serviceName);
+    const docDir = join(docsServicesDir, serviceName);
+
+    if (!existsSync(docDir)) {
+      fail(`Missing docs folder ${docsServicesRel}/${serviceName}/ for service src/app/core/services/${serviceName}/.`);
+      continue;
+    }
+
+    if (!indexContent.includes(`./${serviceName}/README.md`)) {
+      fail(`${docsServicesRel}/README.md does not link to ./${serviceName}/README.md.`);
+    }
+
+    const readmePath = join(docDir, 'README.md');
+    const testSpecPath = join(docDir, 'test-spec.md');
+    const aiPromptPath = join(docDir, 'ai-prompt.md');
+
+    for (const requiredDoc of [readmePath, testSpecPath, aiPromptPath]) {
+      if (!existsSync(requiredDoc)) {
+        fail(`Missing required doc file: ${relative(ROOT, requiredDoc)}`);
+      }
+    }
+
+    if (!existsSync(readmePath) || !existsSync(testSpecPath) || !existsSync(aiPromptPath)) {
+      continue;
+    }
+
+    const readme = readFileSync(readmePath, 'utf8');
+    const testSpec = readFileSync(testSpecPath, 'utf8');
+    const aiPrompt = readFileSync(aiPromptPath, 'utf8');
+
+    const tsFiles = walkFiles(codeDir, '.ts');
+    const implFiles = tsFiles.filter((f) => !f.endsWith('.spec.ts'));
+    const specFiles = tsFiles.filter((f) => f.endsWith('.spec.ts'));
+
+    for (const implFile of implFiles) {
+      const { exportsList, publicMembers, injectedTokens, stringConsts } = analyzeTsFile(implFile);
+      Object.assign(allQueryParamConsts, stringConsts);
+
+      const relImpl = relative(ROOT, implFile).replaceAll('\\', '/');
+
+      for (const symbol of [...exportsList, ...publicMembers]) {
+        if (!readme.includes(symbol)) {
+          fail(
+            `[${serviceName}] Exported/public symbol "${symbol}" in ${relImpl} is not documented in ${docsServicesRel}/${serviceName}/README.md.`
+          );
+        }
+        if (!aiPrompt.includes(symbol)) {
+          fail(
+            `[${serviceName}] Exported/public symbol "${symbol}" in ${relImpl} is missing from ${docsServicesRel}/${serviceName}/ai-prompt.md.`
+          );
+        }
+      }
+
+      for (const token of injectedTokens) {
+        if (!readme.includes(token)) {
+          fail(
+            `[${serviceName}] Injected dependency "${token}" in ${relImpl} is not documented in ${docsServicesRel}/${serviceName}/README.md.`
+          );
+        }
+        if (!aiPrompt.includes(token)) {
+          fail(
+            `[${serviceName}] Injected dependency "${token}" in ${relImpl} is missing from ${docsServicesRel}/${serviceName}/ai-prompt.md.`
+          );
+        }
+      }
+    }
+
+    const totalItTests = specFiles.reduce((sum, sf) => sum + countItTests(sf), 0);
+    const documentedRows = countMarkdownTestRows(testSpec);
+    if (totalItTests !== documentedRows) {
+      fail(
+        `[${serviceName}] Unit test count mismatch: spec files contain ${String(totalItTests)} it() tests, but ${docsServicesRel}/${serviceName}/test-spec.md documents ${String(documentedRows)} numbered test rows.`
+      );
+    }
+  }
+
+  return allQueryParamConsts;
+}
+
+// ============================================================================
+// Suite 3: Query Params & Anti-FOUC Contract (src/index.html)
+// ============================================================================
+/** @param {Record<string, string>} queryParamConsts */
+function verifyIndexHtmlContract(queryParamConsts) {
+  const indexHtmlPath = join(ROOT, 'src', 'index.html');
+  if (!existsSync(indexHtmlPath)) {
+    return;
+  }
+  const indexHtml = readFileSync(indexHtmlPath, 'utf8');
+
+  const colorModeParam = queryParamConsts['COLOR_MODE_QUERY_PARAM'];
+  const textSizeParam = queryParamConsts['TEXT_SIZE_QUERY_PARAM'];
+
+  if (colorModeParam && !indexHtml.includes(`'${colorModeParam}'`)) {
+    fail(`src/index.html anti-FOUC script does not reference COLOR_MODE_QUERY_PARAM ('${colorModeParam}').`);
+  }
+  if (textSizeParam && !indexHtml.includes(`'${textSizeParam}'`)) {
+    fail(`src/index.html anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
+  }
+}
+
+// ============================================================================
+// Suite 4: Project-Wide Markdown Relative Links & Concrete File Path Checks
+// ============================================================================
+function verifyMarkdownLinksAndPaths() {
+  const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
+    existsSync(f)
+  );
+
+  const linkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
+  const codePathRegex = /`((?:src|docs)\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)`/g;
+
+  for (const mdFile of mdFiles) {
+    const content = readFileSync(mdFile, 'utf8');
+    const relMd = relative(ROOT, mdFile).replaceAll('\\', '/');
+    const baseDir = dirname(mdFile);
+
+    // Strip fenced code blocks when checking prose links
+    const withoutCodeBlocks = content.replace(/```[\s\S]*?```/g, '');
+
+    for (const match of withoutCodeBlocks.matchAll(linkRegex)) {
+      const rawTarget = match[1].trim();
+      if (
+        rawTarget.startsWith('http://') ||
+        rawTarget.startsWith('https://') ||
+        rawTarget.startsWith('mailto:') ||
+        rawTarget.startsWith('#') ||
+        rawTarget.startsWith('file://')
+      ) {
+        continue;
+      }
+
+      const targetPathOnly = rawTarget.split('#')[0].split('?')[0];
+      if (!targetPathOnly) {
+        continue;
+      }
+
+      const resolved = resolve(baseDir, targetPathOnly);
+      if (!existsSync(resolved)) {
+        fail(`Broken markdown link in ${relMd}: "${rawTarget}" (resolved to ${relative(ROOT, resolved)}).`);
+      }
+    }
+
+    for (const match of withoutCodeBlocks.matchAll(codePathRegex)) {
+      const refPath = match[1];
+      if (refPath.includes('<') || refPath.includes('*') || refPath.includes('..') || refPath.includes('{')) {
+        continue;
+      }
+      // Skip example/placeholder paths mentioned in template guides
+      if (refPath.includes('my-feature') || refPath.includes('example') || refPath.includes('<name>')) {
+        continue;
+      }
+      const resolved = join(ROOT, refPath);
+      if (!existsSync(resolved)) {
+        fail(`Stale file path reference in ${relMd}: \`${refPath}\` does not exist on disk.`);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Suite 5: package.json Scripts & Localization Routes Sync
+// ============================================================================
+function verifyScriptsAndRoutes() {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const scripts = new Set(Object.keys(pkg.scripts ?? {}));
+
+  const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
+    existsSync(f)
+  );
+  const npmRunRegex = /npm run ([a-zA-Z0-9:_-]+)/g;
+
+  for (const mdFile of mdFiles) {
+    const content = readFileSync(mdFile, 'utf8');
+    const relMd = relative(ROOT, mdFile).replaceAll('\\', '/');
+    for (const match of content.matchAll(npmRunRegex)) {
+      const scriptName = match[1];
+      if (!scripts.has(scriptName)) {
+        fail(`Documented script "npm run ${scriptName}" in ${relMd} does not exist in package.json.`);
+      }
+    }
+  }
+
+  // Verify non-default languages in site.config.ts exist in app.routes.ts and app.routes.server.ts
+  const siteConfigText = readFileSync(join(ROOT, 'src', 'app', 'config', 'site.config.ts'), 'utf8');
+  const appRoutesText = readFileSync(join(ROOT, 'src', 'app', 'app.routes.ts'), 'utf8');
+  const serverRoutesText = readFileSync(join(ROOT, 'src', 'app', 'app.routes.server.ts'), 'utf8');
+
+  const defaultLangMatch = /defaultLanguage:\s*'([^']+)'/.exec(siteConfigText);
+  const defaultLang = defaultLangMatch?.[1];
+  const langCodes = [...siteConfigText.matchAll(/code:\s*'([^']+)'/g)].map((m) => m[1]);
+
+  for (const code of langCodes) {
+    if (code === defaultLang) {
+      continue;
+    }
+    if (!appRoutesText.includes(`path: '${code}'`)) {
+      fail(`Supported language '${code}' in site.config.ts is missing a prefixed route in src/app/app.routes.ts.`);
+    }
+    if (!serverRoutesText.includes(`path: '${code}'`)) {
+      fail(
+        `Supported language '${code}' in site.config.ts is missing a prerender entry in src/app/app.routes.server.ts.`
+      );
+    }
+  }
+}
+
+// ============================================================================
+// Suite 6: White-Label Architecture Layer Boundary Enforcement
+// ============================================================================
+function verifyArchitectureBoundaries() {
+  const layers = [
+    { dir: join(ROOT, 'src', 'app', 'core'), forbidden: ['@config/', '@layouts/', '@shared/', '/pages/'] },
+    { dir: join(ROOT, 'src', 'app', 'shared'), forbidden: ['@config/', '@layouts/', '/pages/'] },
+    { dir: join(ROOT, 'src', 'app', 'layouts'), forbidden: ['@config/', '/pages/'] }
+  ];
+
+  for (const layer of layers) {
+    const files = walkFiles(layer.dir, '.ts').filter((f) => !f.endsWith('.spec.ts'));
+    for (const file of files) {
+      const { imports } = analyzeTsFile(file);
+      const relFile = relative(ROOT, file).replaceAll('\\', '/');
+      for (const imp of imports) {
+        for (const bad of layer.forbidden) {
+          if (imp.includes(bad)) {
+            fail(`Architecture boundary violation in ${relFile}: forbidden import "${imp}" (matches "${bad}").`);
+          }
+        }
+      }
+    }
+  }
+}
+
+// Execute all verification suites
+const queryParamConsts = verifyCoreServices();
+verifyIndexHtmlContract(queryParamConsts);
+verifyMarkdownLinksAndPaths();
+verifyScriptsAndRoutes();
+verifyArchitectureBoundaries();
+
+if (errors.length > 0) {
+  process.stderr.write(`\n[verify:docs-sync] Found ${String(errors.length)} doc-code drift issue(s):\n\n`);
+  for (const err of errors) {
+    process.stderr.write(`  - ${err}\n`);
+  }
+  process.stderr.write('\n');
+  process.exit(1);
+}
+
+process.stdout.write(
+  '[verify:docs-sync] All docs, service contracts, links, scripts, and layer boundaries are in sync.\n'
+);

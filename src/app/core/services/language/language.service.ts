@@ -1,32 +1,38 @@
-import { isPlatformBrowser } from '@angular/common';
-import { DOCUMENT, DestroyRef, PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { DOCUMENT, DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
+import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import {
+  readQueryParamFromLocation,
+  readQueryParamFromUrl,
+  removeQueryParamFromUrl
+} from '@core/utils/url-query-params';
 
 import {
+  LANGUAGE_QUERY_PARAM,
+  type SetLanguageOptions,
   TRANSLATION_DICTIONARIES,
   type TranslationParams,
   buildLocalizedPath,
   extractLanguageFromUrl,
+  extractLanguagePrefixFromUrl,
   interpolateTranslation
 } from './language.models';
 
-export interface SetLanguageOptions {
-  navigate?: boolean;
-}
+export type { SetLanguageOptions } from './language.models';
 
 @Service()
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly storage = inject(LOCAL_STORAGE);
+  private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly platformLocation = inject(PlatformLocation, { optional: true });
   private readonly dictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true }) ?? {};
 
   private readonly storageKey = `${this.siteConfig.storagePrefix}language`;
@@ -45,6 +51,9 @@ export class LanguageService {
 
   constructor() {
     this.applyToDocument(this.languageSignal());
+    if (this.readQueryParamLanguage() !== null) {
+      this.persistLanguage(this.languageSignal());
+    }
     this.syncWithRouter();
   }
 
@@ -55,10 +64,21 @@ export class LanguageService {
 
     this.languageSignal.set(code);
     this.applyToDocument(code);
-    this.persistLanguage(code);
+
+    if (options?.persist !== false) {
+      this.persistLanguage(code);
+    }
+
+    if (options?.syncQueryParam === true) {
+      const urlTree = this.router.parseUrl(this.router.url);
+      urlTree.queryParams[LANGUAGE_QUERY_PARAM] = code;
+      void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+      return;
+    }
 
     if (options?.navigate !== false) {
-      const targetUrl = this.localizePath(this.router.url, code);
+      const urlWithoutLangParam = removeQueryParamFromUrl(this.router.url, LANGUAGE_QUERY_PARAM);
+      const targetUrl = this.localizePath(urlWithoutLangParam, code);
       if (targetUrl !== this.router.url) {
         void this.router.navigateByUrl(targetUrl);
       }
@@ -80,7 +100,39 @@ export class LanguageService {
   }
 
   private detectInitialLanguage(): string {
-    return extractLanguageFromUrl(this.router.url, this.supportedCodes, this.siteConfig.defaultLanguage);
+    const fromQuery = this.readQueryParamLanguage();
+    if (fromQuery !== null) {
+      return fromQuery;
+    }
+
+    const fromRouterPrefix = extractLanguagePrefixFromUrl(this.router.url, this.supportedCodes);
+    if (fromRouterPrefix !== null) {
+      return fromRouterPrefix;
+    }
+
+    const platformPath = this.platformLocation?.pathname ?? '';
+    if (platformPath) {
+      const fromPlatformPrefix = extractLanguagePrefixFromUrl(platformPath, this.supportedCodes);
+      if (fromPlatformPrefix !== null) {
+        return fromPlatformPrefix;
+      }
+    }
+
+    try {
+      const stored = this.storage.getItem(this.storageKey);
+      if (stored && this.supportedCodes.includes(stored)) {
+        return stored;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    return this.siteConfig.defaultLanguage;
+  }
+
+  private readQueryParamLanguage(): string | null {
+    const raw = readQueryParamFromLocation(this.router.url, this.platformLocation?.search ?? '', LANGUAGE_QUERY_PARAM);
+    return raw && this.supportedCodes.includes(raw) ? raw : null;
   }
 
   private syncWithRouter(): void {
@@ -90,16 +142,16 @@ export class LanguageService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        const urlLang = extractLanguageFromUrl(
-          event.urlAfterRedirects,
-          this.supportedCodes,
-          this.siteConfig.defaultLanguage
-        );
+        const queryLang = readQueryParamFromUrl(event.urlAfterRedirects, LANGUAGE_QUERY_PARAM);
+        const resolvedLang =
+          queryLang && this.supportedCodes.includes(queryLang)
+            ? queryLang
+            : extractLanguageFromUrl(event.urlAfterRedirects, this.supportedCodes, this.siteConfig.defaultLanguage);
 
-        if (urlLang !== this.languageSignal()) {
-          this.languageSignal.set(urlLang);
-          this.applyToDocument(urlLang);
-          this.persistLanguage(urlLang);
+        if (resolvedLang !== this.languageSignal()) {
+          this.languageSignal.set(resolvedLang);
+          this.applyToDocument(resolvedLang);
+          this.persistLanguage(resolvedLang);
         }
       });
   }
@@ -111,10 +163,6 @@ export class LanguageService {
   }
 
   private persistLanguage(code: string): void {
-    if (!isPlatformBrowser(this.platformId) || !this.storage) {
-      return;
-    }
-
     try {
       this.storage.setItem(this.storageKey, code);
     } catch {

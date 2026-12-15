@@ -10,10 +10,8 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withVi
 
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
-import { ColorModeService } from '@core/services/color-mode/color-mode.service';
+import { AppStateService } from '@core/services/app-state/app-state.service';
 import { provideTranslations } from '@core/services/language/language.models';
-import { LanguageService } from '@core/services/language/language.service';
-import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { routes } from './app.routes';
@@ -37,10 +35,8 @@ export const appConfig: ApplicationConfig = {
       const iconRegistry = inject(MatIconRegistry);
       iconRegistry.setDefaultFontSetClass('material-symbols-outlined');
 
-      // Initialize appearance and language services on startup
-      inject(ColorModeService);
-      inject(TextSizeService);
-      inject(LanguageService);
+      // Initialize unified app state (language, color mode, text size) on startup
+      inject(AppStateService);
     })
   ]
 };

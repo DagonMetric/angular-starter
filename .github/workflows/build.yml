@@ -3,6 +3,8 @@ on:
     branches: ['main']
     paths:
       - src/**
+      - docs/**
+      - scripts/**
       - public/**
       - angular.json
       - package.json
@@ -26,6 +28,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify docs and code sync
+        run: npm run verify:docs-sync --if-present
 
       - name: Run lint
         run: npm run lint --if-present

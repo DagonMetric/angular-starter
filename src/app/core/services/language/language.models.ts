@@ -4,6 +4,14 @@ export type TranslationParams = Record<string, string | number>;
 export type TranslationDictionary = Partial<Record<string, string>>;
 export type TranslationDictionaries = Partial<Record<string, TranslationDictionary>>;
 
+export const LANGUAGE_QUERY_PARAM = 'lang';
+
+export interface SetLanguageOptions {
+  navigate?: boolean;
+  persist?: boolean;
+  syncQueryParam?: boolean;
+}
+
 export const TRANSLATION_DICTIONARIES = new InjectionToken<TranslationDictionaries>('TRANSLATION_DICTIONARIES');
 
 export function provideTranslations(dictionaries: TranslationDictionaries): EnvironmentProviders {
@@ -39,11 +47,7 @@ function splitUrlParts(url: string): { pathname: string; suffix: string } {
   };
 }
 
-export function extractLanguageFromUrl(
-  url: string,
-  supportedCodes: readonly string[],
-  defaultLanguage: string
-): string {
+export function extractLanguagePrefixFromUrl(url: string, supportedCodes: readonly string[]): string | null {
   const { pathname } = splitUrlParts(url);
   const firstSegment = pathname.split('/').find(Boolean);
 
@@ -51,7 +55,15 @@ export function extractLanguageFromUrl(
     return firstSegment;
   }
 
-  return defaultLanguage;
+  return null;
+}
+
+export function extractLanguageFromUrl(
+  url: string,
+  supportedCodes: readonly string[],
+  defaultLanguage: string
+): string {
+  return extractLanguagePrefixFromUrl(url, supportedCodes) ?? defaultLanguage;
 }
 
 export function stripLanguagePrefix(url: string, supportedCodes: readonly string[]): string {

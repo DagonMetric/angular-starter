@@ -1,6 +1,7 @@
-import { DOCUMENT } from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
@@ -8,11 +9,15 @@ import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.tok
 import {
   buildLocalizedPath,
   extractLanguageFromUrl,
+  extractLanguagePrefixFromUrl,
   interpolateTranslation,
   provideTranslations,
   stripLanguagePrefix
 } from './language.models';
 import { LanguageService } from './language.service';
+
+@Component({ selector: 'app-test-dummy', template: '' })
+class TestDummyComponent {}
 
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -38,8 +43,35 @@ const createTestSiteConfig = (): SiteConfig => ({
   footerLinks: []
 });
 
+function createMemoryStorage(initial: Record<string, string> = {}): Storage {
+  const store = new Map<string, string>(Object.entries(initial));
+  return {
+    get length() {
+      return store.size;
+    },
+    clear: () => {
+      store.clear();
+    },
+    getItem: (key: string) => store.get(key) ?? null,
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    }
+  };
+}
+
 describe('language.models helpers', () => {
   const supported = ['en', 'my'];
+
+  it('extracts language prefix or null when absent', () => {
+    expect(extractLanguagePrefixFromUrl('/', supported)).toBeNull();
+    expect(extractLanguagePrefixFromUrl('/about', supported)).toBeNull();
+    expect(extractLanguagePrefixFromUrl('/my', supported)).toBe('my');
+    expect(extractLanguagePrefixFromUrl('/my/about', supported)).toBe('my');
+  });
 
   it('extracts language from optional URL prefix', () => {
     expect(extractLanguageFromUrl('/', supported, 'en')).toBe('en');
@@ -68,6 +100,8 @@ describe('language.models helpers', () => {
 
 describe('LanguageService', () => {
   afterEach(() => {
+    const doc = TestBed.inject(DOCUMENT);
+    doc.cookie = 'test%3Alanguage=; Path=/; Max-Age=0; SameSite=Lax';
     TestBed.resetTestingModule();
   });
 
@@ -104,6 +138,92 @@ describe('LanguageService', () => {
     expect(service.translate('nav.home')).toBe('ပင်မစာမျက်နှာ');
     expect(service.translate('only.en')).toBe('English only');
     expect(service.translate('missing.key')).toBe('missing.key');
+  });
+
+  it('restores persisted language from localStorage when URL has no query param or prefix', () => {
+    const storage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    expect(service.language()).toBe('my');
+  });
+
+  it('prioritizes ?lang query param over storage (including SSR)', () => {
+    const storage = createMemoryStorage({ 'test:language': 'en' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: storage },
+        {
+          provide: PlatformLocation,
+          useValue: {
+            pathname: '/',
+            search: '?lang=my',
+            getBaseHrefFromDOM: () => '/',
+            onPopState: () => () => undefined,
+            onHashChange: () => () => undefined
+          }
+        }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(service.language()).toBe('my');
+    expect(doc.documentElement.lang).toBe('my');
+  });
+
+  it('syncs with ?lang query param on NavigationEnd and strips stale ?lang on path navigation', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    await router.navigateByUrl('/about?lang=my&colorMode=dark');
+    expect(service.language()).toBe('my');
+    expect(storage.getItem('test:language')).toBe('my');
+
+    service.setLanguage('en');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(service.language()).toBe('en');
+    expect(router.url).toBe('/about?colorMode=dark');
+  });
+
+  it('supports syncQueryParam: true to update ?lang query param without changing path prefix', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    await router.navigateByUrl('/about');
+    service.setLanguage('my', { syncQueryParam: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(service.language()).toBe('my');
+    expect(router.url).toBe('/about?lang=my');
   });
 
   it('ignores unsupported language codes', () => {

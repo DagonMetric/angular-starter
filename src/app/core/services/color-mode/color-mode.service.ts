@@ -1,10 +1,22 @@
-import { isPlatformBrowser } from '@angular/common';
+import { PlatformLocation, isPlatformBrowser } from '@angular/common';
 import { DOCUMENT, DestroyRef, PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
-import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
+import { WINDOW } from '@core/tokens/browser-tokens';
+import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { readQueryParamFromLocation, readQueryParamFromUrl } from '@core/utils/url-query-params';
 
-import { COLOR_MODES, type ColorMode, type ResolvedColorMode, isColorMode } from './color-mode.models';
+import {
+  COLOR_MODES,
+  COLOR_MODE_QUERY_PARAM,
+  type ColorMode,
+  type ResolvedColorMode,
+  type SetColorModeOptions,
+  isColorMode
+} from './color-mode.models';
 
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
@@ -14,8 +26,10 @@ export class ColorModeService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly windowRef = inject(WINDOW);
-  private readonly storage = inject(LOCAL_STORAGE);
+  private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly router = inject(Router, { optional: true });
+  private readonly platformLocation = inject(PlatformLocation, { optional: true });
 
   private readonly storageKey = `${this.siteConfig.storagePrefix}color-mode`;
   private readonly modeSignal = signal<ColorMode>(this.readInitialMode());
@@ -33,34 +47,88 @@ export class ColorModeService {
 
   constructor() {
     this.applyToDocument(this.modeSignal());
+    if (this.readQueryParamMode() !== null) {
+      this.persistMode(this.modeSignal());
+    }
     this.listenToSystemPreference();
+    this.syncWithRouter();
   }
 
-  setMode(mode: ColorMode): void {
+  setMode(mode: ColorMode, options?: SetColorModeOptions): void {
     this.modeSignal.set(mode);
     this.applyToDocument(mode);
-    this.persistMode(mode);
+
+    if (options?.persist !== false) {
+      this.persistMode(mode);
+    }
+
+    this.syncQueryParamIfNeeded(mode, options?.syncQueryParam);
   }
 
-  cycleMode(): void {
+  cycleMode(options?: SetColorModeOptions): void {
     const currentIndex = COLOR_MODES.indexOf(this.modeSignal());
     const nextMode = COLOR_MODES[(currentIndex + 1) % COLOR_MODES.length];
-    this.setMode(nextMode);
+    this.setMode(nextMode, options);
   }
 
   private readInitialMode(): ColorMode {
-    if (isPlatformBrowser(this.platformId) && this.storage) {
-      try {
-        const stored = this.storage.getItem(this.storageKey);
-        if (isColorMode(stored)) {
-          return stored;
-        }
-      } catch {
-        // Ignore storage access errors (e.g., private browsing restrictions)
+    const fromQuery = this.readQueryParamMode();
+    if (fromQuery !== null) {
+      return fromQuery;
+    }
+
+    try {
+      const stored = this.storage.getItem(this.storageKey);
+      if (isColorMode(stored)) {
+        return stored;
       }
+    } catch {
+      // Ignore storage access errors (e.g., private browsing restrictions)
     }
 
     return this.siteConfig.defaultColorMode;
+  }
+
+  private readQueryParamMode(): ColorMode | null {
+    const raw = readQueryParamFromLocation(
+      this.router?.url ?? '',
+      this.platformLocation?.search ?? '',
+      COLOR_MODE_QUERY_PARAM
+    );
+    return isColorMode(raw) ? raw : null;
+  }
+
+  private syncWithRouter(): void {
+    if (!this.router) {
+      return;
+    }
+
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((event) => {
+        const raw = readQueryParamFromUrl(event.urlAfterRedirects, COLOR_MODE_QUERY_PARAM);
+        if (isColorMode(raw) && raw !== this.modeSignal()) {
+          this.modeSignal.set(raw);
+          this.applyToDocument(raw);
+          this.persistMode(raw);
+        }
+      });
+  }
+
+  private syncQueryParamIfNeeded(mode: ColorMode, syncQueryParam?: boolean): void {
+    if (!this.router || syncQueryParam === false) {
+      return;
+    }
+
+    const currentParam = readQueryParamFromUrl(this.router.url, COLOR_MODE_QUERY_PARAM);
+    if (syncQueryParam === true || (currentParam !== null && currentParam !== mode)) {
+      const urlTree = this.router.parseUrl(this.router.url);
+      urlTree.queryParams[COLOR_MODE_QUERY_PARAM] = mode;
+      void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+    }
   }
 
   private readSystemPrefersDark(): boolean {
@@ -92,10 +160,6 @@ export class ColorModeService {
   }
 
   private persistMode(mode: ColorMode): void {
-    if (!isPlatformBrowser(this.platformId) || !this.storage) {
-      return;
-    }
-
     try {
       this.storage.setItem(this.storageKey, mode);
     } catch {

@@ -25,16 +25,25 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&icon_names=check,close,content_copy,contrast,cookie,dark_mode,format_size,history,home,info,keyboard_arrow_down,keyboard_arrow_up,language,light_mode,link,menu,menu_open,more_vert,open_in_new,palette,print,search,text_decrease,text_fields,text_increase,thumb_down,thumb_up&display=block"
     />
 
-    <!-- Anti-FOUC: apply persisted color mode and text size before first paint -->
+    <!-- Anti-FOUC: apply query param or persisted color mode and text size before first paint -->
     <script>
       (function () {
         try {
           var prefix = 'app:';
-          var colorMode = localStorage.getItem(prefix + 'color-mode');
+          var params = new URLSearchParams(window.location.search);
+          var queryColorMode = params.get('colorMode');
+          var colorMode =
+            queryColorMode === 'light' || queryColorMode === 'dark' || queryColorMode === 'system'
+              ? queryColorMode
+              : localStorage.getItem(prefix + 'color-mode');
           if (colorMode === 'light' || colorMode === 'dark' || colorMode === 'system') {
             document.documentElement.setAttribute('data-color-mode', colorMode);
           }
-          var textSize = localStorage.getItem(prefix + 'text-size');
+          var queryTextSize = params.get('textSize');
+          var textSize =
+            queryTextSize === 'small' || queryTextSize === 'default' || queryTextSize === 'large'
+              ? queryTextSize
+              : localStorage.getItem(prefix + 'text-size');
           if (textSize === 'small' || textSize === 'default' || textSize === 'large') {
             document.documentElement.setAttribute('data-text-size', textSize);
           }

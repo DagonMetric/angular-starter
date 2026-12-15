@@ -1,0 +1,91 @@
+# ColorModeService — Deterministic AI Code-Generation Prompt
+
+Use this prompt to generate `src/app/core/services/color-mode/` from scratch with ~100% fidelity to the repository implementation.
+
+---
+
+## Prompt
+
+Generate the reusable, SSR-safe Angular v22+ `ColorModeService` under `src/app/core/services/color-mode/`.
+
+### Global Project Constraints
+
+- Angular v22+: use `@Service()` (never `@Injectable({ providedIn: 'root' })`), `inject()` at the top of the class (`@angular-eslint/inject-at-top`), `takeUntilDestroyed(this.destroyRef)` explicitly, signals (`signal`, `computed`, `.asReadonly()`).
+- TypeScript strict mode, inline type imports (`import { type Foo }`), `sort-imports` with `ignoreDeclarationSort: true`, no `console.*`, no `any`, no direct `window`/`document`/`localStorage` globals.
+- Prettier formatting: `printWidth: 120`, `tabWidth: 2`, `singleQuote: true`, `trailingComma: 'none'`, `endOfLine: 'lf'`.
+- Reusable layer rule: never import from `@config/*`.
+
+### File 1: `src/app/core/services/color-mode/color-mode.models.ts`
+
+Export exactly:
+
+1. `export type ColorMode = 'light' | 'dark' | 'system';`
+2. `export type ResolvedColorMode = 'light' | 'dark';`
+3. `export const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system'];`
+4. `export const COLOR_MODE_QUERY_PARAM = 'colorMode';`
+5. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
+6. `export function isColorMode(value: unknown): value is ColorMode` returning `value === 'light' || value === 'dark' || value === 'system'`.
+
+### File 2: `src/app/core/services/color-mode/color-mode.service.ts`
+
+1. Module constant: `const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';`
+2. Decorate class `ColorModeService` with `@Service()`.
+3. Top-of-class `private readonly` injections (in order):
+   - `document = inject(DOCUMENT)`
+   - `platformId = inject(PLATFORM_ID)`
+   - `destroyRef = inject(DestroyRef)`
+   - `windowRef = inject(WINDOW)` (from `@core/tokens/browser-tokens`)
+   - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
+   - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
+   - `router = inject(Router, { optional: true })`
+   - `platformLocation = inject(PlatformLocation, { optional: true })`
+4. Private fields:
+   - `storageKey = `${this.siteConfig.storagePrefix}color-mode``
+   - `modeSignal = signal<ColorMode>(this.readInitialMode())`
+   - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
+5. Public readonly signals:
+   - `readonly mode = this.modeSignal.asReadonly();`
+   - `readonly resolvedMode = computed<ResolvedColorMode>(() => { const current = this.modeSignal(); if (current === 'system') { return this.systemPrefersDarkSignal() ? 'dark' : 'light'; } return current; });`
+6. `constructor()`:
+   - `this.applyToDocument(this.modeSignal());`
+   - If `this.readQueryParamMode() !== null`, call `this.persistMode(this.modeSignal());`
+   - `this.listenToSystemPreference();`
+   - `this.syncWithRouter();`
+7. Public methods:
+   - `setMode(mode: ColorMode, options?: SetColorModeOptions): void`:
+     - Set `modeSignal`, call `applyToDocument(mode)`.
+     - If `options?.persist !== false`, call `persistMode(mode)`.
+     - Call `syncQueryParamIfNeeded(mode, options?.syncQueryParam)`.
+   - `cycleMode(options?: SetColorModeOptions): void`:
+     - Compute next index `(COLOR_MODES.indexOf(this.modeSignal()) + 1) % COLOR_MODES.length` and call `this.setMode(nextMode, options)`.
+8. Private methods:
+   - `readInitialMode(): ColorMode`:
+     1. Return `readQueryParamMode()` if non-null.
+     2. Try `this.storage.getItem(this.storageKey)` (works in browser via `localStorage` and on SSR via `REQUEST` cookies) and return if `isColorMode(stored)` (catch and ignore errors).
+     3. Return `this.siteConfig.defaultColorMode`.
+   - `readQueryParamMode(): ColorMode | null`:
+     - Use `readQueryParamFromLocation(this.router?.url ?? '', this.platformLocation?.search ?? '', COLOR_MODE_QUERY_PARAM)` from `@core/utils/url-query-params`; return value if `isColorMode(raw)`, else `null`.
+   - `syncWithRouter(): void`:
+     - Return if `!this.router`.
+     - Pipe `this.router.events` through `filter((event): event is NavigationEnd => event instanceof NavigationEnd)` and `takeUntilDestroyed(this.destroyRef)`.
+     - On emit, read `readQueryParamFromUrl(event.urlAfterRedirects, COLOR_MODE_QUERY_PARAM)`. If `isColorMode(raw) && raw !== this.modeSignal()`, update `modeSignal`, `applyToDocument(raw)`, and `persistMode(raw)`.
+   - `syncQueryParamIfNeeded(mode: ColorMode, syncQueryParam?: boolean): void`:
+     - Return if `!this.router || syncQueryParam === false`.
+     - Read `currentParam = readQueryParamFromUrl(this.router.url, COLOR_MODE_QUERY_PARAM)`.
+     - If `syncQueryParam === true || (currentParam !== null && currentParam !== mode)`, parse `this.router.parseUrl(this.router.url)`, set `urlTree.queryParams[COLOR_MODE_QUERY_PARAM] = mode`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
+   - `readSystemPrefersDark(): boolean`:
+     - Return `false` if not browser, no `windowRef`, or `typeof this.windowRef.matchMedia !== 'function'`; else return `this.windowRef.matchMedia(DARK_MEDIA_QUERY).matches`.
+   - `listenToSystemPreference(): void`:
+     - Guard same as above; attach `change` listener updating `systemPrefersDarkSignal.set(event.matches)`; remove listener in `this.destroyRef.onDestroy(...)`.
+   - `applyToDocument(mode: ColorMode): void`:
+     - `this.document.documentElement.setAttribute('data-color-mode', mode);`
+   - `persistMode(mode: ColorMode): void`:
+     - `try { this.storage.setItem(this.storageKey, mode); } catch { /* ignore */ }` (writes to `localStorage` + mirrors cookie in browser; no-op on SSR).
+
+### File 3: `src/app/core/services/color-mode/color-mode.service.spec.ts`
+
+Implement all 9 test cases specified in `docs/08-services/color-mode/test-spec.md`.
+
+### Verification
+
+Run `npm run lint`, `npm run prettier:check`, and `npm test`.

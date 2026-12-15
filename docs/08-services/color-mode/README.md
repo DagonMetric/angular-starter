@@ -1,0 +1,93 @@
+# ColorModeService
+
+Reusable, SSR-safe Angular v22+ service managing user color mode preference (`'light' | 'dark' | 'system'`), OS `prefers-color-scheme` synchronization, `data-color-mode` DOM attribute updates, URL query parameter synchronization (`?colorMode=`), and namespaced `localStorage` persistence.
+
+## 1. Requirements
+
+1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads defaults and `storagePrefix` exclusively from `SITE_CONFIG`.
+2. **State Modes**:
+   - User preference (`mode()`): `'light' | 'dark' | 'system'`.
+   - Resolved visual mode (`resolvedMode()`): `'light' | 'dark'` (resolves `'system'` dynamically via `(prefers-color-scheme: dark)`).
+3. **Initialization Precedence (SSR, Prerender, and SPA)**:
+   1. Valid URL query param `?colorMode=light|dark|system` (read from `Router.url` or `PlatformLocation.search`).
+   2. Valid persisted preference via `PREFERENCE_STORAGE` at `${siteConfig.storagePrefix}color-mode` (browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
+   3. `SITE_CONFIG.defaultColorMode`.
+4. **Live Synchronization**:
+   - Applies `data-color-mode="<mode>"` to `document.documentElement` immediately on construction and on every change.
+   - If initialized from a valid query param on the browser, persists that value to `localStorage`.
+   - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?colorMode=` updates the signal, DOM attribute, and `localStorage`.
+   - When `setMode()` / `cycleMode()` is called:
+     - Updates `mode` signal and `data-color-mode` attribute.
+     - Persists to `localStorage` unless `options.persist === false`.
+     - Updates `?colorMode=` in the current URL (`replaceUrl: true`, preserving path and other query params) when `options.syncQueryParam === true`, or when a `?colorMode=` param is already present in the URL and `options.syncQueryParam !== false`.
+   - Listens to `window.matchMedia('(prefers-color-scheme: dark)')` `change` events in the browser and cleans up via `DestroyRef`.
+5. **SSR & Storage Resilience**:
+   - Never accesses `window`, `document`, or `localStorage` globals directly.
+   - Wraps `localStorage` reads/writes in `try/catch` to survive private browsing / quota errors.
+   - Treats `Router` and `PlatformLocation` as optional dependencies (`{ optional: true }`).
+
+## 2. Architecture & File Layout
+
+```text
+src/app/core/services/color-mode/
+├── color-mode.models.ts       # Types, constants, options interface, type guard
+├── color-mode.service.ts      # @Service() singleton implementation
+└── color-mode.service.spec.ts # Self-contained Vitest unit tests
+```
+
+### Dependencies
+
+| Token / Utility                                       | Source                                  | Optional      | Purpose                                                  |
+| ----------------------------------------------------- | --------------------------------------- | ------------- | -------------------------------------------------------- |
+| `DOCUMENT`                                            | `@angular/core`                         | No            | Set `data-color-mode` on `documentElement`               |
+| `PLATFORM_ID`                                         | `@angular/core`                         | No            | Guard browser-only `localStorage` and `matchMedia`       |
+| `DestroyRef`                                          | `@angular/core`                         | No            | Clean up `matchMedia` listener and `Router` subscription |
+| `WINDOW`                                              | `@core/tokens/browser-tokens`           | No (nullable) | Access `matchMedia` safely                               |
+| `PREFERENCE_STORAGE`                                  | `@core/tokens/preference-storage.token` | No            | Persist/read preference (localStorage + SSR cookie)      |
+| `SITE_CONFIG`                                         | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultColorMode`                      |
+| `Router`                                              | `@angular/router`                       | Yes           | Listen to `NavigationEnd` and sync `?colorMode=`         |
+| `PlatformLocation`                                    | `@angular/common`                       | Yes           | Read initial `?colorMode=` on SSR & pre-navigation boot  |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe query string parsing                       |
+
+### Anti-FOUC Companion (`src/index.html`)
+
+The inline `<script>` in `src/index.html` mirrors the same precedence (`?colorMode=` query param -> `localStorage['app:color-mode']`) to set `data-color-mode` before first paint.
+
+## 3. Public API
+
+### Models (`color-mode.models.ts`)
+
+- `type ColorMode = 'light' | 'dark' | 'system'`
+- `type ResolvedColorMode = 'light' | 'dark'`
+- `const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system']`
+- `const COLOR_MODE_QUERY_PARAM = 'colorMode'`
+- `interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
+- `function isColorMode(value: unknown): value is ColorMode`
+
+### Service (`ColorModeService`)
+
+- `readonly mode: Signal<ColorMode>` — current preference signal.
+- `readonly resolvedMode: Signal<ResolvedColorMode>` — effective `'light' | 'dark'` visual theme.
+- `setMode(mode: ColorMode, options?: SetColorModeOptions): void` — update mode, DOM attribute, storage, and optional query param.
+- `cycleMode(options?: SetColorModeOptions): void` — cycle `'light' -> 'dark' -> 'system' -> 'light'`.
+
+## 4. Usage Examples
+
+```ts
+// Direct usage in a component
+private readonly colorModeService = inject(ColorModeService);
+readonly isDark = computed(() => this.colorModeService.resolvedMode() === 'dark');
+
+toggleTheme(): void {
+  this.colorModeService.cycleMode();
+}
+
+// Shareable URL with query param sync
+applyDarkAndShare(): void {
+  this.colorModeService.setMode('dark', { syncQueryParam: true });
+}
+
+// Unified access via AppStateService
+private readonly appState = inject(AppStateService);
+this.appState.setColorMode('dark');
+```

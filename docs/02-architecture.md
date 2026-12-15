@@ -76,6 +76,10 @@ Each service lives in its own folder with its models and unit tests:
 
 ```text
 src/app/core/services/
+├── app-state/
+│   ├── app-state.models.ts
+│   ├── app-state.service.ts
+│   └── app-state.service.spec.ts
 ├── color-mode/
 │   ├── color-mode.models.ts
 │   ├── color-mode.service.ts
@@ -87,12 +91,15 @@ src/app/core/services/
 ├── language/
 │   ├── language.models.ts
 │   ├── language.service.ts
+│   ├── localized-route.pipe.ts
 │   └── language.service.spec.ts
 └── seo/
     ├── seo.models.ts
     ├── seo.service.ts
     └── seo.service.spec.ts
 ```
+
+Detailed per-service specifications, unit test matrices, and deterministic AI regeneration prompts are maintained under [docs/08-services/](./08-services/README.md).
 
 ### Core Service Standards
 

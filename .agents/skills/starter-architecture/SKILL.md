@@ -24,7 +24,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 4. Register all localized static paths (`'<name>'`, `'my/<name>'`, etc.) in `src/app/app.routes.server.ts` with `RenderMode.Prerender`.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
 
-## Recipe 2: Add a New Reusable Core Service
+## Recipe 2: Add or Modify a Reusable Core Service
 
 1. Create a dedicated folder `src/app/core/services/<service-name>/` containing:
    - `<service-name>.models.ts` (all domain types, type guards, and optional `InjectionToken` / provider helper)
@@ -32,6 +32,7 @@ Follow these patterns whenever extending this repository or any project cloned f
    - `<service-name>.service.spec.ts` (self-contained unit tests with mock config fixtures — never import from `@config/*`)
 2. Keep it SSR-safe: inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `@core/tokens/browser-tokens` and `DOCUMENT` from `@angular/core`; guard browser listeners with `isPlatformBrowser` and clean up with `DestroyRef`.
 3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
+4. **Keep `docs/08-services/` in sync**: Create or update `docs/08-services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/08-services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/08-services/app-state/`.
 
 ## Recipe 3: Add a New Master Layout
 
