@@ -59,5 +59,12 @@ Desktop.ini
 
 # Firebase
 .firebase/
-*-debug.log
+*-debug.log*
+firebase-debug.*.log*
+firebase-export-*/
 .runtimeconfig.json
+.secret.local
+apphosting.emulator.yaml
+apphosting.*.local.yaml
+*firebase-adminsdk*.json
+service-account*.json
