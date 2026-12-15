@@ -13,6 +13,7 @@ import {
 } from '@core/utils/url-query-params';
 
 import {
+  LANGUAGE_CONFIG,
   LANGUAGE_QUERY_PARAM,
   type SetLanguageOptions,
   TRANSLATION_DICTIONARIES,
@@ -32,10 +33,13 @@ export class LanguageService {
   private readonly router = inject(Router);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly config = inject(LANGUAGE_CONFIG, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
   private readonly dictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true }) ?? {};
 
-  private readonly storageKey = `${this.siteConfig.storagePrefix}language`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}language`;
+  readonly queryParam = this.config?.queryParam?.trim() || LANGUAGE_QUERY_PARAM;
+
   private readonly supportedCodes = this.siteConfig.supportedLanguages.map((lang) => lang.code);
   private readonly languageSignal = signal<string>(this.detectInitialLanguage());
 
@@ -70,14 +74,15 @@ export class LanguageService {
     }
 
     if (options?.syncQueryParam === true) {
-      const urlTree = this.router.parseUrl(this.router.url);
-      urlTree.queryParams[LANGUAGE_QUERY_PARAM] = code;
+      const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
+      const urlTree = this.router.parseUrl(cleanedUrl);
+      urlTree.queryParams[this.queryParam] = code;
       void this.router.navigateByUrl(urlTree, { replaceUrl: true });
       return;
     }
 
     if (options?.navigate !== false) {
-      const urlWithoutLangParam = removeQueryParamFromUrl(this.router.url, LANGUAGE_QUERY_PARAM);
+      const urlWithoutLangParam = removeQueryParamFromUrl(this.router.url, this.queryParam);
       const targetUrl = this.localizePath(urlWithoutLangParam, code);
       if (targetUrl !== this.router.url) {
         void this.router.navigateByUrl(targetUrl);
@@ -131,8 +136,16 @@ export class LanguageService {
   }
 
   private readQueryParamLanguage(): string | null {
-    const raw = readQueryParamFromLocation(this.router.url, this.platformLocation?.search ?? '', LANGUAGE_QUERY_PARAM);
-    return raw && this.supportedCodes.includes(raw) ? raw : null;
+    const raw = readQueryParamFromLocation(this.router.url, this.platformLocation?.search ?? '', this.queryParam);
+    return this.resolveSupportedLanguage(raw);
+  }
+
+  private resolveSupportedLanguage(raw: string | null): string | null {
+    const normalized = raw?.trim().toLowerCase();
+    if (!normalized) {
+      return null;
+    }
+    return this.supportedCodes.find((code) => code.toLowerCase() === normalized) ?? null;
   }
 
   private syncWithRouter(): void {
@@ -142,11 +155,12 @@ export class LanguageService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        const queryLang = readQueryParamFromUrl(event.urlAfterRedirects, LANGUAGE_QUERY_PARAM);
+        const queryLang = this.resolveSupportedLanguage(
+          readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam)
+        );
         const resolvedLang =
-          queryLang && this.supportedCodes.includes(queryLang)
-            ? queryLang
-            : extractLanguageFromUrl(event.urlAfterRedirects, this.supportedCodes, this.siteConfig.defaultLanguage);
+          queryLang ??
+          extractLanguageFromUrl(event.urlAfterRedirects, this.supportedCodes, this.siteConfig.defaultLanguage);
 
         if (resolvedLang !== this.languageSignal()) {
           this.languageSignal.set(resolvedLang);

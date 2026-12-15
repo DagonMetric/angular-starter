@@ -1,16 +1,10 @@
 import { type Provider, computed, inject } from '@angular/core';
 
 import { type AppStateUpdateOptions, provideAppStateSlice } from '@core/services/app-state/app-state.models';
-import {
-  COLOR_MODE_QUERY_PARAM,
-  type ColorMode,
-  type ResolvedColorMode,
-  isColorMode
-} from '@core/services/color-mode/color-mode.models';
+import { type ColorMode, type ResolvedColorMode, isColorMode } from '@core/services/color-mode/color-mode.models';
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
-import { LANGUAGE_QUERY_PARAM } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
-import { TEXT_SIZE_QUERY_PARAM, type TextSize, isTextSize } from '@core/services/text-size/text-size.models';
+import { type TextSize, isTextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { SITE_CONFIG, type SiteLanguageOption } from '@core/tokens/site-config.token';
 
@@ -30,7 +24,6 @@ export function provideAppStateSlices(): Provider[] {
     provideAppStateSlice<LanguageSliceState, string>(() => {
       const languageService = inject(LanguageService);
       const siteConfig = inject(SITE_CONFIG);
-      const storageKey = `${siteConfig.storagePrefix}language`;
       const supportedCodes = siteConfig.supportedLanguages.map((lang) => lang.code);
 
       return {
@@ -55,10 +48,10 @@ export function provideAppStateSlices(): Provider[] {
           });
         },
         toQueryParams: () => ({
-          [LANGUAGE_QUERY_PARAM]: languageService.language()
+          [languageService.queryParam]: languageService.language()
         }),
         syncFromStorage: (key: string, newValue: string): void => {
-          if (key === storageKey && supportedCodes.includes(newValue)) {
+          if (key === languageService.storageKey && supportedCodes.includes(newValue)) {
             languageService.setLanguage(newValue, {
               persist: false,
               navigate: false,
@@ -71,7 +64,6 @@ export function provideAppStateSlices(): Provider[] {
     provideAppStateSlice<ColorModeSliceState, ColorMode>(() => {
       const colorModeService = inject(ColorModeService);
       const siteConfig = inject(SITE_CONFIG);
-      const storageKey = `${siteConfig.storagePrefix}color-mode`;
 
       return {
         key: 'colorMode',
@@ -94,10 +86,10 @@ export function provideAppStateSlices(): Provider[] {
           });
         },
         toQueryParams: () => ({
-          [COLOR_MODE_QUERY_PARAM]: colorModeService.mode()
+          [colorModeService.queryParam]: colorModeService.mode()
         }),
         syncFromStorage: (key: string, newValue: string): void => {
-          if (key === storageKey && isColorMode(newValue)) {
+          if (key === colorModeService.storageKey && isColorMode(newValue)) {
             colorModeService.setMode(newValue, {
               persist: false,
               syncQueryParam: false
@@ -109,7 +101,6 @@ export function provideAppStateSlices(): Provider[] {
     provideAppStateSlice<TextSize>(() => {
       const textSizeService = inject(TextSizeService);
       const siteConfig = inject(SITE_CONFIG);
-      const storageKey = `${siteConfig.storagePrefix}text-size`;
 
       return {
         key: 'textSize',
@@ -129,10 +120,10 @@ export function provideAppStateSlices(): Provider[] {
           });
         },
         toQueryParams: () => ({
-          [TEXT_SIZE_QUERY_PARAM]: textSizeService.textSize()
+          [textSizeService.queryParam]: textSizeService.textSize()
         }),
         syncFromStorage: (key: string, newValue: string): void => {
-          if (key === storageKey && isTextSize(newValue)) {
+          if (key === textSizeService.storageKey && isTextSize(newValue)) {
             textSizeService.setTextSize(newValue, {
               persist: false,
               syncQueryParam: false

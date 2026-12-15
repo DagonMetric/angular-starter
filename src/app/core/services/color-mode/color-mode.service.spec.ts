@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
+import { provideColorModeConfig } from './color-mode.models';
 import { ColorModeService } from './color-mode.service';
 
 @Component({ selector: 'app-test-dummy', template: '' })
@@ -92,7 +93,7 @@ describe('ColorModeService', () => {
           provide: PlatformLocation,
           useValue: {
             pathname: '/',
-            search: '?colorMode=dark',
+            search: '?color-mode=dark',
             getBaseHrefFromDOM: () => '/',
             onPopState: () => () => undefined,
             onHashChange: () => () => undefined
@@ -120,7 +121,7 @@ describe('ColorModeService', () => {
           provide: PlatformLocation,
           useValue: {
             pathname: '/',
-            search: '?colorMode=dark',
+            search: '?color-mode=dark',
             getBaseHrefFromDOM: () => '/',
             onPopState: () => () => undefined,
             onHashChange: () => () => undefined
@@ -156,7 +157,7 @@ describe('ColorModeService', () => {
     expect(doc.documentElement.getAttribute('data-color-mode')).toBe('dark');
   });
 
-  it('syncs mode when navigating to a URL with colorMode query param and updates URL on setMode', async () => {
+  it('syncs mode when navigating to a URL with color-mode query param and updates URL on setMode', async () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
       providers: [
@@ -169,13 +170,62 @@ describe('ColorModeService', () => {
     const router = TestBed.inject(Router);
     const service = TestBed.inject(ColorModeService);
 
-    await router.navigateByUrl('/about?colorMode=dark');
+    await router.navigateByUrl('/about?color-mode=dark');
     expect(service.mode()).toBe('dark');
     expect(storage.getItem('test:color-mode')).toBe('dark');
 
     service.setMode('light');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(router.url).toBe('/about?colorMode=light');
+    expect(router.url).toBe('/about?color-mode=light');
+  });
+
+  it('matches color-mode query param keys and values case-insensitively', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('light')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(ColorModeService);
+
+    await router.navigateByUrl('/about?COLOR-MODE=DARK');
+    expect(service.mode()).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBe('dark');
+
+    service.setMode('light');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?color-mode=light');
+  });
+
+  it('supports configurable storageKey and queryParam via provideColorModeConfig', async () => {
+    const storage = createMemoryStorage({ 'custom.theme': 'dark' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('light')),
+        provideColorModeConfig({ storageKey: 'custom.theme', queryParam: 'theme' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(ColorModeService);
+
+    expect(service.storageKey).toBe('custom.theme');
+    expect(service.queryParam).toBe('theme');
+    expect(service.mode()).toBe('dark');
+
+    await router.navigateByUrl('/about?THEME=LIGHT');
+    expect(service.mode()).toBe('light');
+    expect(storage.getItem('custom.theme')).toBe('light');
+
+    service.setMode('system');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?theme=system');
   });
 
   it('supports persist: false and explicit syncQueryParam: true options', async () => {
@@ -197,7 +247,7 @@ describe('ColorModeService', () => {
 
     expect(service.mode()).toBe('dark');
     expect(storage.getItem('test:color-mode')).toBeNull();
-    expect(router.url).toBe('/about?colorMode=dark');
+    expect(router.url).toBe('/about?color-mode=dark');
   });
 
   it('persists updates and cycles through light -> dark -> system', () => {

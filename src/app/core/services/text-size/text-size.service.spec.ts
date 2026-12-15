@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
+import { provideTextSizeConfig } from './text-size.models';
 import { TextSizeService } from './text-size.service';
 
 @Component({ selector: 'app-test-dummy', template: '' })
@@ -93,7 +94,7 @@ describe('TextSizeService', () => {
           provide: PlatformLocation,
           useValue: {
             pathname: '/',
-            search: '?textSize=large',
+            search: '?text-size=large',
             getBaseHrefFromDOM: () => '/',
             onPopState: () => () => undefined,
             onHashChange: () => () => undefined
@@ -121,7 +122,7 @@ describe('TextSizeService', () => {
           provide: PlatformLocation,
           useValue: {
             pathname: '/',
-            search: '?textSize=large',
+            search: '?text-size=large',
             getBaseHrefFromDOM: () => '/',
             onPopState: () => () => undefined,
             onHashChange: () => () => undefined
@@ -151,13 +152,62 @@ describe('TextSizeService', () => {
     const router = TestBed.inject(Router);
     const service = TestBed.inject(TextSizeService);
 
-    await router.navigateByUrl('/about?textSize=large');
+    await router.navigateByUrl('/about?text-size=large');
     expect(service.textSize()).toBe('large');
     expect(storage.getItem('test:text-size')).toBe('large');
 
     service.setTextSize('small');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(router.url).toBe('/about?textSize=small');
+    expect(router.url).toBe('/about?text-size=small');
+  });
+
+  it('matches text-size query param keys and values case-insensitively', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('default')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(TextSizeService);
+
+    await router.navigateByUrl('/about?TEXT-SIZE=LARGE');
+    expect(service.textSize()).toBe('large');
+    expect(storage.getItem('test:text-size')).toBe('large');
+
+    service.setTextSize('small');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?text-size=small');
+  });
+
+  it('supports configurable storageKey and queryParam via provideTextSizeConfig', async () => {
+    const storage = createMemoryStorage({ 'custom.font': 'large' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('default')),
+        provideTextSizeConfig({ storageKey: 'custom.font', queryParam: 'font' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(TextSizeService);
+
+    expect(service.storageKey).toBe('custom.font');
+    expect(service.queryParam).toBe('font');
+    expect(service.textSize()).toBe('large');
+
+    await router.navigateByUrl('/about?FONT=SMALL');
+    expect(service.textSize()).toBe('small');
+    expect(storage.getItem('custom.font')).toBe('small');
+
+    service.setTextSize('default');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?font=default');
   });
 
   it('updates, persists, and cycles small -> default -> large', () => {

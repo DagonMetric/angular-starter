@@ -91,7 +91,7 @@ provideAppStateSlice(() => {
     })),
     patch: (mode, options) => colorModeService.setMode(mode, options),
     reset: (options) => colorModeService.setMode('system', options),
-    toQueryParams: () => ({ colorMode: colorModeService.mode() })
+    toQueryParams: () => ({ [colorModeService.queryParam]: colorModeService.mode() })
   };
 });
 

@@ -22,9 +22,12 @@ Export exactly:
 1. `export type ColorMode = 'light' | 'dark' | 'system';`
 2. `export type ResolvedColorMode = 'light' | 'dark';`
 3. `export const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system'];`
-4. `export const COLOR_MODE_QUERY_PARAM = 'colorMode';`
-5. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
-6. `export function isColorMode(value: unknown): value is ColorMode` returning `value === 'light' || value === 'dark' || value === 'system'`.
+4. `export const COLOR_MODE_QUERY_PARAM = 'color-mode';`
+5. `export interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+6. `export const COLOR_MODE_CONFIG = new InjectionToken<ColorModeConfig>('COLOR_MODE_CONFIG');`
+7. `export function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: COLOR_MODE_CONFIG, useValue: config }])`.
+8. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
+9. `export function isColorMode(value: unknown): value is ColorMode` returning `value === 'light' || value === 'dark' || value === 'system'`.
 
 ### File 2: `src/app/core/services/color-mode/color-mode.service.ts`
 
@@ -37,42 +40,47 @@ Export exactly:
    - `windowRef = inject(WINDOW)` (from `@core/tokens/browser-tokens`)
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
    - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
+   - `config = inject(COLOR_MODE_CONFIG, { optional: true })`
    - `router = inject(Router, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
-4. Private fields:
-   - `storageKey = `${this.siteConfig.storagePrefix}color-mode``
+4. Public readonly config fields:
+   - `readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;`
+   - `readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;`
+5. Private fields:
    - `modeSignal = signal<ColorMode>(this.readInitialMode())`
    - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
-5. Public readonly signals:
+6. Public readonly signals:
    - `readonly mode = this.modeSignal.asReadonly();`
    - `readonly resolvedMode = computed<ResolvedColorMode>(() => { const current = this.modeSignal(); if (current === 'system') { return this.systemPrefersDarkSignal() ? 'dark' : 'light'; } return current; });`
-6. `constructor()`:
+7. `constructor()`:
    - `this.applyToDocument(this.modeSignal());`
    - If `this.readQueryParamMode() !== null`, call `this.persistMode(this.modeSignal());`
    - `this.listenToSystemPreference();`
    - `this.syncWithRouter();`
-7. Public methods:
+8. Public methods:
    - `setMode(mode: ColorMode, options?: SetColorModeOptions): void`:
      - Set `modeSignal`, call `applyToDocument(mode)`.
      - If `options?.persist !== false`, call `persistMode(mode)`.
      - Call `syncQueryParamIfNeeded(mode, options?.syncQueryParam)`.
    - `cycleMode(options?: SetColorModeOptions): void`:
      - Compute next index `(COLOR_MODES.indexOf(this.modeSignal()) + 1) % COLOR_MODES.length` and call `this.setMode(nextMode, options)`.
-8. Private methods:
+9. Private methods:
    - `readInitialMode(): ColorMode`:
      1. Return `readQueryParamMode()` if non-null.
      2. Try `this.storage.getItem(this.storageKey)` (works in browser via `localStorage` and on SSR via `REQUEST` cookies) and return if `isColorMode(stored)` (catch and ignore errors).
      3. Return `this.siteConfig.defaultColorMode`.
    - `readQueryParamMode(): ColorMode | null`:
-     - Use `readQueryParamFromLocation(this.router?.url ?? '', this.platformLocation?.search ?? '', COLOR_MODE_QUERY_PARAM)` from `@core/utils/url-query-params`; return value if `isColorMode(raw)`, else `null`.
+     - Use `readQueryParamFromLocation(this.router?.url ?? '', this.platformLocation?.search ?? '', this.queryParam)` from `@core/utils/url-query-params`; return `this.parseColorMode(raw)`.
+   - `parseColorMode(raw: string | null): ColorMode | null`:
+     - Normalize `raw?.trim().toLowerCase()`; return value if `isColorMode(normalized)`, else `null`.
    - `syncWithRouter(): void`:
      - Return if `!this.router`.
      - Pipe `this.router.events` through `filter((event): event is NavigationEnd => event instanceof NavigationEnd)` and `takeUntilDestroyed(this.destroyRef)`.
-     - On emit, read `readQueryParamFromUrl(event.urlAfterRedirects, COLOR_MODE_QUERY_PARAM)`. If `isColorMode(raw) && raw !== this.modeSignal()`, update `modeSignal`, `applyToDocument(raw)`, and `persistMode(raw)`.
+     - On emit, parse `this.parseColorMode(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam))`. If `parsed !== null && parsed !== this.modeSignal()`, update `modeSignal`, `applyToDocument(parsed)`, and `persistMode(parsed)`.
    - `syncQueryParamIfNeeded(mode: ColorMode, syncQueryParam?: boolean): void`:
      - Return if `!this.router || syncQueryParam === false`.
-     - Read `currentParam = readQueryParamFromUrl(this.router.url, COLOR_MODE_QUERY_PARAM)`.
-     - If `syncQueryParam === true || (currentParam !== null && currentParam !== mode)`, parse `this.router.parseUrl(this.router.url)`, set `urlTree.queryParams[COLOR_MODE_QUERY_PARAM] = mode`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
+     - Read `currentParam = readQueryParamFromUrl(this.router.url, this.queryParam)`.
+     - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== mode)`, strip any case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = mode`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
    - `readSystemPrefersDark(): boolean`:
      - Return `false` if not browser, no `windowRef`, or `typeof this.windowRef.matchMedia !== 'function'`; else return `this.windowRef.matchMedia(DARK_MEDIA_QUERY).matches`.
    - `listenToSystemPreference(): void`:
@@ -84,7 +92,7 @@ Export exactly:
 
 ### File 3: `src/app/core/services/color-mode/color-mode.service.spec.ts`
 
-Implement all 9 test cases specified in `docs/08-services/color-mode/test-spec.md`.
+Implement all 11 test cases specified in `docs/08-services/color-mode/test-spec.md`.
 
 ### Verification
 

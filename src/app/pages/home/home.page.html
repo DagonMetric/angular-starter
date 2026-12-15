@@ -64,13 +64,13 @@
           <a
             mat-stroked-button
             [routerLink]="[]"
-            [queryParams]="{ lang: lang.code }"
+            [queryParams]="buildQueryParam(languageService.queryParam, lang.code)"
             queryParamsHandling="merge"
             [class.is-active]="language() === lang.code"
             [attr.aria-current]="language() === lang.code ? 'true' : null"
           >
             <mat-icon aria-hidden="true">{{ language() === lang.code ? 'check' : 'language' }}</mat-icon>
-            {{ lang.nativeLabel }} (?lang={{ lang.code }})
+            {{ lang.nativeLabel }} (?{{ languageService.queryParam }}={{ lang.code }})
           </a>
         }
       </div>
@@ -83,13 +83,15 @@
           <a
             mat-stroked-button
             [routerLink]="[]"
-            [queryParams]="{ colorMode: mode }"
+            [queryParams]="buildQueryParam(colorModeService.queryParam, mode)"
             queryParamsHandling="merge"
             [class.is-active]="colorMode() === mode"
             [attr.aria-current]="colorMode() === mode ? 'true' : null"
           >
             <mat-icon aria-hidden="true">{{ colorMode() === mode ? 'check' : colorModeIcons[mode] }}</mat-icon>
-            {{ languageService.translate(`appearance.colorMode.${mode}`) }} (?colorMode={{ mode }})
+            {{ languageService.translate(`appearance.colorMode.${mode}`) }} (?{{ colorModeService.queryParam }}={{
+              mode
+            }})
           </a>
         }
       </div>
@@ -102,13 +104,15 @@
           <a
             mat-stroked-button
             [routerLink]="[]"
-            [queryParams]="{ textSize: size }"
+            [queryParams]="buildQueryParam(textSizeService.queryParam, size)"
             queryParamsHandling="merge"
             [class.is-active]="textSize() === size"
             [attr.aria-current]="textSize() === size ? 'true' : null"
           >
             <mat-icon aria-hidden="true">{{ textSize() === size ? 'check' : 'format_size' }}</mat-icon>
-            {{ languageService.translate(`appearance.textSize.${size}`) }} (?textSize={{ size }})
+            {{ languageService.translate(`appearance.textSize.${size}`) }} (?{{ textSizeService.queryParam }}={{
+              size
+            }})
           </a>
         }
       </div>

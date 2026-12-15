@@ -6,11 +6,16 @@ import { filter } from 'rxjs';
 
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
-import { readQueryParamFromLocation, readQueryParamFromUrl } from '@core/utils/url-query-params';
+import {
+  readQueryParamFromLocation,
+  readQueryParamFromUrl,
+  removeQueryParamFromUrl
+} from '@core/utils/url-query-params';
 
 import {
   type SetTextSizeOptions,
   TEXT_SIZES,
+  TEXT_SIZE_CONFIG,
   TEXT_SIZE_QUERY_PARAM,
   type TextSize,
   isTextSize
@@ -22,10 +27,13 @@ export class TextSizeService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly config = inject(TEXT_SIZE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
 
-  private readonly storageKey = `${this.siteConfig.storagePrefix}text-size`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}text-size`;
+  readonly queryParam = this.config?.queryParam?.trim() || TEXT_SIZE_QUERY_PARAM;
+
   private readonly textSizeSignal = signal<TextSize>(this.readInitialTextSize());
 
   readonly textSize = this.textSizeSignal.asReadonly();
@@ -77,9 +85,14 @@ export class TextSizeService {
     const raw = readQueryParamFromLocation(
       this.router?.url ?? '',
       this.platformLocation?.search ?? '',
-      TEXT_SIZE_QUERY_PARAM
+      this.queryParam
     );
-    return isTextSize(raw) ? raw : null;
+    return this.parseTextSize(raw);
+  }
+
+  private parseTextSize(raw: string | null): TextSize | null {
+    const normalized = raw?.trim().toLowerCase();
+    return isTextSize(normalized) ? normalized : null;
   }
 
   private syncWithRouter(): void {
@@ -93,11 +106,11 @@ export class TextSizeService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        const raw = readQueryParamFromUrl(event.urlAfterRedirects, TEXT_SIZE_QUERY_PARAM);
-        if (isTextSize(raw) && raw !== this.textSizeSignal()) {
-          this.textSizeSignal.set(raw);
-          this.applyToDocument(raw);
-          this.persistTextSize(raw);
+        const parsed = this.parseTextSize(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam));
+        if (parsed !== null && parsed !== this.textSizeSignal()) {
+          this.textSizeSignal.set(parsed);
+          this.applyToDocument(parsed);
+          this.persistTextSize(parsed);
         }
       });
   }
@@ -107,10 +120,11 @@ export class TextSizeService {
       return;
     }
 
-    const currentParam = readQueryParamFromUrl(this.router.url, TEXT_SIZE_QUERY_PARAM);
-    if (syncQueryParam === true || (currentParam !== null && currentParam !== size)) {
-      const urlTree = this.router.parseUrl(this.router.url);
-      urlTree.queryParams[TEXT_SIZE_QUERY_PARAM] = size;
+    const currentParam = readQueryParamFromUrl(this.router.url, this.queryParam);
+    if (syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== size)) {
+      const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
+      const urlTree = this.router.parseUrl(cleanedUrl);
+      urlTree.queryParams[this.queryParam] = size;
       void this.router.navigateByUrl(urlTree, { replaceUrl: true });
     }
   }

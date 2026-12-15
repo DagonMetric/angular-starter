@@ -11,7 +11,15 @@ export function readQueryParamFromUrl(url: string, key: string): string | null {
     return null;
   }
 
-  return new URLSearchParams(queryString).get(key);
+  const targetKey = key.toLowerCase();
+  const params = new URLSearchParams(queryString);
+  for (const [paramKey, paramValue] of params.entries()) {
+    if (paramKey.toLowerCase() === targetKey) {
+      return paramValue;
+    }
+  }
+
+  return null;
 }
 
 export function readQueryParamFromLocation(routerUrl: string, platformSearch: string, key: string): string | null {
@@ -39,12 +47,24 @@ export function removeQueryParamFromUrl(url: string, key: string): string {
   const queryString = hashStart === -1 ? url.slice(queryStart + 1) : url.slice(queryStart + 1, hashStart);
   const hash = hashStart === -1 ? '' : url.slice(hashStart);
 
+  const targetKey = key.toLowerCase();
   const params = new URLSearchParams(queryString);
-  if (!params.has(key)) {
+  const keysToDelete: string[] = [];
+
+  for (const paramKey of params.keys()) {
+    if (paramKey.toLowerCase() === targetKey) {
+      keysToDelete.push(paramKey);
+    }
+  }
+
+  if (keysToDelete.length === 0) {
     return url;
   }
 
-  params.delete(key);
+  for (const paramKey of keysToDelete) {
+    params.delete(paramKey);
+  }
+
   const remaining = params.toString();
   return `${basePath}${remaining ? `?${remaining}` : ''}${hash}`;
 }

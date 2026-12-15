@@ -17,11 +17,12 @@ import { RouterLink } from '@angular/router';
 
 import type { ColorModeSliceState, LanguageSliceState } from '@config/app-state.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
-import { COLOR_MODES, COLOR_MODE_QUERY_PARAM, type ColorMode } from '@core/services/color-mode/color-mode.models';
-import { LANGUAGE_QUERY_PARAM } from '@core/services/language/language.models';
+import { COLOR_MODES, type ColorMode } from '@core/services/color-mode/color-mode.models';
+import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { SeoService } from '@core/services/seo/seo.service';
-import { TEXT_SIZES, TEXT_SIZE_QUERY_PARAM, type TextSize } from '@core/services/text-size/text-size.models';
+import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
+import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
 interface AppStateTableRow {
@@ -64,6 +65,8 @@ export class HomePage {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly appState = inject(AppStateService);
   protected readonly languageService = inject(LanguageService);
+  protected readonly colorModeService = inject(ColorModeService);
+  protected readonly textSizeService = inject(TextSizeService);
 
   private readonly languageSlice = this.appState.selectSlice<LanguageSliceState>('language');
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
@@ -84,16 +87,20 @@ export class HomePage {
   protected readonly textSizes = TEXT_SIZES;
 
   protected readonly defaultQueryParams = {
-    [LANGUAGE_QUERY_PARAM]: this.siteConfig.defaultLanguage,
-    [COLOR_MODE_QUERY_PARAM]: this.siteConfig.defaultColorMode,
-    [TEXT_SIZE_QUERY_PARAM]: this.siteConfig.defaultTextSize
+    [this.languageService.queryParam]: this.siteConfig.defaultLanguage,
+    [this.colorModeService.queryParam]: this.siteConfig.defaultColorMode,
+    [this.textSizeService.queryParam]: this.siteConfig.defaultTextSize
   };
 
   protected readonly darkLargeMyanmarQueryParams = {
-    [LANGUAGE_QUERY_PARAM]: 'my',
-    [COLOR_MODE_QUERY_PARAM]: 'dark',
-    [TEXT_SIZE_QUERY_PARAM]: 'large'
+    [this.languageService.queryParam]: 'my',
+    [this.colorModeService.queryParam]: 'dark',
+    [this.textSizeService.queryParam]: 'large'
   };
+
+  protected buildQueryParam(key: string, value: string): Record<string, string> {
+    return { [key]: value };
+  }
 
   protected readonly stateRows = computed<readonly AppStateTableRow[]>(() => {
     const languageState = this.languageSlice();
@@ -110,14 +117,14 @@ export class HomePage {
         icon: 'language',
         property: this.languageService.translate('appearance.language'),
         value: `${activeOption.nativeLabel} (${langCode})`,
-        queryParam: `?${LANGUAGE_QUERY_PARAM}=${langCode}`
+        queryParam: `?${this.languageService.queryParam}=${langCode}`
       },
       {
         id: 'colorMode',
         icon: 'palette',
         property: this.languageService.translate('appearance.colorMode.label'),
         value: `${this.languageService.translate(`appearance.colorMode.${mode}`)} (${mode})`,
-        queryParam: `?${COLOR_MODE_QUERY_PARAM}=${mode}`
+        queryParam: `?${this.colorModeService.queryParam}=${mode}`
       },
       {
         id: 'resolvedColorMode',
@@ -131,7 +138,7 @@ export class HomePage {
         icon: 'format_size',
         property: this.languageService.translate('appearance.textSize.label'),
         value: `${this.languageService.translate(`appearance.textSize.${size}`)} (${size})`,
-        queryParam: `?${TEXT_SIZE_QUERY_PARAM}=${size}`
+        queryParam: `?${this.textSizeService.queryParam}=${size}`
       }
     ];
   });

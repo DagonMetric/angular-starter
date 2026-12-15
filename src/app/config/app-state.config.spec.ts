@@ -94,7 +94,7 @@ describe('provideAppStateSlices', () => {
     expect(textSizeService.textSize()).toBe('large');
     expect(languageSlice()?.code).toBe('my');
     expect(textSizeSlice()).toBe('large');
-    expect(appState.toQueryParams()).toEqual({ lang: 'my', colorMode: 'light', textSize: 'large' });
+    expect(appState.toQueryParams()).toEqual({ lang: 'my', 'color-mode': 'light', 'text-size': 'large' });
 
     // Reset restores defaults in all domain services
     appState.reset({ navigate: false });
@@ -128,8 +128,8 @@ describe('provideAppStateSlices', () => {
     const router = TestBed.inject(Router);
     const appState = TestBed.inject(AppStateService);
 
-    await router.navigateByUrl('/about?lang=my&colorMode=dark&textSize=large');
-    expect(appState.toQueryParams()).toEqual({ lang: 'my', colorMode: 'dark', textSize: 'large' });
+    await router.navigateByUrl('/about?lang=my&color-mode=dark&text-size=large');
+    expect(appState.toQueryParams()).toEqual({ lang: 'my', 'color-mode': 'dark', 'text-size': 'large' });
 
     setItemSpy.mockClear();
     const storageHandler = listeners.get('storage');
@@ -137,7 +137,7 @@ describe('provideAppStateSlices', () => {
     storageHandler?.({ key: 'test:text-size', newValue: 'default' } as StorageEvent);
     storageHandler?.({ key: 'test:language', newValue: 'en' } as StorageEvent);
 
-    expect(appState.toQueryParams()).toEqual({ lang: 'en', colorMode: 'light', textSize: 'default' });
+    expect(appState.toQueryParams()).toEqual({ lang: 'en', 'color-mode': 'light', 'text-size': 'default' });
     expect(setItemSpy).not.toHaveBeenCalled();
   });
 });

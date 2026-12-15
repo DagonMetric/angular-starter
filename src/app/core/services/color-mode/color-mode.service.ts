@@ -7,10 +7,15 @@ import { filter } from 'rxjs';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
-import { readQueryParamFromLocation, readQueryParamFromUrl } from '@core/utils/url-query-params';
+import {
+  readQueryParamFromLocation,
+  readQueryParamFromUrl,
+  removeQueryParamFromUrl
+} from '@core/utils/url-query-params';
 
 import {
   COLOR_MODES,
+  COLOR_MODE_CONFIG,
   COLOR_MODE_QUERY_PARAM,
   type ColorMode,
   type ResolvedColorMode,
@@ -28,10 +33,13 @@ export class ColorModeService {
   private readonly windowRef = inject(WINDOW);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly config = inject(COLOR_MODE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
 
-  private readonly storageKey = `${this.siteConfig.storagePrefix}color-mode`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;
+  readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;
+
   private readonly modeSignal = signal<ColorMode>(this.readInitialMode());
   private readonly systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark());
 
@@ -93,9 +101,14 @@ export class ColorModeService {
     const raw = readQueryParamFromLocation(
       this.router?.url ?? '',
       this.platformLocation?.search ?? '',
-      COLOR_MODE_QUERY_PARAM
+      this.queryParam
     );
-    return isColorMode(raw) ? raw : null;
+    return this.parseColorMode(raw);
+  }
+
+  private parseColorMode(raw: string | null): ColorMode | null {
+    const normalized = raw?.trim().toLowerCase();
+    return isColorMode(normalized) ? normalized : null;
   }
 
   private syncWithRouter(): void {
@@ -109,11 +122,11 @@ export class ColorModeService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        const raw = readQueryParamFromUrl(event.urlAfterRedirects, COLOR_MODE_QUERY_PARAM);
-        if (isColorMode(raw) && raw !== this.modeSignal()) {
-          this.modeSignal.set(raw);
-          this.applyToDocument(raw);
-          this.persistMode(raw);
+        const parsed = this.parseColorMode(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam));
+        if (parsed !== null && parsed !== this.modeSignal()) {
+          this.modeSignal.set(parsed);
+          this.applyToDocument(parsed);
+          this.persistMode(parsed);
         }
       });
   }
@@ -123,10 +136,11 @@ export class ColorModeService {
       return;
     }
 
-    const currentParam = readQueryParamFromUrl(this.router.url, COLOR_MODE_QUERY_PARAM);
-    if (syncQueryParam === true || (currentParam !== null && currentParam !== mode)) {
-      const urlTree = this.router.parseUrl(this.router.url);
-      urlTree.queryParams[COLOR_MODE_QUERY_PARAM] = mode;
+    const currentParam = readQueryParamFromUrl(this.router.url, this.queryParam);
+    if (syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== mode)) {
+      const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
+      const urlTree = this.router.parseUrl(cleanedUrl);
+      urlTree.queryParams[this.queryParam] = mode;
       void this.router.navigateByUrl(urlTree, { replaceUrl: true });
     }
   }

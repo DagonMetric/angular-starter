@@ -1,25 +1,25 @@
 # LanguageService
 
-Reusable, SSR-safe Angular v22+ internationalization service managing the active locale signal, dictionary-based runtime translations with `{{param}}` interpolation, `lang`/`dir` attributes on `<html>`, URL path prefix & `?lang=` query parameter synchronization, `localStorage` persistence, and `LocalizedRoutePipe`.
+Reusable, SSR-safe Angular v22+ internationalization service managing the active locale signal, dictionary-based runtime translations with `{{param}}` interpolation, `lang`/`dir` attributes on `<html>`, URL path prefix & configurable case-insensitive `?lang=` query parameter synchronization, configurable storage persistence, and `LocalizedRoutePipe`.
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Reads `defaultLanguage`, `supportedLanguages`, and `storagePrefix` exclusively from `SITE_CONFIG`, and translation dictionaries via `TRANSLATION_DICTIONARIES` (`provideTranslations(...)`).
+1. **White-Label Portability**: Reads `defaultLanguage`, `supportedLanguages`, and `storagePrefix` from `SITE_CONFIG`, translation dictionaries via `TRANSLATION_DICTIONARIES` (`provideTranslations(...)`), and allows overriding `storageKey` and `queryParam` via optional `LANGUAGE_CONFIG` (`provideLanguageConfig()`).
 2. **Initialization Precedence (SSR, Prerender, and SPA)**:
-   1. Valid URL query param `?lang=<code>` (read from `Router.url` or `PlatformLocation.search`).
+   1. Valid URL query param `?lang=<code>` (or custom `queryParam`), matched **case-insensitively** for both key and value (read from `Router.url` or `PlatformLocation.search`).
    2. Explicit URL path prefix matching a supported code (e.g., `/my/about` -> `'my'`, checked on `Router.url` then `PlatformLocation.pathname`).
-   3. Valid persisted preference via `PREFERENCE_STORAGE` at `${siteConfig.storagePrefix}language` (browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
+   3. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${siteConfig.storagePrefix}language`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
    4. `SITE_CONFIG.defaultLanguage`.
 3. **Live Synchronization**:
    - Applies `document.documentElement.lang` and `document.documentElement.dir` (`'ltr' | 'rtl'`) immediately on construction and on every change.
-   - If initialized from a valid `?lang=` query param in the browser, persists that value to `localStorage`.
-   - Subscribes to `Router` `NavigationEnd` events: resolves `?lang=` first, otherwise extracts language from URL path prefix; updates signal, DOM attributes, and `localStorage` when changed.
+   - If initialized from a valid `?lang=` query param in the browser, persists that value to `PREFERENCE_STORAGE`.
+   - Subscribes to `Router` `NavigationEnd` events: resolves `?lang=` (case-insensitive) first, otherwise extracts language from URL path prefix; updates signal, DOM attributes, and storage when changed.
    - When `setLanguage(code, options?)` is called:
      - Ignores unsupported language codes.
      - Updates signal and DOM attributes.
-     - Persists to `localStorage` unless `options.persist === false`.
-     - If `options.syncQueryParam === true`: updates `?lang=<code>` on the current URL (`replaceUrl: true`) without altering path prefix.
-     - Else if `options.navigate !== false`: strips any stale `?lang=` query param from `router.url`, builds the localized path via `localizePath(...)`, and navigates via `router.navigateByUrl(targetUrl)` when the URL differs.
+     - Persists to `PREFERENCE_STORAGE` unless `options.persist === false`.
+     - If `options.syncQueryParam === true`: strips any case-variant duplicate keys first and updates `?lang=<code>` (or custom `queryParam`) on the current URL (`replaceUrl: true`) without altering path prefix.
+     - Else if `options.navigate !== false`: strips any stale `?lang=` (or custom `queryParam`, case-insensitively) from `router.url`, builds the localized path via `localizePath(...)`, and navigates via `router.navigateByUrl(targetUrl)` when the URL differs.
 4. **Translation Resolution**:
    - Looks up `dictionaries[activeLang]?.[key]`, falls back to `dictionaries[defaultLanguage]?.[key]`, then raw `key`.
    - Interpolates `{{ placeholder }}` tokens when `params` is provided.
@@ -44,9 +44,10 @@ src/app/core/services/language/
 | `Router`                                                                         | `@angular/router`                       | No       | Read URL, listen to `NavigationEnd`, navigate             |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read language preference (localStorage + cookie)  |
 | `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultLanguage`, `supportedLanguages`  |
+| `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes      | Optional custom `storageKey` and `queryParam` overrides   |
 | `PlatformLocation`                                                               | `@angular/common`                       | Yes      | Read initial path & `?lang=` on SSR / pre-navigation boot |
 | `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes      | Runtime translation dictionaries                          |
-| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —        | Pure SSR-safe query param utilities                       |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —        | Pure SSR-safe case-insensitive query param utilities      |
 
 ## 3. Public API
 
@@ -56,6 +57,9 @@ src/app/core/services/language/
 - `type TranslationDictionary = Partial<Record<string, string>>`
 - `type TranslationDictionaries = Partial<Record<string, TranslationDictionary>>`
 - `const LANGUAGE_QUERY_PARAM = 'lang'`
+- `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+- `const LANGUAGE_CONFIG: InjectionToken<LanguageConfig>`
+- `function provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`
 - `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`
 - `const TRANSLATION_DICTIONARIES: InjectionToken<TranslationDictionaries>`
 - `provideTranslations(dictionaries: TranslationDictionaries): EnvironmentProviders`
@@ -67,6 +71,8 @@ src/app/core/services/language/
 
 ### Service (`LanguageService`)
 
+- `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}language`).
+- `readonly queryParam: string` — resolved URL query parameter name (defaults to `LANGUAGE_QUERY_PARAM`).
 - `readonly language: Signal<string>`
 - `readonly supportedLanguages: SiteLanguageOption[]`
 - `readonly activeLanguageOption: Signal<SiteLanguageOption>`

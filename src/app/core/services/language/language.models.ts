@@ -6,6 +6,22 @@ export type TranslationDictionaries = Partial<Record<string, TranslationDictiona
 
 export const LANGUAGE_QUERY_PARAM = 'lang';
 
+export interface LanguageConfig {
+  readonly storageKey?: string;
+  readonly queryParam?: string;
+}
+
+export const LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG');
+
+export function provideLanguageConfig(config: LanguageConfig): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    {
+      provide: LANGUAGE_CONFIG,
+      useValue: config
+    }
+  ]);
+}
+
 export interface SetLanguageOptions {
   navigate?: boolean;
   persist?: boolean;

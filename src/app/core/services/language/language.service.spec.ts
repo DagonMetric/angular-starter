@@ -11,6 +11,7 @@ import {
   extractLanguageFromUrl,
   extractLanguagePrefixFromUrl,
   interpolateTranslation,
+  provideLanguageConfig,
   provideTranslations,
   stripLanguagePrefix
 } from './language.models';
@@ -102,6 +103,7 @@ describe('LanguageService', () => {
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
     doc.cookie = 'test%3Alanguage=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'custom.lang=; Path=/; Max-Age=0; SameSite=Lax';
     TestBed.resetTestingModule();
   });
 
@@ -195,14 +197,63 @@ describe('LanguageService', () => {
     const router = TestBed.inject(Router);
     const service = TestBed.inject(LanguageService);
 
-    await router.navigateByUrl('/about?lang=my&colorMode=dark');
+    await router.navigateByUrl('/about?lang=my&color-mode=dark');
     expect(service.language()).toBe('my');
     expect(storage.getItem('test:language')).toBe('my');
 
     service.setLanguage('en');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(service.language()).toBe('en');
-    expect(router.url).toBe('/about?colorMode=dark');
+    expect(router.url).toBe('/about?color-mode=dark');
+  });
+
+  it('matches language query param keys and values case-insensitively', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    await router.navigateByUrl('/about?LANG=MY');
+    expect(service.language()).toBe('my');
+    expect(storage.getItem('test:language')).toBe('my');
+
+    service.setLanguage('en', { syncQueryParam: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?lang=en');
+  });
+
+  it('supports configurable storageKey and queryParam via provideLanguageConfig', async () => {
+    const storage = createMemoryStorage({ 'custom.lang': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ storageKey: 'custom.lang', queryParam: 'locale' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    expect(service.storageKey).toBe('custom.lang');
+    expect(service.queryParam).toBe('locale');
+    expect(service.language()).toBe('my');
+
+    await router.navigateByUrl('/about?LOCALE=EN');
+    expect(service.language()).toBe('en');
+    expect(storage.getItem('custom.lang')).toBe('en');
+
+    service.setLanguage('my', { syncQueryParam: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about?locale=my');
   });
 
   it('supports syncQueryParam: true to update ?lang query param without changing path prefix', async () => {

@@ -1,23 +1,23 @@
 # TextSizeService
 
-Reusable, SSR-safe Angular v22+ service managing user typography scale preference (`'small' | 'default' | 'large'`), `data-text-size` DOM attribute updates, URL query parameter synchronization (`?textSize=`), and namespaced `localStorage` persistence.
+Reusable, SSR-safe Angular v22+ service managing user typography scale preference (`'small' | 'default' | 'large'`), `data-text-size` DOM attribute updates, configurable case-insensitive URL query parameter synchronization (`?text-size=` by default), and configurable namespaced storage persistence.
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads `storagePrefix` and `defaultTextSize` exclusively from `SITE_CONFIG`.
+1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads `storagePrefix` and `defaultTextSize` from `SITE_CONFIG`, and allows overriding `storageKey` and `queryParam` via optional `TEXT_SIZE_CONFIG` (`provideTextSizeConfig()`).
 2. **Supported Scales**: `'small' | 'default' | 'large'` (mapped to CSS custom property scales in `src/app/styles/_text-size.scss`).
 3. **Initialization Precedence (SSR, Prerender, and SPA)**:
-   1. Valid URL query param `?textSize=small|default|large` (read from `Router.url` or `PlatformLocation.search`).
-   2. Valid persisted preference via `PREFERENCE_STORAGE` at `${siteConfig.storagePrefix}text-size` (browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
+   1. Valid URL query param `?text-size=small|default|large` (or custom `queryParam`), matched **case-insensitively** for both key and value (read from `Router.url` or `PlatformLocation.search`).
+   2. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${siteConfig.storagePrefix}text-size`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
    3. `SITE_CONFIG.defaultTextSize`.
 4. **Live Synchronization**:
    - Applies `data-text-size="<size>"` to `document.documentElement` immediately on construction and on every change.
-   - If initialized from a valid query param in the browser, persists that value to `localStorage`.
-   - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?textSize=` updates the signal, DOM attribute, and `localStorage`.
+   - If initialized from a valid query param in the browser, persists that value to `PREFERENCE_STORAGE`.
+   - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?text-size=` (case-insensitive) updates the signal, DOM attribute, and storage.
    - When `setTextSize()` / `cycleTextSize()` is called:
      - Updates `textSize` signal and `data-text-size` attribute.
-     - Persists to `localStorage` unless `options.persist === false`.
-     - Updates `?textSize=` in the current URL (`replaceUrl: true`, preserving path and other query params) when `options.syncQueryParam === true`, or when a `?textSize=` param is already present in the URL and `options.syncQueryParam !== false`.
+     - Persists to `PREFERENCE_STORAGE` unless `options.persist === false`.
+     - Updates `?text-size=` (or custom `queryParam`, removing any case-variant duplicate keys first) in the current URL (`replaceUrl: true`, preserving path and other query params) when `options.syncQueryParam === true`, or when a matching query param is already present in the URL and `options.syncQueryParam !== false`.
 5. **SSR & Storage Resilience**:
    - Never accesses `window`, `document`, or `localStorage` directly.
    - Wraps `localStorage` reads/writes in `try/catch`.
@@ -34,19 +34,20 @@ src/app/core/services/text-size/
 
 ### Dependencies
 
-| Token / Utility                                       | Source                                  | Optional | Purpose                                                |
-| ----------------------------------------------------- | --------------------------------------- | -------- | ------------------------------------------------------ |
-| `DOCUMENT`                                            | `@angular/core`                         | No       | Set `data-text-size` on `documentElement`              |
-| `DestroyRef`                                          | `@angular/core`                         | No       | Clean up `Router` subscription                         |
-| `PREFERENCE_STORAGE`                                  | `@core/tokens/preference-storage.token` | No       | Persist/read preference (localStorage + SSR cookie)    |
-| `SITE_CONFIG`                                         | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultTextSize`                     |
-| `Router`                                              | `@angular/router`                       | Yes      | Listen to `NavigationEnd` and sync `?textSize=`        |
-| `PlatformLocation`                                    | `@angular/common`                       | Yes      | Read initial `?textSize=` on SSR & pre-navigation boot |
-| `readQueryParamFromLocation`, `readQueryParamFromUrl` | `@core/utils/url-query-params`          | —        | Pure SSR-safe query string parsing                     |
+| Token / Utility                                                                  | Source                                  | Optional | Purpose                                                 |
+| -------------------------------------------------------------------------------- | --------------------------------------- | -------- | ------------------------------------------------------- |
+| `DOCUMENT`                                                                       | `@angular/core`                         | No       | Set `data-text-size` on `documentElement`               |
+| `DestroyRef`                                                                     | `@angular/core`                         | No       | Clean up `Router` subscription                          |
+| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read preference (localStorage + SSR cookie)     |
+| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultTextSize`                      |
+| `TEXT_SIZE_CONFIG`                                                               | `./text-size.models`                    | Yes      | Optional custom `storageKey` and `queryParam` overrides |
+| `Router`                                                                         | `@angular/router`                       | Yes      | Listen to `NavigationEnd` and sync `?text-size=`        |
+| `PlatformLocation`                                                               | `@angular/common`                       | Yes      | Read initial `?text-size=` on SSR & pre-navigation boot |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —        | Pure SSR-safe case-insensitive query string utilities   |
 
 ### Anti-FOUC Companion (`src/index.html`)
 
-The inline `<script>` in `src/index.html` mirrors the same precedence (`?textSize=` query param -> `localStorage['app:text-size']`) to set `data-text-size` before first paint.
+The inline `<script>` in `src/index.html` mirrors the same precedence (case-insensitive `?text-size=` query param -> `localStorage['app:text-size']`) to set `data-text-size` before first paint.
 
 ## 3. Public API
 
@@ -54,12 +55,17 @@ The inline `<script>` in `src/index.html` mirrors the same precedence (`?textSiz
 
 - `type TextSize = 'small' | 'default' | 'large'`
 - `const TEXT_SIZES: readonly TextSize[] = ['small', 'default', 'large']`
-- `const TEXT_SIZE_QUERY_PARAM = 'textSize'`
+- `const TEXT_SIZE_QUERY_PARAM = 'text-size'`
+- `interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+- `const TEXT_SIZE_CONFIG: InjectionToken<TextSizeConfig>`
+- `function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders`
 - `interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`
 - `function isTextSize(value: unknown): value is TextSize`
 
 ### Service (`TextSizeService`)
 
+- `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}text-size`).
+- `readonly queryParam: string` — resolved URL query parameter name (defaults to `TEXT_SIZE_QUERY_PARAM`).
 - `readonly textSize: Signal<TextSize>` — current text size scale signal.
 - `setTextSize(size: TextSize, options?: SetTextSizeOptions): void` — update scale, DOM attribute, storage, and optional query param.
 - `cycleTextSize(options?: SetTextSizeOptions): void` — cycle `'small' -> 'default' -> 'large' -> 'small'`.
