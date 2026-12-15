@@ -13,6 +13,7 @@ import { filter } from 'rxjs';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { AppearanceSettingsDrawerComponent } from '@shared/components/appearance-settings-drawer/appearance-settings-drawer.component';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { SiteFooterComponent } from '@shared/components/site-footer/site-footer.component';
@@ -38,6 +39,7 @@ const TABLET_UP_BREAKPOINT = '(min-width: 600px)';
     MatSidenavContent,
     MatToolbar,
     LocalizedRoutePipe,
+    AppearanceSettingsDrawerComponent,
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     TextSizeSwitcherComponent,
@@ -56,6 +58,7 @@ export class NavRailLayoutComponent {
 
   protected readonly showRail = signal(true);
   protected readonly mobileDrawerOpen = signal(false);
+  protected readonly settingsDrawerOpen = signal(false);
 
   constructor() {
     this.breakpointObserver
@@ -80,5 +83,13 @@ export class NavRailLayoutComponent {
 
   protected toggleMobileDrawer(): void {
     this.mobileDrawerOpen.update((open) => !open);
+  }
+
+  protected toggleSettingsDrawer(): void {
+    this.settingsDrawerOpen.update((open) => !open);
+  }
+
+  protected closeSettingsDrawer(): void {
+    this.settingsDrawerOpen.set(false);
   }
 }

@@ -74,6 +74,12 @@
   padding: var(--app-space-2);
 }
 
+.settings-drawer {
+  width: min(var(--app-settings-drawer-width), 88vw);
+  background-color: var(--mat-sys-surface-container-low);
+  border-left: 1px solid var(--mat-sys-outline-variant);
+}
+
 .drawer-link--active {
   background-color: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);

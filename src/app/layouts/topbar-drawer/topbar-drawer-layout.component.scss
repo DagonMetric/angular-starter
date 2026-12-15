@@ -81,6 +81,22 @@
   gap: var(--app-space-1);
 }
 
+.topbar__actions-inline {
+  display: none;
+  align-items: center;
+  gap: var(--app-space-1);
+
+  @include m.respond-above(m.$breakpoint-tablet) {
+    display: flex;
+  }
+}
+
+.topbar__settings-trigger {
+  @include m.respond-above(m.$breakpoint-tablet) {
+    display: none;
+  }
+}
+
 .secondary-bar {
   min-height: var(--app-secondary-bar-height);
   display: flex;
@@ -140,6 +156,12 @@
   background-color: var(--mat-sys-surface-container-low);
   border-right: 1px solid var(--mat-sys-outline-variant);
   padding: var(--app-space-2);
+}
+
+.layout-settings-drawer {
+  width: min(var(--app-settings-drawer-width), 88vw);
+  background-color: var(--mat-sys-surface-container-low);
+  border-left: 1px solid var(--mat-sys-outline-variant);
 }
 
 .drawer-link--active {

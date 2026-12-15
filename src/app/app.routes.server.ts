@@ -10,10 +10,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
-    path: '404',
-    renderMode: RenderMode.Prerender
-  },
-  {
     path: 'my',
     renderMode: RenderMode.Prerender
   },
@@ -22,8 +18,19 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
+    path: '404',
+    renderMode: RenderMode.Server,
+    status: 404
+  },
+  {
     path: 'my/404',
-    renderMode: RenderMode.Prerender
+    renderMode: RenderMode.Server,
+    status: 404
+  },
+  {
+    path: 'my/**',
+    renderMode: RenderMode.Server,
+    status: 404
   },
   {
     path: '**',

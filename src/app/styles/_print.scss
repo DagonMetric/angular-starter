@@ -1,8 +1,18 @@
 @media print {
+  html,
+  html[data-color-mode='dark'],
+  html[data-text-size='small'],
+  html[data-text-size='large'] {
+    font-size: 100% !important;
+    color-scheme: light !important;
+  }
+
   .no-print,
   .skip-link,
+  .mat-drawer-backdrop,
   mat-sidenav,
   header,
+  footer,
   nav {
     display: none !important;
   }
@@ -15,7 +25,12 @@
     color-scheme: light !important;
   }
 
+  mat-sidenav-container,
+  mat-sidenav-content,
   main {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: none !important;
@@ -23,14 +38,32 @@
 
   h1,
   h2,
-  h3,
+  h3 {
+    color: #000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   p,
   li {
     color: #000 !important;
   }
 
+  table,
+  blockquote,
+  pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   a {
     color: #000 !important;
     text-decoration: underline;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
   }
 }

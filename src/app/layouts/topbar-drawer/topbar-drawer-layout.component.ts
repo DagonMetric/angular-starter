@@ -13,6 +13,7 @@ import { filter } from 'rxjs';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { AppearanceSettingsDrawerComponent } from '@shared/components/appearance-settings-drawer/appearance-settings-drawer.component';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { SiteFooterComponent } from '@shared/components/site-footer/site-footer.component';
@@ -39,6 +40,7 @@ const DESKTOP_BREAKPOINT = '(min-width: 1024px)';
     MatSidenavContent,
     MatToolbar,
     LocalizedRoutePipe,
+    AppearanceSettingsDrawerComponent,
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     TextSizeSwitcherComponent,
@@ -58,6 +60,7 @@ export class TopbarDrawerLayoutComponent {
 
   protected readonly isDesktop = signal(false);
   protected readonly drawerOpen = signal(false);
+  protected readonly settingsDrawerOpen = signal(false);
   protected readonly secondaryHeaderKey = signal<string | null>(this.readSecondaryHeaderKey());
 
   protected readonly drawerMode = computed(() => (this.isDesktop() ? 'side' : 'over'));
@@ -88,6 +91,14 @@ export class TopbarDrawerLayoutComponent {
 
   protected toggleDrawer(): void {
     this.drawerOpen.update((open) => !open);
+  }
+
+  protected toggleSettingsDrawer(): void {
+    this.settingsDrawerOpen.update((open) => !open);
+  }
+
+  protected closeSettingsDrawer(): void {
+    this.settingsDrawerOpen.set(false);
   }
 
   protected closeDrawerOnMobile(): void {

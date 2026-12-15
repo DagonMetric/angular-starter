@@ -30,9 +30,15 @@
         </div>
 
         <div class="mobile-topbar__actions">
-          <app-language-switcher />
-          <app-color-mode-switcher />
-          <app-text-size-switcher />
+          <button
+            type="button"
+            mat-icon-button
+            [attr.aria-label]="languageService.translate('appearance.settings.title')"
+            [attr.aria-expanded]="settingsDrawerOpen()"
+            (click)="toggleSettingsDrawer()"
+          >
+            <mat-icon aria-hidden="true">tune</mat-icon>
+          </button>
         </div>
       </mat-toolbar>
     </header>
@@ -63,6 +69,19 @@
           }
         </mat-nav-list>
       </nav>
+    </mat-sidenav>
+
+    <mat-sidenav
+      class="settings-drawer no-print"
+      position="end"
+      mode="over"
+      fixedInViewport
+      autoFocus="first-tabbable"
+      [opened]="settingsDrawerOpen()"
+      [attr.aria-label]="languageService.translate('appearance.settings.title')"
+      (closedStart)="closeSettingsDrawer()"
+    >
+      <app-appearance-settings-drawer (closeDrawer)="closeSettingsDrawer()" />
     </mat-sidenav>
 
     <mat-sidenav-content class="rail-workspace">

@@ -15,13 +15,13 @@ This guide explains how to clone **Angular Untitled Project** and turn it into a
 
 Update project-specific names and domains across configuration files:
 
-| Placeholder                                | Where to Update                                                                  |
-| ------------------------------------------ | -------------------------------------------------------------------------------- |
-| `angular-untitled-project`                 | `package.json` (`name`), `README.md`                                             |
-| `Angular Untitled Project`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                     |
-| `angular-untitled-project.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/` |
-| `DagonMetric`                              | `package.json` (`author`), `src/app/config/` (brand/footer metadata)             |
-| `ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်`                   | `src/app/config/i18n/my.ts`                                                      |
+| Placeholder                                | Where to Update                                                                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `angular-untitled-project`                 | `package.json` (`name`), `README.md`                                                                                        |
+| `Angular Untitled Project`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                |
+| `angular-untitled-project.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml` |
+| `DagonMetric`                              | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                        |
+| `ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်`                   | `src/app/config/i18n/my.ts`                                                                                                 |
 
 ## 3. Configure Brand, Navigation & Defaults
 
@@ -29,7 +29,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 
 - Update brand name, domain, logo paths, and default SEO title/description.
 - Choose the global master layout in `SITE_CONFIG.layout` (`'topbar-drawer'` or `'nav-rail'`).
-- Set a unique `storagePrefix` (e.g., `my-app:`) for `ColorModeService`, `TextSizeService`, and `LanguageService` (and keep the same prefix in the inline anti-FOUC script in `src/index.html`).
+- Set a unique `storagePrefix` (e.g., `my-app:`) for `ColorModeService`, `TextSizeService`, and `LanguageService` (and keep the same prefix in `public/appearance-init.js` — verified automatically by `npm run verify:docs-sync`).
 - Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.
 - Customize primary navigation items, drawer links, and footer links.
 
@@ -44,7 +44,7 @@ Edit `src/app/styles/_theme.scss` (and `_tokens.scss` if needed):
 ## 5. Replace Brand Assets
 
 - Place editable source files (AI/SVG/Figma exports, fonts) in `media-files/`.
-- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, OG images, logos) in `public/`.
+- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, OG images, logos) and update `public/robots.txt` / `public/sitemap.xml` in `public/`.
 
 ## 6. Choose Rendering Mode & Build Your Feature Pages
 

@@ -84,19 +84,31 @@ src/app/core/services/
 │   ├── color-mode.models.ts
 │   ├── color-mode.service.ts
 │   └── color-mode.service.spec.ts
-├── text-size/
-│   ├── text-size.models.ts
-│   ├── text-size.service.ts
-│   └── text-size.service.spec.ts
+├── error-handling/
+│   ├── error-handling.models.ts
+│   ├── app-error-handler.ts
+│   └── app-error-handler.spec.ts
 ├── language/
 │   ├── language.models.ts
 │   ├── language.service.ts
 │   ├── localized-route.pipe.ts
 │   └── language.service.spec.ts
-└── seo/
-    ├── seo.models.ts
-    ├── seo.service.ts
-    └── seo.service.spec.ts
+├── logger/
+│   ├── logger.models.ts
+│   ├── logger.service.ts
+│   └── logger.service.spec.ts
+├── scroll-spy/
+│   ├── scroll-spy.models.ts
+│   ├── scroll-spy.service.ts
+│   └── scroll-spy.service.spec.ts
+├── seo/
+│   ├── seo.models.ts
+│   ├── seo.service.ts
+│   └── seo.service.spec.ts
+└── text-size/
+    ├── text-size.models.ts
+    ├── text-size.service.ts
+    └── text-size.service.spec.ts
 ```
 
 Detailed per-service specifications, unit test matrices, and deterministic AI regeneration prompts are maintained under [docs/08-services/](./08-services/README.md).
@@ -111,9 +123,9 @@ Detailed per-service specifications, unit test matrices, and deterministic AI re
 
 ## 6. SSR & Server Architecture (`src/server/`)
 
-- `src/server.ts` serves the Angular SSR application via Express 5.
+- `src/server.ts` serves the Angular SSR application via Express 5 (including `GET /healthz`).
 - Reusable middleware under `src/server/middleware/` handles:
-  - Security headers (`Content-Security-Policy` with per-request nonce, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security`)
-  - Static asset caching headers
-  - Canonical / trailing-slash redirects (when configured)
-- Prerendered static routes (`/`, `/about`, `/404`, `/my`, `/my/about`, `/my/404`) are declared in `src/app/app.routes.server.ts`. See [07-ssr-and-deployment.md](./07-ssr-and-deployment.md) for full middleware and deployment details.
+  - Security headers (`Content-Security-Policy` with per-request Web Crypto nonce, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security`)
+  - Static asset and HTML revalidation caching headers
+  - Configurable 301/302 URL alias redirects (`redirects.middleware.ts`)
+- Prerendered static routes (`/`, `/about`, `/my`, `/my/about`) and HTTP 404 server routes (`/404`, `/my/404`, `/my/**`, `**`) are declared in `src/app/app.routes.server.ts`. See [07-ssr-and-deployment.md](./07-ssr-and-deployment.md) for full middleware and deployment details.

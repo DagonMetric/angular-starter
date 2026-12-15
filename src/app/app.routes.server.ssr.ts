@@ -6,6 +6,22 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
  */
 export const serverRoutes: ServerRoute[] = [
   {
+    path: '',
+    renderMode: RenderMode.Server
+  },
+  {
+    path: 'about',
+    renderMode: RenderMode.Server
+  },
+  {
+    path: 'my',
+    renderMode: RenderMode.Server
+  },
+  {
+    path: 'my/about',
+    renderMode: RenderMode.Server
+  },
+  {
     path: '404',
     renderMode: RenderMode.Server,
     status: 404
@@ -16,7 +32,13 @@ export const serverRoutes: ServerRoute[] = [
     status: 404
   },
   {
+    path: 'my/**',
+    renderMode: RenderMode.Server,
+    status: 404
+  },
+  {
     path: '**',
-    renderMode: RenderMode.Server
+    renderMode: RenderMode.Server,
+    status: 404
   }
 ];

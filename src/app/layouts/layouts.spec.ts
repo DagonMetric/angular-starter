@@ -51,7 +51,9 @@ describe('Layout Components', () => {
             'common.closeMenu': 'Close menu',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
-            'nav.about': 'About'
+            'nav.about': 'About',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -65,6 +67,10 @@ describe('Layout Components', () => {
     expect(el.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main-content');
     expect(el.querySelector('header')).not.toBeNull();
     expect(el.querySelector('main#main-content')).not.toBeNull();
+    expect(el.querySelector('app-appearance-settings-drawer')).not.toBeNull();
+    expect(el.querySelector('button.topbar__settings-trigger')?.getAttribute('aria-label')).toBe(
+      'Appearance & language'
+    );
     expect(el.textContent).toContain('Starter App');
     expect(el.textContent).toContain('About');
   });
@@ -97,6 +103,7 @@ describe('Layout Components', () => {
     expect(el.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main-content');
     expect(el.querySelector('main#main-content')).not.toBeNull();
     expect(el.querySelector('nav')).not.toBeNull();
+    expect(el.querySelector('app-appearance-settings-drawer')).not.toBeNull();
     expect(el.querySelector('aside.nav-rail, header.mobile-header')).not.toBeNull();
   });
 });

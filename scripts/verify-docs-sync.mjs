@@ -314,6 +314,36 @@ function verifyIndexHtmlContract(queryParamConsts) {
   if (textSizeParam && !antiFoucSource.includes(`'${textSizeParam}'`)) {
     fail(`Anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
   }
+
+  // Verify storagePrefix and siteUrl consistency across public/ artifacts
+  const siteConfigPath = join(ROOT, 'src', 'app', 'config', 'site.config.ts');
+  if (existsSync(siteConfigPath)) {
+    const siteConfigText = readFileSync(siteConfigPath, 'utf8');
+    const storagePrefix = /storagePrefix:\s*'([^']+)'/.exec(siteConfigText)?.[1];
+    const siteUrl = /siteUrl:\s*'([^']+)'/.exec(siteConfigText)?.[1]?.replace(/\/+$/, '');
+
+    if (storagePrefix && !antiFoucSource.includes(`'${storagePrefix}'`)) {
+      fail(
+        `Anti-FOUC script storage prefix does not match SITE_CONFIG_VALUE.storagePrefix ('${storagePrefix}') in src/app/config/site.config.ts.`
+      );
+    }
+
+    const robotsPath = join(ROOT, 'public', 'robots.txt');
+    if (siteUrl && existsSync(robotsPath)) {
+      const robotsText = readFileSync(robotsPath, 'utf8');
+      if (!robotsText.includes(`${siteUrl}/sitemap.xml`)) {
+        fail(`public/robots.txt Sitemap URL does not match SITE_CONFIG_VALUE.siteUrl ('${siteUrl}/sitemap.xml').`);
+      }
+    }
+
+    const sitemapPath = join(ROOT, 'public', 'sitemap.xml');
+    if (siteUrl && existsSync(sitemapPath)) {
+      const sitemapText = readFileSync(sitemapPath, 'utf8');
+      if (!sitemapText.includes(`<loc>${siteUrl}/</loc>`)) {
+        fail(`public/sitemap.xml <loc> URLs do not match SITE_CONFIG_VALUE.siteUrl ('${siteUrl}/').`);
+      }
+    }
+  }
 }
 
 // ============================================================================

@@ -2,6 +2,7 @@
   // Font stacks
   --app-font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --app-font-myanmar: 'Noto Sans Myanmar', 'Padauk', system-ui, sans-serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --app-font-family: var(--app-font-latin);
 
   // Spacing scale (rem-based so it harmonizes with text size)
@@ -25,6 +26,7 @@
   --app-secondary-bar-height: 3rem;
   --app-secondary-bar-height-compact: 2.5rem;
   --app-drawer-width: 17.5rem;
+  --app-settings-drawer-width: 20rem;
   --app-rail-width: 5.5rem;
   --app-content-max-width: 75rem;
 

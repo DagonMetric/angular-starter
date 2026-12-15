@@ -18,8 +18,8 @@ This starter is designed so derived projects can select the rendering mode that 
 
 Each rendering mode has a ready-to-use server route preset under `src/app/`:
 
-- `app.routes.server.ts` — **Hybrid SSR** (default): prerenders EN/MY static pages (`/`, `/about`, `/404`, `/my`, `/my/about`, `/my/404`), serves `**` dynamically with HTTP `404`.
-- `app.routes.server.ssr.ts` — **Full SSR**: renders all routes dynamically on the server (`RenderMode.Server`), returning HTTP `404` for `/404` and `/my/404`.
+- `app.routes.server.ts` — **Hybrid SSR** (default): prerenders EN/MY static pages (`/`, `/about`, `/my`, `/my/about`), serves `/404`, `/my/404`, `/my/**`, and `**` dynamically with HTTP `404`.
+- `app.routes.server.ssr.ts` — **Full SSR**: renders known EN/MY routes dynamically on the server (`RenderMode.Server`), returning HTTP `404` for `/404`, `/my/404`, `/my/**`, and `**`.
 - `app.routes.server.static.ts` — **Prerendered (SSG)**: prerenders static routes at build time (`outputMode: "static"`), falls back `**` to `RenderMode.Client`.
 - `app.routes.server.spa.ts` — **Pure SPA (CSR)**: renders `**` with `RenderMode.Client` (`outputMode: "static"`), emitting a client-only bundle.
 
@@ -30,23 +30,25 @@ When cloning this template for a new project, you can either keep the build scri
 PWA is **orthogonal** to rendering mode—it works cleanly with Hybrid SSR, Full SSR, Prerendered (SSG), or Pure SPA:
 
 - **Included out of the box**:
-  - White-label Web App Manifest at `public/manifest.webmanifest`
-  - `<link rel="manifest" href="/manifest.webmanifest" />` and light/dark `<meta name="theme-color">` tags in `src/index.html`
+  - White-label Web App Manifest at `public/manifest.webmanifest` with SVG, `192×192`, `512×512` (`any` + `maskable`) PNG icons under `public/icons/`
+  - `<link rel="manifest" href="/manifest.webmanifest" />`, `<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />`, `<meta name="color-scheme">`, and light/dark `<meta name="theme-color">` tags in `src/index.html`
 - **Enabling Offline Caching & Service Worker (`@angular/service-worker`)**:
   1. Run `ng add @angular/pwa` (or install `@angular/service-worker` and add `ngsw-config.json`).
   2. Register `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })` in `src/app/app.config.ts`.
   3. Keep `SwUpdate` subscriptions guarded by `isPlatformBrowser` and cleaned up with `DestroyRef` so SSR remains unaffected.
-  4. Replace icons in `public/icons/` (and `public/manifest.webmanifest`) with 192×192 and 512×512 PNG icons from `media-files/exports/app-icons/`.
+  4. Replace the starter icons in `public/icons/` (and `public/manifest.webmanifest`) with your brand's exported icons from `media-files/exports/app-icons/`.
 
 ## 3. Reusable Express SSR Middleware (`src/server/middleware/`)
 
-Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`):
+Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`). `src/server.ts` also exposes `GET /healthz` (`Cache-Control: no-store`) for Cloud Run / Firebase App Hosting health probes:
 
 ```text
 src/server/
 └── middleware/
-    ├── security-headers.middleware.ts   # Hardened HTTP response headers
-    └── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
+    ├── security-headers.middleware.ts   # Hardened HTTP response headers & Web Crypto CSP nonce
+    ├── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
+    ├── redirects.middleware.ts          # Configurable 301/302 URL alias redirects
+    └── server-middleware.spec.ts        # Unit tests for Express SSR middleware
 ```
 
 ### Security Headers Baseline
@@ -73,7 +75,7 @@ _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, c
 
 - Never reference `window`, `document`, `localStorage`, or `navigator` directly; use `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `src/app/core/tokens/browser-tokens.ts` and Angular's `DOCUMENT`.
 - Guard browser-only effects (`matchMedia` listeners, `SwUpdate`) with `isPlatformBrowser` or `afterNextRender`.
-- Keep the inline anti-FOUC script in `src/index.html` synchronized with `SITE_CONFIG.storagePrefix`.
+- Keep the external anti-FOUC script in `public/appearance-init.js` (loaded with `nonce="__CSP_NONCE__"` in `src/index.html`) synchronized with `SITE_CONFIG.storagePrefix`.
 
 ## 5. Build, Verification & Deployment
 
