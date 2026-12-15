@@ -66,6 +66,7 @@
             [routerLink]="[]"
             [queryParams]="buildQueryParam(languageService.queryParam, lang.code)"
             queryParamsHandling="merge"
+            scroll="manual"
             [class.is-active]="language() === lang.code"
             [attr.aria-current]="language() === lang.code ? 'true' : null"
           >
@@ -85,6 +86,7 @@
             [routerLink]="[]"
             [queryParams]="buildQueryParam(colorModeService.queryParam, mode)"
             queryParamsHandling="merge"
+            scroll="manual"
             [class.is-active]="colorMode() === mode"
             [attr.aria-current]="colorMode() === mode ? 'true' : null"
           >
@@ -106,6 +108,7 @@
             [routerLink]="[]"
             [queryParams]="buildQueryParam(textSizeService.queryParam, size)"
             queryParamsHandling="merge"
+            scroll="manual"
             [class.is-active]="textSize() === size"
             [attr.aria-current]="textSize() === size ? 'true' : null"
           >
@@ -121,11 +124,11 @@
     <div class="query-group">
       <h3 class="query-group__title">{{ languageService.translate('pages.home.queryLinks.presets') }}</h3>
       <div class="query-group__links">
-        <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams">
+        <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams" scroll="manual">
           <mat-icon aria-hidden="true">link</mat-icon>
           {{ languageService.translate('pages.home.queryLinks.presetDarkLargeMy') }}
         </a>
-        <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams">
+        <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams" scroll="manual">
           <mat-icon aria-hidden="true">link</mat-icon>
           {{ languageService.translate('pages.home.queryLinks.presetDefaults') }}
         </a>
