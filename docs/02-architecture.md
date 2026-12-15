@@ -113,7 +113,7 @@ Detailed per-service specifications, unit test matrices, and deterministic AI re
 
 - `src/server.ts` serves the Angular SSR application via Express 5.
 - Reusable middleware under `src/server/middleware/` handles:
-  - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, etc.)
+  - Security headers (`Content-Security-Policy` with per-request nonce, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security`)
   - Static asset caching headers
   - Canonical / trailing-slash redirects (when configured)
 - Prerendered static routes (`/`, `/about`, `/404`, `/my`, `/my/about`, `/my/404`) are declared in `src/app/app.routes.server.ts`. See [07-ssr-and-deployment.md](./07-ssr-and-deployment.md) for full middleware and deployment details.

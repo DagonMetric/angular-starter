@@ -51,10 +51,15 @@ src/server/
 
 ### Security Headers Baseline
 
+- `Content-Security-Policy`:
+  - **Hybrid SSR / Full SSR (Express 5)**: Per-request cryptographic nonce (`'nonce-<random>' 'strict-dynamic'`) via `security-headers.middleware.ts` and `<app-root ngCspNonce="__CSP_NONCE__">` in `src/index.html` (replaces `__CSP_NONCE__` on HTML responses; enforces `style-src-elem` nonce + `style-src-attr 'unsafe-inline'` for Angular Material/CDK, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `upgrade-insecure-requests` on HTTPS).
+  - **Static SSG / Pure SPA (`npm run build:static`, `npm run build:spa`)**: Enforced via the HTTP `Content-Security-Policy` header in `firebase.json` (and for pure CSR projects that remove the `server` entry in `angular.json`, Angular's `security.autoCsp: true` can additionally be enabled).
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Cross-Origin-Opener-Policy: same-origin-allow-popups`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses)
 - `angular.json` `security.allowedHosts`: keep updated with production domain(s) and `localhost` / `127.0.0.1`
 
 _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, configure equivalent headers and SPA rewrites in `firebase.json`.)_

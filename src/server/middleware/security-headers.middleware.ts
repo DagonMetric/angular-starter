@@ -1,9 +1,118 @@
 import type { NextFunction, Request, Response } from 'express';
+import { randomBytes } from 'node:crypto';
 
-export function securityHeadersMiddleware(_req: Request, res: Response, next: NextFunction): void {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  next();
+export const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
+
+export interface ContentSecurityPolicyOptions {
+  readonly nonce?: string;
+  readonly upgradeInsecureRequests?: boolean;
+  readonly isDev?: boolean;
+  readonly scriptSrc?: readonly string[];
+  readonly styleSrc?: readonly string[];
+  readonly fontSrc?: readonly string[];
+  readonly imgSrc?: readonly string[];
+  readonly connectSrc?: readonly string[];
+  readonly frameSrc?: readonly string[];
 }
+
+export interface SecurityHeadersMiddlewareOptions {
+  readonly isDev?: boolean;
+  readonly csp?: Omit<ContentSecurityPolicyOptions, 'nonce' | 'upgradeInsecureRequests' | 'isDev'>;
+}
+
+export function generateCspNonce(): string {
+  return randomBytes(16).toString('base64');
+}
+
+export function isHttpsRequest(req: Request): boolean {
+  if (req.secure) {
+    return true;
+  }
+
+  const forwardedProto = req.get('x-forwarded-proto');
+  return forwardedProto?.split(',')[0]?.trim().toLowerCase() === 'https';
+}
+
+export function applyCspNonceToHtml(html: string, nonce: string): string {
+  return html.replaceAll(CSP_NONCE_PLACEHOLDER, nonce);
+}
+
+export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions = {}): string {
+  const { nonce, upgradeInsecureRequests = false, isDev = false } = options;
+
+  const scriptSrc = isDev
+    ? ["'self'", "'unsafe-inline'", "'unsafe-eval'", ...(options.scriptSrc ?? [])]
+    : nonce
+      ? [`'nonce-${nonce}'`, "'strict-dynamic'", 'https:', "'unsafe-inline'", ...(options.scriptSrc ?? [])]
+      : ["'self'", ...(options.scriptSrc ?? [])];
+
+  const extraStyles = options.styleSrc ?? [];
+  const styleSrc = ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...extraStyles];
+  const fontSrc = ["'self'", 'https://fonts.gstatic.com', ...(options.fontSrc ?? [])];
+  const imgSrc = ["'self'", 'data:', ...(options.imgSrc ?? [])];
+  const connectSrc = ["'self'", ...(isDev ? ['ws:', 'wss:'] : []), ...(options.connectSrc ?? [])];
+  const frameSrc = options.frameSrc?.length ? options.frameSrc : ["'none'"];
+
+  const directives = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    `frame-src ${frameSrc.join(' ')}`,
+    "form-action 'self'",
+    `script-src ${scriptSrc.join(' ')}`,
+    `style-src ${styleSrc.join(' ')}`
+  ];
+
+  if (!isDev && nonce) {
+    directives.push(
+      `style-src-elem 'self' 'nonce-${nonce}' https://fonts.googleapis.com${extraStyles.length ? ` ${extraStyles.join(' ')}` : ''}`
+    );
+    directives.push("style-src-attr 'unsafe-inline'");
+  }
+
+  directives.push(
+    `font-src ${fontSrc.join(' ')}`,
+    `img-src ${imgSrc.join(' ')}`,
+    `connect-src ${connectSrc.join(' ')}`,
+    "manifest-src 'self'",
+    "worker-src 'self'"
+  );
+
+  if (upgradeInsecureRequests) {
+    directives.push('upgrade-insecure-requests');
+  }
+
+  return directives.join('; ');
+}
+
+export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewareOptions = {}) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const isHttps = isHttpsRequest(req);
+    const nonce = generateCspNonce();
+    res.locals['cspNonce'] = nonce;
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader(
+      'Content-Security-Policy',
+      buildContentSecurityPolicy({
+        ...options.csp,
+        nonce,
+        isDev: options.isDev,
+        upgradeInsecureRequests: isHttps
+      })
+    );
+
+    if (isHttps) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    next();
+  };
+}
+
+export const securityHeadersMiddleware = createSecurityHeadersMiddleware();

@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
@@ -8,7 +9,12 @@ import express from 'express';
 import { join } from 'node:path';
 
 import { htmlCacheControlMiddleware } from './server/middleware/cache-control.middleware';
-import { securityHeadersMiddleware } from './server/middleware/security-headers.middleware';
+import {
+  applyCspNonceToHtml,
+  buildContentSecurityPolicy,
+  createSecurityHeadersMiddleware,
+  isHttpsRequest
+} from './server/middleware/security-headers.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -16,9 +22,9 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Reusable security headers for all responses
+ * Reusable security headers (including per-request nonce-based CSP) for all responses
  */
-app.use(securityHeadersMiddleware);
+app.use(createSecurityHeadersMiddleware({ isDev: isDevMode() }));
 
 /**
  * Serve static files from /browser
@@ -43,12 +49,37 @@ app.use(htmlCacheControlMiddleware);
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) => {
-      if (response) {
-        return writeResponseToNodeResponse(response, res);
+    .then(async (response) => {
+      if (!response) {
+        next();
+        return;
       }
-      next();
-      return;
+
+      const contentType = response.headers.get('content-type') ?? '';
+      const nonce = typeof res.locals['cspNonce'] === 'string' ? res.locals['cspNonce'] : undefined;
+
+      if (nonce && contentType.includes('text/html')) {
+        const html = applyCspNonceToHtml(await response.text(), nonce);
+        const headers = new Headers(response.headers);
+        headers.delete('content-length');
+        headers.set(
+          'Content-Security-Policy',
+          buildContentSecurityPolicy({
+            nonce,
+            isDev: isDevMode(),
+            upgradeInsecureRequests: isHttpsRequest(req)
+          })
+        );
+
+        const nonceResponse = new Response(html, {
+          status: response.status,
+          statusText: response.statusText,
+          headers
+        });
+        return writeResponseToNodeResponse(nonceResponse, res);
+      }
+
+      return writeResponseToNodeResponse(response, res);
     })
     .catch(next);
 });
