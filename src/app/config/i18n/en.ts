@@ -31,9 +31,20 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
 
   'pages.home.title': 'Home',
   'pages.home.description': 'Welcome to the reusable Angular SSR starter project.',
-  'pages.home.heading': 'Angular SSR Starter Template',
+  'pages.home.heading': 'Home',
   'pages.home.lead':
     'A white-label Angular Material (M3) foundation with reusable master layouts, English & Myanmar localization, and appearance controls.',
+  'pages.home.stateSection.heading': 'Application State Data',
+  'pages.home.stateSection.columns.property': 'State Property',
+  'pages.home.stateSection.columns.value': 'Current Value',
+  'pages.home.stateSection.columns.queryParam': 'Query Parameter',
+  'pages.home.stateSection.rows.resolvedColorMode': 'Resolved color mode',
+  'pages.home.queryLinks.heading': 'Language & Appearance Query Param Links',
+  'pages.home.queryLinks.description':
+    'Test SSR, prerender, and SPA state synchronization by switching preferences directly via URL query parameters.',
+  'pages.home.queryLinks.presets': 'Combined Presets',
+  'pages.home.queryLinks.presetDarkLargeMy': 'Myanmar + Dark + Large',
+  'pages.home.queryLinks.presetDefaults': 'Reset to Defaults',
 
   'pages.about.title': 'About',
   'pages.about.description': 'Learn about the white-label architecture and reusable layers of this Angular starter.',

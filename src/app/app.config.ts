@@ -8,6 +8,7 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 
+import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideSiteConfig(SITE_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
+    ...provideAppStateSlices(),
     provideRouter(
       routes,
       withComponentInputBinding(),

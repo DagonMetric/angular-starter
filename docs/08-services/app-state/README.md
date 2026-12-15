@@ -1,84 +1,110 @@
 # AppStateService
 
-Reusable, SSR-safe Angular v22+ **Signal Facade Store** that provides a single unified read/write entry point for cross-cutting application state (`language`, `colorMode`, `resolvedColorMode`, `textSize`) without duplicating state or requiring external store libraries.
+Reusable, SSR-safe Angular v22+ **Decoupled Signal Slice Registry** that provides a single unified read/write entry point for cross-cutting application state with **100% Single Source of Truth** and **zero mutual references** between `AppStateService` and domain services.
 
 ## 1. Requirements & Architecture Rationale
 
-### Why a Native Signal Facade Store (instead of duplicating state in NgRx SignalStore)?
+### Why a Decoupled Signal Slice Registry (`APP_STATE_SLICE` Multi-Provider)?
 
-1. **Zero Duplicate State (Single Source of Truth)**:
-   - `LanguageService`, `ColorModeService`, and `TextSizeService` remain 100% standalone, cherry-pickable domain services.
-   - `AppStateService` composes their read-only signals directly via `computed()`, eliminating dual-source sync bugs.
-2. **NgRx SignalStore Ergonomics with Zero Extra Dependencies**:
-   - Exposes top-level slice signals (`language`, `colorMode`, `resolvedColorMode`, `textSize`, `activeLanguageOption`).
-   - Exposes a unified `state: Signal<AppStateSnapshot>` computed snapshot.
-   - Provides `select(selector)` for derived memoized signals (`computed(() => selector(this.state()))`).
-   - Provides `patchState(patch, options)` for atomic multi-slice updates and `reset(options)` to restore `SITE_CONFIG` defaults.
+1. **Zero Mutual References (Dependency Inversion)**:
+   - `AppStateService` imports **no** domain services (`LanguageService`, `ColorModeService`, `TextSizeService`, etc.) and **no** `SITE_CONFIG`.
+   - Domain services import **no** `AppStateService` and remain 100% standalone, cherry-pickable services.
+   - Project-level wiring lives exclusively in `src/app/config/app-state.config.ts` (`provideAppStateSlices()`) and `src/app/app.config.ts` using Angular's `APP_STATE_SLICE` multi-provider token.
+2. **100% Single Source of Truth (Zero Duplicate State)**:
+   - Each domain service owns its own reactive signal state.
+   - Registered `AppStateSlice` descriptors expose live `Signal` references (`value: Signal<TValue>`), which `AppStateService` composes via `computed()`.
+   - Mutating a domain service directly or patching through `AppStateService` updates the exact same underlying signal with zero dual-source sync bugs.
 3. **Shareable Query Params & Cross-Tab Sync**:
-   - `toQueryParams()` serializes current state into `{ lang, colorMode, textSize }` for shareable deep links.
-   - Browser-only `window` `'storage'` event listener (cleaned up via `DestroyRef`) keeps open browser tabs automatically synchronized without re-persisting loops.
+   - `toQueryParams()` aggregates query parameter fragments from every slice that implements `toQueryParams()`.
+   - Browser-only `window` `'storage'` event listener (cleaned up via `DestroyRef`) fans out storage updates to every slice that implements `syncFromStorage(storageKey, newValue)`.
 4. **Single Startup Initializer**:
-   - Injecting `AppStateService` in `provideAppInitializer` (`src/app/app.config.ts`) bootstraps `LanguageService`, `ColorModeService`, and `TextSizeService` together.
+   - Injecting `AppStateService` in `provideAppInitializer` (`src/app/app.config.ts`) resolves `APP_STATE_SLICE` factories and bootstraps all registered domain services together.
 
 ## 2. File Layout & Dependencies
 
 ```text
 src/app/core/services/app-state/
-├── app-state.models.ts       # AppStateSnapshot, AppStatePatch, AppStateUpdateOptions, AppStateQueryParams
-├── app-state.service.ts      # @Service() Signal Facade Store + cross-tab storage sync
-└── app-state.service.spec.ts # Self-contained Vitest unit tests
+├── app-state.models.ts       # AppStateSnapshot, AppStatePatch, AppStateQueryParams, AppStateUpdateOptions, AppStateSlice, APP_STATE_SLICE, provideAppStateSlice
+├── app-state.service.ts      # @Service() Decoupled Signal Slice Registry + cross-tab storage fan-out
+└── app-state.service.spec.ts # Self-contained Vitest unit tests (zero domain service imports)
 ```
 
 ### Dependencies
 
-| Token / Service    | Source                                         | Purpose                                                          |
-| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------- |
-| `PLATFORM_ID`      | `@angular/core`                                | Guard browser-only `window` storage listener                     |
-| `DestroyRef`       | `@angular/core`                                | Clean up `window` storage listener                               |
-| `WINDOW`           | `@core/tokens/browser-tokens`                  | Subscribe to cross-tab `storage` events                          |
-| `SITE_CONFIG`      | `@core/tokens/site-config.token`               | Storage prefix, defaults for `reset()`, supported language codes |
-| `LanguageService`  | `@core/services/language/language.service`     | Language slice state & mutations                                 |
-| `ColorModeService` | `@core/services/color-mode/color-mode.service` | Color mode slice state & mutations                               |
-| `TextSizeService`  | `@core/services/text-size/text-size.service`   | Text size slice state & mutations                                |
+| Token / Service   | Source                        | Purpose                                                  |
+| ----------------- | ----------------------------- | -------------------------------------------------------- |
+| `PLATFORM_ID`     | `@angular/core`               | Guard browser-only `window` storage listener             |
+| `DestroyRef`      | `@angular/core`               | Clean up `window` storage listener                       |
+| `WINDOW`          | `@core/tokens/browser-tokens` | Subscribe to cross-tab `storage` events                  |
+| `APP_STATE_SLICE` | `./app-state.models`          | Optional multi-provider registry of state slice adapters |
 
 ## 3. Public API
 
-### Models (`app-state.models.ts`)
+### Models & DI Helpers (`app-state.models.ts`)
 
-- `AppStateSnapshot`: `{ readonly language, readonly activeLanguageOption, readonly colorMode, readonly resolvedColorMode, readonly textSize }`
-- `AppStatePatch`: `{ readonly language?, readonly colorMode?, readonly textSize? }`
-- `AppStateUpdateOptions`: `{ persist?: boolean; syncQueryParam?: boolean; navigateLanguage?: boolean }`
-- `AppStateQueryParams`: `{ readonly lang: string; readonly colorMode: ColorMode; readonly textSize: TextSize }`
+- `AppStateSnapshot`: `Readonly<Record<string, unknown>>`
+- `AppStatePatch`: `Readonly<Record<string, unknown>>`
+- `AppStateQueryParams`: `Readonly<Record<string, string>>`
+- `AppStateUpdateOptions`: `{ persist?: boolean; syncQueryParam?: boolean; navigate?: boolean }`
+- `AppStateSlice<TValue = unknown, TPatch = TValue>`:
+  - `readonly key: string`
+  - `readonly value: Signal<TValue>`
+  - `patch?(value: TPatch, options?: AppStateUpdateOptions): void`
+  - `reset?(options?: AppStateUpdateOptions): void`
+  - `toQueryParams?(): AppStateQueryParams`
+  - `syncFromStorage?(storageKey: string, newValue: string): void`
+- `APP_STATE_SLICE`: `InjectionToken<readonly AppStateSlice[]>`
+- `provideAppStateSlice<TValue = unknown, TPatch = TValue>(factory: () => AppStateSlice<TValue, TPatch>): Provider`
 
 ### Service (`AppStateService`)
 
-- **Slice Signals**: `language`, `activeLanguageOption`, `supportedLanguages`, `colorMode`, `resolvedColorMode`, `textSize`
+- **Registered Keys**: `readonly sliceKeys: readonly string[]`
 - **Unified Snapshot**: `readonly state: Signal<AppStateSnapshot>`
-- **Selector**: `select<T>(selector: (state: AppStateSnapshot) => T): Signal<T>`
-- **Batch Mutation**: `patchState(patch: AppStatePatch, options?: AppStateUpdateOptions): void`
-- **Single-Slice Setters**: `setLanguage(...)`, `setColorMode(...)`, `cycleColorMode(...)`, `setTextSize(...)`, `cycleTextSize(...)`
+- **Slice Lookup**: `hasSlice(key: string): boolean`
+- **Selectors**:
+  - `select<T>(selector: (state: AppStateSnapshot) => T): Signal<T>`
+  - `selectSlice<T>(key: string): Signal<T | undefined>`
+- **Mutations**:
+  - `patchSlice(key: string, value: unknown, options?: AppStateUpdateOptions): void`
+  - `patchState(patch: AppStatePatch, options?: AppStateUpdateOptions): void`
 - **Utilities**: `reset(options?: AppStateUpdateOptions): void`, `toQueryParams(): AppStateQueryParams`
 
 ## 4. Extending with Future State Slices
 
-To add a new global state slice (e.g., `reducedMotion` or `density`):
+To add a new global state slice (e.g., `reducedMotion` or `density`) **without modifying `AppStateService`**:
 
 1. Create its standalone domain service under `src/app/core/services/<slice>/`.
-2. Add the field to `AppStateSnapshot` and `AppStatePatch` in `app-state.models.ts`.
-3. Inject the new service in `AppStateService`, expose its read-only signal, include it in `state`, `patchState`, `reset`, and (if persisted) `listenToCrossTabStorage`.
-4. Update `docs/08-services/app-state/` (`README.md`, `test-spec.md`, `ai-prompt.md`) in the same commit.
+2. Register a new `provideAppStateSlice(...)` entry in `src/app/config/app-state.config.ts` (injecting the domain service inside the factory).
+3. Update `src/app/config/app-state.config.spec.ts` to cover the new slice integration.
 
 ## 5. Usage Examples
 
 ```ts
+// 1. Registering slices in src/app/config/app-state.config.ts (or app.config.ts)
+provideAppStateSlice(() => {
+  const colorModeService = inject(ColorModeService);
+  return {
+    key: 'colorMode',
+    value: computed(() => ({
+      mode: colorModeService.mode(),
+      resolvedMode: colorModeService.resolvedMode()
+    })),
+    patch: (mode, options) => colorModeService.setMode(mode, options),
+    reset: (options) => colorModeService.setMode('system', options),
+    toQueryParams: () => ({ colorMode: colorModeService.mode() })
+  };
+});
+
+// 2. Consuming state in a component
 private readonly appState = inject(AppStateService);
+private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
 
 // Derived selector
-readonly isDarkMyanmar = this.appState.select(
-  (s) => s.resolvedColorMode === 'dark' && s.language === 'my'
+readonly isDark = this.appState.select(
+  (s) => (s['colorMode'] as ColorModeSliceState | undefined)?.resolvedMode === 'dark'
 );
 
-// Atomic multi-slice update
+// Single-slice or multi-slice update
 applyPreset(): void {
   this.appState.patchState(
     { language: 'my', colorMode: 'dark', textSize: 'large' },
@@ -86,7 +112,7 @@ applyPreset(): void {
   );
 }
 
-// Reset all user preferences back to SITE_CONFIG defaults
+// Reset all registered slices back to their configured defaults
 resetPreferences(): void {
   this.appState.reset();
 }

@@ -1,50 +1,131 @@
 <section class="hero">
   <h1>{{ languageService.translate('pages.home.heading') }}</h1>
   <p class="hero__lead">{{ languageService.translate('pages.home.lead') }}</p>
+</section>
 
-  <div class="hero__actions no-print">
-    <a mat-flat-button [routerLink]="'/about' | localizedRoute: languageService.language()">
-      <mat-icon aria-hidden="true">info</mat-icon>
-      {{ languageService.translate('nav.about') }}
-    </a>
+<section class="state-section" aria-labelledby="app-state-heading">
+  <h2 id="app-state-heading" class="section-heading">
+    {{ languageService.translate('pages.home.stateSection.heading') }}
+  </h2>
+
+  <div class="table-container">
+    <table mat-table [dataSource]="stateRows()" aria-labelledby="app-state-heading">
+      <ng-container matColumnDef="property">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ languageService.translate('pages.home.stateSection.columns.property') }}
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span class="state-cell__label">
+            <mat-icon aria-hidden="true">{{ row.icon }}</mat-icon>
+            <span>{{ row.property }}</span>
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="value">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ languageService.translate('pages.home.stateSection.columns.value') }}
+        </th>
+        <td mat-cell *matCellDef="let row">{{ row.value }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="queryParam">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ languageService.translate('pages.home.stateSection.columns.queryParam') }}
+        </th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.queryParam !== '—') {
+            <code class="state-cell__code">{{ row.queryParam }}</code>
+          } @else {
+            <span>{{ row.queryParam }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
   </div>
 </section>
 
-<section class="feature-grid" aria-labelledby="starter-status-heading">
-  <h2 id="starter-status-heading" class="section-heading">
-    {{ languageService.translate('appearance.colorMode.label') }} &amp;
-    {{ languageService.translate('appearance.language') }}
+<section class="query-links-section no-print" aria-labelledby="query-links-heading">
+  <h2 id="query-links-heading" class="section-heading">
+    {{ languageService.translate('pages.home.queryLinks.heading') }}
   </h2>
+  <p class="section-description">
+    {{ languageService.translate('pages.home.queryLinks.description') }}
+  </p>
 
-  <div class="cards">
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar aria-hidden="true">language</mat-icon>
-        <mat-card-title>{{ languageService.translate('appearance.language') }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p>{{ languageService.activeLanguageOption().nativeLabel }} ({{ languageService.language() }})</p>
-      </mat-card-content>
-    </mat-card>
+  <div class="query-groups">
+    <div class="query-group">
+      <h3 class="query-group__title">{{ languageService.translate('appearance.language') }}</h3>
+      <div class="query-group__links">
+        @for (lang of supportedLanguages(); track lang.code) {
+          <a
+            mat-stroked-button
+            [routerLink]="[]"
+            [queryParams]="{ lang: lang.code }"
+            queryParamsHandling="merge"
+            [class.is-active]="language() === lang.code"
+            [attr.aria-current]="language() === lang.code ? 'true' : null"
+          >
+            <mat-icon aria-hidden="true">{{ language() === lang.code ? 'check' : 'language' }}</mat-icon>
+            {{ lang.nativeLabel }} (?lang={{ lang.code }})
+          </a>
+        }
+      </div>
+    </div>
 
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar aria-hidden="true">palette</mat-icon>
-        <mat-card-title>{{ languageService.translate('appearance.colorMode.label') }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p>{{ languageService.translate(`appearance.colorMode.${colorModeService.mode()}`) }}</p>
-      </mat-card-content>
-    </mat-card>
+    <div class="query-group">
+      <h3 class="query-group__title">{{ languageService.translate('appearance.colorMode.label') }}</h3>
+      <div class="query-group__links">
+        @for (mode of colorModes; track mode) {
+          <a
+            mat-stroked-button
+            [routerLink]="[]"
+            [queryParams]="{ colorMode: mode }"
+            queryParamsHandling="merge"
+            [class.is-active]="colorMode() === mode"
+            [attr.aria-current]="colorMode() === mode ? 'true' : null"
+          >
+            <mat-icon aria-hidden="true">{{ colorMode() === mode ? 'check' : colorModeIcons[mode] }}</mat-icon>
+            {{ languageService.translate(`appearance.colorMode.${mode}`) }} (?colorMode={{ mode }})
+          </a>
+        }
+      </div>
+    </div>
 
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar aria-hidden="true">format_size</mat-icon>
-        <mat-card-title>{{ languageService.translate('appearance.textSize.label') }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p>{{ languageService.translate(`appearance.textSize.${textSizeService.textSize()}`) }}</p>
-      </mat-card-content>
-    </mat-card>
+    <div class="query-group">
+      <h3 class="query-group__title">{{ languageService.translate('appearance.textSize.label') }}</h3>
+      <div class="query-group__links">
+        @for (size of textSizes; track size) {
+          <a
+            mat-stroked-button
+            [routerLink]="[]"
+            [queryParams]="{ textSize: size }"
+            queryParamsHandling="merge"
+            [class.is-active]="textSize() === size"
+            [attr.aria-current]="textSize() === size ? 'true' : null"
+          >
+            <mat-icon aria-hidden="true">{{ textSize() === size ? 'check' : 'format_size' }}</mat-icon>
+            {{ languageService.translate(`appearance.textSize.${size}`) }} (?textSize={{ size }})
+          </a>
+        }
+      </div>
+    </div>
+
+    <div class="query-group">
+      <h3 class="query-group__title">{{ languageService.translate('pages.home.queryLinks.presets') }}</h3>
+      <div class="query-group__links">
+        <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          {{ languageService.translate('pages.home.queryLinks.presetDarkLargeMy') }}
+        </a>
+        <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          {{ languageService.translate('pages.home.queryLinks.presetDefaults') }}
+        </a>
+      </div>
+    </div>
   </div>
 </section>

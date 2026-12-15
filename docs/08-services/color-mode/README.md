@@ -87,7 +87,7 @@ applyDarkAndShare(): void {
   this.colorModeService.setMode('dark', { syncQueryParam: true });
 }
 
-// Unified access via AppStateService
+// Unified access via AppStateService (when registered via provideAppStateSlices())
 private readonly appState = inject(AppStateService);
-this.appState.setColorMode('dark');
+this.appState.patchSlice('colorMode', 'dark');
 ```

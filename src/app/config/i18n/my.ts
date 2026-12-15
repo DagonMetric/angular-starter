@@ -31,9 +31,20 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
 
   'pages.home.title': 'ပင်မစာမျက်နှာ',
   'pages.home.description': 'ပြန်လည်အသုံးပြုနိုင်သော Angular SSR starter project မှ ကြိုဆိုပါသည်။',
-  'pages.home.heading': 'Angular SSR Starter Template',
+  'pages.home.heading': 'ပင်မစာမျက်နှာ',
   'pages.home.lead':
     'ပြန်သုံးနိုင်သော Master Layouts၊ အင်္ဂလိပ်/မြန်မာ ဘာသာစကားစုံ နှင့် အရောင်/စာလုံးအရွယ်အစား ထိန်းချုပ်မှုများ ပါဝင်သော Angular Material (M3) အခြေခံ template ဖြစ်ပါသည်။',
+  'pages.home.stateSection.heading': 'အက်ပ်လီကေးရှင်း အခြေအနေ ဒေတာ',
+  'pages.home.stateSection.columns.property': 'အခြေအနေ အမျိုးအစား',
+  'pages.home.stateSection.columns.value': 'လက်ရှိတန်ဖိုး',
+  'pages.home.stateSection.columns.queryParam': 'Query Parameter',
+  'pages.home.stateSection.rows.resolvedColorMode': 'အမှန်တကယ် အရောင်မုဒ်',
+  'pages.home.queryLinks.heading': 'ဘာသာစကားနှင့် အသွင်အပြင် Query Param လင့်ခ်များ',
+  'pages.home.queryLinks.description':
+    'URL query parameter များမှတစ်ဆင့် SSR၊ prerender နှင့် SPA အခြေအနေ sync ဖြစ်မှုကို တိုက်ရိုက်စမ်းသပ်နိုင်ပါသည်။',
+  'pages.home.queryLinks.presets': 'စုပေါင်း Preset များ',
+  'pages.home.queryLinks.presetDarkLargeMy': 'မြန်မာ + အမှောင် + အကြီး',
+  'pages.home.queryLinks.presetDefaults': 'မူလအတိုင်း ပြန်ထားရန်',
 
   'pages.about.title': 'အကြောင်းအရာ',
   'pages.about.description': 'ဒီ Angular starter ရဲ့ white-label architecture နဲ့ reusable layer များအကြောင်း လေ့လာပါ။',

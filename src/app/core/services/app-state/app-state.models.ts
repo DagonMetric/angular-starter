@@ -1,29 +1,34 @@
-import type { ColorMode, ResolvedColorMode } from '@core/services/color-mode/color-mode.models';
-import type { TextSize } from '@core/services/text-size/text-size.models';
-import type { SiteLanguageOption } from '@core/tokens/site-config.token';
+import { InjectionToken, type Provider, type Signal } from '@angular/core';
 
-export interface AppStateSnapshot {
-  readonly language: string;
-  readonly activeLanguageOption: SiteLanguageOption;
-  readonly colorMode: ColorMode;
-  readonly resolvedColorMode: ResolvedColorMode;
-  readonly textSize: TextSize;
-}
+export type AppStateSnapshot = Readonly<Record<string, unknown>>;
 
-export interface AppStatePatch {
-  readonly language?: string;
-  readonly colorMode?: ColorMode;
-  readonly textSize?: TextSize;
-}
+export type AppStatePatch = Readonly<Record<string, unknown>>;
+
+export type AppStateQueryParams = Readonly<Record<string, string>>;
 
 export interface AppStateUpdateOptions {
   persist?: boolean;
   syncQueryParam?: boolean;
-  navigateLanguage?: boolean;
+  navigate?: boolean;
 }
 
-export interface AppStateQueryParams {
-  readonly lang: string;
-  readonly colorMode: ColorMode;
-  readonly textSize: TextSize;
+export interface AppStateSlice<TValue = unknown, TPatch = TValue> {
+  readonly key: string;
+  readonly value: Signal<TValue>;
+  patch?(value: TPatch, options?: AppStateUpdateOptions): void;
+  reset?(options?: AppStateUpdateOptions): void;
+  toQueryParams?(): AppStateQueryParams;
+  syncFromStorage?(storageKey: string, newValue: string): void;
+}
+
+export const APP_STATE_SLICE = new InjectionToken<readonly AppStateSlice[]>('APP_STATE_SLICE');
+
+export function provideAppStateSlice<TValue = unknown, TPatch = TValue>(
+  factory: () => AppStateSlice<TValue, TPatch>
+): Provider {
+  return {
+    provide: APP_STATE_SLICE,
+    useFactory: factory,
+    multi: true
+  };
 }

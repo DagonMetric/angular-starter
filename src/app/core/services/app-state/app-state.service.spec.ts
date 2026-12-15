@@ -1,157 +1,127 @@
-import { Component, PLATFORM_ID } from '@angular/core';
+import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
 
-import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { WINDOW } from '@core/tokens/browser-tokens';
 
+import { provideAppStateSlice } from './app-state.models';
 import { AppStateService } from './app-state.service';
-
-@Component({ selector: 'app-test-dummy', template: '' })
-class TestDummyComponent {}
-
-const createTestSiteConfig = (): SiteConfig => ({
-  siteUrl: 'https://example.test',
-  storagePrefix: 'test:',
-  layout: 'topbar-drawer',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/logo.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
-  defaultLanguage: 'en',
-  supportedLanguages: [
-    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
-    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' }
-  ],
-  defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  navigation: [],
-  footerLinks: []
-});
-
-function createMemoryStorage(initial: Record<string, string> = {}): Storage {
-  const store = new Map<string, string>(Object.entries(initial));
-  return {
-    get length() {
-      return store.size;
-    },
-    clear: () => {
-      store.clear();
-    },
-    getItem: (key: string) => store.get(key) ?? null,
-    key: (index: number) => Array.from(store.keys())[index] ?? null,
-    removeItem: (key: string) => {
-      store.delete(key);
-    },
-    setItem: (key: string, value: string) => {
-      store.set(key, value);
-    }
-  };
-}
 
 describe('AppStateService', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
-  it('exposes unified state snapshot and derived selectors', () => {
+  it('composes registered slices as a single source of truth via state(), selectSlice(), and select()', () => {
+    const themeSignal = signal<'light' | 'dark'>('light');
+    const countSignal = signal<number>(1);
+
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+        provideAppStateSlice(() => ({
+          key: 'theme',
+          value: themeSignal.asReadonly()
+        })),
+        provideAppStateSlice(() => ({
+          key: 'count',
+          value: countSignal.asReadonly()
+        }))
       ]
     });
 
     const appState = TestBed.inject(AppStateService);
-    const isDark = appState.select((state) => state.resolvedColorMode === 'dark');
+    const theme = appState.selectSlice<'light' | 'dark'>('theme');
+    const missing = appState.selectSlice<string>('unknown');
+    const isDarkAndHigh = appState.select((state) => state['theme'] === 'dark' && Number(state['count']) > 1);
 
-    expect(appState.state()).toEqual({
-      language: 'en',
-      activeLanguageOption: { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
-      colorMode: 'system',
-      resolvedColorMode: 'light',
-      textSize: 'default'
-    });
-    expect(isDark()).toBe(false);
+    expect(appState.sliceKeys).toEqual(['theme', 'count']);
+    expect(appState.hasSlice('theme')).toBe(true);
+    expect(appState.hasSlice('unknown')).toBe(false);
+    expect(appState.state()).toEqual({ theme: 'light', count: 1 });
+    expect(theme()).toBe('light');
+    expect(missing()).toBeUndefined();
+    expect(isDarkAndHigh()).toBe(false);
 
-    appState.setColorMode('dark');
-    expect(isDark()).toBe(true);
+    // Direct mutation on the underlying owner signal reflects immediately (Single Source of Truth)
+    themeSignal.set('dark');
+    countSignal.set(2);
+
+    expect(appState.state()).toEqual({ theme: 'dark', count: 2 });
+    expect(theme()).toBe('dark');
+    expect(isDarkAndHigh()).toBe(true);
   });
 
-  it('patches multiple slices atomically, resets to defaults, and builds query params', () => {
-    const storage = createMemoryStorage();
+  it('delegates patchSlice(), patchState(), toQueryParams(), and reset() to registered slices', () => {
+    const modeSignal = signal<'light' | 'dark'>('light');
+    const scaleSignal = signal<'default' | 'large'>('default');
+    const lastOptions: unknown[] = [];
+
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: storage }
+        provideAppStateSlice<'light' | 'dark'>(() => ({
+          key: 'mode',
+          value: modeSignal.asReadonly(),
+          patch: (next, options) => {
+            modeSignal.set(next);
+            lastOptions.push(options);
+          },
+          reset: () => {
+            modeSignal.set('light');
+          },
+          toQueryParams: () => ({ mode: modeSignal() })
+        })),
+        provideAppStateSlice<'default' | 'large'>(() => ({
+          key: 'scale',
+          value: scaleSignal.asReadonly(),
+          patch: (next, options) => {
+            scaleSignal.set(next);
+            lastOptions.push(options);
+          },
+          reset: () => {
+            scaleSignal.set('default');
+          },
+          toQueryParams: () => ({ scale: scaleSignal() })
+        }))
       ]
     });
 
     const appState = TestBed.inject(AppStateService);
 
-    appState.patchState({ language: 'my', colorMode: 'dark', textSize: 'large' }, { navigateLanguage: false });
+    appState.patchSlice('mode', 'dark', { persist: false });
+    expect(modeSignal()).toBe('dark');
+    expect(lastOptions).toEqual([{ persist: false }]);
 
-    expect(appState.language()).toBe('my');
-    expect(appState.colorMode()).toBe('dark');
-    expect(appState.textSize()).toBe('large');
-    expect(appState.toQueryParams()).toEqual({
-      lang: 'my',
-      colorMode: 'dark',
-      textSize: 'large'
-    });
+    appState.patchState({ mode: 'light', scale: 'large', ignored: 'noop', undefinedKey: undefined });
+    expect(appState.state()).toEqual({ mode: 'light', scale: 'large' });
+    expect(appState.toQueryParams()).toEqual({ mode: 'light', scale: 'large' });
 
-    appState.reset({ navigateLanguage: false });
-
-    expect(appState.language()).toBe('en');
-    expect(appState.colorMode()).toBe('system');
-    expect(appState.textSize()).toBe('default');
+    appState.reset();
+    expect(appState.state()).toEqual({ mode: 'light', scale: 'default' });
   });
 
-  it('syncs state when navigating to a URL with multiple query params', async () => {
-    const storage = createMemoryStorage();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: storage }
-      ]
-    });
-
-    const router = TestBed.inject(Router);
-    const appState = TestBed.inject(AppStateService);
-
-    await router.navigateByUrl('/about?lang=my&colorMode=dark&textSize=large');
-
-    expect(appState.language()).toBe('my');
-    expect(appState.colorMode()).toBe('dark');
-    expect(appState.textSize()).toBe('large');
-  });
-
-  it('syncs state across browser tabs via window storage events without re-persisting', () => {
+  it('forwards cross-tab window storage events to registered slices and cleans up on destroy', () => {
     const listeners = new Map<string, (event: StorageEvent) => void>();
+    const removeEventListener = vi.fn();
     const mockWindow = {
       addEventListener: (type: string, handler: (event: StorageEvent) => void) => {
         listeners.set(type, handler);
       },
-      removeEventListener: vi.fn()
+      removeEventListener
     } as unknown as Window;
 
-    const storage = createMemoryStorage();
-    const setItemSpy = vi.spyOn(storage, 'setItem');
+    const syncedSignal = signal<string>('initial');
 
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: storage },
-        { provide: WINDOW, useValue: mockWindow }
+        { provide: WINDOW, useValue: mockWindow },
+        provideAppStateSlice(() => ({
+          key: 'pref',
+          value: syncedSignal.asReadonly(),
+          syncFromStorage: (key, newValue) => {
+            if (key === 'app:pref') {
+              syncedSignal.set(newValue);
+            }
+          }
+        }))
       ]
     });
 
@@ -159,30 +129,51 @@ describe('AppStateService', () => {
     const storageHandler = listeners.get('storage');
     expect(storageHandler).toBeDefined();
 
-    storageHandler?.({ key: 'test:color-mode', newValue: 'dark' } as StorageEvent);
-    storageHandler?.({ key: 'test:text-size', newValue: 'large' } as StorageEvent);
-    storageHandler?.({ key: 'test:language', newValue: 'my' } as StorageEvent);
+    // Ignored events
+    storageHandler?.({ key: null, newValue: 'ignored' } as StorageEvent);
+    storageHandler?.({ key: 'app:pref', newValue: null } as StorageEvent);
+    expect(appState.selectSlice<string>('pref')()).toBe('initial');
 
-    expect(appState.colorMode()).toBe('dark');
-    expect(appState.textSize()).toBe('large');
-    expect(appState.language()).toBe('my');
-    expect(setItemSpy).not.toHaveBeenCalled();
+    // Valid event
+    storageHandler?.({ key: 'app:pref', newValue: 'updated' } as StorageEvent);
+    expect(appState.selectSlice<string>('pref')()).toBe('updated');
+
+    TestBed.resetTestingModule();
+    expect(removeEventListener).toHaveBeenCalledWith('storage', storageHandler);
   });
 
-  it('initializes safely on SSR without window event listeners', () => {
+  it('initializes cleanly when no slices are registered', () => {
+    TestBed.configureTestingModule({});
+
+    const appState = TestBed.inject(AppStateService);
+
+    expect(appState.sliceKeys).toEqual([]);
+    expect(appState.state()).toEqual({});
+    expect(appState.toQueryParams()).toEqual({});
+    expect(() => {
+      appState.patchState({ any: 'value' });
+    }).not.toThrow();
+    expect(() => {
+      appState.reset();
+    }).not.toThrow();
+  });
+
+  it('initializes safely on SSR without attaching window event listeners', () => {
+    const valueSignal = signal<string>('ssr-default');
+
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
-        provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: null },
-        { provide: WINDOW, useValue: null }
+        { provide: WINDOW, useValue: null },
+        provideAppStateSlice(() => ({
+          key: 'mode',
+          value: valueSignal.asReadonly()
+        }))
       ]
     });
 
     const appState = TestBed.inject(AppStateService);
-    expect(appState.state().language).toBe('en');
-    expect(appState.state().colorMode).toBe('system');
-    expect(appState.state().textSize).toBe('default');
+
+    expect(appState.state()).toEqual({ mode: 'ssr-default' });
   });
 });
