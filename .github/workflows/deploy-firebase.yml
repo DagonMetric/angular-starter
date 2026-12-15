@@ -1,6 +1,13 @@
 name: Deploy to Firebase Hosting
 
 on:
+  workflow_call:
+    inputs:
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: false
+        default: 'static'
+        type: string
   release:
     types: [published]
   workflow_dispatch:

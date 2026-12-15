@@ -46,3 +46,11 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE_FLAG
+
+  deploy:
+    name: Deploy to Firebase Hosting
+    needs: release
+    uses: ./.github/workflows/deploy-firebase.yml
+    with:
+      build_mode: static
+    secrets: inherit
