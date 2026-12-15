@@ -15,16 +15,22 @@
   position: sticky;
   top: 0;
   z-index: var(--app-z-header);
+  transition: box-shadow var(--app-transition-normal);
 }
 
 .topbar {
   height: var(--app-topbar-height);
+  min-height: 0;
   padding-inline: var(--app-space-3);
   gap: var(--app-space-3);
   justify-content: space-between;
-  background-color: var(--mat-sys-surface-container);
+  background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+  transition:
+    height var(--app-transition-normal),
+    background-color var(--app-transition-normal),
+    border-color var(--app-transition-normal);
 }
 
 .topbar__left {
@@ -81,6 +87,32 @@
   align-items: center;
   background-color: var(--mat-sys-surface-container-low);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+  transition:
+    min-height var(--app-transition-normal),
+    background-color var(--app-transition-normal),
+    border-color var(--app-transition-normal);
+}
+
+:host-context(.app-scrolled) {
+  .layout-header {
+    box-shadow: var(--app-header-scrolled-shadow);
+  }
+
+  .topbar {
+    background-color: var(--mat-sys-surface-container-high);
+
+    @include m.respond-below(m.$breakpoint-tablet) {
+      height: var(--app-topbar-height-compact);
+    }
+  }
+
+  .secondary-bar {
+    background-color: var(--mat-sys-surface-container);
+
+    @include m.respond-below(m.$breakpoint-tablet) {
+      min-height: var(--app-secondary-bar-height-compact);
+    }
+  }
 }
 
 .secondary-bar__inner {

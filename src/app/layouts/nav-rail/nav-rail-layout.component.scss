@@ -15,15 +15,32 @@
   position: sticky;
   top: 0;
   z-index: var(--app-z-header);
+  transition: box-shadow var(--app-transition-normal);
 }
 
 .mobile-topbar {
   height: var(--app-topbar-height);
+  min-height: 0;
   padding-inline: var(--app-space-2);
   justify-content: space-between;
-  background-color: var(--mat-sys-surface-container);
+  background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+  transition:
+    height var(--app-transition-normal),
+    background-color var(--app-transition-normal),
+    border-color var(--app-transition-normal);
+}
+
+:host-context(.app-scrolled) {
+  .mobile-header {
+    box-shadow: var(--app-header-scrolled-shadow);
+  }
+
+  .mobile-topbar {
+    height: var(--app-topbar-height-compact);
+    background-color: var(--mat-sys-surface-container-high);
+  }
 }
 
 .mobile-topbar__left,

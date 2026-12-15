@@ -21,10 +21,15 @@
 
   // Layout dimensions
   --app-topbar-height: 4rem;
+  --app-topbar-height-compact: 3.25rem;
   --app-secondary-bar-height: 3rem;
+  --app-secondary-bar-height-compact: 2.5rem;
   --app-drawer-width: 17.5rem;
   --app-rail-width: 5.5rem;
   --app-content-max-width: 75rem;
+
+  // Elevation
+  --app-header-scrolled-shadow: 0 2px 8px color-mix(in srgb, var(--mat-sys-shadow) 12%, transparent);
 
   // Z-index layers
   --app-z-base: 1;

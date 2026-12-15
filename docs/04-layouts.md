@@ -41,7 +41,7 @@ Ideal for content-rich websites, documentation portals, and multi-section web ap
 
 **Regions & Behavior**:
 
-- **Top Header Bar**: Brand link, drawer toggle button, primary navigation links (hidden into drawer on mobile), and appearance/language controls (`LanguageSwitcher`, `ColorModeSwitcher`, `TextSizeSwitcher`).
+- **Top Header Bar**: Brand link, drawer toggle button, primary navigation links (hidden into drawer on mobile), and appearance/language controls (`LanguageSwitcher`, `ColorModeSwitcher`, `TextSizeSwitcher`). Reacts declaratively to `.app-scrolled` (toggled by `ScrollSpyService`) with an elevated M3 surface shift, subtle shadow, and compact height (`--app-topbar-height-compact`) on small viewports (`< 600px`).
 - **Secondary Header Bar**: Route-optional contextual bar driven by route `data` or a projected/portal slot (e.g., breadcrumbs, sub-navigation, or page toolbar). Automatically hidden on routes that do not provide secondary bar content.
 - **Side Drawer (`mat-sidenav`)**: Collapsible on desktop (`side` mode) and slide-over on mobile/tablet (`over` mode); closes automatically on mobile route navigation.
 - **Main Content**: `<main id="main-content">` hosting `<router-outlet>`.
@@ -69,7 +69,7 @@ Ideal for modern Material Design 3 apps, workspace tools, and focused navigation
 **Regions & Behavior**:
 
 - **Left Navigation Rail (Desktop & Tablet)**: Vertical Material M3 rail (`~80px` wide) containing brand icon at top, stacked icon + label navigation destinations, and bottom-aligned appearance/language action triggers (or compact utility menu).
-- **Mobile Fallback (`< 600px`)**: Automatically adapts to a compact top bar + slide-over navigation drawer (or bottom navigation bar) so the rail never crowds small viewports.
+- **Mobile Fallback (`< 600px`)**: Automatically adapts to a compact top bar + slide-over navigation drawer (or bottom navigation bar) so the rail never crowds small viewports. The sticky mobile top bar reacts to `.app-scrolled` with an elevated surface, subtle shadow, and compact height (`--app-topbar-height-compact`).
 - **Main Content**: `<main id="main-content">` hosting `<router-outlet>`.
 - **Footer**: Clean footer aligned within the content column.
 

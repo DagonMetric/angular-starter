@@ -13,6 +13,7 @@ import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
 import { provideTranslations } from '@core/services/language/language.models';
+import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { routes } from './app.routes';
@@ -39,6 +40,9 @@ export const appConfig: ApplicationConfig = {
 
       // Initialize unified app state (language, color mode, text size) on startup
       inject(AppStateService);
+
+      // Initialize main scroll container spy to toggle document scroll state classes
+      inject(ScrollSpyService);
     })
   ]
 };
