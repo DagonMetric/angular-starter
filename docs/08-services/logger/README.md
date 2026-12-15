@@ -1,6 +1,6 @@
-# LoggerService & AppErrorHandler
+# LoggerService
 
-Reusable, SSR-safe Angular v22+ structured logging service and global Angular `ErrorHandler` with level filtering, a bounded in-memory signal ring buffer, pluggable `LOG_SINK` multi-providers, and zero `console.*` usage.
+Reusable, SSR-safe Angular v22+ structured logging service with level filtering, a bounded in-memory signal ring buffer, pluggable `LOG_SINK` multi-providers, and zero `console.*` usage.
 
 ## 1. Requirements
 
@@ -8,25 +8,22 @@ Reusable, SSR-safe Angular v22+ structured logging service and global Angular `E
 2. **Log Levels & Filtering**: Supports `'debug' | 'info' | 'warn' | 'error' | 'fatal'` with numeric priority mapping (`LOG_LEVEL_PRIORITY`). Entries below `minLevel` (default `'info'`) are ignored.
 3. **Bounded Ring Buffer**: Stores recent entries in a readonly `entries` signal capped at `maxEntries` (default `DEFAULT_LOG_MAX_ENTRIES = 100`, configurable via `LOGGER_CONFIG`; `0` disables in-memory retention).
 4. **Fault Isolation**: Wraps each `sink.write(entry)` call in `try/catch` so a failing sink never crashes the application.
-5. **Global Error Handling**: `AppErrorHandler` extends Angular's `ErrorHandler`, normalizes unknown errors via `errorToString(error)`, and routes them to `LoggerService.fatal(...)`. Registered via `provideAppErrorHandler()`.
 
 ## 2. Architecture & File Layout
 
 ```text
 src/app/core/services/logger/
-├── logger.models.ts       # LogLevel, LOG_LEVEL_PRIORITY, DEFAULT_LOG_MAX_ENTRIES, LogEntry, LogSink, LoggerConfig, LOGGER_CONFIG, LOG_SINK, provideLoggerConfig(), provideLogSink(), errorToString()
+├── logger.models.ts       # LogLevel, LOG_LEVEL_PRIORITY, DEFAULT_LOG_MAX_ENTRIES, LogEntry, LogSink, LoggerConfig, LOGGER_CONFIG, LOG_SINK, provideLoggerConfig(), provideLogSink()
 ├── logger.service.ts      # @Service() singleton LoggerService implementation
-├── app-error-handler.ts   # AppErrorHandler & provideAppErrorHandler()
 └── logger.service.spec.ts # Self-contained Vitest unit tests
 ```
 
 ### Dependencies
 
-| Token / Service | Source             | Optional | Purpose                                               |
-| --------------- | ------------------ | -------- | ----------------------------------------------------- |
-| `LOGGER_CONFIG` | `./logger.models`  | Yes      | Optional `minLevel` and `maxEntries` overrides        |
-| `LOG_SINK`      | `./logger.models`  | Yes      | Multi-provider array of `LogSink` destinations        |
-| `LoggerService` | `./logger.service` | No       | Injected by `AppErrorHandler` to log unhandled errors |
+| Token / Service | Source            | Optional | Purpose                                        |
+| --------------- | ----------------- | -------- | ---------------------------------------------- |
+| `LOGGER_CONFIG` | `./logger.models` | Yes      | Optional `minLevel` and `maxEntries` overrides |
+| `LOG_SINK`      | `./logger.models` | Yes      | Multi-provider array of `LogSink` destinations |
 
 ## 3. Public API
 
@@ -42,7 +39,6 @@ src/app/core/services/logger/
 - `const LOG_SINK: InjectionToken<readonly LogSink[]>`
 - `function provideLoggerConfig(config: LoggerConfig): EnvironmentProviders`
 - `function provideLogSink(sink: LogSink): EnvironmentProviders`
-- `function errorToString(error: unknown): string`
 
 ### Service (`LoggerService`)
 
@@ -57,18 +53,12 @@ src/app/core/services/logger/
 - `fatal(message: string, context?: Readonly<Record<string, unknown>>): void`
 - `clear(): void`
 
-### Error Handler (`app-error-handler.ts`)
-
-- `class AppErrorHandler extends ErrorHandler` — overrides `handleError(error: unknown): void` and calls `this.logger.fatal(errorToString(error), { source: 'AppErrorHandler', error })`.
-- `function provideAppErrorHandler(): EnvironmentProviders` — provides `{ provide: ErrorHandler, useClass: AppErrorHandler }`.
-
 ## 4. Usage Example
 
 ```ts
 // app.config.ts
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideAppErrorHandler(),
     provideLoggerConfig({ minLevel: 'info', maxEntries: 50 }),
     provideLogSink({
       write: (entry) => {

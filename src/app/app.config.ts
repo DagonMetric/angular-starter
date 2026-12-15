@@ -12,8 +12,8 @@ import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
+import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
 import { provideTranslations } from '@core/services/language/language.models';
-import { provideAppErrorHandler } from '@core/services/logger/app-error-handler';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 

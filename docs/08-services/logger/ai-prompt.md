@@ -1,4 +1,4 @@
-# LoggerService & AppErrorHandler — Deterministic AI Code-Generation Prompt
+# LoggerService — Deterministic AI Code-Generation Prompt
 
 Use this prompt to generate `src/app/core/services/logger/` from scratch with ~100% fidelity to the repository implementation.
 
@@ -6,11 +6,11 @@ Use this prompt to generate `src/app/core/services/logger/` from scratch with ~1
 
 ## Prompt
 
-Generate the reusable, SSR-safe Angular v22+ `LoggerService` and `AppErrorHandler` under `src/app/core/services/logger/`.
+Generate the reusable, SSR-safe Angular v22+ `LoggerService` under `src/app/core/services/logger/`.
 
 ### Global Project Constraints
 
-- Angular v22+: use `@Service()` for `LoggerService`, `@Injectable()` for `AppErrorHandler`, `inject()` at the top of the class (`@angular-eslint/inject-at-top`).
+- Angular v22+: use `@Service()` for `LoggerService`, `inject()` at the top of the class (`@angular-eslint/inject-at-top`).
 - TypeScript strict mode, inline type imports (`import { type Foo }`), `sort-imports` with `ignoreDeclarationSort: true`, no `console.*`, no `any`.
 - Prettier formatting: `printWidth: 120`, `tabWidth: 2`, `singleQuote: true`, `trailingComma: 'none'`, `endOfLine: 'lf'`.
 - Reusable layer rule: never import from `@config/*`.
@@ -29,7 +29,6 @@ Export:
 8. `export const LOG_SINK = new InjectionToken<readonly LogSink[]>('LOG_SINK');`
 9. `export function provideLoggerConfig(config: LoggerConfig): EnvironmentProviders`
 10. `export function provideLogSink(sink: LogSink): EnvironmentProviders` (using `multi: true`)
-11. `export function errorToString(error: unknown): string` handling `Error`, `string`, objects with string `message`, and `JSON.stringify` fallback.
 
 ### File 2: `src/app/core/services/logger/logger.service.ts`
 
@@ -46,16 +45,9 @@ Export:
    - `debug`, `info`, `warn`, `error`, `fatal` convenience methods delegating to `log(...)`.
    - `clear(): void` — resets `entriesSignal` to `[]`.
 
-### File 3: `src/app/core/services/logger/app-error-handler.ts`
+### File 3: `src/app/core/services/logger/logger.service.spec.ts`
 
-1. `@Injectable()` class `AppErrorHandler extends ErrorHandler`:
-   - `private readonly logger = inject(LoggerService);`
-   - `override handleError(error: unknown): void` calling `this.logger.fatal(errorToString(error), { source: 'AppErrorHandler', error })`.
-2. `export function provideAppErrorHandler(): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: ErrorHandler, useClass: AppErrorHandler }])`.
-
-### File 4: `src/app/core/services/logger/logger.service.spec.ts`
-
-Implement all 5 test cases specified in `docs/08-services/logger/test-spec.md`.
+Implement all 3 test cases specified in `docs/08-services/logger/test-spec.md`.
 
 ### Verification
 

@@ -1,7 +1,8 @@
 import { type EnvironmentProviders, ErrorHandler, Injectable, inject, makeEnvironmentProviders } from '@angular/core';
 
-import { errorToString } from './logger.models';
-import { LoggerService } from './logger.service';
+import { LoggerService } from '@core/services/logger/logger.service';
+
+import { errorToString } from './error-handling.models';
 
 @Injectable()
 export class AppErrorHandler extends ErrorHandler {
