@@ -83,8 +83,8 @@ describe('ScrollSpyService', () => {
     createdElements.length = 0;
 
     const doc = TestBed.inject(DOCUMENT);
-    doc.documentElement.classList.remove(DEFAULT_SCROLL_SPY_CLASS, 'custom-scrolled', 'is-down', 'is-up');
-    doc.body.classList.remove(DEFAULT_SCROLL_SPY_CLASS, 'custom-scrolled', 'is-down', 'is-up');
+    doc.documentElement.classList.remove(DEFAULT_SCROLL_SPY_CLASS, 'custom-scrolled', 'is-down', 'is-up', 'is-bottom');
+    doc.body.classList.remove(DEFAULT_SCROLL_SPY_CLASS, 'custom-scrolled', 'is-down', 'is-up', 'is-bottom');
     TestBed.resetTestingModule();
   });
 
@@ -417,5 +417,47 @@ describe('ScrollSpyService', () => {
     await router.navigateByUrl('/about');
     expect(browserService.isScrolled()).toBe(false);
     expect(browserService.scrollY()).toBe(0);
+  });
+
+  it('tracks isAtBottom and optional atBottomClass while ignoring negative/overscroll bounce frames', () => {
+    const mockWin = createMockWindow(0, 800);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: WINDOW, useValue: mockWin.windowMock },
+        provideScrollSpyConfig({ atBottomClass: 'is-bottom' })
+      ]
+    });
+
+    const doc = TestBed.inject(DOCUMENT);
+    const container = trackElement(doc.createElement('div'));
+    container.setAttribute(DEFAULT_SCROLL_SPY_CONTAINER_ATTR, '');
+    Object.defineProperty(container, 'scrollHeight', { value: 1200, configurable: true });
+    Object.defineProperty(container, 'clientHeight', { value: 600, configurable: true });
+    doc.body.appendChild(container);
+
+    const service = TestBed.inject(ScrollSpyService);
+
+    container.scrollTop = 100;
+    container.dispatchEvent(new Event('scroll'));
+    expect(service.scrollY()).toBe(100);
+    expect(service.isAtBottom()).toBe(false);
+    expect(doc.documentElement.classList.contains('is-bottom')).toBe(false);
+
+    // Negative rubber-band overscroll is ignored
+    container.scrollTop = -20;
+    container.dispatchEvent(new Event('scroll'));
+    expect(service.scrollY()).toBe(100);
+
+    // Reaching bottom toggles isAtBottom and atBottomClass
+    container.scrollTop = 600;
+    container.dispatchEvent(new Event('scroll'));
+    expect(service.isAtBottom()).toBe(true);
+    expect(doc.documentElement.classList.contains('is-bottom')).toBe(true);
+
+    // Past-bottom rubber-band overscroll is ignored
+    container.scrollTop = 650;
+    container.dispatchEvent(new Event('scroll'));
+    expect(service.scrollY()).toBe(600);
+    expect(service.isAtBottom()).toBe(true);
   });
 });

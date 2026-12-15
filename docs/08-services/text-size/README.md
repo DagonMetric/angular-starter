@@ -12,7 +12,7 @@ Reusable, SSR-safe Angular v22+ service managing user typography scale preferenc
    3. `SITE_CONFIG.defaultTextSize`.
 4. **Live Synchronization**:
    - Applies `data-text-size="<size>"` to `document.documentElement` immediately on construction and on every change.
-   - If initialized from a valid query param in the browser, persists that value to `PREFERENCE_STORAGE`.
+   - If initialized from a valid query param in the browser, persists that value to `PREFERENCE_STORAGE` (and strips the query param via `replaceUrl: true` when `cleanupQueryParam: true`).
    - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?text-size=` (case-insensitive) updates the signal, DOM attribute, and storage.
    - When `setTextSize()` / `cycleTextSize()` is called:
      - Updates `textSize` signal and `data-text-size` attribute.
@@ -37,6 +37,7 @@ src/app/core/services/text-size/
 | Token / Utility                                                                  | Source                                  | Optional | Purpose                                                 |
 | -------------------------------------------------------------------------------- | --------------------------------------- | -------- | ------------------------------------------------------- |
 | `DOCUMENT`                                                                       | `@angular/core`                         | No       | Set `data-text-size` on `documentElement`               |
+| `PLATFORM_ID`                                                                    | `@angular/core`                         | No       | Guard browser-only URL cleanup navigation               |
 | `DestroyRef`                                                                     | `@angular/core`                         | No       | Clean up `Router` subscription                          |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read preference (localStorage + SSR cookie)     |
 | `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultTextSize`                      |
@@ -56,7 +57,7 @@ The inline `<script>` in `src/index.html` mirrors the same precedence (case-inse
 - `type TextSize = 'small' | 'default' | 'large'`
 - `const TEXT_SIZES: readonly TextSize[] = ['small', 'default', 'large']`
 - `const TEXT_SIZE_QUERY_PARAM = 'text-size'`
-- `interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+- `interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; }`
 - `const TEXT_SIZE_CONFIG: InjectionToken<TextSizeConfig>`
 - `function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders`
 - `interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`

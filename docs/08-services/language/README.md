@@ -9,7 +9,8 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
    1. Valid URL query param `?lang=<code>` (or custom `queryParam`), matched **case-insensitively** for both key and value (read from `Router.url` or `PlatformLocation.search`).
    2. Explicit URL path prefix matching a supported code (e.g., `/my/about` -> `'my'`, checked on `Router.url` then `PlatformLocation.pathname`).
    3. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${siteConfig.storagePrefix}language`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
-   4. `SITE_CONFIG.defaultLanguage`.
+   4. Browser `NAVIGATOR` language detection (`navigator.languages` / `navigator.language`, matching exact code or primary subtag) when `LANGUAGE_CONFIG.detectBrowserLanguage === true`.
+   5. `SITE_CONFIG.defaultLanguage`.
 3. **Live Synchronization**:
    - Applies `document.documentElement.lang` and `document.documentElement.dir` (`'ltr' | 'rtl'`) immediately on construction and on every change.
    - If initialized from a valid `?lang=` query param in the browser, persists that value to `PREFERENCE_STORAGE`.
@@ -37,17 +38,18 @@ src/app/core/services/language/
 
 ### Dependencies
 
-| Token / Utility                                                                  | Source                                  | Optional | Purpose                                                   |
-| -------------------------------------------------------------------------------- | --------------------------------------- | -------- | --------------------------------------------------------- |
-| `DOCUMENT`                                                                       | `@angular/core`                         | No       | Set `lang` and `dir` on `documentElement`                 |
-| `DestroyRef`                                                                     | `@angular/core`                         | No       | Clean up `Router` subscription                            |
-| `Router`                                                                         | `@angular/router`                       | No       | Read URL, listen to `NavigationEnd`, navigate             |
-| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read language preference (localStorage + cookie)  |
-| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultLanguage`, `supportedLanguages`  |
-| `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes      | Optional custom `storageKey` and `queryParam` overrides   |
-| `PlatformLocation`                                                               | `@angular/common`                       | Yes      | Read initial path & `?lang=` on SSR / pre-navigation boot |
-| `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes      | Runtime translation dictionaries                          |
-| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —        | Pure SSR-safe case-insensitive query param utilities      |
+| Token / Utility                                                                  | Source                                  | Optional      | Purpose                                                     |
+| -------------------------------------------------------------------------------- | --------------------------------------- | ------------- | ----------------------------------------------------------- |
+| `DOCUMENT`                                                                       | `@angular/core`                         | No            | Set `lang` and `dir` on `documentElement`                   |
+| `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `Router` subscription                              |
+| `Router`                                                                         | `@angular/router`                       | No            | Read URL, listen to `NavigationEnd`, navigate               |
+| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read language preference (localStorage + cookie)    |
+| `NAVIGATOR`                                                                      | `@core/tokens/browser-tokens`           | No (nullable) | Optional browser language detection (`navigator.languages`) |
+| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultLanguage`, `supportedLanguages`    |
+| `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes           | Optional custom `storageKey` and `queryParam` overrides     |
+| `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial path & `?lang=` on SSR / pre-navigation boot   |
+| `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes           | Runtime translation dictionaries                            |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query param utilities        |
 
 ## 3. Public API
 
@@ -57,7 +59,7 @@ src/app/core/services/language/
 - `type TranslationDictionary = Partial<Record<string, string>>`
 - `type TranslationDictionaries = Partial<Record<string, TranslationDictionary>>`
 - `const LANGUAGE_QUERY_PARAM = 'lang'`
-- `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+- `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; }`
 - `const LANGUAGE_CONFIG: InjectionToken<LanguageConfig>`
 - `function provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`
 - `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`
@@ -79,6 +81,8 @@ src/app/core/services/language/
 - `setLanguage(code: string, options?: SetLanguageOptions): void`
 - `localizePath(path: string, language?: string): string`
 - `translate(key: string, params?: TranslationParams): string`
+- `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string` — formats dates using `activeLanguageOption().intlLocale ?? activeLanguageOption().code` (handling `YYYY-MM-DD` strings in UTC and returning `String(value)` for invalid dates).
+- `formatNumber(value: number, options?: Intl.NumberFormatOptions): string` — formats numbers using `activeLanguageOption().intlLocale ?? activeLanguageOption().code`.
 
 ### Pipe (`LocalizedRoutePipe`)
 

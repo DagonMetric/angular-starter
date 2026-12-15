@@ -14,7 +14,8 @@ Reusable, SSR-safe Angular v22+ service managing user color mode preference (`'l
    3. `SITE_CONFIG.defaultColorMode`.
 4. **Live Synchronization**:
    - Applies `data-color-mode="<mode>"` to `document.documentElement` immediately on construction and on every change.
-   - If initialized from a valid query param on the browser, persists that value to `PREFERENCE_STORAGE`.
+   - Syncs `<meta name="color-scheme">` (`'light dark'` for `'system'`, else `mode`) when `syncColorSchemeMeta !== false`, and syncs `<meta name="theme-color">` when `themeColors` is configured (reacting to OS `prefers-color-scheme` changes when in `'system'` mode).
+   - If initialized from a valid query param on the browser, persists that value to `PREFERENCE_STORAGE` (and strips the query param via `replaceUrl: true` when `cleanupQueryParam: true`).
    - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?color-mode=` (case-insensitive) updates the signal, DOM attribute, and storage.
    - When `setMode()` / `cycleMode()` is called:
      - Updates `mode` signal and `data-color-mode` attribute.
@@ -62,7 +63,7 @@ The inline `<script>` in `src/index.html` mirrors the same precedence (case-inse
 - `type ResolvedColorMode = 'light' | 'dark'`
 - `const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system']`
 - `const COLOR_MODE_QUERY_PARAM = 'color-mode'`
-- `interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+- `interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; }`
 - `const COLOR_MODE_CONFIG: InjectionToken<ColorModeConfig>`
 - `function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders`
 - `interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`

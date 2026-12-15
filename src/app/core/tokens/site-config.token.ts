@@ -13,7 +13,8 @@ export const siteLanguageOptionSchema = z.object({
     .regex(/^[a-z]{2}(-[A-Z]{2})?$/),
   nativeLabel: z.string().min(1),
   englishLabel: z.string().min(1),
-  dir: z.enum(['ltr', 'rtl']).default('ltr')
+  dir: z.enum(['ltr', 'rtl']).default('ltr'),
+  intlLocale: z.string().min(2).max(20).optional()
 });
 
 export const siteNavItemSchema = z.object({
@@ -37,7 +38,8 @@ export const siteBrandSchema = z.object({
   logoPath: z.string().min(1),
   logoAltKey: z.string().min(1),
   logoWidth: z.number().int().positive(),
-  logoHeight: z.number().int().positive()
+  logoHeight: z.number().int().positive(),
+  contactEmail: z.email().optional()
 });
 
 export const siteSeoDefaultsSchema = z.object({

@@ -11,6 +11,9 @@ export const COLOR_MODE_QUERY_PARAM = 'color-mode';
 export interface ColorModeConfig {
   readonly storageKey?: string;
   readonly queryParam?: string;
+  readonly cleanupQueryParam?: boolean;
+  readonly syncColorSchemeMeta?: boolean;
+  readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>;
 }
 
 export const COLOR_MODE_CONFIG = new InjectionToken<ColorModeConfig>('COLOR_MODE_CONFIG');

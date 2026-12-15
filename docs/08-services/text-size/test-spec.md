@@ -16,6 +16,7 @@
 | 6   | Case-insensitive query param key & value   | `provideRouter(...)`, default `'default'`                                                                        | Navigate to `/about?TEXT-SIZE=LARGE`, then call `setTextSize('small')` | First: `textSize()` becomes `'large'` and persisted. Second: `router.url` becomes `'/about?text-size=small'`       |
 | 7   | Configurable `storageKey` and `queryParam` | `provideTextSizeConfig({ storageKey: 'custom.font', queryParam: 'font' })`, storage `{ 'custom.font': 'large' }` | Navigate to `/about?FONT=SMALL`, then call `setTextSize('default')`    | Restores `'large'`; nav sets `'small'` & persists to `'custom.font'`; `router.url` becomes `'/about?font=default'` |
 | 8   | `cycleTextSize()`                          | Default `'small'`, empty storage                                                                                 | Call `cycleTextSize()` three times                                     | Transitions `'default'` (persisted + DOM updated) -> `'large'` -> `'small'`                                        |
+| 9   | `cleanupQueryParam: true` URL stripping    | `provideRouter(...)`, `provideTextSizeConfig({ cleanupQueryParam: true })`                                       | Navigate to `/about?text-size=large&foo=bar`                           | `textSize()` becomes `'large'`, persisted to storage, and `router.url` becomes `'/about?foo=bar'`                  |
 
 ## Mocking Notes
 

@@ -9,6 +9,7 @@ export const LANGUAGE_QUERY_PARAM = 'lang';
 export interface LanguageConfig {
   readonly storageKey?: string;
   readonly queryParam?: string;
+  readonly detectBrowserLanguage?: boolean;
 }
 
 export const LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG');

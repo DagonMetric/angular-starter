@@ -13,6 +13,7 @@ import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
 import { provideTranslations } from '@core/services/language/language.models';
+import { provideAppErrorHandler } from '@core/services/logger/app-error-handler';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
@@ -21,6 +22,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideAppErrorHandler(),
     provideSiteConfig(SITE_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
     ...provideAppStateSlices(),

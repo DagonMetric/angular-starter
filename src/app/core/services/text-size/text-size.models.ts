@@ -9,6 +9,7 @@ export const TEXT_SIZE_QUERY_PARAM = 'text-size';
 export interface TextSizeConfig {
   readonly storageKey?: string;
   readonly queryParam?: string;
+  readonly cleanupQueryParam?: boolean;
 }
 
 export const TEXT_SIZE_CONFIG = new InjectionToken<TextSizeConfig>('TEXT_SIZE_CONFIG');

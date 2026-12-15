@@ -22,7 +22,7 @@ Export exactly:
 1. `export type TextSize = 'small' | 'default' | 'large';`
 2. `export const TEXT_SIZES: readonly TextSize[] = ['small', 'default', 'large'];`
 3. `export const TEXT_SIZE_QUERY_PARAM = 'text-size';`
-4. `export interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+4. `export interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; }`
 5. `export const TEXT_SIZE_CONFIG = new InjectionToken<TextSizeConfig>('TEXT_SIZE_CONFIG');`
 6. `export function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: TEXT_SIZE_CONFIG, useValue: config }])`.
 7. `export interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`
@@ -33,6 +33,7 @@ Export exactly:
 1. Decorate class `TextSizeService` with `@Service()`.
 2. Top-of-class `private readonly` injections (in order):
    - `document = inject(DOCUMENT)`
+   - `platformId = inject(PLATFORM_ID)`
    - `destroyRef = inject(DestroyRef)`
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
    - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
@@ -76,12 +77,14 @@ Export exactly:
      - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== size)`, strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = size`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
    - `applyToDocument(size: TextSize): void`:
      - `this.document.documentElement.setAttribute('data-text-size', size);`
+   - `cleanupQueryParamIfNeeded(url?: string): void`:
+     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true })`.
    - `persistTextSize(size: TextSize): void`:
      - `try { this.storage.setItem(this.storageKey, size); } catch { /* ignore */ }` (writes to `localStorage` + mirrors cookie in browser; no-op on SSR).
 
 ### File 3: `src/app/core/services/text-size/text-size.service.spec.ts`
 
-Implement all 8 test cases specified in `docs/08-services/text-size/test-spec.md`.
+Implement all 9 test cases specified in `docs/08-services/text-size/test-spec.md`.
 
 ### Verification
 

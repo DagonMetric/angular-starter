@@ -21,7 +21,7 @@ Export:
 
 1. `TranslationParams`, `TranslationDictionary`, `TranslationDictionaries`.
 2. `LANGUAGE_QUERY_PARAM = 'lang'`.
-3. `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; }`.
+3. `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; }`.
 4. `LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG')`.
 5. `provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`.
 6. `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`.
@@ -43,6 +43,7 @@ Export:
    - `destroyRef = inject(DestroyRef)`
    - `router = inject(Router)`
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
+   - `navigatorRef = inject(NAVIGATOR)` (from `@core/tokens/browser-tokens`)
    - `siteConfig = inject(SITE_CONFIG)`
    - `config = inject(LANGUAGE_CONFIG, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
@@ -70,8 +71,10 @@ Export:
      - If `options?.navigate !== false`: strip `this.queryParam` via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, compute `targetUrl = this.localizePath(urlWithoutLangParam, code)`, and if `targetUrl !== this.router.url`, call `void this.router.navigateByUrl(targetUrl)`.
    - `localizePath(path: string, language?: string): string`
    - `translate(key: string, params?: TranslationParams): string`
+   - `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string`: formats using `activeLanguageOption().intlLocale ?? activeLanguageOption().code` (parses `YYYY-MM-DD` in UTC, returns `String(value)` if invalid).
+   - `formatNumber(value: number, options?: Intl.NumberFormatOptions): string`: formats using `activeLanguageOption().intlLocale ?? activeLanguageOption().code`.
 9. Private methods:
-   - `detectInitialLanguage(): string`: check (1) `readQueryParamLanguage()`, (2) `extractLanguagePrefixFromUrl(this.router.url, ...)`, (3) `extractLanguagePrefixFromUrl(this.platformLocation?.pathname ?? '', ...)`, (4) `this.storage.getItem(this.storageKey)` (browser `localStorage` / SSR `REQUEST` cookie) if supported, (5) `this.siteConfig.defaultLanguage`.
+   - `detectInitialLanguage(): string`: check (1) `readQueryParamLanguage()`, (2) `extractLanguagePrefixFromUrl(this.router.url, ...)`, (3) `extractLanguagePrefixFromUrl(this.platformLocation?.pathname ?? '', ...)`, (4) `this.storage.getItem(this.storageKey)` (browser `localStorage` / SSR `REQUEST` cookie) if supported, (5) `detectFromNavigator()` when `detectBrowserLanguage === true`, (6) `this.siteConfig.defaultLanguage`.
    - `readQueryParamLanguage(): string | null`: use `readQueryParamFromLocation(this.router.url, this.platformLocation?.search ?? '', this.queryParam)`; resolve case-insensitively via `this.resolveSupportedLanguage(raw)`.
    - `resolveSupportedLanguage(raw: string | null): string | null`: normalize `raw?.trim().toLowerCase()` and return the matching canonical code from `this.supportedCodes`, or `null`.
    - `syncWithRouter(): void`: subscribe to `NavigationEnd` with `takeUntilDestroyed(this.destroyRef)`; prefer valid case-insensitive `this.queryParam` param from `event.urlAfterRedirects`, else `extractLanguageFromUrl(...)`; update signal, DOM, and storage when changed.

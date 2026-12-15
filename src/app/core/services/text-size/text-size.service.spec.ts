@@ -230,4 +230,26 @@ describe('TextSizeService', () => {
     service.cycleTextSize();
     expect(service.textSize()).toBe('small');
   });
+
+  it('cleans up text-size query param after applying when cleanupQueryParam is true', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('default')),
+        provideTextSizeConfig({ cleanupQueryParam: true }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(TextSizeService);
+
+    await router.navigateByUrl('/about?text-size=large&foo=bar');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(service.textSize()).toBe('large');
+    expect(storage.getItem('test:text-size')).toBe('large');
+    expect(router.url).toBe('/about?foo=bar');
+  });
 });

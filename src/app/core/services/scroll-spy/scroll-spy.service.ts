@@ -32,6 +32,7 @@ export class ScrollSpyService {
   readonly scrolledClass = this.config?.scrolledClass?.trim() || DEFAULT_SCROLL_SPY_CLASS;
   readonly scrollingDownClass = this.config?.scrollingDownClass?.trim() || null;
   readonly scrollingUpClass = this.config?.scrollingUpClass?.trim() || null;
+  readonly atBottomClass = this.config?.atBottomClass?.trim() || null;
   readonly classTarget: ScrollSpyClassTarget = isScrollSpyClassTarget(this.config?.classTarget)
     ? this.config.classTarget
     : 'documentElement';
@@ -46,11 +47,13 @@ export class ScrollSpyService {
   );
 
   private readonly isScrolledSignal = signal(false);
+  private readonly isAtBottomSignal = signal(false);
   private readonly scrollYSignal = signal(0);
   private readonly directionSignal = signal<ScrollDirection>('none');
   private readonly enabledSignal = signal(this.config?.enabled !== false);
 
   readonly isScrolled = this.isScrolledSignal.asReadonly();
+  readonly isAtBottom = this.isAtBottomSignal.asReadonly();
   readonly scrollY = this.scrollYSignal.asReadonly();
   readonly direction = this.directionSignal.asReadonly();
   readonly enabled = this.enabledSignal.asReadonly();
@@ -119,6 +122,7 @@ export class ScrollSpyService {
       this.lastDirectionAnchorY = 0;
       this.scrollYSignal.set(0);
       this.isScrolledSignal.set(false);
+      this.isAtBottomSignal.set(false);
       this.directionSignal.set('none');
       this.clearDocumentClasses();
     }
@@ -225,8 +229,21 @@ export class ScrollSpyService {
   }
 
   private syncScrollState(): void {
-    const nextScrollY = this.readScrollY(this.activeContainer);
+    const rawScrollY = this.readRawScrollY(this.activeContainer);
+    const { scrollHeight, viewportHeight } = this.readScrollMetrics(this.activeContainer);
+
+    // Ignore rubber-band overscroll bounce frames (e.g. macOS/iOS Safari)
+    if (rawScrollY < 0 || (scrollHeight > viewportHeight && rawScrollY + viewportHeight > scrollHeight + 1)) {
+      return;
+    }
+
+    const nextScrollY = Math.max(0, Math.round(rawScrollY));
     this.scrollYSignal.set(nextScrollY);
+
+    const nextAtBottom = scrollHeight > viewportHeight && nextScrollY + viewportHeight >= scrollHeight - 1;
+    if (nextAtBottom !== this.isAtBottomSignal()) {
+      this.isAtBottomSignal.set(nextAtBottom);
+    }
 
     const currentlyScrolled = this.isScrolledSignal();
     let nextScrolled = currentlyScrolled;
@@ -254,26 +271,45 @@ export class ScrollSpyService {
       }
     }
 
-    this.applyDocumentClasses(nextScrolled, this.directionSignal());
+    this.applyDocumentClasses(nextScrolled, this.directionSignal(), nextAtBottom);
   }
 
-  private readScrollY(container: HTMLElement | Window | null): number {
+  private readRawScrollY(container: HTMLElement | Window | null): number {
     if (!container) {
       return 0;
     }
 
     if (container === this.windowRef) {
-      const raw =
-        typeof this.windowRef.scrollY === 'number'
-          ? this.windowRef.scrollY
-          : (this.document.scrollingElement?.scrollTop ?? this.document.documentElement.scrollTop);
-      return Math.max(0, Math.round(raw));
+      return typeof this.windowRef.scrollY === 'number'
+        ? this.windowRef.scrollY
+        : (this.document.scrollingElement?.scrollTop ?? this.document.documentElement.scrollTop);
     }
 
-    return Math.max(0, Math.round((container as HTMLElement).scrollTop));
+    return (container as HTMLElement).scrollTop;
   }
 
-  private applyDocumentClasses(scrolled: boolean, direction: ScrollDirection): void {
+  private readScrollMetrics(container: HTMLElement | Window | null): { scrollHeight: number; viewportHeight: number } {
+    if (!container) {
+      return { scrollHeight: 0, viewportHeight: 0 };
+    }
+
+    if (container === this.windowRef) {
+      const scrollHeight = Math.max(
+        this.document.documentElement.scrollHeight || 0,
+        this.document.body.scrollHeight || 0
+      );
+      const viewportHeight = this.windowRef.innerHeight || this.document.documentElement.clientHeight || 0;
+      return { scrollHeight, viewportHeight };
+    }
+
+    const element = container as HTMLElement;
+    return {
+      scrollHeight: element.scrollHeight || 0,
+      viewportHeight: element.clientHeight || 0
+    };
+  }
+
+  private applyDocumentClasses(scrolled: boolean, direction: ScrollDirection, atBottom: boolean): void {
     const target = this.getClassTargetElement();
 
     target.classList.toggle(this.scrolledClass, scrolled);
@@ -284,6 +320,10 @@ export class ScrollSpyService {
 
     if (this.scrollingUpClass) {
       target.classList.toggle(this.scrollingUpClass, scrolled && direction === 'up');
+    }
+
+    if (this.atBottomClass) {
+      target.classList.toggle(this.atBottomClass, atBottom);
     }
   }
 
@@ -298,6 +338,10 @@ export class ScrollSpyService {
 
     if (this.scrollingUpClass) {
       target.classList.remove(this.scrollingUpClass);
+    }
+
+    if (this.atBottomClass) {
+      target.classList.remove(this.atBottomClass);
     }
   }
 

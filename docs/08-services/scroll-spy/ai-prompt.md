@@ -29,7 +29,7 @@ Export exactly:
   - `DEFAULT_SCROLL_SPY_RESET_THRESHOLD = 0`
   - `DEFAULT_SCROLL_SPY_DIRECTION_THRESHOLD = 4`
   - `DEFAULT_SCROLL_SPY_CONTAINER_ATTR = 'data-scroll-spy-container'`
-- Interface `ScrollSpyConfig` with optional `readonly` fields: `container`, `classTarget`, `scrolledClass`, `scrollingDownClass`, `scrollingUpClass`, `threshold`, `resetThreshold`, `directionThreshold`, `enabled`.
+- Interface `ScrollSpyConfig` with optional `readonly` fields: `container`, `classTarget`, `scrolledClass`, `scrollingDownClass`, `scrollingUpClass`, `atBottomClass`, `threshold`, `resetThreshold`, `directionThreshold`, `enabled`.
 - `SCROLL_SPY_CONFIG = new InjectionToken<ScrollSpyConfig>('SCROLL_SPY_CONFIG')`
 - `provideScrollSpyConfig(config: ScrollSpyConfig): EnvironmentProviders`
 - `isScrollSpyClassTarget(value: unknown): value is ScrollSpyClassTarget`
@@ -48,12 +48,14 @@ Export exactly:
    - `scrolledClass`: trimmed `config?.scrolledClass` or `DEFAULT_SCROLL_SPY_CLASS`
    - `scrollingDownClass`: trimmed `config?.scrollingDownClass` or `null`
    - `scrollingUpClass`: trimmed `config?.scrollingUpClass` or `null`
+   - `atBottomClass`: trimmed `config?.atBottomClass` or `null`
    - `classTarget`: validated via `isScrollSpyClassTarget`, default `'documentElement'`
    - `threshold`: non-negative finite number, default `DEFAULT_SCROLL_SPY_THRESHOLD`
    - `resetThreshold`: `Math.min(nonNegative, this.threshold)`, default `DEFAULT_SCROLL_SPY_RESET_THRESHOLD`
    - `directionThreshold`: non-negative finite number, default `DEFAULT_SCROLL_SPY_DIRECTION_THRESHOLD`
 4. Public readonly signals:
    - `isScrolled` (`boolean`, initial `false`)
+   - `isAtBottom` (`boolean`, initial `false`)
    - `scrollY` (`number`, initial `0`)
    - `direction` (`ScrollDirection`, initial `'none'`)
    - `enabled` (`boolean`, initial `this.config?.enabled !== false`)
@@ -76,12 +78,13 @@ Export exactly:
    - Coalesce updates with `window.requestAnimationFrame` (falling back to synchronous update).
    - Apply hysteresis: enter scrolled when `!currentlyScrolled && nextScrollY > threshold`; exit when `currentlyScrolled && nextScrollY <= resetThreshold`.
    - Update `direction` (`'down'` / `'up'`) when scrolled and `Math.abs(nextScrollY - lastDirectionAnchorY) >= directionThreshold`; reset to `'none'` when unscrolled.
-   - Toggle `scrolledClass` (and optional `scrollingDownClass` / `scrollingUpClass`) on `document.body ?? document.documentElement` (when `classTarget === 'body'`) or `document.documentElement`.
+   - Ignore negative (`rawScrollY < 0`) and past-bottom (`scrollHeight > viewportHeight && rawScrollY + viewportHeight > scrollHeight + 1`) rubber-band overscroll frames; compute `isAtBottom` when `scrollHeight > viewportHeight && nextScrollY + viewportHeight >= scrollHeight - 1`.
+   - Toggle `scrolledClass` (and optional `scrollingDownClass` / `scrollingUpClass` / `atBottomClass`) on `document.body ?? document.documentElement` (when `classTarget === 'body'`) or `document.documentElement`.
    - Subscribe to `Router` `NavigationEnd` (with `takeUntilDestroyed(this.destroyRef)`) and schedule `refresh()`.
 
 ### File 3: `src/app/core/services/scroll-spy/scroll-spy.service.spec.ts`
 
-Implement all 12 test cases specified in `docs/08-services/scroll-spy/test-spec.md`.
+Implement all 13 test cases specified in `docs/08-services/scroll-spy/test-spec.md`.
 
 ### Verification
 

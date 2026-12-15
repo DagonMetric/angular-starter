@@ -23,7 +23,7 @@ Export exactly:
 2. `export type ResolvedColorMode = 'light' | 'dark';`
 3. `export const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system'];`
 4. `export const COLOR_MODE_QUERY_PARAM = 'color-mode';`
-5. `export interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; }`
+5. `export interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; }`
 6. `export const COLOR_MODE_CONFIG = new InjectionToken<ColorModeConfig>('COLOR_MODE_CONFIG');`
 7. `export function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: COLOR_MODE_CONFIG, useValue: config }])`.
 8. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
@@ -87,12 +87,15 @@ Export exactly:
      - Guard same as above; attach `change` listener updating `systemPrefersDarkSignal.set(event.matches)`; remove listener in `this.destroyRef.onDestroy(...)`.
    - `applyToDocument(mode: ColorMode): void`:
      - `this.document.documentElement.setAttribute('data-color-mode', mode);`
+     - Call `this.applyMetaTags(mode)` to upsert `meta[name="color-scheme"]` (when `syncColorSchemeMeta !== false`) and `meta[name="theme-color"]:not([media])` (when `themeColors` is configured).
+   - `cleanupQueryParamIfNeeded(url?: string): void`:
+     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true })`.
    - `persistMode(mode: ColorMode): void`:
      - `try { this.storage.setItem(this.storageKey, mode); } catch { /* ignore */ }` (writes to `localStorage` + mirrors cookie in browser; no-op on SSR).
 
 ### File 3: `src/app/core/services/color-mode/color-mode.service.spec.ts`
 
-Implement all 11 test cases specified in `docs/08-services/color-mode/test-spec.md`.
+Implement all 13 test cases specified in `docs/08-services/color-mode/test-spec.md`.
 
 ### Verification
 

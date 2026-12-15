@@ -33,6 +33,8 @@ export interface ScrollSpyConfig {
   readonly scrollingDownClass?: string;
   /** Optional CSS class added while scrolling upward in the scrolled state. */
   readonly scrollingUpClass?: string;
+  /** Optional CSS class added when scrolled to the bottom of the scroll container. */
+  readonly atBottomClass?: string;
   /** Scroll offset (px) required to enter the scrolled state. Defaults to `16`. */
   readonly threshold?: number;
   /** Scroll offset (px) at or below which the scrolled state resets (hysteresis). Defaults to `0`. */

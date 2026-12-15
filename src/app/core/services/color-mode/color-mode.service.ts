@@ -39,6 +39,9 @@ export class ColorModeService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;
   readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;
+  private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
+  private readonly syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false;
+  private readonly themeColors = this.config?.themeColors;
 
   private readonly modeSignal = signal<ColorMode>(this.readInitialMode());
   private readonly systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark());
@@ -57,6 +60,7 @@ export class ColorModeService {
     this.applyToDocument(this.modeSignal());
     if (this.readQueryParamMode() !== null) {
       this.persistMode(this.modeSignal());
+      this.cleanupQueryParamIfNeeded(this.router?.url);
     }
     this.listenToSystemPreference();
     this.syncWithRouter();
@@ -123,10 +127,13 @@ export class ColorModeService {
       )
       .subscribe((event) => {
         const parsed = this.parseColorMode(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam));
-        if (parsed !== null && parsed !== this.modeSignal()) {
-          this.modeSignal.set(parsed);
-          this.applyToDocument(parsed);
-          this.persistMode(parsed);
+        if (parsed !== null) {
+          if (parsed !== this.modeSignal()) {
+            this.modeSignal.set(parsed);
+            this.applyToDocument(parsed);
+            this.persistMode(parsed);
+          }
+          this.cleanupQueryParamIfNeeded(event.urlAfterRedirects);
         }
       });
   }
@@ -161,6 +168,9 @@ export class ColorModeService {
     const mediaQueryList = this.windowRef.matchMedia(DARK_MEDIA_QUERY);
     const onChange = (event: MediaQueryListEvent): void => {
       this.systemPrefersDarkSignal.set(event.matches);
+      if (this.modeSignal() === 'system') {
+        this.applyMetaTags('system');
+      }
     };
 
     mediaQueryList.addEventListener('change', onChange);
@@ -171,6 +181,48 @@ export class ColorModeService {
 
   private applyToDocument(mode: ColorMode): void {
     this.document.documentElement.setAttribute('data-color-mode', mode);
+    this.applyMetaTags(mode);
+  }
+
+  private applyMetaTags(mode: ColorMode): void {
+    if (this.syncColorSchemeMeta) {
+      const content = mode === 'system' ? 'light dark' : mode;
+      let colorSchemeMeta = this.document.head.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      if (!colorSchemeMeta) {
+        colorSchemeMeta = this.document.createElement('meta');
+        colorSchemeMeta.setAttribute('name', 'color-scheme');
+        this.document.head.appendChild(colorSchemeMeta);
+      }
+      colorSchemeMeta.setAttribute('content', content);
+    }
+
+    if (this.themeColors) {
+      const resolved = mode === 'system' ? (this.systemPrefersDarkSignal() ? 'dark' : 'light') : mode;
+      const color = this.themeColors[resolved];
+      let themeColorMeta = this.document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
+      if (!themeColorMeta) {
+        themeColorMeta = this.document.createElement('meta');
+        themeColorMeta.setAttribute('name', 'theme-color');
+        this.document.head.appendChild(themeColorMeta);
+      }
+      themeColorMeta.setAttribute('content', color);
+    }
+  }
+
+  private cleanupQueryParamIfNeeded(url?: string): void {
+    if (!this.cleanupQueryParam || !this.router || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    const currentUrl = url ?? this.router.url;
+    if (readQueryParamFromUrl(currentUrl, this.queryParam) === null) {
+      return;
+    }
+
+    const cleanedUrl = removeQueryParamFromUrl(currentUrl, this.queryParam);
+    if (cleanedUrl !== currentUrl) {
+      void this.router.navigateByUrl(cleanedUrl, { replaceUrl: true });
+    }
   }
 
   private persistMode(mode: ColorMode): void {

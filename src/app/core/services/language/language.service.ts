@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { NAVIGATOR } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 import {
@@ -32,6 +33,7 @@ export class LanguageService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly storage = inject(PREFERENCE_STORAGE);
+  private readonly navigatorRef = inject(NAVIGATOR);
   private readonly siteConfig = inject(SITE_CONFIG);
   private readonly config = inject(LANGUAGE_CONFIG, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
@@ -39,6 +41,7 @@ export class LanguageService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}language`;
   readonly queryParam = this.config?.queryParam?.trim() || LANGUAGE_QUERY_PARAM;
+  private readonly detectBrowserLanguage = this.config?.detectBrowserLanguage === true;
 
   private readonly supportedCodes = this.siteConfig.supportedLanguages.map((lang) => lang.code);
   private readonly languageSignal = signal<string>(this.detectInitialLanguage());
@@ -104,6 +107,29 @@ export class LanguageService {
     return interpolateTranslation(rawValue, params);
   }
 
+  formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string {
+    const isIsoDateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const parsed = value instanceof Date ? value : new Date(isIsoDateOnly ? `${value}T00:00:00Z` : value);
+    if (Number.isNaN(parsed.getTime())) {
+      return String(value);
+    }
+
+    const activeLang = this.activeLanguageOption();
+    const locale = activeLang.intlLocale ?? activeLang.code;
+    const formatOptions: Intl.DateTimeFormatOptions = options ?? {
+      dateStyle: 'long',
+      ...(isIsoDateOnly ? { timeZone: 'UTC' } : {})
+    };
+
+    return new Intl.DateTimeFormat(locale, formatOptions).format(parsed);
+  }
+
+  formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+    const activeLang = this.activeLanguageOption();
+    const locale = activeLang.intlLocale ?? activeLang.code;
+    return new Intl.NumberFormat(locale, options).format(value);
+  }
+
   private detectInitialLanguage(): string {
     const fromQuery = this.readQueryParamLanguage();
     if (fromQuery !== null) {
@@ -132,7 +158,42 @@ export class LanguageService {
       // Ignore storage access errors
     }
 
+    if (this.detectBrowserLanguage) {
+      const fromNavigator = this.detectFromNavigator();
+      if (fromNavigator !== null) {
+        return fromNavigator;
+      }
+    }
+
     return this.siteConfig.defaultLanguage;
+  }
+
+  private detectFromNavigator(): string | null {
+    if (!this.navigatorRef) {
+      return null;
+    }
+
+    const candidates: string[] = [];
+    if (this.navigatorRef.languages.length > 0) {
+      candidates.push(...this.navigatorRef.languages);
+    } else if (this.navigatorRef.language) {
+      candidates.push(this.navigatorRef.language);
+    }
+
+    for (const candidate of candidates) {
+      const exact = this.resolveSupportedLanguage(candidate);
+      if (exact !== null) {
+        return exact;
+      }
+
+      const primarySubtag = candidate.split(/[-_]/)[0];
+      const bySubtag = this.resolveSupportedLanguage(primarySubtag);
+      if (bySubtag !== null) {
+        return bySubtag;
+      }
+    }
+
+    return null;
   }
 
   private readQueryParamLanguage(): string | null {

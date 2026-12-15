@@ -1,5 +1,5 @@
-import { PlatformLocation } from '@angular/common';
-import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
+import { PlatformLocation, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, DestroyRef, PLATFORM_ID, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -24,6 +24,7 @@ import {
 @Service()
 export class TextSizeService {
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
@@ -33,6 +34,7 @@ export class TextSizeService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}text-size`;
   readonly queryParam = this.config?.queryParam?.trim() || TEXT_SIZE_QUERY_PARAM;
+  private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
 
   private readonly textSizeSignal = signal<TextSize>(this.readInitialTextSize());
 
@@ -42,6 +44,7 @@ export class TextSizeService {
     this.applyToDocument(this.textSizeSignal());
     if (this.readQueryParamTextSize() !== null) {
       this.persistTextSize(this.textSizeSignal());
+      this.cleanupQueryParamIfNeeded(this.router?.url);
     }
     this.syncWithRouter();
   }
@@ -107,10 +110,13 @@ export class TextSizeService {
       )
       .subscribe((event) => {
         const parsed = this.parseTextSize(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam));
-        if (parsed !== null && parsed !== this.textSizeSignal()) {
-          this.textSizeSignal.set(parsed);
-          this.applyToDocument(parsed);
-          this.persistTextSize(parsed);
+        if (parsed !== null) {
+          if (parsed !== this.textSizeSignal()) {
+            this.textSizeSignal.set(parsed);
+            this.applyToDocument(parsed);
+            this.persistTextSize(parsed);
+          }
+          this.cleanupQueryParamIfNeeded(event.urlAfterRedirects);
         }
       });
   }
@@ -131,6 +137,22 @@ export class TextSizeService {
 
   private applyToDocument(size: TextSize): void {
     this.document.documentElement.setAttribute('data-text-size', size);
+  }
+
+  private cleanupQueryParamIfNeeded(url?: string): void {
+    if (!this.cleanupQueryParam || !this.router || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    const currentUrl = url ?? this.router.url;
+    if (readQueryParamFromUrl(currentUrl, this.queryParam) === null) {
+      return;
+    }
+
+    const cleanedUrl = removeQueryParamFromUrl(currentUrl, this.queryParam);
+    if (cleanedUrl !== currentUrl) {
+      void this.router.navigateByUrl(cleanedUrl, { replaceUrl: true });
+    }
   }
 
   private persistTextSize(size: TextSize): void {

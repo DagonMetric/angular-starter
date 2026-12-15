@@ -59,6 +59,7 @@ export interface ScrollSpyConfig {
   readonly scrolledClass?: string;
   readonly scrollingDownClass?: string;
   readonly scrollingUpClass?: string;
+  readonly atBottomClass?: string;
   readonly threshold?: number;
   readonly resetThreshold?: number;
   readonly directionThreshold?: number;
@@ -76,13 +77,15 @@ export function isScrollSpyClassTarget(value: unknown): value is ScrollSpyClassT
   - `scrolledClass: string`
   - `scrollingDownClass: string | null`
   - `scrollingUpClass: string | null`
+  - `atBottomClass: string | null`
   - `classTarget: ScrollSpyClassTarget`
   - `threshold: number`
   - `resetThreshold: number`
   - `directionThreshold: number`
 - **Signals**:
   - `isScrolled: Signal<boolean>` — `true` while scrolled past `threshold` until returning to `<= resetThreshold`.
-  - `scrollY: Signal<number>` — current non-negative integer vertical scroll offset (px).
+  - `isAtBottom: Signal<boolean>` — `true` when the container overflows and is scrolled to the bottom (within 1px tolerance).
+  - `scrollY: Signal<number>` — current non-negative integer vertical scroll offset (px), ignoring negative/overscroll bounce frames.
   - `direction: Signal<ScrollDirection>` — `'down' | 'up' | 'none'`.
   - `enabled: Signal<boolean>` — whether scroll spying is currently active.
 - **Methods**:

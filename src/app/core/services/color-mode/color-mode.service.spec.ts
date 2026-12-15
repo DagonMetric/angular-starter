@@ -299,4 +299,63 @@ describe('ColorModeService', () => {
     changeHandler?.({ matches: true } as MediaQueryListEvent);
     expect(service.resolvedMode()).toBe('dark');
   });
+
+  it('syncs meta color-scheme and optional themeColors on mode and OS preference changes', () => {
+    let changeHandler: ((event: MediaQueryListEvent) => void) | undefined;
+    const mockMediaQueryList = {
+      matches: false,
+      addEventListener: (_type: string, handler: (event: MediaQueryListEvent) => void) => {
+        changeHandler = handler;
+      },
+      removeEventListener: vi.fn()
+    };
+
+    const mockWindow = {
+      matchMedia: () => mockMediaQueryList
+    } as unknown as Window;
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('system')),
+        provideColorModeConfig({ themeColors: { light: '#ffffff', dark: '#101418' } }),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() },
+        { provide: WINDOW, useValue: mockWindow }
+      ]
+    });
+
+    const service = TestBed.inject(ColorModeService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(doc.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe('light dark');
+    expect(doc.head.querySelector('meta[name="theme-color"]:not([media])')?.getAttribute('content')).toBe('#ffffff');
+
+    changeHandler?.({ matches: true } as MediaQueryListEvent);
+    expect(doc.head.querySelector('meta[name="theme-color"]:not([media])')?.getAttribute('content')).toBe('#101418');
+
+    service.setMode('light');
+    expect(doc.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe('light');
+    expect(doc.head.querySelector('meta[name="theme-color"]:not([media])')?.getAttribute('content')).toBe('#ffffff');
+  });
+
+  it('cleans up color-mode query param after applying when cleanupQueryParam is true', async () => {
+    const storage = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig('light')),
+        provideColorModeConfig({ cleanupQueryParam: true }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(ColorModeService);
+
+    await router.navigateByUrl('/about?color-mode=dark&foo=bar');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(service.mode()).toBe('dark');
+    expect(storage.getItem('test:color-mode')).toBe('dark');
+    expect(router.url).toBe('/about?foo=bar');
+  });
 });

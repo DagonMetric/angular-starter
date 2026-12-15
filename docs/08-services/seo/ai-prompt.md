@@ -20,11 +20,19 @@ Generate the reusable, SSR-safe Angular v22+ `SeoService` under `src/app/core/se
 Export exactly:
 
 ```ts
+export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
+
 export interface SeoPageOptions {
   titleKey: string;
   descriptionKey: string;
   path: string;
   noIndex?: boolean;
+  ogType?: 'website' | 'article';
+  ogImagePath?: string;
+  datePublished?: string;
+  dateModified?: string;
+  includeHreflang?: boolean;
+  includeJsonLd?: boolean;
 }
 ```
 
@@ -38,31 +46,17 @@ export interface SeoPageOptions {
    - `siteConfig = inject(SITE_CONFIG)`
    - `languageService = inject(LanguageService)`
 3. Public method `updatePageMeta(options: SeoPageOptions): void`:
-   - Translate `brandName = this.languageService.translate(this.siteConfig.brand.nameKey)`.
-   - Translate `pageTitle = this.languageService.translate(options.titleKey)`.
-   - Translate `description = this.languageService.translate(options.descriptionKey)`.
-   - Compute `fullTitle = pageTitle && pageTitle !== brandName ? `${pageTitle} | ${brandName}` : brandName`.
-   - Call `this.title.setTitle(fullTitle)` and `this.meta.updateTag({ name: 'description', content: description })`.
-   - If `options.noIndex`, call `this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' })`; else call `this.meta.removeTag('name="robots"')`.
-   - Call `this.updateCanonicalAndAlternates(options.path)`.
-4. Private methods:
-   - `updateCanonicalAndAlternates(basePath: string): void`:
-     - `origin = this.siteConfig.siteUrl.replace(/\/$/, '')`
-     - `activeLocalizedPath = this.languageService.localizePath(basePath)`
-     - `canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}``
-     - Call `this.upsertLinkTag('link[rel="canonical"]', { rel: 'canonical', href: canonicalHref })`.
-     - Remove all `link[rel="alternate"][data-app-hreflang="true"]` from `this.document.head`.
-     - Loop `this.siteConfig.supportedLanguages`, calling `appendAlternateLink(lang.code, href)`.
-     - Append `x-default` link pointing to `this.siteConfig.defaultLanguage`.
-   - `upsertLinkTag(selector: string, attributes: Record<string, string>): void`:
-     - Query `this.document.head.querySelector<HTMLLinkElement>(selector)`; create & append if missing; apply all attributes.
-   - `appendAlternateLink(hreflang: string, href: string): void`:
-     - Create `<link>` with `rel="alternate"`, `hreflang`, `href`, `data-app-hreflang="true"` and append to `this.document.head`.
+   - Translate `brandName`, `pageTitle`, and `description` via `this.languageService.translate(...)`.
+   - Compute `fullTitle`, `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, `ogImageUrl` (from `options.ogImagePath ?? siteConfig.seo.ogImagePath`), and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
+   - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `options.noIndex`, else remove).
+   - Update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`) and Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, optional `twitter:image`) meta tags.
+   - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !options.noIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.
+   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) with Schema.org `@graph: [Organization, WebPage]` (including optional `contactPoint`, `datePublished`, `dateModified`), or remove it when `options.includeJsonLd === false`.
 
 ### File 3: `src/app/core/services/seo/seo.service.spec.ts`
 
-Implement all test cases specified in `docs/08-services/seo/test-spec.md`.
+Implement all 4 test cases specified in `docs/08-services/seo/test-spec.md`.
 
 ### Verification
 
-Run `npm run lint`, `npm run prettier:check`, and `npm test`.
+Run `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, and `npm test`.

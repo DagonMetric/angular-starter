@@ -22,13 +22,15 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       code: 'en',
       nativeLabel: 'English',
       englishLabel: 'English',
-      dir: 'ltr'
+      dir: 'ltr',
+      intlLocale: 'en-US'
     },
     {
       code: 'my',
       nativeLabel: 'မြန်မာ',
       englishLabel: 'Myanmar',
-      dir: 'ltr'
+      dir: 'ltr',
+      intlLocale: 'my-MM'
     }
   ],
   defaultColorMode: 'system',

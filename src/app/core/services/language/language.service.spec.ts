@@ -3,7 +3,7 @@ import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
-import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
+import { LOCAL_STORAGE, NAVIGATOR } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import {
@@ -35,8 +35,8 @@ const createTestSiteConfig = (): SiteConfig => ({
   seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
   defaultLanguage: 'en',
   supportedLanguages: [
-    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
-    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' }
+    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM' }
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
@@ -290,5 +290,47 @@ describe('LanguageService', () => {
     service.setLanguage('fr', { navigate: false });
 
     expect(service.language()).toBe('en');
+  });
+
+  it('detects browser language from NAVIGATOR when detectBrowserLanguage is enabled', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ detectBrowserLanguage: true }),
+        { provide: LOCAL_STORAGE, useValue: null },
+        {
+          provide: NAVIGATOR,
+          useValue: { languages: ['fr-FR', 'my-MM', 'en-US'], language: 'fr-FR' } as unknown as Navigator
+        }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    expect(service.language()).toBe('my');
+  });
+
+  it('formats dates and numbers using active language intlLocale and returns raw input for invalid dates', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+
+    expect(service.formatDate('2026-06-15')).toBe(
+      new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-06-15T00:00:00Z'))
+    );
+    expect(service.formatDate('not-a-date')).toBe('not-a-date');
+    expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('en-US').format(1234.5));
+
+    service.setLanguage('my', { navigate: false });
+    expect(service.formatDate('2026-06-15')).toBe(
+      new Intl.DateTimeFormat('my-MM', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-06-15T00:00:00Z'))
+    );
+    expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('my-MM').format(1234.5));
   });
 });
