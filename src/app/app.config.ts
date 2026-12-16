@@ -8,7 +8,7 @@ import {
   provideBrowserGlobalErrorListeners
 } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideClientHydration } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
   provideRouter,
@@ -92,7 +92,7 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions()
     ),
     { provide: RouteReuseStrategy, useClass: LocalizedRouteReuseStrategy },
-    provideClientHydration(withEventReplay()),
+    provideClientHydration(),
     provideAppInitializer(() => {
       const iconRegistry = inject(MatIconRegistry);
       iconRegistry.setDefaultFontSetClass('material-symbols-outlined');

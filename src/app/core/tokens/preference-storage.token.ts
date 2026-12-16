@@ -80,7 +80,10 @@ export const PREFERENCE_STORAGE = new InjectionToken<PreferenceStorage>('PREFERE
       getItem: (key: string): string | null => {
         if (localStorageRef) {
           try {
-            return localStorageRef.getItem(key);
+            const value = localStorageRef.getItem(key);
+            if (value !== null) {
+              return value;
+            }
           } catch {
             // Fall through to cookie when localStorage throws
           }

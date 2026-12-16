@@ -33,7 +33,13 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["angular-untitled-project.dagonmetric.dev", "localhost", "127.0.0.1"]
+              "allowedHosts": [
+                "angular-untitled-project.dagonmetric.dev",
+                "*.hosted.app",
+                "*.run.app",
+                "localhost",
+                "127.0.0.1"
+              ]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -93,7 +99,13 @@
               "server": "src/main.server.ts",
               "outputMode": "server",
               "security": {
-                "allowedHosts": ["angular-untitled-project.dagonmetric.dev", "localhost", "127.0.0.1"]
+                "allowedHosts": [
+                  "angular-untitled-project.dagonmetric.dev",
+                  "*.hosted.app",
+                  "*.run.app",
+                  "localhost",
+                  "127.0.0.1"
+                ]
               },
               "ssr": {
                 "entry": "src/server.ts"

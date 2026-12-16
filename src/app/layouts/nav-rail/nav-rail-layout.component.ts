@@ -1,6 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgOptimizedImage } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -56,20 +56,22 @@ export class NavRailLayoutComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
 
-  protected readonly showRail = signal(true);
+  protected readonly showRail = signal(false);
   protected readonly mobileDrawerOpen = signal(false);
   protected readonly settingsDrawerOpen = signal(false);
 
   constructor() {
-    this.breakpointObserver
-      .observe(TABLET_UP_BREAKPOINT)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((state) => {
-        this.showRail.set(state.matches);
-        if (state.matches) {
-          this.mobileDrawerOpen.set(false);
-        }
-      });
+    afterNextRender(() => {
+      this.breakpointObserver
+        .observe(TABLET_UP_BREAKPOINT)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((state) => {
+          this.showRail.set(state.matches);
+          if (state.matches) {
+            this.mobileDrawerOpen.set(false);
+          }
+        });
+    });
 
     this.router.events
       .pipe(

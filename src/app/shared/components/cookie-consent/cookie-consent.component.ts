@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, PLATFORM_ID, computed, inject, input, output, signal } from '@angular/core';
+import { Component, PLATFORM_ID, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
@@ -113,15 +113,22 @@ export class CookieConsentComponent {
     () => this.storageKeyOverride()?.trim() || `${this.siteConfig.storagePrefix}cookie-consent`
   );
 
+  private readonly hydratedSignal = signal(false);
   private readonly dismissedSignal = signal(false);
 
   readonly visible = computed(() => {
-    if (this.dismissedSignal() || !isPlatformBrowser(this.platformId)) {
+    if (!this.hydratedSignal() || this.dismissedSignal() || !isPlatformBrowser(this.platformId)) {
       return false;
     }
 
     return this.readSavedDecision() === null;
   });
+
+  constructor() {
+    afterNextRender(() => {
+      this.hydratedSignal.set(true);
+    });
+  }
 
   accept(): void {
     this.saveDecision('accepted');

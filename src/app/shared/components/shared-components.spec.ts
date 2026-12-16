@@ -121,7 +121,7 @@ describe('Shared UI Components', () => {
     expect(links[1].getAttribute('rel')).toBe('noopener noreferrer');
   });
 
-  it('renders AppearanceSettingsDrawerComponent with radiogroups and updates services on click', () => {
+  it('renders AppearanceSettingsDrawerComponent with option groups and updates services on click', () => {
     const fixture = TestBed.createComponent(AppearanceSettingsDrawerComponent);
     fixture.detectChanges();
 
@@ -129,28 +129,30 @@ describe('Shared UI Components', () => {
     fixture.componentInstance.closeDrawer.subscribe(closed);
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('[role="radiogroup"]').length).toBe(3);
+    expect(el.querySelectorAll('[role="group"]').length).toBe(3);
 
     const closeBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Close settings"]');
     closeBtn?.click();
     expect(closed).toHaveBeenCalledTimes(1);
 
-    const radios = Array.from(el.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
-    const darkRadio = radios.find((btn) => btn.textContent.includes('Dark'));
-    darkRadio?.click();
+    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'));
+    const darkOption = options.find((btn) => btn.textContent.includes('Dark'));
+    darkOption?.click();
     expect(TestBed.inject(ColorModeService).mode()).toBe('dark');
 
-    const largeRadio = radios.find((btn) => btn.textContent.includes('Large'));
-    largeRadio?.click();
+    const largeOption = options.find((btn) => btn.textContent.includes('Large'));
+    largeOption?.click();
     expect(TestBed.inject(TextSizeService).textSize()).toBe('large');
 
-    const myRadio = radios.find((btn) => btn.textContent.includes('မြန်မာ'));
-    myRadio?.click();
+    const myOption = options.find((btn) => btn.textContent.includes('မြန်မာ'));
+    myOption?.click();
     expect(TestBed.inject(LanguageService).language()).toBe('my');
   });
 
-  it('renders CookieConsentComponent, persists acceptance, hides banner, and tracks accept_cookies', () => {
+  it('renders CookieConsentComponent after hydration, persists acceptance, hides banner, and tracks accept_cookies', async () => {
     const fixture = TestBed.createComponent(CookieConsentComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const acceptedSpy = vi.fn();

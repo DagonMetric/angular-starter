@@ -27,7 +27,8 @@ const createTestSiteConfig = (layout: SiteConfig['layout']): SiteConfig => ({
   defaultTextSize: 'default',
   navigation: [
     { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
-    { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' }
+    { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
+    { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
   ],
   footerLinks: []
 });
@@ -50,8 +51,10 @@ describe('Layout Components', () => {
             'common.openMenu': 'Open menu',
             'common.closeMenu': 'Close menu',
             'nav.primary': 'Primary nav',
+            'nav.secondary': 'Secondary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
+            'nav.docs': 'Docs',
             'appearance.settings.title': 'Appearance & language',
             'appearance.settings.close': 'Close settings'
           }
@@ -64,9 +67,11 @@ describe('Layout Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main-content');
+    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toContain('#main-content');
     expect(el.querySelector('header')).not.toBeNull();
     expect(el.querySelector('main#main-content')).not.toBeNull();
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(el.querySelector('app-appearance-settings-drawer')).not.toBeNull();
     expect(el.querySelector('button.topbar__settings-trigger')?.getAttribute('aria-label')).toBe(
       'Appearance & language'
@@ -88,8 +93,10 @@ describe('Layout Components', () => {
             'common.openMenu': 'Open menu',
             'common.closeMenu': 'Close menu',
             'nav.primary': 'Primary nav',
+            'nav.secondary': 'Secondary nav',
             'nav.home': 'Home',
-            'nav.about': 'About'
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -100,9 +107,10 @@ describe('Layout Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main-content');
+    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toContain('#main-content');
     expect(el.querySelector('main#main-content')).not.toBeNull();
     expect(el.querySelector('nav')).not.toBeNull();
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
     expect(el.querySelector('app-appearance-settings-drawer')).not.toBeNull();
     expect(el.querySelector('aside.nav-rail, header.mobile-header')).not.toBeNull();
   });

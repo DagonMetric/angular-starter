@@ -38,6 +38,7 @@ export class ScreenTrackingService {
   private readonly lastTrackedPageViewSignal = signal<PageViewEventParams | null>(null);
 
   private destroyed = false;
+  private pendingTrackTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly enabled = this.enabledSignal.asReadonly();
   readonly lastTrackedPageView = this.lastTrackedPageViewSignal.asReadonly();
@@ -47,6 +48,10 @@ export class ScreenTrackingService {
       this.syncWithRouter();
       this.destroyRef.onDestroy(() => {
         this.destroyed = true;
+        if (this.pendingTrackTimer !== null) {
+          clearTimeout(this.pendingTrackTimer);
+          this.pendingTrackTimer = null;
+        }
         void this.logger.flush();
       });
     }
@@ -113,11 +118,15 @@ export class ScreenTrackingService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        queueMicrotask(() => {
+        if (this.pendingTrackTimer !== null) {
+          clearTimeout(this.pendingTrackTimer);
+        }
+        this.pendingTrackTimer = setTimeout(() => {
+          this.pendingTrackTimer = null;
           if (!this.destroyed) {
             this.trackCurrentPage(event.urlAfterRedirects);
           }
-        });
+        }, 0);
       });
   }
 

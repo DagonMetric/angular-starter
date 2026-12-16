@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">
+<a class="skip-link" [routerLink]="[]" fragment="main-content">
   {{ languageService.translate('common.skipToContent') }}
 </a>
 
@@ -51,21 +51,37 @@
       [opened]="!showRail() && mobileDrawerOpen()"
       (closedStart)="mobileDrawerOpen.set(false)"
     >
-      <nav [attr.aria-label]="languageService.translate('nav.primary')">
+      <nav [attr.aria-label]="languageService.translate('nav.secondary')">
         <mat-nav-list>
           @for (item of siteConfig.navigation; track item.id) {
-            <a
-              mat-list-item
-              [routerLink]="item.path | localizedRoute: languageService.language()"
-              routerLinkActive="drawer-link--active"
-              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              (click)="mobileDrawerOpen.set(false)"
-            >
-              @if (item.icon) {
-                <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
-              }
-              <span matListItemTitle>{{ languageService.translate(item.labelKey) }}</span>
-            </a>
+            @if (item.external) {
+              <a
+                mat-list-item
+                [href]="item.path"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="mobileDrawerOpen.set(false)"
+              >
+                @if (item.icon) {
+                  <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+                }
+                <span matListItemTitle>{{ languageService.translate(item.labelKey) }}</span>
+              </a>
+            } @else {
+              <a
+                mat-list-item
+                [routerLink]="item.path | localizedRoute: languageService.language()"
+                routerLinkActive="drawer-link--active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                (click)="mobileDrawerOpen.set(false)"
+              >
+                @if (item.icon) {
+                  <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+                }
+                <span matListItemTitle>{{ languageService.translate(item.labelKey) }}</span>
+              </a>
+            }
           }
         </mat-nav-list>
       </nav>
@@ -103,17 +119,27 @@
 
           <nav class="nav-rail__nav" [attr.aria-label]="languageService.translate('nav.primary')">
             @for (item of siteConfig.navigation; track item.id) {
-              <a
-                class="nav-rail__item"
-                [routerLink]="item.path | localizedRoute: languageService.language()"
-                routerLinkActive="nav-rail__item--active"
-                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              >
-                <span class="nav-rail__icon-pill">
-                  <mat-icon aria-hidden="true">{{ item.icon ?? 'link' }}</mat-icon>
-                </span>
-                <span class="nav-rail__label">{{ languageService.translate(item.labelKey) }}</span>
-              </a>
+              @if (item.external) {
+                <a class="nav-rail__item" [href]="item.path" target="_blank" rel="noopener noreferrer">
+                  <span class="nav-rail__icon-pill">
+                    <mat-icon aria-hidden="true">{{ item.icon ?? 'link' }}</mat-icon>
+                  </span>
+                  <span class="nav-rail__label">{{ languageService.translate(item.labelKey) }}</span>
+                </a>
+              } @else {
+                <a
+                  class="nav-rail__item"
+                  [routerLink]="item.path | localizedRoute: languageService.language()"
+                  routerLinkActive="nav-rail__item--active"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                >
+                  <span class="nav-rail__icon-pill">
+                    <mat-icon aria-hidden="true">{{ item.icon ?? 'link' }}</mat-icon>
+                  </span>
+                  <span class="nav-rail__label">{{ languageService.translate(item.labelKey) }}</span>
+                </a>
+              }
             }
           </nav>
 

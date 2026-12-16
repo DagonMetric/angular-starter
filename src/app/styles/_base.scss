@@ -61,6 +61,30 @@ a {
   }
 }
 
+.app-snackbar--info {
+  --mat-snack-bar-container-color: var(--mat-sys-inverse-surface);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-inverse-on-surface);
+  --mat-snack-bar-button-color: var(--mat-sys-inverse-primary);
+}
+
+.app-snackbar--success {
+  --mat-snack-bar-container-color: var(--mat-sys-primary-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-primary-container);
+  --mat-snack-bar-button-color: var(--mat-sys-primary);
+}
+
+.app-snackbar--warn {
+  --mat-snack-bar-container-color: var(--mat-sys-tertiary-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-tertiary-container);
+  --mat-snack-bar-button-color: var(--mat-sys-tertiary);
+}
+
+.app-snackbar--error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-error);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

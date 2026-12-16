@@ -52,15 +52,21 @@ app.get('/healthz', (_req, res) => {
 app.use(createRedirectsMiddleware([]));
 
 /**
- * Serve static files from /browser
+ * Serve static files from /browser (skip .html files so all HTML responses pass through nonce CSP injection)
  */
-app.use(
-  express.static(browserDistFolder, {
-    index: false,
-    redirect: false,
-    setHeaders: setStaticAssetCacheHeaders
-  })
-);
+const staticFilesMiddleware = express.static(browserDistFolder, {
+  index: false,
+  redirect: false,
+  setHeaders: setStaticAssetCacheHeaders
+});
+
+app.use((req, res, next) => {
+  if (req.path.toLowerCase().endsWith('.html')) {
+    next();
+    return;
+  }
+  staticFilesMiddleware(req, res, next);
+});
 
 /**
  * Default HTML revalidation cache header for SSR responses

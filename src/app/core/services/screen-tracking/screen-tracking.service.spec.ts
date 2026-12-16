@@ -67,7 +67,7 @@ describe('ScreenTrackingService', () => {
 
     title.setTitle('Home | Starter');
     await router.navigateByUrl('/');
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(pageViews.length).toBe(1);
     expect(pageViews[0].page_path).toBe('/');
@@ -78,7 +78,7 @@ describe('ScreenTrackingService', () => {
 
     title.setTitle('About | Starter');
     await router.navigateByUrl('/about');
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(pageViews.length).toBe(2);
     expect(pageViews[1].page_path).toBe('/about');

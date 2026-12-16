@@ -42,14 +42,13 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
             <mat-icon aria-hidden="true">palette</mat-icon>
             <span>{{ languageService.translate('appearance.colorMode.label') }}</span>
           </h3>
-          <div class="settings-drawer__options" role="radiogroup" aria-labelledby="settings-color-mode-heading">
+          <div class="settings-drawer__options" role="group" aria-labelledby="settings-color-mode-heading">
             @for (mode of colorModes; track mode) {
               <button
                 type="button"
                 class="settings-drawer__option"
-                role="radio"
                 [class.settings-drawer__option--selected]="colorModeService.mode() === mode"
-                [attr.aria-checked]="colorModeService.mode() === mode"
+                [attr.aria-pressed]="colorModeService.mode() === mode"
                 (click)="selectColorMode(mode)"
               >
                 <mat-icon aria-hidden="true">{{ colorModeIcons[mode] }}</mat-icon>
@@ -66,14 +65,13 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
             <mat-icon aria-hidden="true">format_size</mat-icon>
             <span>{{ languageService.translate('appearance.textSize.label') }}</span>
           </h3>
-          <div class="settings-drawer__options" role="radiogroup" aria-labelledby="settings-text-size-heading">
+          <div class="settings-drawer__options" role="group" aria-labelledby="settings-text-size-heading">
             @for (size of textSizes; track size) {
               <button
                 type="button"
                 class="settings-drawer__option"
-                role="radio"
                 [class.settings-drawer__option--selected]="textSizeService.textSize() === size"
-                [attr.aria-checked]="textSizeService.textSize() === size"
+                [attr.aria-pressed]="textSizeService.textSize() === size"
                 (click)="selectTextSize(size)"
               >
                 <span>{{ languageService.translate('appearance.textSize.' + size) }}</span>
@@ -89,14 +87,13 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
             <mat-icon aria-hidden="true">language</mat-icon>
             <span>{{ languageService.translate('appearance.language') }}</span>
           </h3>
-          <div class="settings-drawer__options" role="radiogroup" aria-labelledby="settings-language-heading">
+          <div class="settings-drawer__options" role="group" aria-labelledby="settings-language-heading">
             @for (lang of languageService.supportedLanguages; track lang.code) {
               <button
                 type="button"
                 class="settings-drawer__option"
-                role="radio"
                 [class.settings-drawer__option--selected]="languageService.language() === lang.code"
-                [attr.aria-checked]="languageService.language() === lang.code"
+                [attr.aria-pressed]="languageService.language() === lang.code"
                 (click)="selectLanguage(lang.code)"
               >
                 <span>{{ lang.nativeLabel }}</span>

@@ -4,5 +4,6 @@ export type { EnvironmentConfig, FirebaseWebConfig } from './environment.base';
 
 export const environment: EnvironmentConfig = {
   ...BASE_ENVIRONMENT,
-  production: false
+  production: false,
+  firebaseWebConfig: null
 };
