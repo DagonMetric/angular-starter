@@ -1,6 +1,6 @@
 :root {
   // Font stacks
-  --app-font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --app-font-latin: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --app-font-myanmar: 'Noto Sans Myanmar', 'Padauk', system-ui, sans-serif;
   --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --app-font-family: var(--app-font-latin);

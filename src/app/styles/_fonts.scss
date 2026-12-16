@@ -1,0 +1,75 @@
+// Self-hosted Inter (Latin + Latin-Ext) and Noto Sans Myanmar (Myanmar script)
+// using `font-display: optional` to eliminate FOUT/CLS font-swap flicker in both dev and SSR.
+
+$inter-weights: (400, 500, 600, 700);
+$myanmar-weights: (400, 500, 600, 700);
+
+@each $weight in $inter-weights {
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: #{$weight};
+    font-display: optional;
+    src: url('@fontsource/inter/files/inter-latin-ext-#{$weight}-normal.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+      U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: #{$weight};
+    font-display: optional;
+    src: url('@fontsource/inter/files/inter-latin-#{$weight}-normal.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+      U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+}
+
+@each $weight in $myanmar-weights {
+  @font-face {
+    font-family: 'Noto Sans Myanmar';
+    font-style: normal;
+    font-weight: #{$weight};
+    font-display: optional;
+    src: url('@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-#{$weight}-normal.woff2') format('woff2');
+    unicode-range: U+1000-109F, U+200C-200D, U+25CC, U+A92E, U+A9E0-A9FE, U+AA60-AA7F, U+116D0-116E3;
+  }
+}
+
+// Metric-adjusted fallback so layout stays stable if a cold ultra-slow load falls back
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+// Self-hosted subsetted Material Symbols Outlined (~9 KB, regenerated via `npm run sync:icons-font`)
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}

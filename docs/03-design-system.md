@@ -8,6 +8,8 @@ This starter uses **Angular Material (Material Design 3 / M3)** as the primary U
 
 ```text
 src/app/styles/
+├── fonts/              # Self-hosted subsetted Material Symbols Outlined .woff2 (`npm run sync:icons-font`)
+├── _fonts.scss         # Self-hosted Inter, Noto Sans Myanmar (`font-display: optional`), fallback, & Material Symbols Outlined
 ├── _tokens.scss        # Brand-agnostic CSS custom properties (spacing, layout sizes, radius, z-index)
 ├── _theme.scss         # Angular Material M3 theme definition & color-scheme bridge (single rebrand entry point)
 ├── _typography.scss    # Font families (Latin + Myanmar) and typographic rhythm
@@ -62,12 +64,12 @@ Supports three accessible typography scales:
 
 ## 4. Typography & Font Loading (English & Myanmar)
 
-Uses a **Hybrid Google Fonts CDN + system font fallback** strategy for fast setup and minimal bundle size:
+Uses **self-hosted `@fontsource` webfonts with `font-display: optional`** and a metric-adjusted system fallback to eliminate FOUT/CLS font-swap flicker across both `ng serve` and SSR:
 
-- **Google Fonts CDN (`src/index.html`)**: Load `Roboto`, `Noto Sans Myanmar`, and `Material Symbols Outlined` via `<link rel="preconnect">` + Google Fonts stylesheet.
-- **Latin / Default Stack**: `'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif`.
-- **Myanmar Stack (`:lang(my)`)**: `'Noto Sans Myanmar', 'Padauk', system-ui, sans-serif` with increased line-height (`1.7`–`1.8`) for optimal legibility across all text sizes.
-- **Icons**: Material Symbols Outlined (configured as default font set in `app.config.ts`).
+- **Self-Hosted Text Fonts (`src/app/styles/_fonts.scss`)**: Bundles `Inter` (`latin` / `latin-ext`, weights `400`–`700` via `@fontsource/inter`) and `Noto Sans Myanmar` (`myanmar` Unicode range, weights `400`–`700` via `@fontsource/noto-sans-myanmar`) as same-origin `.woff2` assets with `font-display: optional` and a metric-adjusted `Inter Fallback` `@font-face`.
+- **Latin / Default Stack**: `'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
+- **Myanmar Stack (`:lang(my)`)**: `'Noto Sans Myanmar', 'Inter', 'Inter Fallback', 'Padauk', system-ui, sans-serif` with increased line-height (`1.7`–`1.8`) for optimal legibility across all text sizes.
+- **Icons (`src/app/styles/fonts/material-symbols-outlined.woff2`)**: Self-hosted subsetted `Material Symbols Outlined` (~9 KB `.woff2` with `font-display: block`, configured as default font set in `app.config.ts`). Run `npm run sync:icons-font` to auto-scan `src/app/` (plus `EXTRA_ICON_NAMES` in `scripts/sync-material-icons.mjs`) and regenerate both the `.woff2` font and `scripts/material-icons.manifest.json`; `npm run verify:docs-sync` automatically fails if any icon used in `src/app/` is missing from the baked font.
 
 ## 5. Accessibility & Print Standards
 

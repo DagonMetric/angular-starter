@@ -3,6 +3,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import ts from 'typescript';
 
+import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
+
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
 const DOCS_DIR = join(ROOT, 'docs');
@@ -478,12 +480,55 @@ function verifyArchitectureBoundaries() {
   }
 }
 
+// ============================================================================
+// Suite 7: Self-Hosted Material Symbols Icon Font Sync
+// ============================================================================
+function verifyMaterialIconsSync() {
+  if (!existsSync(FONT_OUTPUT_PATH)) {
+    fail(
+      `Missing self-hosted icon font at ${relative(ROOT, FONT_OUTPUT_PATH).replaceAll('\\', '/')}. Run "npm run sync:icons-font".`
+    );
+    return;
+  }
+
+  if (!existsSync(MANIFEST_PATH)) {
+    fail(
+      `Missing icon font manifest at ${relative(ROOT, MANIFEST_PATH).replaceAll('\\', '/')}. Run "npm run sync:icons-font".`
+    );
+    return;
+  }
+
+  let manifestIcons;
+  try {
+    const parsed = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+    if (!Array.isArray(parsed?.icons)) {
+      throw new Error('Missing "icons" array');
+    }
+    manifestIcons = new Set(parsed.icons);
+  } catch (error) {
+    fail(
+      `Invalid icon font manifest (${relative(ROOT, MANIFEST_PATH).replaceAll('\\', '/')}): ${error instanceof Error ? error.message : String(error)}. Run "npm run sync:icons-font".`
+    );
+    return;
+  }
+
+  const usedIcons = scanUsedMaterialIcons(SRC_APP_DIR);
+  const missingIcons = usedIcons.filter((name) => !manifestIcons.has(name));
+
+  if (missingIcons.length > 0) {
+    fail(
+      `Material Symbols icon(s) used in src/app/ are missing from the self-hosted font: ${missingIcons.join(', ')}. Run "npm run sync:icons-font" to update the font.`
+    );
+  }
+}
+
 // Execute all verification suites
 const queryParamConsts = verifyCoreServices();
 verifyIndexHtmlContract(queryParamConsts);
 verifyMarkdownLinksAndPaths();
 verifyScriptsAndRoutes();
 verifyArchitectureBoundaries();
+verifyMaterialIconsSync();
 
 if (errors.length > 0) {
   process.stderr.write(`\n[verify:docs-sync] Found ${String(errors.length)} doc-code drift issue(s):\n\n`);

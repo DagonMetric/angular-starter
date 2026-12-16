@@ -75,8 +75,8 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
       : ["'self'", ...(options.scriptSrc ?? [])];
 
   const extraStyles = options.styleSrc ?? [];
-  const styleSrc = ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...extraStyles];
-  const fontSrc = ["'self'", 'https://fonts.gstatic.com', ...(options.fontSrc ?? [])];
+  const styleSrc = ["'self'", "'unsafe-inline'", ...extraStyles];
+  const fontSrc = ["'self'", ...(options.fontSrc ?? [])];
   const imgSrc = ["'self'", 'data:', ...(options.imgSrc ?? [])];
   const connectSrc = ["'self'", ...(isDev ? ['ws:', 'wss:'] : []), ...(options.connectSrc ?? [])];
   const frameSrc = options.frameSrc?.length ? options.frameSrc : ["'none'"];
@@ -93,9 +93,7 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
   ];
 
   if (!isDev && nonce) {
-    directives.push(
-      `style-src-elem 'self' 'nonce-${nonce}' https://fonts.googleapis.com${extraStyles.length ? ` ${extraStyles.join(' ')}` : ''}`
-    );
+    directives.push(`style-src-elem 'self' 'nonce-${nonce}'${extraStyles.length ? ` ${extraStyles.join(' ')}` : ''}`);
     directives.push("style-src-attr 'unsafe-inline'");
   }
 
