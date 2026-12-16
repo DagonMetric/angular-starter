@@ -9,7 +9,13 @@ import {
 } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withViewTransitions } from '@angular/router';
+import {
+  RouteReuseStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withViewTransitions
+} from '@angular/router';
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
@@ -20,6 +26,7 @@ import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-loggi
 import { AppStateService } from '@core/services/app-state/app-state.service';
 import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
 import { provideTranslations } from '@core/services/language/language.models';
+import { LocalizedRouteReuseStrategy } from '@core/services/language/localized-route-reuse.strategy';
 import { LOGGER_CONFIG, LOG_SINK } from '@core/services/logger/logger.models';
 import { createConsoleLogSink } from '@core/services/logger/providers/console-logger.sink';
 import {
@@ -84,6 +91,7 @@ export const appConfig: ApplicationConfig = {
       }),
       withViewTransitions()
     ),
+    { provide: RouteReuseStrategy, useClass: LocalizedRouteReuseStrategy },
     provideClientHydration(withEventReplay()),
     provideAppInitializer(() => {
       const iconRegistry = inject(MatIconRegistry);

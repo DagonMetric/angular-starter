@@ -84,7 +84,7 @@ Export exactly:
    - `syncQueryParamIfNeeded(mode: ColorMode, syncQueryParam?: boolean): void`:
      - Return if `!this.router || syncQueryParam === false`.
      - Read `currentParam = readQueryParamFromUrl(this.router.url, this.queryParam)`.
-     - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== mode)`, strip any case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = mode`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
+     - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== mode)`, strip any case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = mode`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' })`.
    - `readSystemPrefersDark(): boolean`:
      - Return `false` if not browser, no `windowRef`, or `typeof this.windowRef.matchMedia !== 'function'`; else return `this.windowRef.matchMedia(DARK_MEDIA_QUERY).matches`.
    - `listenToSystemPreference(): void`:
@@ -93,7 +93,7 @@ Export exactly:
      - `this.document.documentElement.setAttribute('data-color-mode', mode);`
      - Call `this.applyMetaTags(mode)` to upsert `meta[name="color-scheme"]` (when `syncColorSchemeMeta !== false`) and `meta[name="theme-color"]:not([media])` (when `themeColors` is configured).
    - `cleanupQueryParamIfNeeded(url?: string): void`:
-     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true })`.
+     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true, scroll: 'manual' })`.
    - `persistMode(mode: ColorMode): void`:
      - `try { this.storage.setItem(this.storageKey, mode); } catch { /* ignore */ }` (writes to `localStorage` + mirrors cookie in browser; no-op on SSR).
 

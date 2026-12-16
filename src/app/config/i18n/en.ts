@@ -48,13 +48,13 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.stateSection.heading': 'Application State Data',
   'pages.home.stateSection.columns.property': 'State Property',
   'pages.home.stateSection.columns.value': 'Current Value',
-  'pages.home.stateSection.columns.queryParam': 'Query Parameter',
   'pages.home.stateSection.rows.resolvedColorMode': 'Resolved color mode',
-  'pages.home.queryLinks.heading': 'Language & Appearance Query Param Links',
-  'pages.home.queryLinks.description':
-    'Test SSR, prerender, and SPA state synchronization by switching preferences directly via URL query parameters.',
+  'pages.home.preferences.heading': 'Language & Appearance',
+  'pages.home.preferences.buttons': 'Buttons',
+  'pages.home.preferences.links': 'Links',
   'pages.home.queryLinks.presets': 'Combined Presets',
   'pages.home.queryLinks.presetDarkLargeMy': 'Myanmar + Dark + Large',
+  'pages.home.queryLinks.presetLightSmallEn': 'English + Light + Small',
   'pages.home.queryLinks.presetDefaults': 'Reset to Defaults',
 
   'pages.about.title': 'About',

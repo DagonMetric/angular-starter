@@ -93,7 +93,7 @@ export class LanguageService {
       const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
       const urlTree = this.router.parseUrl(cleanedUrl);
       urlTree.queryParams[this.queryParam] = code;
-      void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+      void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' });
       return;
     }
 
@@ -101,7 +101,7 @@ export class LanguageService {
       const urlWithoutLangParam = removeQueryParamFromUrl(this.router.url, this.queryParam);
       const targetUrl = this.localizePath(urlWithoutLangParam, code);
       if (targetUrl !== this.router.url) {
-        void this.router.navigateByUrl(targetUrl);
+        void this.router.navigateByUrl(targetUrl, { scroll: 'manual' });
       }
     }
   }

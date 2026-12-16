@@ -144,7 +144,7 @@ export class TextSizeService {
       const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
       const urlTree = this.router.parseUrl(cleanedUrl);
       urlTree.queryParams[this.queryParam] = size;
-      void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+      void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' });
     }
   }
 
@@ -164,7 +164,7 @@ export class TextSizeService {
 
     const cleanedUrl = removeQueryParamFromUrl(currentUrl, this.queryParam);
     if (cleanedUrl !== currentUrl) {
-      void this.router.navigateByUrl(cleanedUrl, { replaceUrl: true });
+      void this.router.navigateByUrl(cleanedUrl, { replaceUrl: true, scroll: 'manual' });
     }
   }
 

@@ -1,7 +1,7 @@
 import { PlatformLocation } from '@angular/common';
 import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { type ActivatedRouteSnapshot, Router, provideRouter } from '@angular/router';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, NAVIGATOR } from '@core/tokens/browser-tokens';
@@ -17,6 +17,7 @@ import {
   stripLanguagePrefix
 } from './language.models';
 import { LanguageService } from './language.service';
+import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
@@ -370,5 +371,38 @@ describe('LanguageService', () => {
     expect(trackedLogger.events().length).toBe(1);
     expect(trackedLogger.events()[0]?.name).toBe('locale_changed');
     expect(trackedLogger.events()[0]?.params).toMatchObject({ language: 'my' });
+  });
+
+  it('preserves scroll position via scroll: manual when navigating on language change', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    service.setLanguage('my');
+    expect(navigateSpy).toHaveBeenCalledWith('/my', { scroll: 'manual' });
+
+    service.setLanguage('en', { syncQueryParam: true });
+    expect(navigateSpy).toHaveBeenCalledWith(expect.anything(), { replaceUrl: true, scroll: 'manual' });
+  });
+
+  it('reuses localized parent routes that share the same layout component and children', () => {
+    const strategy = new LocalizedRouteReuseStrategy();
+    const sharedChildren = [{ path: '', component: TestDummyComponent }];
+    const defaultParent = { path: '', component: TestDummyComponent, children: sharedChildren };
+    const myParent = { path: 'my', component: TestDummyComponent, children: sharedChildren };
+    const otherRoute = { path: 'other', component: TestDummyComponent };
+    const createSnapshot = (routeConfig: ActivatedRouteSnapshot['routeConfig']): ActivatedRouteSnapshot =>
+      ({ routeConfig }) as unknown as ActivatedRouteSnapshot;
+
+    expect(strategy.shouldReuseRoute(createSnapshot(myParent), createSnapshot(defaultParent))).toBe(true);
+    expect(strategy.shouldReuseRoute(createSnapshot(otherRoute), createSnapshot(defaultParent))).toBe(false);
   });
 });

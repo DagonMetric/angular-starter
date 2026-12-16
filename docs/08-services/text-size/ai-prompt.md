@@ -78,11 +78,11 @@ Export exactly:
    - `syncQueryParamIfNeeded(size: TextSize, syncQueryParam?: boolean): void`:
      - Return if `!this.router || syncQueryParam === false`.
      - Read `currentParam = readQueryParamFromUrl(this.router.url, this.queryParam)`.
-     - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== size)`, strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = size`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`.
+     - If `syncQueryParam === true || (currentParam !== null && currentParam.toLowerCase() !== size)`, strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = size`, and call `void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' })`.
    - `applyToDocument(size: TextSize): void`:
      - `this.document.documentElement.setAttribute('data-text-size', size);`
    - `cleanupQueryParamIfNeeded(url?: string): void`:
-     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true })`.
+     - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true, scroll: 'manual' })`.
    - `persistTextSize(size: TextSize): void`:
      - `try { this.storage.setItem(this.storageKey, size); } catch { /* ignore */ }` (writes to `localStorage` + mirrors cookie in browser; no-op on SSR).
 

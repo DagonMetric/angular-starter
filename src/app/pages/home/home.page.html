@@ -29,109 +29,174 @@
         <td mat-cell *matCellDef="let row">{{ row.value }}</td>
       </ng-container>
 
-      <ng-container matColumnDef="queryParam">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ languageService.translate('pages.home.stateSection.columns.queryParam') }}
-        </th>
-        <td mat-cell *matCellDef="let row">
-          @if (row.queryParam !== '—') {
-            <code class="state-cell__code">{{ row.queryParam }}</code>
-          } @else {
-            <span>{{ row.queryParam }}</span>
-          }
-        </td>
-      </ng-container>
-
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
   </div>
 </section>
 
-<section class="query-links-section no-print" aria-labelledby="query-links-heading">
-  <h2 id="query-links-heading" class="section-heading">
-    {{ languageService.translate('pages.home.queryLinks.heading') }}
+<section class="preferences-section no-print" aria-labelledby="preferences-heading">
+  <h2 id="preferences-heading" class="section-heading">
+    {{ languageService.translate('pages.home.preferences.heading') }}
   </h2>
-  <p class="section-description">
-    {{ languageService.translate('pages.home.queryLinks.description') }}
-  </p>
 
-  <div class="query-groups">
-    <div class="query-group">
-      <h3 class="query-group__title">{{ languageService.translate('appearance.language') }}</h3>
-      <div class="query-group__links">
-        @for (lang of supportedLanguages(); track lang.code) {
-          <a
-            mat-stroked-button
-            [routerLink]="[]"
-            [queryParams]="buildQueryParam(languageService.queryParam, lang.code)"
-            queryParamsHandling="merge"
-            scroll="manual"
-            [class.is-active]="language() === lang.code"
-            [attr.aria-current]="language() === lang.code ? 'true' : null"
-          >
-            <mat-icon aria-hidden="true">{{ language() === lang.code ? 'check' : 'language' }}</mat-icon>
-            {{ lang.nativeLabel }} (?{{ languageService.queryParam }}={{ lang.code }})
-          </a>
-        }
+  <div class="preferences-subsection">
+    <h3 class="preferences-subsection__title">
+      {{ languageService.translate('pages.home.preferences.buttons') }}
+    </h3>
+
+    <div class="preference-groups">
+      <div class="preference-group">
+        <h4 id="pref-language-heading" class="preference-group__title">
+          <mat-icon aria-hidden="true">language</mat-icon>
+          <span>{{ languageService.translate('appearance.language') }}</span>
+        </h4>
+        <mat-radio-group
+          class="preference-group__radios"
+          name="home-language"
+          aria-labelledby="pref-language-heading"
+          [value]="language()"
+          (change)="selectLanguage($event.value)"
+        >
+          @for (lang of supportedLanguages(); track lang.code) {
+            <mat-radio-button [value]="lang.code">
+              {{ lang.nativeLabel }}
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      </div>
+
+      <div class="preference-group">
+        <h4 id="pref-color-mode-heading" class="preference-group__title">
+          <mat-icon aria-hidden="true">palette</mat-icon>
+          <span>{{ languageService.translate('appearance.colorMode.label') }}</span>
+        </h4>
+        <mat-radio-group
+          class="preference-group__radios"
+          name="home-color-mode"
+          aria-labelledby="pref-color-mode-heading"
+          [value]="colorMode()"
+          (change)="selectColorMode($event.value)"
+        >
+          @for (mode of colorModes; track mode) {
+            <mat-radio-button [value]="mode">
+              <span class="preference-radio__label">
+                <mat-icon aria-hidden="true">{{ colorModeIcons[mode] }}</mat-icon>
+                <span>{{ languageService.translate(`appearance.colorMode.${mode}`) }}</span>
+              </span>
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      </div>
+
+      <div class="preference-group">
+        <h4 id="pref-text-size-heading" class="preference-group__title">
+          <mat-icon aria-hidden="true">format_size</mat-icon>
+          <span>{{ languageService.translate('appearance.textSize.label') }}</span>
+        </h4>
+        <mat-radio-group
+          class="preference-group__radios"
+          name="home-text-size"
+          aria-labelledby="pref-text-size-heading"
+          [value]="textSize()"
+          (change)="selectTextSize($event.value)"
+        >
+          @for (size of textSizes; track size) {
+            <mat-radio-button [value]="size">
+              {{ languageService.translate(`appearance.textSize.${size}`) }}
+            </mat-radio-button>
+          }
+        </mat-radio-group>
       </div>
     </div>
+  </div>
 
-    <div class="query-group">
-      <h3 class="query-group__title">{{ languageService.translate('appearance.colorMode.label') }}</h3>
-      <div class="query-group__links">
-        @for (mode of colorModes; track mode) {
-          <a
-            mat-stroked-button
-            [routerLink]="[]"
-            [queryParams]="buildQueryParam(colorModeService.queryParam, mode)"
-            queryParamsHandling="merge"
-            scroll="manual"
-            [class.is-active]="colorMode() === mode"
-            [attr.aria-current]="colorMode() === mode ? 'true' : null"
-          >
-            <mat-icon aria-hidden="true">{{ colorMode() === mode ? 'check' : colorModeIcons[mode] }}</mat-icon>
-            {{ languageService.translate(`appearance.colorMode.${mode}`) }} (?{{ colorModeService.queryParam }}={{
-              mode
-            }})
-          </a>
-        }
+  <div class="preferences-subsection">
+    <h3 class="preferences-subsection__title">
+      {{ languageService.translate('pages.home.preferences.links') }}
+    </h3>
+
+    <div class="query-groups">
+      <div class="query-group">
+        <h4 class="query-group__title">{{ languageService.translate('appearance.language') }}</h4>
+        <div class="query-group__links">
+          @for (lang of supportedLanguages(); track lang.code) {
+            <a
+              mat-stroked-button
+              [routerLink]="[]"
+              [queryParams]="buildQueryParam(languageService.queryParam, lang.code)"
+              queryParamsHandling="merge"
+              scroll="manual"
+              [class.is-active]="language() === lang.code"
+              [attr.aria-current]="language() === lang.code ? 'true' : null"
+            >
+              <mat-icon aria-hidden="true">{{ language() === lang.code ? 'check' : 'language' }}</mat-icon>
+              {{ lang.nativeLabel }} (?{{ languageService.queryParam }}={{ lang.code }})
+            </a>
+          }
+        </div>
       </div>
-    </div>
 
-    <div class="query-group">
-      <h3 class="query-group__title">{{ languageService.translate('appearance.textSize.label') }}</h3>
-      <div class="query-group__links">
-        @for (size of textSizes; track size) {
-          <a
-            mat-stroked-button
-            [routerLink]="[]"
-            [queryParams]="buildQueryParam(textSizeService.queryParam, size)"
-            queryParamsHandling="merge"
-            scroll="manual"
-            [class.is-active]="textSize() === size"
-            [attr.aria-current]="textSize() === size ? 'true' : null"
-          >
-            <mat-icon aria-hidden="true">{{ textSize() === size ? 'check' : 'format_size' }}</mat-icon>
-            {{ languageService.translate(`appearance.textSize.${size}`) }} (?{{ textSizeService.queryParam }}={{
-              size
-            }})
-          </a>
-        }
+      <div class="query-group">
+        <h4 class="query-group__title">{{ languageService.translate('appearance.colorMode.label') }}</h4>
+        <div class="query-group__links">
+          @for (mode of colorModes; track mode) {
+            <a
+              mat-stroked-button
+              [routerLink]="[]"
+              [queryParams]="buildQueryParam(colorModeService.queryParam, mode)"
+              queryParamsHandling="merge"
+              scroll="manual"
+              [class.is-active]="colorMode() === mode"
+              [attr.aria-current]="colorMode() === mode ? 'true' : null"
+            >
+              <mat-icon aria-hidden="true">{{ colorMode() === mode ? 'check' : colorModeIcons[mode] }}</mat-icon>
+              {{ languageService.translate(`appearance.colorMode.${mode}`) }} (?{{ colorModeService.queryParam }}={{
+                mode
+              }})
+            </a>
+          }
+        </div>
       </div>
-    </div>
 
-    <div class="query-group">
-      <h3 class="query-group__title">{{ languageService.translate('pages.home.queryLinks.presets') }}</h3>
-      <div class="query-group__links">
-        <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams" scroll="manual">
-          <mat-icon aria-hidden="true">link</mat-icon>
-          {{ languageService.translate('pages.home.queryLinks.presetDarkLargeMy') }}
-        </a>
-        <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams" scroll="manual">
-          <mat-icon aria-hidden="true">link</mat-icon>
-          {{ languageService.translate('pages.home.queryLinks.presetDefaults') }}
-        </a>
+      <div class="query-group">
+        <h4 class="query-group__title">{{ languageService.translate('appearance.textSize.label') }}</h4>
+        <div class="query-group__links">
+          @for (size of textSizes; track size) {
+            <a
+              mat-stroked-button
+              [routerLink]="[]"
+              [queryParams]="buildQueryParam(textSizeService.queryParam, size)"
+              queryParamsHandling="merge"
+              scroll="manual"
+              [class.is-active]="textSize() === size"
+              [attr.aria-current]="textSize() === size ? 'true' : null"
+            >
+              <mat-icon aria-hidden="true">{{ textSize() === size ? 'check' : 'format_size' }}</mat-icon>
+              {{ languageService.translate(`appearance.textSize.${size}`) }} (?{{ textSizeService.queryParam }}={{
+                size
+              }})
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="query-group">
+        <h4 class="query-group__title">{{ languageService.translate('pages.home.queryLinks.presets') }}</h4>
+        <div class="query-group__links">
+          <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams" scroll="manual">
+            <mat-icon aria-hidden="true">link</mat-icon>
+            {{ languageService.translate('pages.home.queryLinks.presetDarkLargeMy') }}
+          </a>
+          <a mat-stroked-button [routerLink]="[]" [queryParams]="lightSmallEnglishQueryParams" scroll="manual">
+            <mat-icon aria-hidden="true">link</mat-icon>
+            {{ languageService.translate('pages.home.queryLinks.presetLightSmallEn') }}
+          </a>
+          <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams" scroll="manual">
+            <mat-icon aria-hidden="true">link</mat-icon>
+            {{ languageService.translate('pages.home.queryLinks.presetDefaults') }}
+          </a>
+        </div>
       </div>
     </div>
   </div>

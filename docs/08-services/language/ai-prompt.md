@@ -71,8 +71,8 @@ Export:
      - Set `languageSignal`, call `applyToDocument(code)`.
      - If `options?.persist !== false`, call `persistLanguage(code)`.
      - If the language changed and `this.trackEvent` (`this.config?.trackEvent === true`) is enabled, emit `this.logger.trackEvent({ name: this.eventName, params: { language: code } })`.
-     - If `options?.syncQueryParam === true`: strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = code`, call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`, and return.
-     - If `options?.navigate !== false`: strip `this.queryParam` via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, compute `targetUrl = this.localizePath(urlWithoutLangParam, code)`, and if `targetUrl !== this.router.url`, call `void this.router.navigateByUrl(targetUrl)`.
+     - If `options?.syncQueryParam === true`: strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = code`, call `void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' })`, and return.
+     - If `options?.navigate !== false`: strip `this.queryParam` via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, compute `targetUrl = this.localizePath(urlWithoutLangParam, code)`, and if `targetUrl !== this.router.url`, call `void this.router.navigateByUrl(targetUrl, { scroll: 'manual' })`.
    - `localizePath(path: string, language?: string): string`
    - `translate(key: string, params?: TranslationParams): string`
    - `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string`: formats using `activeLanguageOption().intlLocale ?? activeLanguageOption().code` (parses `YYYY-MM-DD` in UTC, returns `String(value)` if invalid).
@@ -89,7 +89,11 @@ Export:
 
 Pure `@Pipe({ name: 'localizedRoute' })` class `LocalizedRoutePipe implements PipeTransform` injecting `SITE_CONFIG` with `transform(path: string, language: string): string` returning `buildLocalizedPath(path, language, this.siteConfig.defaultLanguage, this.supportedCodes)`.
 
-### File 4: `src/app/core/services/language/language.service.spec.ts`
+### File 4: `src/app/core/services/language/localized-route-reuse.strategy.ts`
+
+`@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share the same `component` and `children` array reference.
+
+### File 5: `src/app/core/services/language/language.service.spec.ts`
 
 Implement all helper and service test cases specified in `docs/08-services/language/test-spec.md`.
 

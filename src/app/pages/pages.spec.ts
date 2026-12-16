@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/core';
+import { Component, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -6,7 +6,10 @@ import { provideRouter } from '@angular/router';
 import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { provideTranslations } from '@core/services/language/language.models';
+import { LanguageService } from '@core/services/language/language.service';
+import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
@@ -14,11 +17,14 @@ import { AboutPage } from './about/about.page';
 import { HomePage } from './home/home.page';
 import { NotFoundPage } from './not-found/not-found.page';
 
+@Component({ selector: 'app-pages-dummy-route', template: '' })
+class PagesDummyRouteComponent {}
+
 describe('Routed Page Components', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', component: PagesDummyRouteComponent }]),
         provideSiteConfig(SITE_CONFIG_VALUE),
         provideTranslations(APP_TRANSLATIONS),
         ...provideAppStateSlices(),
@@ -30,6 +36,8 @@ describe('Routed Page Components', () => {
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
     doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}color-mode`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}text-size`)}=; Path=/; Max-Age=0; SameSite=Lax`;
     TestBed.resetTestingModule();
   });
 
@@ -44,6 +52,52 @@ describe('Routed Page Components', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(title.getTitle()).toContain('Home');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_CONFIG_VALUE.siteUrl}/`);
+
+    const headerCells = Array.from(el.querySelectorAll('th[mat-header-cell]')).map((cell) => cell.textContent.trim());
+    expect(headerCells).toEqual(['State Property', 'Current Value']);
+
+    expect(el.querySelectorAll('section.preferences-section').length).toBe(1);
+    expect(el.querySelector('.section-description')).toBeNull();
+    const subsectionHeadings = Array.from(el.querySelectorAll('.preferences-subsection__title')).map((heading) =>
+      heading.textContent.trim()
+    );
+    expect(subsectionHeadings).toEqual(['Buttons', 'Links']);
+
+    const linksText = Array.from(el.querySelectorAll('.query-group__links a')).map((link) => link.textContent.trim());
+    const darkLargeIdx = linksText.findIndex((text) => text.includes('Myanmar + Dark + Large'));
+    const lightSmallIdx = linksText.findIndex((text) => text.includes('English + Light + Small'));
+    expect(darkLargeIdx).toBeGreaterThan(-1);
+    expect(lightSmallIdx).toBe(darkLargeIdx + 1);
+  });
+
+  it('allows switching language, color mode, and text size via Material radio buttons on HomePage', () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const languageService = TestBed.inject(LanguageService);
+    const colorModeService = TestBed.inject(ColorModeService);
+    const textSizeService = TestBed.inject(TextSizeService);
+
+    expect(el.querySelectorAll('mat-radio-group').length).toBe(3);
+
+    const myRadio = el.querySelector<HTMLInputElement>('input[type="radio"][name="home-language"][value="my"]');
+    expect(myRadio).not.toBeNull();
+    myRadio?.click();
+    fixture.detectChanges();
+    expect(languageService.language()).toBe('my');
+
+    const darkRadio = el.querySelector<HTMLInputElement>('input[type="radio"][name="home-color-mode"][value="dark"]');
+    expect(darkRadio).not.toBeNull();
+    darkRadio?.click();
+    fixture.detectChanges();
+    expect(colorModeService.mode()).toBe('dark');
+
+    const largeRadio = el.querySelector<HTMLInputElement>('input[type="radio"][name="home-text-size"][value="large"]');
+    expect(largeRadio).not.toBeNull();
+    largeRadio?.click();
+    fixture.detectChanges();
+    expect(textSizeService.textSize()).toBe('large');
   });
 
   it('renders AboutPage with a single h1 and sets /about canonical metadata', () => {

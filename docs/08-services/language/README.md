@@ -19,21 +19,24 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
      - Ignores unsupported language codes.
      - Updates signal and DOM attributes.
      - Persists to `PREFERENCE_STORAGE` unless `options.persist === false`.
-     - If `options.syncQueryParam === true`: strips any case-variant duplicate keys first and updates `?lang=<code>` (or custom `queryParam`) on the current URL (`replaceUrl: true`) without altering path prefix.
-     - Else if `options.navigate !== false`: strips any stale `?lang=` (or custom `queryParam`, case-insensitively) from `router.url`, builds the localized path via `localizePath(...)`, and navigates via `router.navigateByUrl(targetUrl)` when the URL differs.
+     - If `options.syncQueryParam === true`: strips any case-variant duplicate keys first and updates `?lang=<code>` (or custom `queryParam`) on the current URL (`replaceUrl: true, scroll: 'manual'`) without altering path prefix.
+     - Else if `options.navigate !== false`: strips any stale `?lang=` (or custom `queryParam`, case-insensitively) from `router.url`, builds the localized path via `localizePath(...)`, and navigates via `router.navigateByUrl(targetUrl, { scroll: 'manual' })` when the URL differs.
 4. **Translation Resolution**:
    - Looks up `dictionaries[activeLang]?.[key]`, falls back to `dictionaries[defaultLanguage]?.[key]`, then raw `key`.
    - Interpolates `{{ placeholder }}` tokens when `params` is provided.
-5. **Localized Route Pipe**: Pure pipe `localizedRoute` transforms `(path, language)` via `buildLocalizedPath(...)`.
+5. **Localized Route Pipe & Reuse Strategy**:
+   - Pure pipe `localizedRoute` transforms `(path, language)` via `buildLocalizedPath(...)`.
+   - `LocalizedRouteReuseStrategy` (extending `BaseRouteReuseStrategy`) reuses localized parent routes that share the same layout `component` and `children` array reference so switching language prefixes (e.g., `/` <-> `/my`) preserves the active layout/page instance and scroll position.
 
 ## 2. Architecture & File Layout
 
 ```text
 src/app/core/services/language/
-├── language.models.ts       # Types, TRANSLATION_DICTIONARIES token, provideTranslations(), URL/interpolation helpers
-├── language.service.ts      # @Service() singleton implementation
-├── localized-route.pipe.ts  # Pure Angular pipe for template routerLink localization
-└── language.service.spec.ts # Self-contained Vitest unit tests
+├── language.models.ts                # Types, TRANSLATION_DICTIONARIES token, provideTranslations(), URL/interpolation helpers
+├── language.service.ts               # @Service() singleton implementation
+├── localized-route.pipe.ts           # Pure Angular pipe for template routerLink localization
+├── localized-route-reuse.strategy.ts # RouteReuseStrategy preserving layout/page across localized route prefixes
+└── language.service.spec.ts          # Self-contained Vitest unit tests
 ```
 
 ### Dependencies
@@ -91,6 +94,11 @@ src/app/core/services/language/
 
 - Selector: `localizedRoute`
 - `transform(path: string, language: string): string`
+
+### Route Reuse Strategy (`LocalizedRouteReuseStrategy`)
+
+- Extends `BaseRouteReuseStrategy`
+- `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` — returns `true` when `future.routeConfig === curr.routeConfig` or when both configs share the same `component` and `children` array reference.
 
 ## 4. Usage Examples
 

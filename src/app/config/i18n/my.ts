@@ -48,13 +48,13 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.stateSection.heading': 'အက်ပ်လီကေးရှင်း အခြေအနေ ဒေတာ',
   'pages.home.stateSection.columns.property': 'အခြေအနေ အမျိုးအစား',
   'pages.home.stateSection.columns.value': 'လက်ရှိတန်ဖိုး',
-  'pages.home.stateSection.columns.queryParam': 'Query Parameter',
   'pages.home.stateSection.rows.resolvedColorMode': 'အမှန်တကယ် အရောင်မုဒ်',
-  'pages.home.queryLinks.heading': 'ဘာသာစကားနှင့် အသွင်အပြင် Query Param လင့်ခ်များ',
-  'pages.home.queryLinks.description':
-    'URL query parameter များမှတစ်ဆင့် SSR၊ prerender နှင့် SPA အခြေအနေ sync ဖြစ်မှုကို တိုက်ရိုက်စမ်းသပ်နိုင်ပါသည်။',
+  'pages.home.preferences.heading': 'ဘာသာစကားနှင့် အသွင်အပြင်',
+  'pages.home.preferences.buttons': 'ခလုတ်များ',
+  'pages.home.preferences.links': 'လင့်ခ်များ',
   'pages.home.queryLinks.presets': 'စုပေါင်း Preset များ',
   'pages.home.queryLinks.presetDarkLargeMy': 'မြန်မာ + အမှောင် + အကြီး',
+  'pages.home.queryLinks.presetLightSmallEn': 'အင်္ဂလိပ် + အလင်း + အသေး',
   'pages.home.queryLinks.presetDefaults': 'မူလအတိုင်း ပြန်ထားရန်',
 
   'pages.about.title': 'အကြောင်းအရာ',

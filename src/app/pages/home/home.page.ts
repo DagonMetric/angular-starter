@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import {
   MatCell,
   MatCellDef,
@@ -30,7 +31,6 @@ interface AppStateTableRow {
   readonly icon: string;
   readonly property: string;
   readonly value: string;
-  readonly queryParam: string;
 }
 
 const COLOR_MODE_ICONS: Record<ColorMode, string> = {
@@ -45,6 +45,8 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
     RouterLink,
     MatButton,
     MatIcon,
+    MatRadioGroup,
+    MatRadioButton,
     MatTable,
     MatColumnDef,
     MatHeaderCellDef,
@@ -81,7 +83,7 @@ export class HomePage {
   );
   protected readonly textSize = computed<TextSize>(() => this.textSizeSlice() ?? this.siteConfig.defaultTextSize);
 
-  protected readonly displayedColumns: readonly string[] = ['property', 'value', 'queryParam'];
+  protected readonly displayedColumns: readonly string[] = ['property', 'value'];
   protected readonly colorModes = COLOR_MODES;
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
   protected readonly textSizes = TEXT_SIZES;
@@ -98,8 +100,26 @@ export class HomePage {
     [this.textSizeService.queryParam]: 'large'
   };
 
+  protected readonly lightSmallEnglishQueryParams = {
+    [this.languageService.queryParam]: 'en',
+    [this.colorModeService.queryParam]: 'light',
+    [this.textSizeService.queryParam]: 'small'
+  };
+
   protected buildQueryParam(key: string, value: string): Record<string, string> {
     return { [key]: value };
+  }
+
+  protected selectLanguage(code: string): void {
+    this.languageService.setLanguage(code);
+  }
+
+  protected selectColorMode(mode: ColorMode): void {
+    this.colorModeService.setMode(mode);
+  }
+
+  protected selectTextSize(size: TextSize): void {
+    this.textSizeService.setTextSize(size);
   }
 
   protected readonly stateRows = computed<readonly AppStateTableRow[]>(() => {
@@ -116,29 +136,25 @@ export class HomePage {
         id: 'language',
         icon: 'language',
         property: this.languageService.translate('appearance.language'),
-        value: `${activeOption.nativeLabel} (${langCode})`,
-        queryParam: `?${this.languageService.queryParam}=${langCode}`
+        value: `${activeOption.nativeLabel} (${langCode})`
       },
       {
         id: 'colorMode',
         icon: 'palette',
         property: this.languageService.translate('appearance.colorMode.label'),
-        value: `${this.languageService.translate(`appearance.colorMode.${mode}`)} (${mode})`,
-        queryParam: `?${this.colorModeService.queryParam}=${mode}`
+        value: `${this.languageService.translate(`appearance.colorMode.${mode}`)} (${mode})`
       },
       {
         id: 'resolvedColorMode',
         icon: COLOR_MODE_ICONS[resolvedMode],
         property: this.languageService.translate('pages.home.stateSection.rows.resolvedColorMode'),
-        value: `${this.languageService.translate(`appearance.colorMode.${resolvedMode}`)} (${resolvedMode})`,
-        queryParam: '—'
+        value: `${this.languageService.translate(`appearance.colorMode.${resolvedMode}`)} (${resolvedMode})`
       },
       {
         id: 'textSize',
         icon: 'format_size',
         property: this.languageService.translate('appearance.textSize.label'),
-        value: `${this.languageService.translate(`appearance.textSize.${size}`)} (${size})`,
-        queryParam: `?${this.textSizeService.queryParam}=${size}`
+        value: `${this.languageService.translate(`appearance.textSize.${size}`)} (${size})`
       }
     ];
   });
