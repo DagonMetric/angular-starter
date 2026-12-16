@@ -109,3 +109,7 @@ Use a **Hybrid Verification** workflow to avoid unnecessary full-suite overhead 
 2. **Heavy Checks (Full `npm test` / `npm run build`):**
    - Do **not** run full `npm test` or `npm run build` automatically on small or localized changes.
    - When a change affects routing, SSR, build/config files, shared core infrastructure, or spans multiple modules — and the user has not already requested full verification — ask the user with a choice prompt (**Essential only (Recommended)** / **Full verification (`test` + `build`)** / **Skip**) before running heavy checks.
+3. **Commit & User Override Shorthands:**
+   - **Standalone `commit`**: Do not re-run verification if no files changed since the last verification in the current task.
+   - **`no verify` / `skip verify`** (e.g., `commit (no verify)`): Skip all agent verification commands and execute the requested edit or commit directly (do not pass `git commit --no-verify` unless explicitly requested).
+   - **`full verify`** (e.g., `full verify`, `commit (full verify)`): Run the complete verification suite (`verify:docs-sync`, `lint`, `prettier:check`, `test`, `build`).
