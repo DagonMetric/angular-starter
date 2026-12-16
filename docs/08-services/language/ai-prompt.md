@@ -45,6 +45,7 @@ Export:
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
    - `navigatorRef = inject(NAVIGATOR)` (from `@core/tokens/browser-tokens`)
    - `siteConfig = inject(SITE_CONFIG)`
+   - `logger = inject(LoggerService)` (from `@core/services/logger/logger.service`)
    - `config = inject(LANGUAGE_CONFIG, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
    - `dictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true }) ?? {}`
@@ -67,6 +68,7 @@ Export:
      - Return early if `!this.supportedCodes.includes(code)`.
      - Set `languageSignal`, call `applyToDocument(code)`.
      - If `options?.persist !== false`, call `persistLanguage(code)`.
+     - If the language changed, emit `this.logger.trackEvent({ name: 'change_language', params: { language: code } })`.
      - If `options?.syncQueryParam === true`: strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = code`, call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`, and return.
      - If `options?.navigate !== false`: strip `this.queryParam` via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, compute `targetUrl = this.localizePath(urlWithoutLangParam, code)`, and if `targetUrl !== this.router.url`, call `void this.router.navigateByUrl(targetUrl)`.
    - `localizePath(path: string, language?: string): string`

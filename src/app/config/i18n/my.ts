@@ -11,7 +11,16 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
   'common.openMenu': 'မီနူး ဖွင့်ရန်',
   'common.closeMenu': 'မီနူး ပိတ်ရန်',
+  'common.updateAvailable': 'ဗားရှင်းအသစ် ရရှိပါပြီ။ အပ်ဒိတ်လုပ်ရန် ပြန်လည်ဖွင့်ပါ။',
+  'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
+  'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
+
+  'cookieConsent.title': 'ကွတ်ကီး ရွေးချယ်မှုများ',
+  'cookieConsent.message': 'သင့်ဆက်တင်များကို မှတ်သားရန်နှင့် အသုံးပြုမှုပိုကောင်းစေရန် ကွတ်ကီးများကို အသုံးပြုပါသည်။',
+  'cookieConsent.learnMore': 'ပိုမိုလေ့လာရန်',
+  'cookieConsent.accept': 'လက်ခံသည်',
+  'cookieConsent.decline': 'ငြင်းပယ်သည်',
 
   'nav.primary': 'အဓိက လမ်းညွှန်',
   'nav.secondary': 'ဒုတိယ လမ်းညွှန်',

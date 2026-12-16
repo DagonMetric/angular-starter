@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
@@ -33,6 +34,7 @@ export class ColorModeService {
   private readonly windowRef = inject(WINDOW);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly logger = inject(LoggerService);
   private readonly config = inject(COLOR_MODE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
@@ -67,6 +69,7 @@ export class ColorModeService {
   }
 
   setMode(mode: ColorMode, options?: SetColorModeOptions): void {
+    const changed = this.modeSignal() !== mode;
     this.modeSignal.set(mode);
     this.applyToDocument(mode);
 
@@ -75,6 +78,13 @@ export class ColorModeService {
     }
 
     this.syncQueryParamIfNeeded(mode, options?.syncQueryParam);
+
+    if (changed) {
+      this.logger.trackEvent({
+        name: 'change_color_mode',
+        params: { color_mode: mode }
+      });
+    }
   }
 
   cycleMode(options?: SetColorModeOptions): void {

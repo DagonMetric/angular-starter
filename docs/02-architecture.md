@@ -80,6 +80,10 @@ src/app/core/services/
 │   ├── app-state.models.ts
 │   ├── app-state.service.ts
 │   └── app-state.service.spec.ts
+├── app-update/
+│   ├── app-update.models.ts
+│   ├── app-update.service.ts
+│   └── app-update.service.spec.ts
 ├── color-mode/
 │   ├── color-mode.models.ts
 │   ├── color-mode.service.ts
@@ -96,7 +100,16 @@ src/app/core/services/
 ├── logger/
 │   ├── logger.models.ts
 │   ├── logger.service.ts
+│   ├── providers/
 │   └── logger.service.spec.ts
+├── notification/
+│   ├── notification.models.ts
+│   ├── notification.service.ts
+│   └── notification.service.spec.ts
+├── screen-tracking/
+│   ├── screen-tracking.models.ts
+│   ├── screen-tracking.service.ts
+│   └── screen-tracking.service.spec.ts
 ├── scroll-spy/
 │   ├── scroll-spy.models.ts
 │   ├── scroll-spy.service.ts

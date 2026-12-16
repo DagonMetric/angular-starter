@@ -37,6 +37,7 @@ Export exactly:
    - `destroyRef = inject(DestroyRef)`
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
    - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
+   - `logger = inject(LoggerService)` (from `@core/services/logger/logger.service`)
    - `config = inject(TEXT_SIZE_CONFIG, { optional: true })`
    - `router = inject(Router, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
@@ -56,6 +57,7 @@ Export exactly:
      - Set `textSizeSignal`, call `applyToDocument(size)`.
      - If `options?.persist !== false`, call `persistTextSize(size)`.
      - Call `syncQueryParamIfNeeded(size, options?.syncQueryParam)`.
+     - If the text size changed, emit `this.logger.trackEvent({ name: 'change_text_size', params: { text_size: size } })`.
    - `cycleTextSize(options?: SetTextSizeOptions): void`:
      - Compute next index `(TEXT_SIZES.indexOf(this.textSizeSignal()) + 1) % TEXT_SIZES.length` and call `this.setTextSize(nextSize, options)`.
 8. Private methods:

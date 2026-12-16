@@ -34,8 +34,8 @@ PWA is **orthogonal** to rendering mode—it works cleanly with Hybrid SSR, Full
   - `<link rel="manifest" href="/manifest.webmanifest" />`, `<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />`, `<meta name="color-scheme">`, and light/dark `<meta name="theme-color">` tags in `src/index.html`
 - **Enabling Offline Caching & Service Worker (`@angular/service-worker`)**:
   1. Run `ng add @angular/pwa` (or install `@angular/service-worker` and add `ngsw-config.json`).
-  2. Register `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })` in `src/app/app.config.ts`.
-  3. Keep `SwUpdate` subscriptions guarded by `isPlatformBrowser` and cleaned up with `DestroyRef` so SSR remains unaffected.
+  2. Register `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })` and `provideAppUpdateAdapter(() => inject(SwUpdate))` in `src/app/app.config.ts`, then call `inject(AppUpdateService).start()` inside `provideAppInitializer(...)`.
+  3. `AppUpdateService` automatically guards all Service Worker polling with `isPlatformBrowser`, cleans up on `DestroyRef`, logs lifecycle events via `LoggerService`, and prompts reload via `NotificationService`.
   4. Replace the starter icons in `public/icons/` (and `public/manifest.webmanifest`) with your brand's exported icons from `media-files/exports/app-icons/`.
 
 ## 3. Reusable Express SSR Middleware (`src/server/middleware/`)

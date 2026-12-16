@@ -46,6 +46,7 @@ src/app/core/services/language/
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read language preference (localStorage + cookie)    |
 | `NAVIGATOR`                                                                      | `@core/tokens/browser-tokens`           | No (nullable) | Optional browser language detection (`navigator.languages`) |
 | `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultLanguage`, `supportedLanguages`    |
+| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track `change_language` user preference events              |
 | `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes           | Optional custom `storageKey` and `queryParam` overrides     |
 | `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial path & `?lang=` on SSR / pre-navigation boot   |
 | `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes           | Runtime translation dictionaries                            |

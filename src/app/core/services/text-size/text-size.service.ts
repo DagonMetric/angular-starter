@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 import {
@@ -28,6 +29,7 @@ export class TextSizeService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly logger = inject(LoggerService);
   private readonly config = inject(TEXT_SIZE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
@@ -50,6 +52,7 @@ export class TextSizeService {
   }
 
   setTextSize(size: TextSize, options?: SetTextSizeOptions): void {
+    const changed = this.textSizeSignal() !== size;
     this.textSizeSignal.set(size);
     this.applyToDocument(size);
 
@@ -58,6 +61,13 @@ export class TextSizeService {
     }
 
     this.syncQueryParamIfNeeded(size, options?.syncQueryParam);
+
+    if (changed) {
+      this.logger.trackEvent({
+        name: 'change_text_size',
+        params: { text_size: size }
+      });
+    }
   }
 
   cycleTextSize(options?: SetTextSizeOptions): void {

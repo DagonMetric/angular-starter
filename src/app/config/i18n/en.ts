@@ -11,7 +11,16 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.skipToContent': 'Skip to main content',
   'common.openMenu': 'Open navigation menu',
   'common.closeMenu': 'Close navigation menu',
+  'common.updateAvailable': 'A new version is available. Reload to update.',
+  'common.updateFailed': 'An error occurred while updating. Please reload.',
+  'common.reload': 'Reload',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
+
+  'cookieConsent.title': 'Cookie preferences',
+  'cookieConsent.message': 'We use essential cookies to remember your preferences and improve your experience.',
+  'cookieConsent.learnMore': 'Learn more',
+  'cookieConsent.accept': 'Accept',
+  'cookieConsent.decline': 'Decline',
 
   'nav.primary': 'Primary navigation',
   'nav.secondary': 'Secondary navigation',

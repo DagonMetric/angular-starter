@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { NAVIGATOR } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
@@ -35,6 +36,7 @@ export class LanguageService {
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly navigatorRef = inject(NAVIGATOR);
   private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly logger = inject(LoggerService);
   private readonly config = inject(LANGUAGE_CONFIG, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
   private readonly dictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true }) ?? {};
@@ -69,11 +71,19 @@ export class LanguageService {
       return;
     }
 
+    const changed = this.languageSignal() !== code;
     this.languageSignal.set(code);
     this.applyToDocument(code);
 
     if (options?.persist !== false) {
       this.persistLanguage(code);
+    }
+
+    if (changed) {
+      this.logger.trackEvent({
+        name: 'change_language',
+        params: { language: code }
+      });
     }
 
     if (options?.syncQueryParam === true) {

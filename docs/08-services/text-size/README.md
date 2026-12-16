@@ -41,6 +41,7 @@ src/app/core/services/text-size/
 | `DestroyRef`                                                                     | `@angular/core`                         | No       | Clean up `Router` subscription                          |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read preference (localStorage + SSR cookie)     |
 | `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultTextSize`                      |
+| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No       | Track `change_text_size` user preference events         |
 | `TEXT_SIZE_CONFIG`                                                               | `./text-size.models`                    | Yes      | Optional custom `storageKey` and `queryParam` overrides |
 | `Router`                                                                         | `@angular/router`                       | Yes      | Listen to `NavigationEnd` and sync `?text-size=`        |
 | `PlatformLocation`                                                               | `@angular/common`                       | Yes      | Read initial `?text-size=` on SSR & pre-navigation boot |

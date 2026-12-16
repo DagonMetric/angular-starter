@@ -28,6 +28,7 @@ describe('AppErrorHandler', () => {
       providers: [
         provideAppErrorHandler(),
         provideLogSink({
+          name: 'test',
           write: (entry) => {
             captured.push(entry);
           }

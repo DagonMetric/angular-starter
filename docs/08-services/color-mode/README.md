@@ -46,6 +46,7 @@ src/app/core/services/color-mode/
 | `WINDOW`                                                                         | `@core/tokens/browser-tokens`           | No (nullable) | Access `matchMedia` safely                               |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read preference (localStorage + SSR cookie)      |
 | `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultColorMode`                      |
+| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track `change_color_mode` user preference events         |
 | `COLOR_MODE_CONFIG`                                                              | `./color-mode.models`                   | Yes           | Optional custom `storageKey` and `queryParam` overrides  |
 | `Router`                                                                         | `@angular/router`                       | Yes           | Listen to `NavigationEnd` and sync `?color-mode=`        |
 | `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial `?color-mode=` on SSR & pre-navigation boot |

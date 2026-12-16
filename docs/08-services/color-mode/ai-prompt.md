@@ -40,6 +40,7 @@ Export exactly:
    - `windowRef = inject(WINDOW)` (from `@core/tokens/browser-tokens`)
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
    - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
+   - `logger = inject(LoggerService)` (from `@core/services/logger/logger.service`)
    - `config = inject(COLOR_MODE_CONFIG, { optional: true })`
    - `router = inject(Router, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
@@ -62,6 +63,7 @@ Export exactly:
      - Set `modeSignal`, call `applyToDocument(mode)`.
      - If `options?.persist !== false`, call `persistMode(mode)`.
      - Call `syncQueryParamIfNeeded(mode, options?.syncQueryParam)`.
+     - If the mode changed, emit `this.logger.trackEvent({ name: 'change_color_mode', params: { color_mode: mode } })`.
    - `cycleMode(options?: SetColorModeOptions): void`:
      - Compute next index `(COLOR_MODES.indexOf(this.modeSignal()) + 1) % COLOR_MODES.length` and call `this.setMode(nextMode, options)`.
 9. Private methods:

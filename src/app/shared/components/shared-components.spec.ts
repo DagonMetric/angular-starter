@@ -5,12 +5,14 @@ import { provideRouter } from '@angular/router';
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
+import { LoggerService } from '@core/services/logger/logger.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { AppearanceSettingsDrawerComponent } from './appearance-settings-drawer/appearance-settings-drawer.component';
 import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-switcher.component';
+import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
 import { SiteFooterComponent } from './site-footer/site-footer.component';
 import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switcher.component';
@@ -67,7 +69,12 @@ describe('Shared UI Components', () => {
             'appearance.textSize.label': 'Text size',
             'appearance.textSize.small': 'Small',
             'appearance.textSize.default': 'Default',
-            'appearance.textSize.large': 'Large'
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.message': 'We use cookies.',
+            'cookieConsent.learnMore': 'Learn more',
+            'cookieConsent.accept': 'Accept',
+            'cookieConsent.decline': 'Decline'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -78,6 +85,7 @@ describe('Shared UI Components', () => {
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
     doc.cookie = 'test%3Alanguage=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'test%3Acookie-consent=; Path=/; Max-Age=0; SameSite=Lax';
     TestBed.resetTestingModule();
   });
 
@@ -139,5 +147,30 @@ describe('Shared UI Components', () => {
     const myRadio = radios.find((btn) => btn.textContent.includes('မြန်မာ'));
     myRadio?.click();
     expect(TestBed.inject(LanguageService).language()).toBe('my');
+  });
+
+  it('renders CookieConsentComponent, persists acceptance, hides banner, and tracks accept_cookies', () => {
+    const fixture = TestBed.createComponent(CookieConsentComponent);
+    fixture.detectChanges();
+
+    const acceptedSpy = vi.fn();
+    fixture.componentInstance.accepted.subscribe(acceptedSpy);
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('aside.cookie-consent')).not.toBeNull();
+
+    const acceptBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent.includes('Accept')
+    );
+    acceptBtn?.click();
+    fixture.detectChanges();
+
+    expect(acceptedSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('aside.cookie-consent')).toBeNull();
+    expect(
+      TestBed.inject(LoggerService)
+        .events()
+        .some((e) => e.name === 'accept_cookies')
+    ).toBe(true);
   });
 });
