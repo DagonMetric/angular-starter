@@ -68,8 +68,8 @@ _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, c
 
 ### Caching Strategy
 
-- **Hashed static bundles** (`*.js`, `*.css` with `outputHashing: "all"`): `Cache-Control: public, max-age=31536000, immutable`
-- **HTML / SSR responses**: `Cache-Control: public, max-age=0, must-revalidate`
+- **Hashed static bundles** (`*-[8-char-hash].*` with `outputHashing: "all"`): `Cache-Control: public, max-age=31536000, immutable`
+- **Unhashed static files** (`appearance-init.js`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`) & **HTML / SSR responses**: `Cache-Control: public, max-age=0, must-revalidate`
 
 ## 4. SSR Safety Checklist
 

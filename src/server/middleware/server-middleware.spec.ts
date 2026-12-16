@@ -1,6 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { htmlCacheControlMiddleware } from './cache-control.middleware';
+import {
+  htmlCacheControlMiddleware,
+  isHashedStaticAsset,
+  setStaticAssetCacheHeaders
+} from './cache-control.middleware';
 import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
@@ -49,6 +53,23 @@ function createMockRequest(options: {
 }
 
 describe('Express SSR middleware', () => {
+  it('sets immutable cache headers only for hashed static assets and must-revalidate for unhashed files', () => {
+    expect(isHashedStaticAsset('/dist/app/browser/main-XRHUH36B.js')).toBe(true);
+    expect(isHashedStaticAsset('C:\\dist\\app\\browser\\styles-DSFSI7MX.css')).toBe(true);
+    expect(isHashedStaticAsset('/dist/app/browser/media/material-symbols-outlined-JELYGMGR.woff2')).toBe(true);
+    expect(isHashedStaticAsset('/dist/app/browser/appearance-init.js')).toBe(false);
+    expect(isHashedStaticAsset('/dist/app/browser/manifest.webmanifest')).toBe(false);
+    expect(isHashedStaticAsset('/dist/app/browser/robots.txt')).toBe(false);
+
+    const hashed = createMockResponse();
+    setStaticAssetCacheHeaders(hashed.res, '/dist/app/browser/main-XRHUH36B.js');
+    expect(hashed.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+
+    const unhashed = createMockResponse();
+    setStaticAssetCacheHeaders(unhashed.res, '/dist/app/browser/appearance-init.js');
+    expect(unhashed.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+  });
+
   it('sets default HTML revalidation Cache-Control header when absent', () => {
     const { res, headers } = createMockResponse();
     const next = vi.fn() as unknown as NextFunction;

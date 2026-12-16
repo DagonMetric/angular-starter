@@ -9,7 +9,7 @@ import express from 'express';
 import { join } from 'node:path';
 
 import { environment } from './environments/environment';
-import { htmlCacheControlMiddleware } from './server/middleware/cache-control.middleware';
+import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './server/middleware/cache-control.middleware';
 import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
 import {
   applyCspNonceToHtml,
@@ -56,10 +56,9 @@ app.use(createRedirectsMiddleware([]));
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
-    immutable: true,
     index: false,
-    redirect: false
+    redirect: false,
+    setHeaders: setStaticAssetCacheHeaders
   })
 );
 
