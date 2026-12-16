@@ -22,11 +22,12 @@ Export exactly:
 1. `export type TextSize = 'small' | 'default' | 'large';`
 2. `export const TEXT_SIZES: readonly TextSize[] = ['small', 'default', 'large'];`
 3. `export const TEXT_SIZE_QUERY_PARAM = 'text-size';`
-4. `export interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; }`
-5. `export const TEXT_SIZE_CONFIG = new InjectionToken<TextSizeConfig>('TEXT_SIZE_CONFIG');`
-6. `export function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: TEXT_SIZE_CONFIG, useValue: config }])`.
-7. `export interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`
-8. `export function isTextSize(value: unknown): value is TextSize` returning `value === 'small' || value === 'default' || value === 'large'`.
+4. `export const TEXT_SIZE_EVENT_NAME = 'change_text_size';`
+5. `export interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly trackEvent?: boolean; readonly eventName?: string; }`
+6. `export const TEXT_SIZE_CONFIG = new InjectionToken<TextSizeConfig>('TEXT_SIZE_CONFIG');`
+7. `export function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: TEXT_SIZE_CONFIG, useValue: config }])`.
+8. `export interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`
+9. `export function isTextSize(value: unknown): value is TextSize` returning `value === 'small' || value === 'default' || value === 'large'`.
 
 ### File 2: `src/app/core/services/text-size/text-size.service.ts`
 
@@ -44,6 +45,7 @@ Export exactly:
 3. Public readonly config fields:
    - `readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}text-size`;`
    - `readonly queryParam = this.config?.queryParam?.trim() || TEXT_SIZE_QUERY_PARAM;`
+   - `readonly eventName = this.config?.eventName?.trim() || TEXT_SIZE_EVENT_NAME;`
 4. Private fields:
    - `textSizeSignal = signal<TextSize>(this.readInitialTextSize())`
 5. Public readonly signal:
@@ -57,7 +59,7 @@ Export exactly:
      - Set `textSizeSignal`, call `applyToDocument(size)`.
      - If `options?.persist !== false`, call `persistTextSize(size)`.
      - Call `syncQueryParamIfNeeded(size, options?.syncQueryParam)`.
-     - If the text size changed, emit `this.logger.trackEvent({ name: 'change_text_size', params: { text_size: size } })`.
+     - If the text size changed and `this.trackEvent` (`this.config?.trackEvent === true`) is enabled, emit `this.logger.trackEvent({ name: this.eventName, params: { text_size: size } })`.
    - `cycleTextSize(options?: SetTextSizeOptions): void`:
      - Compute next index `(TEXT_SIZES.indexOf(this.textSizeSignal()) + 1) % TEXT_SIZES.length` and call `this.setTextSize(nextSize, options)`.
 8. Private methods:
@@ -86,7 +88,7 @@ Export exactly:
 
 ### File 3: `src/app/core/services/text-size/text-size.service.spec.ts`
 
-Implement all 9 test cases specified in `docs/08-services/text-size/test-spec.md`.
+Implement all 10 test cases specified in `docs/08-services/text-size/test-spec.md`.
 
 ### Verification
 

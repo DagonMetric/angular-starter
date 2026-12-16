@@ -17,6 +17,7 @@ import {
   type SetTextSizeOptions,
   TEXT_SIZES,
   TEXT_SIZE_CONFIG,
+  TEXT_SIZE_EVENT_NAME,
   TEXT_SIZE_QUERY_PARAM,
   type TextSize,
   isTextSize
@@ -36,6 +37,8 @@ export class TextSizeService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}text-size`;
   readonly queryParam = this.config?.queryParam?.trim() || TEXT_SIZE_QUERY_PARAM;
+  readonly eventName = this.config?.eventName?.trim() || TEXT_SIZE_EVENT_NAME;
+  private readonly trackEvent = this.config?.trackEvent === true;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
 
   private readonly textSizeSignal = signal<TextSize>(this.readInitialTextSize());
@@ -62,9 +65,9 @@ export class TextSizeService {
 
     this.syncQueryParamIfNeeded(size, options?.syncQueryParam);
 
-    if (changed) {
+    if (changed && this.trackEvent) {
       this.logger.trackEvent({
-        name: 'change_text_size',
+        name: this.eventName,
         params: { text_size: size }
       });
     }

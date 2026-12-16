@@ -58,7 +58,8 @@ The external script `public/appearance-init.js` (loaded in `src/index.html` with
 - `type TextSize = 'small' | 'default' | 'large'`
 - `const TEXT_SIZES: readonly TextSize[] = ['small', 'default', 'large']`
 - `const TEXT_SIZE_QUERY_PARAM = 'text-size'`
-- `interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; }`
+- `const TEXT_SIZE_EVENT_NAME = 'change_text_size'`
+- `interface TextSizeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly trackEvent?: boolean; readonly eventName?: string; }`
 - `const TEXT_SIZE_CONFIG: InjectionToken<TextSizeConfig>`
 - `function provideTextSizeConfig(config: TextSizeConfig): EnvironmentProviders`
 - `interface SetTextSizeOptions { persist?: boolean; syncQueryParam?: boolean; }`
@@ -68,6 +69,7 @@ The external script `public/appearance-init.js` (loaded in `src/index.html` with
 
 - `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}text-size`).
 - `readonly queryParam: string` — resolved URL query parameter name (defaults to `TEXT_SIZE_QUERY_PARAM`).
+- `readonly eventName: string` — resolved analytics event name when `trackEvent: true` (defaults to `TEXT_SIZE_EVENT_NAME`).
 - `readonly textSize: Signal<TextSize>` — current text size scale signal.
 - `setTextSize(size: TextSize, options?: SetTextSizeOptions): void` — update scale, DOM attribute, storage, and optional query param.
 - `cycleTextSize(options?: SetTextSizeOptions): void` — cycle `'small' -> 'default' -> 'large' -> 'small'`.

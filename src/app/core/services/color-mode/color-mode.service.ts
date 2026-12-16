@@ -17,6 +17,7 @@ import {
 import {
   COLOR_MODES,
   COLOR_MODE_CONFIG,
+  COLOR_MODE_EVENT_NAME,
   COLOR_MODE_QUERY_PARAM,
   type ColorMode,
   type ResolvedColorMode,
@@ -41,6 +42,8 @@ export class ColorModeService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;
   readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;
+  readonly eventName = this.config?.eventName?.trim() || COLOR_MODE_EVENT_NAME;
+  private readonly trackEvent = this.config?.trackEvent === true;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
   private readonly syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false;
   private readonly themeColors = this.config?.themeColors;
@@ -79,9 +82,9 @@ export class ColorModeService {
 
     this.syncQueryParamIfNeeded(mode, options?.syncQueryParam);
 
-    if (changed) {
+    if (changed && this.trackEvent) {
       this.logger.trackEvent({
-        name: 'change_color_mode',
+        name: this.eventName,
         params: { color_mode: mode }
       });
     }

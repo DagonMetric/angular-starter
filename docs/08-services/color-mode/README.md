@@ -64,7 +64,8 @@ The external script `public/appearance-init.js` (loaded in `src/index.html` with
 - `type ResolvedColorMode = 'light' | 'dark'`
 - `const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system']`
 - `const COLOR_MODE_QUERY_PARAM = 'color-mode'`
-- `interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; }`
+- `const COLOR_MODE_EVENT_NAME = 'change_color_mode'`
+- `interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; readonly trackEvent?: boolean; readonly eventName?: string; }`
 - `const COLOR_MODE_CONFIG: InjectionToken<ColorModeConfig>`
 - `function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders`
 - `interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
@@ -74,6 +75,7 @@ The external script `public/appearance-init.js` (loaded in `src/index.html` with
 
 - `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}color-mode`).
 - `readonly queryParam: string` — resolved URL query parameter name (defaults to `COLOR_MODE_QUERY_PARAM`).
+- `readonly eventName: string` — resolved analytics event name when `trackEvent: true` (defaults to `COLOR_MODE_EVENT_NAME`).
 - `readonly mode: Signal<ColorMode>` — current preference signal.
 - `readonly resolvedMode: Signal<ResolvedColorMode>` — effective `'light' | 'dark'` visual theme.
 - `setMode(mode: ColorMode, options?: SetColorModeOptions): void` — update mode, DOM attribute, storage, and optional query param.

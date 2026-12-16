@@ -3,6 +3,7 @@ import { Component, DOCUMENT, PLATFORM_ID, REQUEST } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
@@ -357,5 +358,40 @@ describe('ColorModeService', () => {
     expect(service.mode()).toBe('dark');
     expect(storage.getItem('test:color-mode')).toBe('dark');
     expect(router.url).toBe('/about?foo=bar');
+  });
+
+  it('tracks color mode changes only when trackEvent is true and supports custom eventName', () => {
+    // Default: trackEvent is disabled
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('light')),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+      ]
+    });
+
+    const defaultService = TestBed.inject(ColorModeService);
+    const defaultLogger = TestBed.inject(LoggerService);
+    defaultService.setMode('dark');
+    expect(defaultLogger.events()).toEqual([]);
+
+    // Enabled with custom eventName
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('light')),
+        provideColorModeConfig({ trackEvent: true, eventName: 'theme_changed' }),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+      ]
+    });
+
+    const trackedService = TestBed.inject(ColorModeService);
+    const trackedLogger = TestBed.inject(LoggerService);
+    expect(trackedService.eventName).toBe('theme_changed');
+
+    trackedService.setMode('dark');
+    trackedService.setMode('dark'); // unchanged: should not track again
+    expect(trackedLogger.events().length).toBe(1);
+    expect(trackedLogger.events()[0]?.name).toBe('theme_changed');
+    expect(trackedLogger.events()[0]?.params).toMatchObject({ color_mode: 'dark' });
   });
 });

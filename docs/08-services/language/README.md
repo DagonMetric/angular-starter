@@ -60,7 +60,8 @@ src/app/core/services/language/
 - `type TranslationDictionary = Partial<Record<string, string>>`
 - `type TranslationDictionaries = Partial<Record<string, TranslationDictionary>>`
 - `const LANGUAGE_QUERY_PARAM = 'lang'`
-- `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; }`
+- `const LANGUAGE_EVENT_NAME = 'change_language'`
+- `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; readonly trackEvent?: boolean; readonly eventName?: string; }`
 - `const LANGUAGE_CONFIG: InjectionToken<LanguageConfig>`
 - `function provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`
 - `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`
@@ -76,6 +77,7 @@ src/app/core/services/language/
 
 - `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}language`).
 - `readonly queryParam: string` — resolved URL query parameter name (defaults to `LANGUAGE_QUERY_PARAM`).
+- `readonly eventName: string` — resolved analytics event name when `trackEvent: true` (defaults to `LANGUAGE_EVENT_NAME`).
 - `readonly language: Signal<string>`
 - `readonly supportedLanguages: SiteLanguageOption[]`
 - `readonly activeLanguageOption: Signal<SiteLanguageOption>`

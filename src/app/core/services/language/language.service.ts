@@ -16,6 +16,7 @@ import {
 
 import {
   LANGUAGE_CONFIG,
+  LANGUAGE_EVENT_NAME,
   LANGUAGE_QUERY_PARAM,
   type SetLanguageOptions,
   TRANSLATION_DICTIONARIES,
@@ -43,6 +44,8 @@ export class LanguageService {
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}language`;
   readonly queryParam = this.config?.queryParam?.trim() || LANGUAGE_QUERY_PARAM;
+  readonly eventName = this.config?.eventName?.trim() || LANGUAGE_EVENT_NAME;
+  private readonly trackEvent = this.config?.trackEvent === true;
   private readonly detectBrowserLanguage = this.config?.detectBrowserLanguage === true;
 
   private readonly supportedCodes = this.siteConfig.supportedLanguages.map((lang) => lang.code);
@@ -79,9 +82,9 @@ export class LanguageService {
       this.persistLanguage(code);
     }
 
-    if (changed) {
+    if (changed && this.trackEvent) {
       this.logger.trackEvent({
-        name: 'change_language',
+        name: this.eventName,
         params: { language: code }
       });
     }

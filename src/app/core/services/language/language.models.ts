@@ -6,10 +6,14 @@ export type TranslationDictionaries = Partial<Record<string, TranslationDictiona
 
 export const LANGUAGE_QUERY_PARAM = 'lang';
 
+export const LANGUAGE_EVENT_NAME = 'change_language';
+
 export interface LanguageConfig {
   readonly storageKey?: string;
   readonly queryParam?: string;
   readonly detectBrowserLanguage?: boolean;
+  readonly trackEvent?: boolean;
+  readonly eventName?: string;
 }
 
 export const LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG');

@@ -23,11 +23,12 @@ Export exactly:
 2. `export type ResolvedColorMode = 'light' | 'dark';`
 3. `export const COLOR_MODES: readonly ColorMode[] = ['light', 'dark', 'system'];`
 4. `export const COLOR_MODE_QUERY_PARAM = 'color-mode';`
-5. `export interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; }`
-6. `export const COLOR_MODE_CONFIG = new InjectionToken<ColorModeConfig>('COLOR_MODE_CONFIG');`
-7. `export function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: COLOR_MODE_CONFIG, useValue: config }])`.
-8. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
-9. `export function isColorMode(value: unknown): value is ColorMode` returning `value === 'light' || value === 'dark' || value === 'system'`.
+5. `export const COLOR_MODE_EVENT_NAME = 'change_color_mode';`
+6. `export interface ColorModeConfig { readonly storageKey?: string; readonly queryParam?: string; readonly cleanupQueryParam?: boolean; readonly syncColorSchemeMeta?: boolean; readonly themeColors?: Readonly<Record<ResolvedColorMode, string>>; readonly trackEvent?: boolean; readonly eventName?: string; }`
+7. `export const COLOR_MODE_CONFIG = new InjectionToken<ColorModeConfig>('COLOR_MODE_CONFIG');`
+8. `export function provideColorModeConfig(config: ColorModeConfig): EnvironmentProviders` returning `makeEnvironmentProviders([{ provide: COLOR_MODE_CONFIG, useValue: config }])`.
+9. `export interface SetColorModeOptions { persist?: boolean; syncQueryParam?: boolean; }`
+10. `export function isColorMode(value: unknown): value is ColorMode` returning `value === 'light' || value === 'dark' || value === 'system'`.
 
 ### File 2: `src/app/core/services/color-mode/color-mode.service.ts`
 
@@ -47,6 +48,7 @@ Export exactly:
 4. Public readonly config fields:
    - `readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;`
    - `readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;`
+   - `readonly eventName = this.config?.eventName?.trim() || COLOR_MODE_EVENT_NAME;`
 5. Private fields:
    - `modeSignal = signal<ColorMode>(this.readInitialMode())`
    - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
@@ -63,7 +65,7 @@ Export exactly:
      - Set `modeSignal`, call `applyToDocument(mode)`.
      - If `options?.persist !== false`, call `persistMode(mode)`.
      - Call `syncQueryParamIfNeeded(mode, options?.syncQueryParam)`.
-     - If the mode changed, emit `this.logger.trackEvent({ name: 'change_color_mode', params: { color_mode: mode } })`.
+     - If the mode changed and `this.trackEvent` (`this.config?.trackEvent === true`) is enabled, emit `this.logger.trackEvent({ name: this.eventName, params: { color_mode: mode } })`.
    - `cycleMode(options?: SetColorModeOptions): void`:
      - Compute next index `(COLOR_MODES.indexOf(this.modeSignal()) + 1) % COLOR_MODES.length` and call `this.setMode(nextMode, options)`.
 9. Private methods:
@@ -97,7 +99,7 @@ Export exactly:
 
 ### File 3: `src/app/core/services/color-mode/color-mode.service.spec.ts`
 
-Implement all 13 test cases specified in `docs/08-services/color-mode/test-spec.md`.
+Implement all 14 test cases specified in `docs/08-services/color-mode/test-spec.md`.
 
 ### Verification
 

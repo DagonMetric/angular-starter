@@ -3,6 +3,7 @@ import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
@@ -251,5 +252,40 @@ describe('TextSizeService', () => {
     expect(service.textSize()).toBe('large');
     expect(storage.getItem('test:text-size')).toBe('large');
     expect(router.url).toBe('/about?foo=bar');
+  });
+
+  it('tracks text size changes only when trackEvent is true and supports custom eventName', () => {
+    // Default: trackEvent is disabled
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('default')),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+      ]
+    });
+
+    const defaultService = TestBed.inject(TextSizeService);
+    const defaultLogger = TestBed.inject(LoggerService);
+    defaultService.setTextSize('large');
+    expect(defaultLogger.events()).toEqual([]);
+
+    // Enabled with custom eventName
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig('default')),
+        provideTextSizeConfig({ trackEvent: true, eventName: 'font_scale_changed' }),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+      ]
+    });
+
+    const trackedService = TestBed.inject(TextSizeService);
+    const trackedLogger = TestBed.inject(LoggerService);
+    expect(trackedService.eventName).toBe('font_scale_changed');
+
+    trackedService.setTextSize('large');
+    trackedService.setTextSize('large'); // unchanged: should not track again
+    expect(trackedLogger.events().length).toBe(1);
+    expect(trackedLogger.events()[0]?.name).toBe('font_scale_changed');
+    expect(trackedLogger.events()[0]?.params).toMatchObject({ text_size: 'large' });
   });
 });

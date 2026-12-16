@@ -17,6 +17,7 @@
 | 7   | Configurable `storageKey` and `queryParam` | `provideTextSizeConfig({ storageKey: 'custom.font', queryParam: 'font' })`, storage `{ 'custom.font': 'large' }` | Navigate to `/about?FONT=SMALL`, then call `setTextSize('default')`    | Restores `'large'`; nav sets `'small'` & persists to `'custom.font'`; `router.url` becomes `'/about?font=default'` |
 | 8   | `cycleTextSize()`                          | Default `'small'`, empty storage                                                                                 | Call `cycleTextSize()` three times                                     | Transitions `'default'` (persisted + DOM updated) -> `'large'` -> `'small'`                                        |
 | 9   | `cleanupQueryParam: true` URL stripping    | `provideRouter(...)`, `provideTextSizeConfig({ cleanupQueryParam: true })`                                       | Navigate to `/about?text-size=large&foo=bar`                           | `textSize()` becomes `'large'`, persisted to storage, and `router.url` becomes `'/about?foo=bar'`                  |
+| 10  | Opt-in `trackEvent` & custom `eventName`   | Default config, then `provideTextSizeConfig({ trackEvent: true, eventName: 'font_scale_changed' })`              | Call `setTextSize('large')` (twice when enabled)                       | No event logged by default; when enabled, logs `'font_scale_changed'` once with `{ text_size: 'large' }`           |
 
 ## Mocking Notes
 

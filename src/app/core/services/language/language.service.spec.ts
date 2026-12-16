@@ -3,6 +3,7 @@ import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, NAVIGATOR } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
@@ -332,5 +333,42 @@ describe('LanguageService', () => {
       new Intl.DateTimeFormat('my-MM', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-06-15T00:00:00Z'))
     );
     expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('my-MM').format(1234.5));
+  });
+
+  it('tracks language changes only when trackEvent is true and supports custom eventName', () => {
+    // Default: trackEvent is disabled
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const defaultService = TestBed.inject(LanguageService);
+    const defaultLogger = TestBed.inject(LoggerService);
+    defaultService.setLanguage('my', { navigate: false, persist: false });
+    expect(defaultLogger.events()).toEqual([]);
+
+    // Enabled with custom eventName
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ trackEvent: true, eventName: 'locale_changed' }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const trackedService = TestBed.inject(LanguageService);
+    const trackedLogger = TestBed.inject(LoggerService);
+    expect(trackedService.eventName).toBe('locale_changed');
+
+    trackedService.setLanguage('my', { navigate: false, persist: false });
+    trackedService.setLanguage('my', { navigate: false, persist: false }); // unchanged: should not track again
+    expect(trackedLogger.events().length).toBe(1);
+    expect(trackedLogger.events()[0]?.name).toBe('locale_changed');
+    expect(trackedLogger.events()[0]?.params).toMatchObject({ language: 'my' });
   });
 });

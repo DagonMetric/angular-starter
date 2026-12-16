@@ -21,18 +21,19 @@ Export:
 
 1. `TranslationParams`, `TranslationDictionary`, `TranslationDictionaries`.
 2. `LANGUAGE_QUERY_PARAM = 'lang'`.
-3. `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; }`.
-4. `LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG')`.
-5. `provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`.
-6. `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`.
-7. `TRANSLATION_DICTIONARIES = new InjectionToken<TranslationDictionaries>('TRANSLATION_DICTIONARIES')`.
-8. `provideTranslations(dictionaries: TranslationDictionaries): EnvironmentProviders`.
-9. `interpolateTranslation(template: string, params?: TranslationParams): string` replacing `/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g` using `Object.hasOwn(params, key)`.
-10. Internal `splitUrlParts(url: string)` splitting normalized path and `[?#]` suffix.
-11. `extractLanguagePrefixFromUrl(url: string, supportedCodes: readonly string[]): string | null`.
-12. `extractLanguageFromUrl(url: string, supportedCodes: readonly string[], defaultLanguage: string): string` returning `extractLanguagePrefixFromUrl(...) ?? defaultLanguage`.
-13. `stripLanguagePrefix(url: string, supportedCodes: readonly string[]): string`.
-14. `buildLocalizedPath(path: string, language: string, defaultLanguage: string, supportedCodes: readonly string[]): string`.
+3. `LANGUAGE_EVENT_NAME = 'change_language'`.
+4. `interface LanguageConfig { readonly storageKey?: string; readonly queryParam?: string; readonly detectBrowserLanguage?: boolean; readonly trackEvent?: boolean; readonly eventName?: string; }`.
+5. `LANGUAGE_CONFIG = new InjectionToken<LanguageConfig>('LANGUAGE_CONFIG')`.
+6. `provideLanguageConfig(config: LanguageConfig): EnvironmentProviders`.
+7. `interface SetLanguageOptions { navigate?: boolean; persist?: boolean; syncQueryParam?: boolean; }`.
+8. `TRANSLATION_DICTIONARIES = new InjectionToken<TranslationDictionaries>('TRANSLATION_DICTIONARIES')`.
+9. `provideTranslations(dictionaries: TranslationDictionaries): EnvironmentProviders`.
+10. `interpolateTranslation(template: string, params?: TranslationParams): string` replacing `/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g` using `Object.hasOwn(params, key)`.
+11. Internal `splitUrlParts(url: string)` splitting normalized path and `[?#]` suffix.
+12. `extractLanguagePrefixFromUrl(url: string, supportedCodes: readonly string[]): string | null`.
+13. `extractLanguageFromUrl(url: string, supportedCodes: readonly string[], defaultLanguage: string): string` returning `extractLanguagePrefixFromUrl(...) ?? defaultLanguage`.
+14. `stripLanguagePrefix(url: string, supportedCodes: readonly string[]): string`.
+15. `buildLocalizedPath(path: string, language: string, defaultLanguage: string, supportedCodes: readonly string[]): string`.
 
 ### File 2: `src/app/core/services/language/language.service.ts`
 
@@ -52,6 +53,7 @@ Export:
 4. Public readonly config fields:
    - `readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}language`;`
    - `readonly queryParam = this.config?.queryParam?.trim() || LANGUAGE_QUERY_PARAM;`
+   - `readonly eventName = this.config?.eventName?.trim() || LANGUAGE_EVENT_NAME;`
 5. Private fields:
    - `supportedCodes = this.siteConfig.supportedLanguages.map((lang) => lang.code)`
    - `languageSignal = signal<string>(this.detectInitialLanguage())`
@@ -68,7 +70,7 @@ Export:
      - Return early if `!this.supportedCodes.includes(code)`.
      - Set `languageSignal`, call `applyToDocument(code)`.
      - If `options?.persist !== false`, call `persistLanguage(code)`.
-     - If the language changed, emit `this.logger.trackEvent({ name: 'change_language', params: { language: code } })`.
+     - If the language changed and `this.trackEvent` (`this.config?.trackEvent === true`) is enabled, emit `this.logger.trackEvent({ name: this.eventName, params: { language: code } })`.
      - If `options?.syncQueryParam === true`: strip case-variant keys via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, parse `this.router.parseUrl(cleanedUrl)`, set `urlTree.queryParams[this.queryParam] = code`, call `void this.router.navigateByUrl(urlTree, { replaceUrl: true })`, and return.
      - If `options?.navigate !== false`: strip `this.queryParam` via `removeQueryParamFromUrl(this.router.url, this.queryParam)`, compute `targetUrl = this.localizePath(urlWithoutLangParam, code)`, and if `targetUrl !== this.router.url`, call `void this.router.navigateByUrl(targetUrl)`.
    - `localizePath(path: string, language?: string): string`
