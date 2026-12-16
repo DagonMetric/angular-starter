@@ -12,6 +12,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 
 import { provideAppStateSlices } from '@config/app-state.config';
+import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
@@ -20,11 +21,16 @@ import { provideAppErrorHandler } from '@core/services/error-handling/app-error-
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOGGER_CONFIG, LOG_SINK } from '@core/services/logger/logger.models';
 import { createConsoleLogSink } from '@core/services/logger/providers/console-logger.sink';
+import {
+  FIREBASE_ANALYTICS_LOG_SINK_NAME,
+  provideFirebaseAnalyticsLogger
+} from '@core/services/logger/providers/firebase-analytics-logger.sink';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -35,7 +41,14 @@ export const appConfig: ApplicationConfig = {
     {
       provide: LOGGER_CONFIG,
       useFactory: () => ({
-        minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn'
+        minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
+        providers: {
+          [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
+            minLevel: 'error',
+            trackEvents: true,
+            trackPageViews: true
+          }
+        }
       })
     },
     {
@@ -46,6 +59,11 @@ export const appConfig: ApplicationConfig = {
           disabled: !isPlatformBrowser(inject(PLATFORM_ID)) || !inject(APP_DEBUG_MODE)
         })
     },
+    provideFirebaseAnalyticsLogger(() =>
+      createFirebaseAnalyticsAdapter(environment.firebaseWebConfig, {
+        debugMode: inject(APP_DEBUG_MODE)
+      })
+    ),
     provideSiteConfig(SITE_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
     ...provideAppStateSlices(),

@@ -1,15 +1,7 @@
-export interface FirebaseWebConfig {
-  readonly apiKey: string;
-  readonly authDomain?: string;
-  readonly projectId: string;
-  readonly appId: string;
-  readonly measurementId?: string;
-}
+import { BASE_ENVIRONMENT, type EnvironmentConfig } from './environment.base';
 
-export interface EnvironmentConfig {
-  readonly firebaseWebConfig: FirebaseWebConfig | null;
-}
+export type { EnvironmentConfig, FirebaseWebConfig } from './environment.base';
 
 export const environment: EnvironmentConfig = {
-  firebaseWebConfig: null
+  ...BASE_ENVIRONMENT
 };
