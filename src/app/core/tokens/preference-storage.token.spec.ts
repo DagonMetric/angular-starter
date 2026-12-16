@@ -1,4 +1,4 @@
-import { PLATFORM_ID, REQUEST } from '@angular/core';
+import { DOCUMENT, PLATFORM_ID, REQUEST } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { LOCAL_STORAGE } from './browser-tokens';
@@ -48,6 +48,9 @@ describe('preference-storage helpers', () => {
 
 describe('PREFERENCE_STORAGE', () => {
   afterEach(() => {
+    const doc = TestBed.inject(DOCUMENT);
+    doc.cookie = 'test%3Acolor-mode=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'test%3Afallback=; Path=/; Max-Age=0; SameSite=Lax';
     TestBed.resetTestingModule();
   });
 
@@ -114,5 +117,26 @@ describe('PREFERENCE_STORAGE', () => {
     expect(storage.getItem('custom:key')).toBe('val');
     storage.setItem('custom:key', 'next');
     expect(customMap.get('custom:key')).toBe('next');
+  });
+
+  it('falls back to document.cookie when LOCAL_STORAGE returns null and mirrors writes/removes to cookies', () => {
+    const memory = createMemoryStorage();
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCAL_STORAGE, useValue: memory }]
+    });
+
+    const doc = TestBed.inject(DOCUMENT);
+    const storage = TestBed.inject(PREFERENCE_STORAGE);
+
+    doc.cookie = serializePreferenceCookie('test:fallback', 'large');
+    expect(storage.getItem('test:fallback')).toBe('large');
+
+    storage.setItem('test:color-mode', 'dark');
+    expect(memory.getItem('test:color-mode')).toBe('dark');
+    expect(parseCookieHeader(doc.cookie, 'test:color-mode')).toBe('dark');
+
+    storage.removeItem('test:color-mode');
+    expect(memory.getItem('test:color-mode')).toBeNull();
+    expect(parseCookieHeader(doc.cookie, 'test:color-mode')).toBeNull();
   });
 });

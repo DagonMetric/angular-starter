@@ -66,7 +66,7 @@ Export exactly:
 6. Public methods:
    - `setContainer(container: HTMLElement | Window | null): void`: store `customContainer`, and if browser & enabled, rebind and sync.
    - `refresh(): void`: if browser & enabled, rebind to resolved container and sync scroll state.
-   - `setEnabled(enabled: boolean): void`: toggle `enabledSignal`; when enabling in browser, bind and sync; when disabling, detach listener, cancel frames, reset `scrollY` to `0`, `isScrolled` to `false`, `direction` to `'none'`, and clear managed document classes.
+   - `setEnabled(enabled: boolean): void`: toggle `enabledSignal`; when enabling in browser, bind and sync; when disabling, detach listener, cancel frames, reset `scrollY` to `0`, `isScrolled` to `false`, `isAtBottom` to `false`, `direction` to `'none'`, and clear managed document classes.
 7. Container resolution (`resolveContainer()`):
    - Return `customContainer` if set.
    - `'window'` → `this.windowRef`.

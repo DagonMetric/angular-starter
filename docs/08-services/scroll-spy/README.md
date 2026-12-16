@@ -98,16 +98,20 @@ export function isScrollSpyClassTarget(value: unknown): value is ScrollSpyClassT
 ### App Initialization (`app.config.ts`)
 
 ```ts
-(provideScrollSpyConfig({
-  container: 'auto',
-  classTarget: 'documentElement',
-  scrolledClass: 'app-scrolled',
-  threshold: 16,
-  resetThreshold: 0
-}),
-  provideAppInitializer(() => {
-    inject(ScrollSpyService);
-  }));
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideScrollSpyConfig({
+      container: 'auto',
+      classTarget: 'documentElement',
+      scrolledClass: 'app-scrolled',
+      threshold: 16,
+      resetThreshold: 0
+    }),
+    provideAppInitializer(() => {
+      inject(ScrollSpyService);
+    })
+  ]
+};
 ```
 
 ### Layout Header Styling (`*.component.scss`)

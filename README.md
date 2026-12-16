@@ -92,6 +92,7 @@ Detailed design and architecture specifications live in [`docs/`](./docs/):
 - [05-i18n.md](./docs/05-i18n.md) — Multi-language architecture (English & Myanmar) and `LanguageService` contract
 - [06-template-guide.md](./docs/06-template-guide.md) — Step-by-step guide to clone and rebrand this template for a new project
 - [07-ssr-and-deployment.md](./docs/07-ssr-and-deployment.md) — Hybrid SSR/prerendering, Express middleware, security headers, caching, and deployment
+- [08-services/README.md](./docs/08-services/README.md) — Index of reusable core service specifications, test matrices, and deterministic AI generation prompts
 
 ## Reusing This Template for a New Project
 
@@ -118,16 +119,18 @@ npm install
 
 ### Available Scripts
 
-| Command                  | Description                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| `npm run ng -- serve`    | Start the local Angular development server                                      |
-| `npm run build`          | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR) |
-| `npm run build:ssr`      | Build in **Full SSR** mode (all routes rendered dynamically on Express server)  |
-| `npm run build:static`   | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)     |
-| `npm run build:spa`      | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)        |
-| `npm run watch`          | Build in development watch mode                                                 |
-| `npm run serve:ssr:app`  | Run the built Express SSR server (`dist/app/server/server.mjs`)                 |
-| `npm run test`           | Run unit tests with Vitest                                                      |
-| `npm run lint`           | Run ESLint across TypeScript and HTML templates                                 |
-| `npm run prettier:check` | Check formatting with Prettier                                                  |
-| `npm run prettier:write` | Format all files with Prettier                                                  |
+| Command                    | Description                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run ng -- serve`      | Start the local Angular development server                                                     |
+| `npm run build`            | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR)                |
+| `npm run build:ssr`        | Build in **Full SSR** mode (all routes rendered dynamically on Express server)                 |
+| `npm run build:static`     | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)                    |
+| `npm run build:spa`        | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)                       |
+| `npm run watch`            | Build in development watch mode                                                                |
+| `npm run serve:ssr:app`    | Run the built Express SSR server (`dist/app/server/server.mjs`)                                |
+| `npm run test`             | Run unit tests with Vitest                                                                     |
+| `npm run lint`             | Run ESLint across TypeScript and HTML templates                                                |
+| `npm run prettier:check`   | Check formatting with Prettier                                                                 |
+| `npm run prettier:write`   | Format all files with Prettier                                                                 |
+| `npm run sync:icons-font`  | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures            |
+| `npm run verify:docs-sync` | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**` |

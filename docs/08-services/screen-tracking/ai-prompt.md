@@ -25,11 +25,11 @@ Export `ScreenTrackingConfig`, `SCREEN_TRACKING_CONFIG`, and `provideScreenTrack
 2. Top-of-class injections: `DOCUMENT`, `PLATFORM_ID`, `DestroyRef`, `Title`, `WINDOW`, `SITE_CONFIG`, `LoggerService`, optional `SCREEN_TRACKING_CONFIG`, optional `Router`.
 3. Readonly signals: `enabled`, `lastTrackedPageView`.
 4. Methods: `setEnabled`, `trackEvent`, `trackCurrentPage`.
-5. In browser constructor, subscribe to `Router` `NavigationEnd` events, defer `trackCurrentPage(event.urlAfterRedirects)` via `queueMicrotask` (checking `!this.destroyed`), and flush `LoggerService` on `DestroyRef.onDestroy`.
+5. In browser constructor, subscribe to `Router` `NavigationEnd` events, defer `trackCurrentPage(event.urlAfterRedirects)` via `setTimeout(..., 0)` (storing the handle in `pendingTrackTimer` so subsequent navigations and `DestroyRef.onDestroy` cancel any pending timer while checking `!this.destroyed`), and flush `LoggerService` on `DestroyRef.onDestroy`.
 
 ### File 3: `src/app/core/services/screen-tracking/screen-tracking.service.spec.ts`
 
-Implement all 3 test cases specified in `docs/08-services/screen-tracking/test-spec.md`.
+Implement all 4 test cases specified in `docs/08-services/screen-tracking/test-spec.md`.
 
 ### Verification
 

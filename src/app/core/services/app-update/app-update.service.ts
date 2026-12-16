@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ApplicationRef, DestroyRef, PLATFORM_ID, Service, inject, signal } from '@angular/core';
-import { Subject, concat, filter, first, from, interval, switchMap, takeUntil } from 'rxjs';
+import { EMPTY, Subject, catchError, concat, filter, first, from, interval, switchMap, takeUntil } from 'rxjs';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { NotificationService } from '@core/services/notification/notification.service';
@@ -67,7 +67,14 @@ export class AppUpdateService {
     adapter.versionUpdates
       .pipe(
         filter((event) => event.type === 'VERSION_READY'),
-        switchMap(() => from(adapter.activateUpdate())),
+        switchMap(() =>
+          from(adapter.activateUpdate()).pipe(
+            catchError((error: unknown) => {
+              this.logger.error('Failed to activate application update', { error }, 'app-update');
+              return EMPTY;
+            })
+          )
+        ),
         takeUntil(this.stop$)
       )
       .subscribe((activated) => {

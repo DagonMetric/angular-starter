@@ -115,4 +115,48 @@ describe('AppUpdateService', () => {
     expect(service.isEnabled).toBe(false);
     expect(await service.checkForUpdate()).toBe(false);
   });
+
+  it('logs activation errors without terminating versionUpdates subscription', async () => {
+    const versionUpdates$ = new Subject<AppUpdateVersionEvent>();
+    const unrecoverable$ = new Subject<AppUpdateUnrecoverableEvent>();
+    const activateSpy = vi.fn().mockRejectedValueOnce(new Error('activate failed')).mockResolvedValueOnce(true);
+
+    const adapter: AppUpdateAdapter = {
+      isEnabled: true,
+      versionUpdates: versionUpdates$.asObservable(),
+      unrecoverable: unrecoverable$.asObservable(),
+      checkForUpdate: vi.fn().mockResolvedValue(true),
+      activateUpdate: activateSpy
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideAppUpdateAdapter(() => adapter),
+        provideAppUpdateConfig({ notifyOnUpdate: false }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(AppUpdateService);
+    const logger = TestBed.inject(LoggerService);
+
+    service.start();
+    versionUpdates$.next({ type: 'VERSION_READY' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(service.status()).toBe('idle');
+    expect(logger.entries().some((e) => e.level === 'error' && e.category === 'app-update')).toBe(true);
+
+    // Subsequent update still activates because the stream stayed alive
+    versionUpdates$.next({ type: 'VERSION_READY' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(activateSpy).toHaveBeenCalledTimes(2);
+    expect(service.status()).toBe('update-ready');
+    service.stop();
+  });
 });

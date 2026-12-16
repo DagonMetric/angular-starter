@@ -52,7 +52,7 @@ Export exactly:
    - `readonly textSize = this.textSizeSignal.asReadonly();`
 6. `constructor()`:
    - `this.applyToDocument(this.textSizeSignal());`
-   - If `this.readQueryParamTextSize() !== null`, call `this.persistTextSize(this.textSizeSignal());`
+   - If `this.readQueryParamTextSize() !== null`, call `this.persistTextSize(this.textSizeSignal());` and `this.cleanupQueryParamIfNeeded(this.router?.url);`
    - `this.syncWithRouter();`
 7. Public methods:
    - `setTextSize(size: TextSize, options?: SetTextSizeOptions): void`:
@@ -74,7 +74,7 @@ Export exactly:
    - `syncWithRouter(): void`:
      - Return if `!this.router`.
      - Subscribe to `NavigationEnd` with `takeUntilDestroyed(this.destroyRef)`.
-     - Parse `this.parseTextSize(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam))`. If `parsed !== null && parsed !== this.textSizeSignal()`, update signal, DOM attribute, and storage.
+     - Parse `this.parseTextSize(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam))`. If `parsed !== null`: if `parsed !== this.textSizeSignal()`, update signal, DOM attribute, and storage; always call `this.cleanupQueryParamIfNeeded(event.urlAfterRedirects)`.
    - `syncQueryParamIfNeeded(size: TextSize, syncQueryParam?: boolean): void`:
      - Return if `!this.router || syncQueryParam === false`.
      - Read `currentParam = readQueryParamFromUrl(this.router.url, this.queryParam)`.

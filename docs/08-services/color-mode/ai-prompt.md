@@ -50,6 +50,10 @@ Export exactly:
    - `readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;`
    - `readonly eventName = this.config?.eventName?.trim() || COLOR_MODE_EVENT_NAME;`
 5. Private fields:
+   - `trackEvent = this.config?.trackEvent === true`
+   - `cleanupQueryParam = this.config?.cleanupQueryParam === true`
+   - `syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false`
+   - `themeColors = this.config?.themeColors`
    - `modeSignal = signal<ColorMode>(this.readInitialMode())`
    - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
 6. Public readonly signals:
@@ -57,7 +61,7 @@ Export exactly:
    - `readonly resolvedMode = computed<ResolvedColorMode>(() => { const current = this.modeSignal(); if (current === 'system') { return this.systemPrefersDarkSignal() ? 'dark' : 'light'; } return current; });`
 7. `constructor()`:
    - `this.applyToDocument(this.modeSignal());`
-   - If `this.readQueryParamMode() !== null`, call `this.persistMode(this.modeSignal());`
+   - If `this.readQueryParamMode() !== null`, call `this.persistMode(this.modeSignal());` and `this.cleanupQueryParamIfNeeded(this.router?.url);`
    - `this.listenToSystemPreference();`
    - `this.syncWithRouter();`
 8. Public methods:
@@ -80,7 +84,7 @@ Export exactly:
    - `syncWithRouter(): void`:
      - Return if `!this.router`.
      - Pipe `this.router.events` through `filter((event): event is NavigationEnd => event instanceof NavigationEnd)` and `takeUntilDestroyed(this.destroyRef)`.
-     - On emit, parse `this.parseColorMode(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam))`. If `parsed !== null && parsed !== this.modeSignal()`, update `modeSignal`, `applyToDocument(parsed)`, and `persistMode(parsed)`.
+     - On emit, parse `this.parseColorMode(readQueryParamFromUrl(event.urlAfterRedirects, this.queryParam))`. If `parsed !== null`: if `parsed !== this.modeSignal()`, update `modeSignal`, `applyToDocument(parsed)`, and `persistMode(parsed)`; always call `this.cleanupQueryParamIfNeeded(event.urlAfterRedirects)`.
    - `syncQueryParamIfNeeded(mode: ColorMode, syncQueryParam?: boolean): void`:
      - Return if `!this.router || syncQueryParam === false`.
      - Read `currentParam = readQueryParamFromUrl(this.router.url, this.queryParam)`.
@@ -88,7 +92,7 @@ Export exactly:
    - `readSystemPrefersDark(): boolean`:
      - Return `false` if not browser, no `windowRef`, or `typeof this.windowRef.matchMedia !== 'function'`; else return `this.windowRef.matchMedia(DARK_MEDIA_QUERY).matches`.
    - `listenToSystemPreference(): void`:
-     - Guard same as above; attach `change` listener updating `systemPrefersDarkSignal.set(event.matches)`; remove listener in `this.destroyRef.onDestroy(...)`.
+     - Guard same as above; attach `change` listener updating `systemPrefersDarkSignal.set(event.matches)` and calling `this.applyMetaTags('system')` when `this.modeSignal() === 'system'`; remove listener in `this.destroyRef.onDestroy(...)`.
    - `applyToDocument(mode: ColorMode): void`:
      - `this.document.documentElement.setAttribute('data-color-mode', mode);`
      - Call `this.applyMetaTags(mode)` to upsert `meta[name="color-scheme"]` (when `syncColorSchemeMeta !== false`) and `meta[name="theme-color"]:not([media])` (when `themeColors` is configured).

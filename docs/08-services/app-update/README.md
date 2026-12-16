@@ -54,9 +54,13 @@ src/app/core/services/app-update/
 
 ```ts
 // app.config.ts
-(provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),
-  provideAppUpdateAdapter(() => inject(SwUpdate)),
-  provideAppInitializer(() => {
-    inject(AppUpdateService).start();
-  }));
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),
+    provideAppUpdateAdapter(() => inject(SwUpdate)),
+    provideAppInitializer(() => {
+      inject(AppUpdateService).start();
+    })
+  ]
+};
 ```

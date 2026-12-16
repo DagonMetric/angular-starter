@@ -4,7 +4,7 @@ Reusable, SSR-safe Angular v22+ service that automatically tracks route page vie
 
 ## 1. Requirements
 
-1. **Automatic Route Page-View Tracking**: Subscribes to Angular Router `NavigationEnd` events on the browser, defers via `queueMicrotask` so routed page components (`SeoService.updatePageMeta()`) update `<title>` first, and calls `LoggerService.trackPageView(...)`.
+1. **Automatic Route Page-View Tracking**: Subscribes to Angular Router `NavigationEnd` events on the browser, defers via `setTimeout(..., 0)` (cancelling any prior pending timer on rapid navigations and on destroy) so routed page components (`SeoService.updatePageMeta()`) update `<title>` first, and calls `LoggerService.trackPageView(...)`.
 2. **Rich Screen Context**: Resolves `page_path`, `page_title`, `page_location`, `screen_name` (from route `data['screenName']` or normalized path), `screen_class` (via `reflectComponentType`), and active `language`.
 3. **Consecutive Path Deduplication**: Skips duplicate consecutive `page_path` emissions by default (`deduplicateConsecutivePaths !== false`).
 4. **Custom User Event Helper**: Provides `trackEvent(name, params?)` respecting the `enabled` signal.

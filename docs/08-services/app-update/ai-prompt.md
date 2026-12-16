@@ -24,11 +24,11 @@ Export `AppUpdateStatus`, `DEFAULT_APP_UPDATE_CHECK_INTERVAL_MS`, `AppUpdateVers
 1. Decorate class `AppUpdateService` with `@Service()`.
 2. Inject `PLATFORM_ID`, `DestroyRef`, `ApplicationRef`, `WINDOW`, `LoggerService`, `NotificationService`, optional `APP_UPDATE_ADAPTER`, and optional `APP_UPDATE_CONFIG`.
 3. Expose `checkIntervalMs`, `isEnabled`, `status`, and methods `start`, `checkForUpdate`, `reload`, `stop`.
-4. Wait for `appRef.isStable` before polling `checkForUpdate()`, activate `VERSION_READY` updates, log via `LoggerService`, and prompt reload via `NotificationService`.
+4. Wait for `appRef.isStable` before polling `checkForUpdate()`, activate `VERSION_READY` updates (catching activation errors with `catchError` + `LoggerService.error` + `EMPTY` so the `versionUpdates` stream stays alive), log via `LoggerService`, and prompt reload via `NotificationService`.
 
 ### File 3: `src/app/core/services/app-update/app-update.service.spec.ts`
 
-Implement all 2 test cases specified in `docs/08-services/app-update/test-spec.md`.
+Implement all 3 test cases specified in `docs/08-services/app-update/test-spec.md`.
 
 ### Verification
 

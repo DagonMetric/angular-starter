@@ -154,4 +154,34 @@ describe('ScreenTrackingService', () => {
     const serverTracking = TestBed.inject(ScreenTrackingService);
     expect(serverTracking.trackCurrentPage('/')).toBeNull();
   });
+
+  it('cancels pending page view timer and flushes logger when destroyed', async () => {
+    const pageViews: PageViewEventParams[] = [];
+    const flushSpy = vi.fn();
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig()),
+        provideRouter([{ path: 'about', component: AboutStubPage }]),
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            pageViews.push(params);
+          },
+          flush: flushSpy
+        })
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    TestBed.inject(ScreenTrackingService);
+
+    await router.navigateByUrl('/about');
+    TestBed.resetTestingModule();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(pageViews.length).toBe(0);
+    expect(flushSpy).toHaveBeenCalledTimes(1);
+  });
 });

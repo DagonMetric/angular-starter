@@ -41,7 +41,7 @@ Supports three user-selectable modes:
   - `resolvedMode: Signal<'light' | 'dark'>` (effective active theme)
   - `setMode(mode: ColorMode): void`
   - `cycleMode(): void`
-- **SSR & FOUC Prevention**: Default safely on the server (`system` / `light` fallback). Include a tiny, blocking inline anti-FOUC script in `src/index.html` (`<head>`) that reads `${storagePrefix}color-mode` and `${storagePrefix}text-size` from `localStorage` and sets `data-color-mode` and `data-text-size` on `<html>` before first paint.
+- **SSR & FOUC Prevention**: Default safely on the server (`system` / `light` fallback). Include an external, render-blocking anti-FOUC script (`<script src="/appearance-init.js" nonce="__CSP_NONCE__"></script>` in `src/index.html`, backed by `public/appearance-init.js`) that reads `?color-mode` / `?text-size` query params or `${storagePrefix}color-mode` / `${storagePrefix}text-size` from `localStorage` and sets `data-color-mode` and `data-text-size` on `<html>` before first paint without requiring `'unsafe-inline'` scripts.
 
 ## 3. Text Size / Font Size (`TextSizeService`)
 

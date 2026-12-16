@@ -17,6 +17,7 @@ import {
   stripLanguagePrefix
 } from './language.models';
 import { LanguageService } from './language.service';
+import { LocalizedRoutePipe } from './localized-route.pipe';
 import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 
 @Component({ selector: 'app-test-dummy', template: '' })
@@ -404,5 +405,20 @@ describe('LanguageService', () => {
 
     expect(strategy.shouldReuseRoute(createSnapshot(myParent), createSnapshot(defaultParent))).toBe(true);
     expect(strategy.shouldReuseRoute(createSnapshot(otherRoute), createSnapshot(defaultParent))).toBe(false);
+  });
+
+  it('transforms paths via LocalizedRoutePipe using active or explicit language', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const pipe = TestBed.runInInjectionContext(() => new LocalizedRoutePipe());
+    expect(pipe.transform('/about', 'en')).toBe('/about');
+    expect(pipe.transform('/about', 'my')).toBe('/my/about');
+    expect(pipe.transform('/', 'my')).toBe('/my');
   });
 });

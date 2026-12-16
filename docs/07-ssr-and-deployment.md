@@ -64,7 +64,7 @@ src/server/
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses)
 - `angular.json` `security.allowedHosts`: keep updated with production domain(s) and `localhost` / `127.0.0.1`
 
-_(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, configure equivalent headers and SPA rewrites in `firebase.json`.)_
+_(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, equivalent CSP/security/cache headers and the `/index.csr.html` SPA rewrite are preconfigured in `firebase.json`.)_
 
 ### Caching Strategy
 
