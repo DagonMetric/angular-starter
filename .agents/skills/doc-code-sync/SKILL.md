@@ -53,12 +53,10 @@ After `npm run verify:docs-sync` passes, perform a targeted semantic comparison 
 
 ## Final Verification Gate
 
-Before completing any doc-code sync task, verify all checks pass:
+Follow the **Hybrid Verification** policy in `AGENTS.md`:
 
-```bash
-npm run verify:docs-sync
-npm run lint
-npm run prettier:check
-npm test
-npm run build
-```
+- **Always run automatically (Essential):**
+  - `npm run verify:docs-sync`
+  - `npx prettier --check <changed-files>`
+  - `npm run lint` and targeted spec tests (`npx ng test --watch=false --progress=false --include <spec-path>`) if TypeScript/HTML code was modified.
+- **Heavy checks (`npm test` full suite / `npm run build`):** Only run automatically if explicitly requested by the user; otherwise prompt the user (**Essential only** / **Full verification** / **Skip**) when changes affect routing, SSR, config, or multiple modules.

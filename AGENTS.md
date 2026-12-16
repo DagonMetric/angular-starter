@@ -100,10 +100,12 @@ Follow the Angular commit message standard: `<type>(<optional-scope>): <imperati
 
 ## Verification Before Completion
 
-Before concluding any code or config change, run and verify:
+Use a **Hybrid Verification** workflow to avoid unnecessary full-suite overhead on small edits:
 
-- `npm run verify:docs-sync`
-- `npm run lint`
-- `npm run prettier:check`
-- `npm test` (when changing application logic, services, or components)
-- `npm run build` (when changing routing, SSR, styles, or build/config files)
+1. **Essential Checks (Run automatically, scoped to what changed):**
+   - **Docs / Markdown only**: `npm run verify:docs-sync` and `npx prettier --check <changed-files>`.
+   - **Styles / Templates / minor UI**: `npm run lint` and `npx prettier --check <changed-files>` (plus `npm run verify:docs-sync` if Material icons or doc paths changed).
+   - **Application logic / Services / Components**: `npm run lint`, `npx prettier --check <changed-files>`, `npm run verify:docs-sync` (when docs, services, or layer boundaries are affected), and targeted unit tests for the modified spec file(s) (`npx ng test --watch=false --progress=false --include <spec-path>`).
+2. **Heavy Checks (Full `npm test` / `npm run build`):**
+   - Do **not** run full `npm test` or `npm run build` automatically on small or localized changes.
+   - When a change affects routing, SSR, build/config files, shared core infrastructure, or spans multiple modules — and the user has not already requested full verification — ask the user with a choice prompt (**Essential only (Recommended)** / **Full verification (`test` + `build`)** / **Skip**) before running heavy checks.
