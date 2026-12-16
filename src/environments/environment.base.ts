@@ -8,10 +8,12 @@ export interface FirebaseWebConfig {
 
 export interface EnvironmentConfig {
   readonly production: boolean;
+  readonly gtagMeasurementId: string | null;
   readonly firebaseWebConfig: FirebaseWebConfig | null;
 }
 
 export const BASE_ENVIRONMENT: EnvironmentConfig = {
   production: false,
+  gtagMeasurementId: null,
   firebaseWebConfig: null
 };

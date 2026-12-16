@@ -13,6 +13,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withVi
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
+import { provideGtagAnalytics } from '@config/gtag.adapter';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
@@ -25,6 +26,7 @@ import {
   FIREBASE_ANALYTICS_LOG_SINK_NAME,
   provideFirebaseAnalyticsLogger
 } from '@core/services/logger/providers/firebase-analytics-logger.sink';
+import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
@@ -43,6 +45,11 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => ({
         minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
         providers: {
+          [GTAG_LOG_SINK_NAME]: {
+            minLevel: 'error',
+            trackEvents: true,
+            trackPageViews: true
+          },
           [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
             minLevel: 'error',
             trackEvents: true,
@@ -59,6 +66,7 @@ export const appConfig: ApplicationConfig = {
           disabled: !isPlatformBrowser(inject(PLATFORM_ID)) || !inject(APP_DEBUG_MODE)
         })
     },
+    provideGtagAnalytics(environment.gtagMeasurementId),
     provideFirebaseAnalyticsLogger(() =>
       createFirebaseAnalyticsAdapter(environment.firebaseWebConfig, {
         debugMode: inject(APP_DEBUG_MODE)

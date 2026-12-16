@@ -5,6 +5,7 @@ import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
   applyCspNonceToHtml,
+  buildAnalyticsCspAllowlist,
   buildContentSecurityPolicy,
   createSecurityHeadersMiddleware,
   generateCspNonce,
@@ -111,5 +112,22 @@ describe('Express SSR middleware', () => {
     expect(headers.get('strict-transport-security')).toContain('max-age=31536000');
     expect(headers.get('content-security-policy')).toContain(`'nonce-${String(res.locals['cspNonce'])}'`);
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('builds analytics CSP allowlist only for enabled providers', () => {
+    expect(buildAnalyticsCspAllowlist({})).toEqual({});
+
+    const gtagCsp = buildAnalyticsCspAllowlist({ enableGtag: true });
+    expect(gtagCsp.scriptSrc).toContain('https://www.googletagmanager.com');
+    expect(gtagCsp.connectSrc).toContain('https://*.google-analytics.com');
+    expect(gtagCsp.connectSrc).not.toContain('https://firebaseinstallations.googleapis.com');
+
+    const firebaseCsp = buildAnalyticsCspAllowlist({ enableFirebaseAnalytics: true });
+    expect(firebaseCsp.connectSrc).toContain('https://firebaseinstallations.googleapis.com');
+    expect(firebaseCsp.connectSrc).toContain('https://firebase.googleapis.com');
+
+    const policy = buildContentSecurityPolicy({ ...gtagCsp, nonce: 'testnonce' });
+    expect(policy).toContain('https://www.googletagmanager.com');
+    expect(policy).toContain('https://*.google-analytics.com');
   });
 });

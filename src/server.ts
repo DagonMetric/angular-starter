@@ -8,10 +8,12 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 
+import { environment } from './environments/environment';
 import { htmlCacheControlMiddleware } from './server/middleware/cache-control.middleware';
 import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
 import {
   applyCspNonceToHtml,
+  buildAnalyticsCspAllowlist,
   buildContentSecurityPolicy,
   createSecurityHeadersMiddleware,
   isHttpsRequest
@@ -22,10 +24,19 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+const analyticsCsp = buildAnalyticsCspAllowlist({
+  enableGtag: Boolean(environment.gtagMeasurementId?.trim()),
+  enableFirebaseAnalytics: Boolean(
+    environment.firebaseWebConfig?.apiKey.trim() &&
+    environment.firebaseWebConfig.appId.trim() &&
+    environment.firebaseWebConfig.measurementId?.trim()
+  )
+});
+
 /**
  * Reusable security headers (including per-request nonce-based CSP) for all responses
  */
-app.use(createSecurityHeadersMiddleware({ isDev: isDevMode() }));
+app.use(createSecurityHeadersMiddleware({ isDev: isDevMode(), csp: analyticsCsp }));
 
 /**
  * Lightweight health check endpoint for Cloud Run / Firebase App Hosting / load balancers
@@ -79,6 +90,7 @@ app.use((req, res, next) => {
         headers.set(
           'Content-Security-Policy',
           buildContentSecurityPolicy({
+            ...analyticsCsp,
             nonce,
             isDev: isDevMode(),
             upgradeInsecureRequests: isHttpsRequest(req)

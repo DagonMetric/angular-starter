@@ -19,6 +19,33 @@ export interface SecurityHeadersMiddlewareOptions {
   readonly csp?: Omit<ContentSecurityPolicyOptions, 'nonce' | 'upgradeInsecureRequests' | 'isDev'>;
 }
 
+export interface AnalyticsCspOptions {
+  readonly enableGtag?: boolean;
+  readonly enableFirebaseAnalytics?: boolean;
+}
+
+export function buildAnalyticsCspAllowlist(
+  options: AnalyticsCspOptions
+): NonNullable<SecurityHeadersMiddlewareOptions['csp']> {
+  const needsGoogleAnalytics = Boolean(options.enableGtag || options.enableFirebaseAnalytics);
+  if (!needsGoogleAnalytics) {
+    return {};
+  }
+
+  return {
+    scriptSrc: ['https://www.googletagmanager.com'],
+    imgSrc: ['https://*.google-analytics.com', 'https://*.googletagmanager.com'],
+    connectSrc: [
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+      ...(options.enableFirebaseAnalytics
+        ? ['https://firebaseinstallations.googleapis.com', 'https://firebase.googleapis.com']
+        : [])
+    ]
+  };
+}
+
 export function generateCspNonce(): string {
   const bytes = new Uint8Array(16);
   globalThis.crypto.getRandomValues(bytes);
