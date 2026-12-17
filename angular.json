@@ -180,7 +180,8 @@
     }
   },
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   },
   "schematics": {
     "@angular-eslint/schematics:application": {
