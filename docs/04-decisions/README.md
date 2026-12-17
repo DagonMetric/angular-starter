@@ -34,4 +34,4 @@ Create a new ADR whenever a change introduces or alters:
 1. Copy [`_template.md`](./_template.md) to `ADR-<NNNN>-<kebab-case-slug>.md` (next sequential number, e.g., `ADR-0004-firestore-data-model.md`).
 2. Fill in the **Context**, **Considered Options**, **Decision Outcome**, **Schema / Contract Impact** (if applicable), and **Consequences**.
 3. Add a row to the **ADR Index** table above (verified automatically by `npm run verify:docs-sync`).
-4. Reference the ADR ID in your PR description and [`docs/05-team-context/5.2-status.md`](../05-team-context/5.2-status.md) if it impacts active work.
+4. Reference the ADR ID in your PR description and [`docs/05-team-context/5.1-status.md`](../05-team-context/5.1-status.md) if it impacts active work.

@@ -16,7 +16,7 @@
 
 ## Checklist
 
-- [ ] Updated `docs/05-team-context/5.2-status.md` (if task status, blockers, or next steps changed)
+- [ ] Updated `docs/05-team-context/5.1-status.md` (if task status, blockers, or next steps changed)
 - [ ] Added or updated an ADR in `docs/04-decisions/` (if architecture, DB/schema, API, or security decisions changed)
 - [ ] Synced affected docs (`docs/02-services/`, `docs/01-specs/`, `README.md`) if contracts or behavior changed
 - [ ] Ran `npm run verify:docs-sync`

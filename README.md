@@ -80,16 +80,17 @@ The project is structured so that cloning the template for a new application pri
 
 Full documentation and table of contents live in **[`docs/README.md`](./docs/README.md)**:
 
-- [01-specs/](./docs/01-specs/README.md) — Product requirements, architecture, UI/UX design system, i18n, SSR/deployment, and template reuse guide
+- [01-specs/](./docs/01-specs/README.md) — Product requirements, architecture, UI/UX design system, i18n, and SSR/deployment specs
 - [02-services/](./docs/02-services/README.md) — Reusable core service specifications, unit test matrices, and deterministic AI generation prompts
 - [03-master-layouts/](./docs/03-master-layouts/README.md) — Reusable master layout specifications (`topbar-drawer`, `nav-rail`) and shared layout contracts
 - [04-decisions/](./docs/04-decisions/README.md) — Architecture Decision Records (ADRs) capturing the _why_ behind architecture, database/schema, and API choices
-- [05-team-context/](./docs/05-team-context/README.md) — Shared team workflow guide, living project status, and milestone roadmap
+- [05-team-context/](./docs/05-team-context/README.md) — Shared live project status (`5.1-status.md`) and milestone roadmap (`5.2-roadmap.md`)
 - [06-handoffs/](./docs/06-handoffs/README.md) — Distilled session handoffs for seamless cross-developer and cross-agent pickup
+- [07-guides/](./docs/07-guides/README.md) — Reusable guides for starter cloning/rebranding, upstream sync, and developer + AI team workflow
 
 ## Reusing This Template for a New Project
 
-See the full step-by-step checklist in [1.6-starter-reuse-guide.md](./docs/01-specs/1.6-starter-reuse-guide.md). At a high level:
+See the full step-by-step checklist in [7.1-starter-reuse-guide.md](./docs/07-guides/7.1-starter-reuse-guide.md). At a high level:
 
 1. **Replace project identity & placeholders**: Update the package name, author, app title, and allowed hosts in `package.json`, `angular.json`, `src/index.html`, and `README.md`.
 2. **Configure brand & site metadata**: Update `src/app/config/` and `src/environments/` with the new project's brand name, domain, navigation, and SEO defaults.

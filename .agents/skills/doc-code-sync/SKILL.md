@@ -41,7 +41,7 @@ npm run verify:docs-sync
    - Every documented `npm run <script>` exists in `package.json`.
    - Every non-default language in `src/app/config/site.config.ts` has routes in `src/app/app.routes.ts` and prerender entries in `src/app/app.routes.server.ts`.
 6. **White-Label Layer Boundaries**: `core/`, `shared/`, and `layouts/` never import from `@config/` or `pages/`.
-7. **Master Layouts & Team Knowledge Base Integrity**: `docs/README.md`, `docs/01-specs/README.md`, `docs/03-master-layouts/` (every layout in `src/app/layouts/` documented & indexed), `docs/04-decisions/` (all `ADR-*.md` indexed), `docs/05-team-context/` (`5.1`–`5.3`), `docs/06-handoffs/` (all handoff notes indexed), and `.agents/skills/team-workflow/SKILL.md` exist and stay indexed.
+7. **Master Layouts, Guides & Team Knowledge Base Integrity**: `docs/README.md`, `docs/01-specs/README.md`, `docs/03-master-layouts/` (every layout in `src/app/layouts/` documented & indexed), `docs/04-decisions/` (all `ADR-*.md` indexed), `docs/05-team-context/` (`5.1`–`5.2`), `docs/06-handoffs/` (all handoff notes indexed), `docs/07-guides/` (`7.1`–`7.2`), and `.agents/skills/team-workflow/SKILL.md` exist and stay indexed.
 
 > **Mandatory Verifier Maintenance**: Whenever any file name, folder name, or file/folder location under `docs/` is added, renamed, or moved, automatically update `scripts/verify-docs-sync.mjs` in the same task so its directory patterns, required file lists, and error messages match the new `docs/` structure before running `npm run verify:docs-sync`.
 
@@ -51,7 +51,7 @@ After `npm run verify:docs-sync` passes, perform a targeted semantic comparison 
 
 - **Behavior & Precedence**: Do runtime precedence rules (e.g., query param → `PREFERENCE_STORAGE` (localStorage / SSR cookie) → `SITE_CONFIG` default) match between code and docs?
 - **Behavior of Options & Edge Cases**: Do option flags (`persist`, `syncQueryParam`, `navigate`, `noIndex`) behave identically to their documented defaults and edge cases?
-- **Architectural Diagrams & Config Docs**: If layouts, routes, tokens, middleware, or rendering modes changed, verify `docs/01-specs/1.1-prd.md` through `docs/01-specs/1.6-starter-reuse-guide.md` reflect the current code.
+- **Architectural Diagrams & Config Docs**: If layouts, routes, tokens, middleware, or rendering modes changed, verify `docs/01-specs/1.1-prd.md` through `docs/01-specs/1.5-ssr-and-deployment.md` reflect the current code.
 - **Deterministic AI Prompts**: Confirm `docs/02-services/<name>/ai-prompt.md` still contains exact imports, class structure, method signatures, and private helper logic so regenerating the service from scratch reproduces it ~100% identically.
 
 ## Final Verification Gate

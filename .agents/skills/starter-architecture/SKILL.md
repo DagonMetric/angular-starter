@@ -60,4 +60,4 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Recipe 6: Rebrand for a New Project
 
-See `docs/01-specs/1.6-starter-reuse-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` (including `layout` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.
+See `docs/07-guides/7.1-starter-reuse-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` (including `layout` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.

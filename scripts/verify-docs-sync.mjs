@@ -581,11 +581,13 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     join(DOCS_DIR, 'README.md'),
     join(DOCS_DIR, '01-specs', 'README.md'),
     join(teamContextDir, 'README.md'),
-    join(teamContextDir, '5.1-team-workflow-guide.md'),
-    join(teamContextDir, '5.2-status.md'),
-    join(teamContextDir, '5.3-roadmap.md'),
+    join(teamContextDir, '5.1-status.md'),
+    join(teamContextDir, '5.2-roadmap.md'),
     handoffsIndexPath,
     join(handoffsDir, '_template.md'),
+    join(DOCS_DIR, '07-guides', 'README.md'),
+    join(DOCS_DIR, '07-guides', '7.1-starter-reuse-guide.md'),
+    join(DOCS_DIR, '07-guides', '7.2-team-workflow-guide.md'),
     join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
   ];
 
