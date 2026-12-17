@@ -17,17 +17,12 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 ## Built-in Features
 
-- **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ready for `@angular/service-worker`.
-- **UI Design System**: Built with **Angular Material (Material Design 3)** and token-driven SCSS theming.
-- **Reusable Master Layouts** _(extensible with additional layouts over time)_:
-  - **Layout 1**: Top Header Bar + Secondary Header Bar + Side Drawer + Main Content + Footer
-  - **Layout 2**: Left Navigation Rail + Main Content & Footer
-- **Multi-Language Support (i18n)**: Built-in localization supporting **English** and **Myanmar** out of the box, designed to scale to additional languages.
-- **Website Appearance Controls**:
-  - **Color Mode**: Switch between `Light`, `Dark`, and `System` themes.
-  - **Text Size**: Adjust typography scale between `Small`, `Default`, and `Large`.
-- **Core Services**: Reusable, SSR-safe services including `LanguageService`, `ColorModeService`, and `TextSizeService`.
-- **Example Pages**: Includes **Home**, **About**, and **404 Not Found** pages as reference implementations.
+- **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ([1.5-ssr-and-deployment.md](./docs/01-specs/1.5-ssr-and-deployment.md)).
+- **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([1.3-ui-ux-design-system.md](./docs/01-specs/1.3-ui-ux-design-system.md)).
+- **Reusable Master Layouts**: Extensible route-level shells — `'topbar-drawer'` and `'nav-rail'` ([03-master-layouts/](./docs/03-master-layouts/README.md)).
+- **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([1.4-i18n.md](./docs/01-specs/1.4-i18n.md)).
+- **Core Services**: 11 reusable, SSR-safe core services with co-located models, unit tests, and specs ([02-services/](./docs/02-services/README.md)).
+- **Example Pages**: Reference **Home**, **About**, and **404 Not Found** pages.
 
 ## Tech Stack
 
@@ -83,24 +78,18 @@ The project is structured so that cloning the template for a new application pri
 
 ## Documentation
 
-Detailed design and architecture specifications live in [`docs/`](./docs/):
+Full documentation and table of contents live in **[`docs/README.md`](./docs/README.md)**:
 
-- [01-prd.md](./docs/01-prd.md) — Product requirements, built-in features, example pages, and non-functional requirements
-- [02-architecture.md](./docs/02-architecture.md) — Layer boundaries, dependency rules, white-label config, and core services
-- [03-design-system.md](./docs/03-design-system.md) — Material Design 3 theming, Color Mode, Text Size, SCSS tokens, and typography
-- [04-layouts.md](./docs/04-layouts.md) — Reusable master layouts (Topbar + Secondary Bar + Side Drawer; Left Navigation Rail)
-- [05-i18n.md](./docs/05-i18n.md) — Multi-language architecture (English & Myanmar) and `LanguageService` contract
-- [06-template-guide.md](./docs/06-template-guide.md) — Step-by-step guide to clone and rebrand this template for a new project
-- [07-ssr-and-deployment.md](./docs/07-ssr-and-deployment.md) — Hybrid SSR/prerendering, Express middleware, security headers, caching, and deployment
-- [08-services/README.md](./docs/08-services/README.md) — Index of reusable core service specifications, test matrices, and deterministic AI generation prompts
-- [09-decisions/README.md](./docs/09-decisions/README.md) — Architecture Decision Records (ADRs) capturing the _why_ behind architecture, database/schema, and API choices
-- [10-team-context/README.md](./docs/10-team-context/README.md) — Shared team workflow, living project status (`STATUS.md`), roadmap (`ROADMAP.md`), and distilled session handoffs
-- [09-decisions/README.md](./docs/09-decisions/README.md) — Architecture Decision Records (ADRs) capturing the *why* behind architecture, database/schema, and API choices
-- [10-team-context/README.md](./docs/10-team-context/README.md) — Shared team workflow, living project status (`STATUS.md`), roadmap (`ROADMAP.md`), and distilled session handoffs
+- [01-specs/](./docs/01-specs/README.md) — Product requirements, architecture, UI/UX design system, i18n, SSR/deployment, and template reuse guide
+- [02-services/](./docs/02-services/README.md) — Reusable core service specifications, unit test matrices, and deterministic AI generation prompts
+- [03-master-layouts/](./docs/03-master-layouts/README.md) — Reusable master layout specifications (`topbar-drawer`, `nav-rail`) and shared layout contracts
+- [04-decisions/](./docs/04-decisions/README.md) — Architecture Decision Records (ADRs) capturing the _why_ behind architecture, database/schema, and API choices
+- [05-team-context/](./docs/05-team-context/README.md) — Shared team workflow guide, living project status, and milestone roadmap
+- [06-handoffs/](./docs/06-handoffs/README.md) — Distilled session handoffs for seamless cross-developer and cross-agent pickup
 
 ## Reusing This Template for a New Project
 
-When starting a new Angular application from this template:
+See the full step-by-step checklist in [1.6-starter-reuse-guide.md](./docs/01-specs/1.6-starter-reuse-guide.md). At a high level:
 
 1. **Replace project identity & placeholders**: Update the package name, author, app title, and allowed hosts in `package.json`, `angular.json`, `src/index.html`, and `README.md`.
 2. **Configure brand & site metadata**: Update `src/app/config/` and `src/environments/` with the new project's brand name, domain, navigation, and SEO defaults.

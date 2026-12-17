@@ -15,35 +15,35 @@ At the start of every non-trivial task, run this quick 60-second check before de
    - Run `git status --short` and `git log -n 10 --oneline` to see recent commits and uncommitted changes from teammates or prior agents.
    - Never rely on assumptions about older code; always read the current files on disk before editing.
 2. **Read Current Project Status**:
-   - Read `docs/10-team-context/STATUS.md` to check **Active / In-Progress Work** (avoid colliding with another developer/agent's branch), **Recently Completed**, **Up Next**, and **Blockers**.
-   - If working on milestone planning, also read `docs/10-team-context/ROADMAP.md`.
+   - Read `docs/05-team-context/5.2-status.md` to check **Active / In-Progress Work** (avoid colliding with another developer/agent's branch), **Recently Completed**, **Up Next**, and **Blockers**.
+   - If working on milestone planning, also read `docs/05-team-context/5.3-roadmap.md`.
 3. **Check Relevant Decisions (ADRs)**:
-   - Read `docs/09-decisions/README.md` and open any `Accepted` ADR relevant to your task (architecture, database/schema, state, SSR, i18n, auth, security).
+   - Read `docs/04-decisions/README.md` and open any `Accepted` ADR relevant to your task (architecture, database/schema, state, SSR, i18n, auth, security).
    - Never silently violate or reverse an `Accepted` ADR. If requirements changed, propose a superseding ADR first.
 4. **Check Active Session Handoffs**:
-   - Check `docs/10-team-context/handoffs/README.md` for any `In Progress (Needs Pickup)` handoff related to your area so you inherit prior findings and decisions.
+   - Check `docs/06-handoffs/README.md` for any `In Progress (Needs Pickup)` handoff related to your area so you inherit prior findings and decisions.
 
 ## Phase 2: Capture New Decisions While Working (ADRs)
 
 Whenever your task introduces or modifies a **database/data model structure**, **architectural pattern**, **API contract**, **authentication/security rule**, or **non-obvious trade-off**:
 
-1. Copy `docs/09-decisions/_template.md` to `docs/09-decisions/ADR-<NNNN>-<kebab-case-slug>.md`.
+1. Copy `docs/04-decisions/_template.md` to `docs/04-decisions/ADR-<NNNN>-<kebab-case-slug>.md`.
 2. Clearly document **Context**, **Considered Options**, **Decision Outcome ("Why")**, and **Schema / Data Model / Contract Impact** (for DB/API changes).
-3. Register the new ADR in `docs/09-decisions/README.md` (enforced by `npm run verify:docs-sync`).
+3. Register the new ADR in `docs/04-decisions/README.md` (enforced by `npm run verify:docs-sync`).
 4. If replacing an older decision, mark the old ADR as `Superseded by ADR-<NNNN>` rather than deleting it.
 
 ## Phase 3: End-of-Task Knowledge Sync & Handoff
 
 Before concluding a non-trivial task, switching developers, or opening a Pull Request:
 
-1. **Update `docs/10-team-context/STATUS.md`**:
+1. **Update `docs/05-team-context/5.2-status.md`**:
    - Move completed items to **Recently Completed**, update **Active / In-Progress Work**, and add any newly discovered **Blockers / Open Questions** or **Up Next** items.
 2. **Write a Distilled Session Handoff (When Needed)**:
-   - Create `docs/10-team-context/handoffs/YYYY-MM-DD-<short-topic>.md` from `_template.md` and register it in `docs/10-team-context/handoffs/README.md` whenever:
+   - Create `docs/06-handoffs/YYYY-MM-DD-<short-topic>.md` from `_template.md` and register it in `docs/06-handoffs/README.md` whenever:
      - Work is paused mid-feature for another developer or AI agent to pick up.
      - A complex debugging/architecture discussion produced key findings not obvious from the Git diff.
    - **Rule**: Keep handoffs concise and distilled (decisions, changed files, verification status, exact next steps) — never paste raw chat transcripts.
 3. **Sync Core Docs & Verify**:
    - Follow `.agents/skills/doc-code-sync/SKILL.md` and the **Hybrid Verification** rules in `AGENTS.md` (`npm run verify:docs-sync`, `npm run lint`, `npx prettier --check <changed-files>`, targeted tests).
 4. **Prepare PR Context**:
-   - Summarize changes using `.github/PULL_REQUEST_TEMPLATE.md` so reviewers and future agents can trace the PR to its ADR(s), `STATUS.md` update, and verification checks.
+   - Summarize changes using `.github/PULL_REQUEST_TEMPLATE.md` so reviewers and future agents can trace the PR to its ADR(s), `5.2-status.md` update, and verification checks.

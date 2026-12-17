@@ -523,10 +523,35 @@ function verifyMaterialIconsSync() {
 }
 
 // ============================================================================
-// Suite 8: Team Knowledge Base (ADRs, Team Context & Session Handoffs)
+// Suite 8: Master Layouts & Team Knowledge Base (ADRs, Team Context & Handoffs)
 // ============================================================================
-function verifyTeamKnowledgeBase() {
-  const decisionsDir = join(DOCS_DIR, '09-decisions');
+function verifyMasterLayoutsAndTeamKnowledgeBase() {
+  const srcLayoutsDir = join(ROOT, 'src', 'app', 'layouts');
+  const docsLayoutsDir = join(DOCS_DIR, '03-master-layouts');
+  const docsLayoutsIndexPath = join(docsLayoutsDir, 'README.md');
+
+  if (!existsSync(docsLayoutsIndexPath)) {
+    fail('Missing required master layouts index: docs/03-master-layouts/README.md');
+  } else if (existsSync(srcLayoutsDir)) {
+    const layoutsIndex = readFileSync(docsLayoutsIndexPath, 'utf8');
+    const codeLayouts = listSubdirs(srcLayoutsDir).filter((name) => name !== 'master-layout');
+
+    for (const layoutName of codeLayouts) {
+      const layoutDocPath = join(docsLayoutsDir, layoutName, 'README.md');
+      if (!existsSync(layoutDocPath)) {
+        fail(
+          `Missing master layout spec docs/03-master-layouts/${layoutName}/README.md for src/app/layouts/${layoutName}/.`
+        );
+      }
+      if (!layoutsIndex.includes(`./${layoutName}/README.md`)) {
+        fail(
+          `Master layout spec docs/03-master-layouts/${layoutName}/README.md is not linked in docs/03-master-layouts/README.md.`
+        );
+      }
+    }
+  }
+
+  const decisionsDir = join(DOCS_DIR, '04-decisions');
   const decisionsIndexPath = join(decisionsDir, 'README.md');
   const decisionsTemplatePath = join(decisionsDir, '_template.md');
 
@@ -544,18 +569,21 @@ function verifyTeamKnowledgeBase() {
 
     for (const adrFile of adrFiles) {
       if (!indexContent.includes(`./${adrFile}`)) {
-        fail(`ADR file docs/09-decisions/${adrFile} is not linked in docs/09-decisions/README.md.`);
+        fail(`ADR file docs/04-decisions/${adrFile} is not linked in docs/04-decisions/README.md.`);
       }
     }
   }
 
-  const teamContextDir = join(DOCS_DIR, '10-team-context');
-  const handoffsDir = join(teamContextDir, 'handoffs');
+  const teamContextDir = join(DOCS_DIR, '05-team-context');
+  const handoffsDir = join(DOCS_DIR, '06-handoffs');
   const handoffsIndexPath = join(handoffsDir, 'README.md');
   const requiredTeamFiles = [
+    join(DOCS_DIR, 'README.md'),
+    join(DOCS_DIR, '01-specs', 'README.md'),
     join(teamContextDir, 'README.md'),
-    join(teamContextDir, 'STATUS.md'),
-    join(teamContextDir, 'ROADMAP.md'),
+    join(teamContextDir, '5.1-team-workflow-guide.md'),
+    join(teamContextDir, '5.2-status.md'),
+    join(teamContextDir, '5.3-roadmap.md'),
     handoffsIndexPath,
     join(handoffsDir, '_template.md'),
     join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
@@ -575,9 +603,7 @@ function verifyTeamKnowledgeBase() {
 
     for (const handoffFile of handoffFiles) {
       if (!handoffsIndex.includes(`./${handoffFile}`)) {
-        fail(
-          `Session handoff docs/10-team-context/handoffs/${handoffFile} is not linked in docs/10-team-context/handoffs/README.md.`
-        );
+        fail(`Session handoff docs/06-handoffs/${handoffFile} is not linked in docs/06-handoffs/README.md.`);
       }
     }
   }
@@ -590,7 +616,7 @@ verifyMarkdownLinksAndPaths();
 verifyScriptsAndRoutes();
 verifyArchitectureBoundaries();
 verifyMaterialIconsSync();
-verifyTeamKnowledgeBase();
+verifyMasterLayoutsAndTeamKnowledgeBase();
 
 if (errors.length > 0) {
   process.stderr.write(`\n[verify:docs-sync] Found ${String(errors.length)} doc-code drift issue(s):\n\n`);
