@@ -93,6 +93,10 @@ Detailed design and architecture specifications live in [`docs/`](./docs/):
 - [06-template-guide.md](./docs/06-template-guide.md) — Step-by-step guide to clone and rebrand this template for a new project
 - [07-ssr-and-deployment.md](./docs/07-ssr-and-deployment.md) — Hybrid SSR/prerendering, Express middleware, security headers, caching, and deployment
 - [08-services/README.md](./docs/08-services/README.md) — Index of reusable core service specifications, test matrices, and deterministic AI generation prompts
+- [09-decisions/README.md](./docs/09-decisions/README.md) — Architecture Decision Records (ADRs) capturing the _why_ behind architecture, database/schema, and API choices
+- [10-team-context/README.md](./docs/10-team-context/README.md) — Shared team workflow, living project status (`STATUS.md`), roadmap (`ROADMAP.md`), and distilled session handoffs
+- [09-decisions/README.md](./docs/09-decisions/README.md) — Architecture Decision Records (ADRs) capturing the *why* behind architecture, database/schema, and API choices
+- [10-team-context/README.md](./docs/10-team-context/README.md) — Shared team workflow, living project status (`STATUS.md`), roadmap (`ROADMAP.md`), and distilled session handoffs
 
 ## Reusing This Template for a New Project
 

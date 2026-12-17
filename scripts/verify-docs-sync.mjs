@@ -522,6 +522,67 @@ function verifyMaterialIconsSync() {
   }
 }
 
+// ============================================================================
+// Suite 8: Team Knowledge Base (ADRs, Team Context & Session Handoffs)
+// ============================================================================
+function verifyTeamKnowledgeBase() {
+  const decisionsDir = join(DOCS_DIR, '09-decisions');
+  const decisionsIndexPath = join(decisionsDir, 'README.md');
+  const decisionsTemplatePath = join(decisionsDir, '_template.md');
+
+  for (const required of [decisionsIndexPath, decisionsTemplatePath]) {
+    if (!existsSync(required)) {
+      fail(`Missing required ADR file: ${relative(ROOT, required).replaceAll('\\', '/')}`);
+    }
+  }
+
+  if (existsSync(decisionsDir) && existsSync(decisionsIndexPath)) {
+    const indexContent = readFileSync(decisionsIndexPath, 'utf8');
+    const adrFiles = readdirSync(decisionsDir)
+      .filter((name) => /^ADR-\d{4}-.+\.md$/.test(name))
+      .sort();
+
+    for (const adrFile of adrFiles) {
+      if (!indexContent.includes(`./${adrFile}`)) {
+        fail(`ADR file docs/09-decisions/${adrFile} is not linked in docs/09-decisions/README.md.`);
+      }
+    }
+  }
+
+  const teamContextDir = join(DOCS_DIR, '10-team-context');
+  const handoffsDir = join(teamContextDir, 'handoffs');
+  const handoffsIndexPath = join(handoffsDir, 'README.md');
+  const requiredTeamFiles = [
+    join(teamContextDir, 'README.md'),
+    join(teamContextDir, 'STATUS.md'),
+    join(teamContextDir, 'ROADMAP.md'),
+    handoffsIndexPath,
+    join(handoffsDir, '_template.md'),
+    join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
+  ];
+
+  for (const required of requiredTeamFiles) {
+    if (!existsSync(required)) {
+      fail(`Missing required team workflow file: ${relative(ROOT, required).replaceAll('\\', '/')}`);
+    }
+  }
+
+  if (existsSync(handoffsDir) && existsSync(handoffsIndexPath)) {
+    const handoffsIndex = readFileSync(handoffsIndexPath, 'utf8');
+    const handoffFiles = readdirSync(handoffsDir)
+      .filter((name) => name.endsWith('.md') && name !== 'README.md' && name !== '_template.md')
+      .sort();
+
+    for (const handoffFile of handoffFiles) {
+      if (!handoffsIndex.includes(`./${handoffFile}`)) {
+        fail(
+          `Session handoff docs/10-team-context/handoffs/${handoffFile} is not linked in docs/10-team-context/handoffs/README.md.`
+        );
+      }
+    }
+  }
+}
+
 // Execute all verification suites
 const queryParamConsts = verifyCoreServices();
 verifyIndexHtmlContract(queryParamConsts);
@@ -529,6 +590,7 @@ verifyMarkdownLinksAndPaths();
 verifyScriptsAndRoutes();
 verifyArchitectureBoundaries();
 verifyMaterialIconsSync();
+verifyTeamKnowledgeBase();
 
 if (errors.length > 0) {
   process.stderr.write(`\n[verify:docs-sync] Found ${String(errors.length)} doc-code drift issue(s):\n\n`);

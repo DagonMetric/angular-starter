@@ -91,6 +91,14 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
   - Conversely, whenever requirements or specs under `docs/**` are updated, sync the implementation and unit tests under `src/**` to match. When reconciling existing drift, take the **most up-to-date** side (uncommitted changes or latest `git log` timestamp) as the source of truth.
   - When adding a new reusable core service, always create both `src/app/core/services/<service-name>/` and `docs/08-services/<service-name>/` (all 3 files) and register it in `docs/08-services/README.md`.
 
+## Team Workflow & Shared Knowledge Base
+
+Follow `.agents/skills/team-workflow/SKILL.md` so all developers and AI agents share the same project memory and never work from stale assumptions:
+
+- **Pre-Flight Sync (Before Editing)**: Check `git status --short` and recent `git log -n 10 --oneline`, read `docs/10-team-context/STATUS.md`, inspect relevant `Accepted` ADRs in `docs/09-decisions/README.md`, and check active handoffs in `docs/10-team-context/handoffs/README.md`.
+- **Architecture & Database Decisions (ADRs)**: Never silently contradict an `Accepted` ADR. Whenever introducing or changing database/data-model structure, architecture, API contracts, auth, or security policies, record an ADR in `docs/09-decisions/` and register it in `docs/09-decisions/README.md`.
+- **Progress & Distilled Handoffs**: Keep `docs/10-team-context/STATUS.md` up to date when starting, completing, or blocking non-trivial tasks. When pausing mid-feature or finishing a complex design/debugging session, write a concise distilled handoff note in `docs/10-team-context/handoffs/` (never dump raw chat logs) and summarize context in the PR using `.github/PULL_REQUEST_TEMPLATE.md`.
+
 ## Git Commit Convention
 
 Follow the Angular commit message standard: `<type>(<optional-scope>): <imperative lowercase summary without trailing period>`.

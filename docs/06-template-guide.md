@@ -58,6 +58,7 @@ Edit `src/app/styles/_theme.scss` (and `_tokens.scss` if needed):
 - Update `README.md` with the new project's overview.
 - Update only the `## Project Context` section of `AGENTS.md` (leave the reusable engineering rules below it intact).
 - Update `docs/01-prd.md` with your new product's specific requirements.
+- Reset `docs/10-team-context/STATUS.md` and `docs/10-team-context/ROADMAP.md` for your new project, clear template handoffs in `docs/10-team-context/handoffs/` (keep `README.md` and `_template.md`), and add product-specific ADRs (e.g., database/schema, auth, API) under `docs/09-decisions/`.
 
 ## 8. Final Verification Checklist
 
