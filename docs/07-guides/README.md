@@ -2,8 +2,8 @@
 
 Reusable operational how-to guides for cloning, rebranding, syncing upstream updates, and collaborating with human teammates and AI agents.
 
-| Document                                                     | Description                                                                                                |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| [7.1-starter-reuse-guide.md](./7.1-starter-reuse-guide.md)   | Step-by-step checklist to clone/rebrand this starter, reusable vs. project-specific file map, and Git sync |
-| [7.2-team-workflow-guide.md](./7.2-team-workflow-guide.md)   | Step-by-step developer + AI agent team workflow (pre-flight sync, ADRs, status updates, handoffs, prompts) |
+| Document                                                   | Description                                                                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [7.1-starter-reuse-guide.md](./7.1-starter-reuse-guide.md) | Step-by-step checklist to clone/rebrand this starter, reusable vs. project-specific file map, and Git sync |
+| [7.2-team-workflow-guide.md](./7.2-team-workflow-guide.md) | Step-by-step developer + AI agent team workflow (pre-flight sync, ADRs, status updates, handoffs, prompts) |
 | [7.2-team-workflow-guide.md](./7.2-team-workflow-guide.md) | Step-by-step developer + AI agent team workflow (pre-flight sync, ADRs, status updates, handoffs, prompts) |
