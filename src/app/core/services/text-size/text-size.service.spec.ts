@@ -55,7 +55,14 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
 }
 
 describe('TextSizeService', () => {
+  const clearCookies = (): void => {
+    const doc = TestBed.inject(DOCUMENT);
+    doc.cookie = 'test%3Atext-size=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'custom.font=; Path=/; Max-Age=0; SameSite=Lax';
+  };
+
   afterEach(() => {
+    clearCookies();
     TestBed.resetTestingModule();
   });
 
@@ -269,6 +276,7 @@ describe('TextSizeService', () => {
     expect(defaultLogger.events()).toEqual([]);
 
     // Enabled with custom eventName
+    clearCookies();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [

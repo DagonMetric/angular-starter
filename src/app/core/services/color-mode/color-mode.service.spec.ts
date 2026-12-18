@@ -55,7 +55,14 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
 }
 
 describe('ColorModeService', () => {
+  const clearCookies = (): void => {
+    const doc = TestBed.inject(DOCUMENT);
+    doc.cookie = 'test%3Acolor-mode=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'custom.theme=; Path=/; Max-Age=0; SameSite=Lax';
+  };
+
   afterEach(() => {
+    clearCookies();
     TestBed.resetTestingModule();
   });
 
@@ -375,6 +382,7 @@ describe('ColorModeService', () => {
     expect(defaultLogger.events()).toEqual([]);
 
     // Enabled with custom eventName
+    clearCookies();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
