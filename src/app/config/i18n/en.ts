@@ -1,10 +1,10 @@
 import type { TranslationDictionary } from '@core/services/language/language.models';
 
 export const EN_TRANSLATIONS: TranslationDictionary = {
-  'brand.name': 'Angular Untitled Project',
-  'brand.logoAlt': 'Angular Untitled Project logo',
+  'brand.name': 'Angular Starter',
+  'brand.logoAlt': 'Angular Starter logo',
 
-  'seo.defaultTitle': 'Angular Untitled Project',
+  'seo.defaultTitle': 'Angular Starter',
   'seo.defaultDescription':
     'A reusable, white-label Angular Material (M3) and Angular SSR starter template with multi-language and appearance controls.',
 

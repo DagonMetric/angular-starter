@@ -1,7 +1,7 @@
 import type { SiteConfig } from '@core/tokens/site-config.token';
 
 export const SITE_CONFIG_VALUE: SiteConfig = {
-  siteUrl: 'https://angular-untitled-project.dagonmetric.dev',
+  siteUrl: 'https://angular-starter.dagonmetric.dev',
   storagePrefix: 'app:',
   layout: 'topbar-drawer',
   brand: {

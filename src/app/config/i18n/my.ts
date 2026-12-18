@@ -1,10 +1,10 @@
 import type { TranslationDictionary } from '@core/services/language/language.models';
 
 export const MY_TRANSLATIONS: TranslationDictionary = {
-  'brand.name': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်',
-  'brand.logoAlt': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက် လိုဂို',
+  'brand.name': 'အန်ဂူလာ စတာတာ',
+  'brand.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
 
-  'seo.defaultTitle': 'ခေါင်းစဉ်မဲ့ အန်ဂူလာ ပရောဂျက်',
+  'seo.defaultTitle': 'အန်ဂူလာ စတာတာ',
   'seo.defaultDescription':
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
 

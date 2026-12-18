@@ -1,6 +1,6 @@
 {
-  "name": "Angular Untitled Project",
-  "short_name": "Angular Untitled Project",
+  "name": "Angular Starter",
+  "short_name": "Angular Starter",
   "description": "A reusable, white-label Angular Material (M3) and Angular SSR starter template.",
   "start_url": "/",
   "scope": "/",

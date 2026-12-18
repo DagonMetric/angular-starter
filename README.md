@@ -1,4 +1,4 @@
-# Angular Untitled Project
+# Angular Starter
 
 A modern, white-label **Angular + TypeScript + SCSS + Angular SSR** starter and template project designed for building scalable, SEO-friendly, accessible front-end web applications.
 
