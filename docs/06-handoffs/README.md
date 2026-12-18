@@ -15,6 +15,6 @@ AI chat histories are stored locally per developer and cannot be read by teammat
 
 ## Active & Recent Handoffs
 
-| Date                                                                                                | File | Topic | Status | Owner |
-| --------------------------------------------------------------------------------------------------- | ---- | ----- | ------ | ----- |
-| _(No active handoffs yet — copy [`_template.md`](./_template.md) when creating your first handoff)_ | —    | —     | —      | —     |
+| Date       | File                                                                                               | Topic                                         | Status           | Owner              |
+| ---------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------- | ------------------ |
+| 2026-12-18 | [2026-12-18-team-workflow-and-starter-rename.md](./2026-12-18-team-workflow-and-starter-rename.md) | Team workflow knowledge base & starter rename | Ready for Review | Project Maintainer |
