@@ -10,7 +10,6 @@ import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
-import { AppearanceSettingsDrawerComponent } from './appearance-settings-drawer/appearance-settings-drawer.component';
 import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
@@ -125,34 +124,6 @@ describe('Shared UI Components', () => {
     expect(links.length).toBe(2);
     expect(links[1].getAttribute('target')).toBe('_blank');
     expect(links[1].getAttribute('rel')).toBe('noopener noreferrer');
-  });
-
-  it('renders AppearanceSettingsDrawerComponent with option groups and updates services on click', () => {
-    const fixture = TestBed.createComponent(AppearanceSettingsDrawerComponent);
-    fixture.detectChanges();
-
-    const closed = vi.fn();
-    fixture.componentInstance.closeDrawer.subscribe(closed);
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('[role="group"]').length).toBe(3);
-
-    const closeBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Close settings"]');
-    closeBtn?.click();
-    expect(closed).toHaveBeenCalledTimes(1);
-
-    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'));
-    const darkOption = options.find((btn) => btn.textContent.includes('Dark'));
-    darkOption?.click();
-    expect(TestBed.inject(ColorModeService).mode()).toBe('dark');
-
-    const largeOption = options.find((btn) => btn.textContent.includes('Large'));
-    largeOption?.click();
-    expect(TestBed.inject(TextSizeService).textSize()).toBe('large');
-
-    const myOption = options.find((btn) => btn.textContent.includes('မြန်မာ'));
-    myOption?.click();
-    expect(TestBed.inject(LanguageService).language()).toBe('my');
   });
 
   it('renders SettingsDialogComponent with unified Appearance & language section, horizontal toggle buttons, and text size slider', () => {

@@ -11,7 +11,6 @@ import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 import { NavRailLayoutComponent } from '@layouts/nav-rail/nav-rail-layout.component';
 import { Topbar1LayoutComponent } from '@layouts/topbar-1/topbar-1-layout.component';
-import { AppearanceSettingsDrawerComponent } from '@shared/components/appearance-settings-drawer/appearance-settings-drawer.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
@@ -76,12 +75,8 @@ describe('Accessibility (Axe WCAG AA)', () => {
     }
   });
 
-  it('passes Axe checks on SettingsDialogComponent, AppearanceSettingsDrawerComponent, and CookieConsentComponent', async () => {
-    const components: readonly Type<unknown>[] = [
-      SettingsDialogComponent,
-      AppearanceSettingsDrawerComponent,
-      CookieConsentComponent
-    ];
+  it('passes Axe checks on SettingsDialogComponent and CookieConsentComponent', async () => {
+    const components: readonly Type<unknown>[] = [SettingsDialogComponent, CookieConsentComponent];
     for (const SharedComponent of components) {
       const fixture = TestBed.createComponent(SharedComponent);
       fixture.detectChanges();

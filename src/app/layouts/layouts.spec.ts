@@ -232,7 +232,6 @@ describe('Layout Components', () => {
     expect(el.querySelector('main#main-content')).not.toBeNull();
     expect(el.querySelector('nav')).not.toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
-    expect(el.querySelector('app-appearance-settings-drawer')).not.toBeNull();
     expect(el.querySelector('aside.nav-rail, header.mobile-header')).not.toBeNull();
   });
 });
