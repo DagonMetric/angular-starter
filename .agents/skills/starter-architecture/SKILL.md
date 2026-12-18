@@ -20,7 +20,7 @@ Follow these patterns whenever extending this repository or any project cloned f
    - Use `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
 2. Add translation keys in every dictionary under `src/app/config/i18n/` (`en.ts`, `my.ts`, etc.).
-3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts` (optionally setting `data: { secondaryHeaderKey: '...' }` to show Layout 1's contextual secondary bar).
+3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
 4. Register all localized static paths (`'<name>'`, `'my/<name>'`, etc.) in `src/app/app.routes.server.ts` with `RenderMode.Prerender`.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
 

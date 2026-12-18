@@ -16,7 +16,7 @@ class TestDummyComponent {}
 const createTestSiteConfig = (defaultTextSize: SiteConfig['defaultTextSize'] = 'default'): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout: 'topbar-drawer',
+  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',

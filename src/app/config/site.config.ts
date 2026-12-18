@@ -3,7 +3,7 @@ import type { SiteConfig } from '@core/tokens/site-config.token';
 export const SITE_CONFIG_VALUE: SiteConfig = {
   siteUrl: 'https://angular-starter.dagonmetric.dev',
   storagePrefix: 'app:',
-  layout: 'topbar-drawer',
+  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'DagonMetric',
@@ -15,6 +15,11 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   seo: {
     titleKey: 'seo.defaultTitle',
     descriptionKey: 'seo.defaultDescription'
+  },
+  labels: {
+    surfaceKey: 'labels.site',
+    surfaceLongKey: 'labels.website',
+    settingsTitleKey: 'labels.siteSettings'
   },
   defaultLanguage: 'en',
   supportedLanguages: [

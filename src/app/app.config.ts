@@ -22,6 +22,7 @@ import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapt
 // import { provideGtagAnalytics } from '@config/gtag.adapter';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { TOPBAR_CONFIG_VALUE } from '@config/topbar.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { AppStateService } from '@core/services/app-state/app-state.service';
 import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
@@ -38,6 +39,7 @@ import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tra
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { provideTopbarConfig } from '@core/tokens/topbar-config.token';
 
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
@@ -80,6 +82,7 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     provideSiteConfig(SITE_CONFIG_VALUE),
+    provideTopbarConfig(TOPBAR_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
     ...provideAppStateSlices(),
     provideRouter(

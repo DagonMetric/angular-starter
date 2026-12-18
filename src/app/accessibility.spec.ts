@@ -10,9 +10,10 @@ import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 import { NavRailLayoutComponent } from '@layouts/nav-rail/nav-rail-layout.component';
-import { TopbarDrawerLayoutComponent } from '@layouts/topbar-drawer/topbar-drawer-layout.component';
+import { Topbar1LayoutComponent } from '@layouts/topbar-1/topbar-1-layout.component';
 import { AppearanceSettingsDrawerComponent } from '@shared/components/appearance-settings-drawer/appearance-settings-drawer.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
+import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { AboutPage } from './pages/about/about.page';
 import { HomePage } from './pages/home/home.page';
@@ -65,8 +66,8 @@ describe('Accessibility (Axe WCAG AA)', () => {
     }
   });
 
-  it('passes Axe checks on TopbarDrawerLayoutComponent and NavRailLayoutComponent', async () => {
-    const layouts: readonly Type<unknown>[] = [TopbarDrawerLayoutComponent, NavRailLayoutComponent];
+  it('passes Axe checks on Topbar1LayoutComponent and NavRailLayoutComponent', async () => {
+    const layouts: readonly Type<unknown>[] = [Topbar1LayoutComponent, NavRailLayoutComponent];
     for (const LayoutComponent of layouts) {
       const fixture = TestBed.createComponent(LayoutComponent);
       fixture.detectChanges();
@@ -75,8 +76,12 @@ describe('Accessibility (Axe WCAG AA)', () => {
     }
   });
 
-  it('passes Axe checks on AppearanceSettingsDrawerComponent and CookieConsentComponent', async () => {
-    const components: readonly Type<unknown>[] = [AppearanceSettingsDrawerComponent, CookieConsentComponent];
+  it('passes Axe checks on SettingsDialogComponent, AppearanceSettingsDrawerComponent, and CookieConsentComponent', async () => {
+    const components: readonly Type<unknown>[] = [
+      SettingsDialogComponent,
+      AppearanceSettingsDrawerComponent,
+      CookieConsentComponent
+    ];
     for (const SharedComponent of components) {
       const fixture = TestBed.createComponent(SharedComponent);
       fixture.detectChanges();

@@ -71,5 +71,10 @@ $myanmar-weights: (400, 500, 600, 700);
   word-wrap: normal;
   direction: ltr;
   font-feature-settings: 'liga';
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   -webkit-font-smoothing: antialiased;
 }

@@ -33,12 +33,12 @@ describe('MasterLayoutComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders TopbarDrawerLayoutComponent when SITE_CONFIG.layout is topbar-drawer', () => {
+  it('renders Topbar1LayoutComponent when SITE_CONFIG.layout is topbar-1', () => {
     TestBed.configureTestingModule({
       imports: [MasterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createSiteConfigForLayout('topbar-drawer')),
+        provideSiteConfig(createSiteConfigForLayout('topbar-1')),
         provideTranslations({ en: { 'brand.name': 'Test App', 'nav.home': 'Home' } }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -48,7 +48,7 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('app-topbar-drawer-layout')).not.toBeNull();
+    expect(element.querySelector('app-topbar-1-layout')).not.toBeNull();
     expect(element.querySelector('app-nav-rail-layout')).toBeNull();
   });
 
@@ -68,6 +68,6 @@ describe('MasterLayoutComponent', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-nav-rail-layout')).not.toBeNull();
-    expect(element.querySelector('app-topbar-drawer-layout')).toBeNull();
+    expect(element.querySelector('app-topbar-1-layout')).toBeNull();
   });
 });

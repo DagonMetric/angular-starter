@@ -16,7 +16,7 @@ class TestDummyComponent {}
 const createTestSiteConfig = (defaultColorMode: SiteConfig['defaultColorMode'] = 'system'): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout: 'topbar-drawer',
+  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',

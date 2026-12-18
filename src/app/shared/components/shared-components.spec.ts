@@ -14,6 +14,7 @@ import { AppearanceSettingsDrawerComponent } from './appearance-settings-drawer/
 import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
+import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
 import { SiteFooterComponent } from './site-footer/site-footer.component';
 import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switcher.component';
 
@@ -23,7 +24,7 @@ class TestDummyRouteComponent {}
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout: 'topbar-drawer',
+  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',
@@ -56,17 +57,22 @@ describe('Shared UI Components', () => {
         provideTranslations({
           en: {
             'common.copyright': '© {{year}} {{organization}}',
+            'labels.siteSettings': 'Site settings',
             'nav.footer': 'Footer navigation',
             'nav.home': 'Home',
             'nav.external': 'Docs',
+            'appearance.section.title': 'Appearance',
             'appearance.settings.title': 'Appearance & language',
             'appearance.settings.close': 'Close settings',
             'appearance.language': 'Language',
+            'appearance.language.description': 'Select your preferred display language.',
             'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose your theme.',
             'appearance.colorMode.light': 'Light',
             'appearance.colorMode.dark': 'Dark',
             'appearance.colorMode.system': 'System',
             'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust text scale.',
             'appearance.textSize.small': 'Small',
             'appearance.textSize.default': 'Default',
             'appearance.textSize.large': 'Large',
@@ -147,6 +153,74 @@ describe('Shared UI Components', () => {
     const myOption = options.find((btn) => btn.textContent.includes('မြန်မာ'));
     myOption?.click();
     expect(TestBed.inject(LanguageService).language()).toBe('my');
+  });
+
+  it('renders SettingsDialogComponent with unified Appearance & language section, horizontal toggle buttons, and text size slider', () => {
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Site settings');
+    expect(el.textContent).toContain('Appearance & language');
+    expect(el.textContent).toContain('Choose your theme.');
+    expect(el.textContent).toContain('Adjust text scale.');
+    expect(el.textContent).toContain('Select your preferred display language.');
+    expect(el.querySelector('mat-slider')).not.toBeNull();
+    expect(el.querySelectorAll('.settings-dialog__slider-stop').length).toBe(3);
+    expect(el.querySelector('mat-select')).toBeNull();
+
+    const toggleButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
+    const darkBtn = toggleButtons.find((btn) => btn.textContent.includes('Dark'));
+    darkBtn?.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(ColorModeService).mode()).toBe('dark');
+    expect(darkBtn?.querySelector('.settings-dialog__check-icon')?.textContent.trim()).toBe('check');
+
+    const smallStop = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__slider-stop')).find((btn) =>
+      btn.textContent.includes('Small')
+    );
+    smallStop?.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(TextSizeService).textSize()).toBe('small');
+
+    const myBtn = toggleButtons.find((btn) => btn.textContent.includes('မြန်မာ'));
+    myBtn?.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(LanguageService).language()).toBe('my');
+    expect(myBtn?.querySelector('.settings-dialog__check-icon')?.textContent.trim()).toBe('check');
+  });
+
+  it('renders mat-select for language in SettingsDialogComponent when more than 2 languages are configured', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          supportedLanguages: [
+            { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
+            { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' },
+            { code: 'th', nativeLabel: 'ไทย', englishLabel: 'Thai', dir: 'ltr' }
+          ]
+        }),
+        provideTranslations({
+          en: {
+            'labels.siteSettings': 'Site settings',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select your preferred display language.'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('mat-select')).not.toBeNull();
   });
 
   it('renders CookieConsentComponent after hydration, persists acceptance, hides banner, and tracks accept_cookies', async () => {

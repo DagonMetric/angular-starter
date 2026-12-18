@@ -13,7 +13,7 @@ Single source of truth table of contents for product specifications, reusable co
 | &nbsp;&nbsp;├─ [1.4-i18n.md](./01-specs/1.4-i18n.md)                                | Multi-language architecture (`en`, `my`), URL prefix routing, and `LanguageService` contract       |
 | &nbsp;&nbsp;└─ [1.5-ssr-and-deployment.md](./01-specs/1.5-ssr-and-deployment.md)    | Hybrid SSR / Full SSR / SSG / SPA build modes, Express middleware, CSP/caching, and deployment     |
 | [02-services/](./02-services/README.md)                                             | Index of all 11 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`) |
-| [03-master-layouts/](./03-master-layouts/README.md)                                 | Index of reusable master layouts (`topbar-drawer`, `nav-rail`) and shared layout contracts         |
+| [03-master-layouts/](./03-master-layouts/README.md)                                 | Index of reusable master layouts (`topbar-1`, `nav-rail`) and shared layout contracts              |
 | [04-decisions/](./04-decisions/README.md)                                           | Index of Architecture Decision Records (ADRs) capturing the _why_ behind architecture, DB & APIs   |
 | [05-team-context/](./05-team-context/README.md)                                     | Shared team operating loop, living project status, and milestone roadmap                           |
 | &nbsp;&nbsp;├─ [5.1-status.md](./05-team-context/5.1-status.md)                     | Live project status: active work, recently completed items, next queue, and blockers               |

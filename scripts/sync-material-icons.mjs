@@ -112,7 +112,7 @@ async function syncMaterialIconsFont() {
   const allIcons = [...new Set([...detectedIcons, ...EXTRA_ICON_NAMES])].sort();
 
   const cssUrl =
-    'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0' +
+    'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0' +
     `&icon_names=${allIcons.join(',')}&display=block`;
 
   const cssResponse = await fetch(cssUrl, {

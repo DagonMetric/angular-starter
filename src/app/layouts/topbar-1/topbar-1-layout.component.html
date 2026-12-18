@@ -1,0 +1,229 @@
+<a class="skip-link" [routerLink]="[]" fragment="main-content">
+  {{ languageService.translate('common.skipToContent') }}
+</a>
+
+<div class="layout-shell">
+  <header class="layout-header no-print">
+    <mat-toolbar #topbar class="topbar" [class.topbar--contained-grid]="useContainedGrid()">
+      <div
+        class="topbar__brand"
+        [class.topbar__brand--beside-content-container]="brandPosition() === 'beside-content-container'"
+        [class.topbar__brand--toolbar-left]="brandPosition() === 'toolbar-left'"
+      >
+        <a
+          class="brand-link"
+          [routerLink]="'/' | localizedRoute: languageService.language()"
+          [attr.aria-label]="
+            !showSiteTitle() || siteTitleMobileMode() === 'hide'
+              ? languageService.translate(siteConfig.brand.nameKey)
+              : null
+          "
+        >
+          <img
+            class="brand-link__logo"
+            [ngSrc]="siteConfig.brand.logoPath"
+            [width]="siteConfig.brand.logoWidth"
+            [height]="siteConfig.brand.logoHeight"
+            [alt]="languageService.translate(siteConfig.brand.logoAltKey)"
+            priority
+          />
+          @if (showSiteTitle()) {
+            <span
+              #brandTitleWrap
+              class="brand-link__name-wrap"
+              [class.brand-link__name-wrap--mobile-hide]="siteTitleMobileMode() === 'hide'"
+              [class.brand-link__name-wrap--mobile-ellipsis]="siteTitleMobileMode() === 'ellipsis'"
+              [class.brand-link__name-wrap--mobile-marquee]="siteTitleMobileMode() === 'marquee'"
+              [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
+            >
+              <span #brandTitleText class="brand-link__name">{{
+                languageService.translate(siteConfig.brand.nameKey)
+              }}</span>
+            </span>
+          }
+        </a>
+      </div>
+
+      <div
+        class="topbar__nav-container"
+        [class.topbar__nav-container--contained]="useContainedGrid()"
+        [class.topbar__nav-container--toolbar-left]="mainNavPosition() === 'toolbar-left'"
+        [class.topbar__nav-container--content-container-left]="mainNavPosition() === 'content-container-left'"
+        [class.topbar__nav-container--center]="mainNavPosition() === 'center'"
+        [class.topbar__nav-container--content-container-right]="mainNavPosition() === 'content-container-right'"
+        [class.topbar__nav-container--toolbar-right]="mainNavPosition() === 'toolbar-right'"
+      >
+        @if (showMainNav() && mainNavItems().length > 0) {
+          <nav
+            class="topbar__nav"
+            [class.topbar__nav--toolbar-left]="mainNavPosition() === 'toolbar-left'"
+            [class.topbar__nav--content-container-left]="mainNavPosition() === 'content-container-left'"
+            [class.topbar__nav--center]="mainNavPosition() === 'center'"
+            [class.topbar__nav--content-container-right]="mainNavPosition() === 'content-container-right'"
+            [class.topbar__nav--toolbar-right]="mainNavPosition() === 'toolbar-right'"
+            [attr.aria-label]="languageService.translate('nav.primary')"
+          >
+            @for (item of mainNavItems(); track item.id) {
+              @if (item.external) {
+                <a mat-button class="topbar__nav-link" [href]="item.path" target="_blank" rel="noopener noreferrer">
+                  @if (showMainNavIcons() && item.icon) {
+                    <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                  }
+                  <span>{{ languageService.translate(item.labelKey) }}</span>
+                </a>
+              } @else {
+                <a
+                  mat-button
+                  class="topbar__nav-link"
+                  [routerLink]="item.path | localizedRoute: languageService.language()"
+                  routerLinkActive="topbar__nav-link--active"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                >
+                  @if (showMainNavIcons() && item.icon) {
+                    <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                  }
+                  <span>{{ languageService.translate(item.labelKey) }}</span>
+                </a>
+              }
+            }
+          </nav>
+        }
+      </div>
+
+      <div class="topbar__actions">
+        @if (showLanguagePicker()) {
+          <app-language-switcher />
+        }
+        @if (showColorModePicker()) {
+          <app-color-mode-switcher />
+        }
+        @if (showTextSizePicker()) {
+          <app-text-size-switcher />
+        }
+
+        @if (moreMenuItems().length > 0) {
+          <button
+            type="button"
+            mat-icon-button
+            class="topbar__more-trigger"
+            [matMenuTriggerFor]="topbarMoreMenu"
+            [attr.aria-label]="languageService.translate('labels.moreOptions')"
+          >
+            <mat-icon aria-hidden="true">more_vert</mat-icon>
+          </button>
+
+          <mat-menu #topbarMoreMenu="matMenu" xPosition="before">
+            @for (item of moreMenuItems(); track item.id) {
+              @switch (item.type) {
+                @case ('link') {
+                  @if (item.external) {
+                    <a
+                      mat-menu-item
+                      [href]="item.path"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [disabled]="item.disabled ?? false"
+                      (click)="onLinkItemClick(item)"
+                    >
+                      @if (item.icon) {
+                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                      }
+                      <span>{{ languageService.translate(item.labelKey) }}</span>
+                    </a>
+                  } @else {
+                    <a
+                      mat-menu-item
+                      [routerLink]="item.path | localizedRoute: languageService.language()"
+                      [disabled]="item.disabled ?? false"
+                      (click)="onLinkItemClick(item)"
+                    >
+                      @if (item.icon) {
+                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                      }
+                      <span>{{ languageService.translate(item.labelKey) }}</span>
+                    </a>
+                  }
+                }
+                @case ('dialog') {
+                  <button
+                    type="button"
+                    mat-menu-item
+                    [disabled]="item.disabled ?? false"
+                    (click)="onDialogItemClick(item)"
+                  >
+                    @if (item.icon) {
+                      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                    }
+                    <span>{{ resolveDialogItemLabel(item) }}</span>
+                  </button>
+                }
+                @case ('action') {
+                  <button
+                    type="button"
+                    mat-menu-item
+                    [disabled]="item.disabled ?? false"
+                    (click)="onActionItemClick(item)"
+                  >
+                    @if (item.icon) {
+                      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                    }
+                    <span>{{ languageService.translate(item.labelKey) }}</span>
+                  </button>
+                }
+                @case ('toggle') {
+                  <div class="topbar__menu-control" role="none" (click)="stopMenuClose($event)">
+                    <mat-slide-toggle
+                      class="topbar__menu-toggle"
+                      [checked]="item.checked()"
+                      [disabled]="item.disabled ?? false"
+                      (change)="onToggleItemChange(item, $event.checked)"
+                    >
+                      <span class="topbar__menu-control-label">
+                        @if (item.icon) {
+                          <mat-icon class="topbar__menu-control-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+                        }
+                        <span>{{ languageService.translate(item.labelKey) }}</span>
+                      </span>
+                    </mat-slide-toggle>
+                  </div>
+                }
+                @case ('checkbox') {
+                  <div class="topbar__menu-control" role="none" (click)="stopMenuClose($event)">
+                    <mat-checkbox
+                      class="topbar__menu-checkbox"
+                      [checked]="item.checked()"
+                      [disabled]="item.disabled ?? false"
+                      (change)="onCheckboxItemChange(item, $event.checked)"
+                    >
+                      <span class="topbar__menu-control-label">
+                        @if (item.icon) {
+                          <mat-icon class="topbar__menu-control-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+                        }
+                        <span>{{ languageService.translate(item.labelKey) }}</span>
+                      </span>
+                    </mat-checkbox>
+                  </div>
+                }
+                @case ('component') {
+                  <div class="topbar__menu-custom" role="none" (click)="stopMenuClose($event)">
+                    <ng-container *ngComponentOutlet="item.component; inputs: item.inputs" />
+                  </div>
+                }
+                @default {
+                  <mat-divider />
+                }
+              }
+            }
+          </mat-menu>
+        }
+      </div>
+    </mat-toolbar>
+  </header>
+
+  <main id="main-content" class="layout-main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <app-site-footer />
+</div>

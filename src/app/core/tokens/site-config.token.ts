@@ -1,7 +1,7 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 import { z } from 'zod';
 
-export const masterLayoutTypeSchema = z.enum(['topbar-drawer', 'nav-rail']);
+export const masterLayoutTypeSchema = z.enum(['topbar-1', 'nav-rail']);
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
 
@@ -48,6 +48,12 @@ export const siteSeoDefaultsSchema = z.object({
   ogImagePath: z.string().min(1).optional()
 });
 
+export const siteLabelsSchema = z.object({
+  surfaceKey: z.string().min(1).default('labels.site'),
+  surfaceLongKey: z.string().min(1).default('labels.website'),
+  settingsTitleKey: z.string().min(1).default('labels.siteSettings')
+});
+
 export const siteConfigSchema = z
   .object({
     siteUrl: z.url(),
@@ -55,6 +61,7 @@ export const siteConfigSchema = z
     layout: masterLayoutTypeSchema,
     brand: siteBrandSchema,
     seo: siteSeoDefaultsSchema,
+    labels: siteLabelsSchema.optional(),
     defaultLanguage: z.string().min(2),
     supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
     defaultColorMode: colorModePreferenceSchema,
@@ -83,6 +90,7 @@ export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
+export type SiteLabels = z.infer<typeof siteLabelsSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');

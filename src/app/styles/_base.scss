@@ -85,6 +85,63 @@ a {
   --mat-snack-bar-button-color: var(--mat-sys-error);
 }
 
+// Elevated M3 dialog separation (especially clear on dark surfaces)
+.cdk-overlay-dark-backdrop {
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  background-color: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline-variant);
+  overflow-x: hidden;
+  box-shadow:
+    0 16px 40px color-mix(in srgb, var(--mat-sys-shadow) 36%, transparent),
+    0 4px 12px color-mix(in srgb, var(--mat-sys-shadow) 22%, transparent);
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+html[data-color-mode='dark'] {
+  .cdk-overlay-dark-backdrop {
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    background-color: var(--mat-sys-surface-container-highest);
+    border-color: color-mix(in srgb, var(--mat-sys-outline) 55%, transparent);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-mode='system'] {
+    .cdk-overlay-dark-backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+      background-color: var(--mat-sys-surface-container-highest);
+      border-color: color-mix(in srgb, var(--mat-sys-outline) 55%, transparent);
+    }
+  }
+}
+
+@keyframes app-brand-marquee {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+
+  85%,
+  100% {
+    transform: translateX(var(--app-brand-marquee-offset, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

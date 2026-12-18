@@ -10,9 +10,6 @@ const localizedPageRoutes: Routes = [
   },
   {
     path: 'about',
-    data: {
-      secondaryHeaderKey: 'pages.about.title'
-    },
     loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage)
   },
   {

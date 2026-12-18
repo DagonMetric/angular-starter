@@ -4,16 +4,16 @@ Master layouts live in `src/app/layouts/` and act as **route-level shell compone
 
 ## Layout Index
 
-| Layout Key (`SITE_CONFIG.layout`) | Component                     | Source Folder                                          | Spec                                        | Best For                                                                     |
-| --------------------------------- | ----------------------------- | ------------------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `'topbar-drawer'`                 | `TopbarDrawerLayoutComponent` | [topbar-drawer/](../../src/app/layouts/topbar-drawer/) | [topbar-drawer/](./topbar-drawer/README.md) | Content-rich websites, documentation portals, and multi-section web apps     |
-| `'nav-rail'`                      | `NavRailLayoutComponent`      | [nav-rail/](../../src/app/layouts/nav-rail/)           | [nav-rail/](./nav-rail/README.md)           | Modern Material Design 3 apps, workspace tools, and focused navigation flows |
+| Layout Key (`SITE_CONFIG.layout`) | Component                | Source Folder                                | Spec                              | Best For                                                                     |
+| --------------------------------- | ------------------------ | -------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `'topbar-1'`                      | `Topbar1LayoutComponent` | [topbar-1/](../../src/app/layouts/topbar-1/) | [topbar-1/](./topbar-1/README.md) | Clean websites, portals, and configurable app shells without a side drawer   |
+| `'nav-rail'`                      | `NavRailLayoutComponent` | [nav-rail/](../../src/app/layouts/nav-rail/) | [nav-rail/](./nav-rail/README.md) | Modern Material Design 3 apps, workspace tools, and focused navigation flows |
 
 ## 1. Shared Layout Architecture
 
 - **Brand-Agnostic**: Layouts read brand identity, navigation items, and footer metadata strictly via injected configuration tokens (`SITE_CONFIG`) and core services (`LanguageService`, `ColorModeService`, `TextSizeService`, `ScrollSpyService`).
 - **Design System & Tokens**: Layouts are styled exclusively with `--mat-sys-*` and `--app-*` CSS custom properties and inherit color mode, text size scaling, focus-visible, reduced-motion, and print chrome rules from [1.3-ui-ux-design-system.md](../01-specs/1.3-ui-ux-design-system.md).
-- **Customization Slots**: Layouts support optional customization via `<ng-content>` or route `data` (e.g., `secondaryHeaderKey`) so pages can supply contextual actions without duplicating shell markup.
+- **Customization Slots**: Layouts support optional customization via component `input()` properties, dedicated layout config tokens (such as `TOPBAR_CONFIG`), or `<ng-content>` so apps can configure shell chrome without duplicating markup.
 - **Accessibility Contract**: Every layout must provide semantic HTML landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), keyboard navigation, print styles, and a keyboard-accessible **"Skip to main content"** link.
 
 ## 2. Responsive Breakpoints
@@ -34,7 +34,7 @@ Each project built from this starter selects **one active master layout globally
 // src/app/config/site.config.ts
 export const SITE_CONFIG_VALUE: SiteConfig = {
   // Switch entire application shell in one line:
-  layout: 'topbar-drawer' // or 'nav-rail'
+  layout: 'topbar-1' // or 'nav-rail'
   // ...
 };
 ```

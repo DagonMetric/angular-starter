@@ -14,6 +14,12 @@
   --app-space-6: 2rem;
   --app-space-8: 3rem;
 
+  // Dialog & settings layout rhythm (reusable across dialogs and preference views)
+  --app-dialog-content-padding: var(--app-space-5);
+  --app-dialog-section-gap: var(--app-space-6);
+  --app-dialog-group-gap: var(--app-space-5);
+  --app-dialog-field-gap: var(--app-space-2);
+
   // Border radii
   --app-radius-sm: 0.375rem;
   --app-radius-md: 0.75rem;
