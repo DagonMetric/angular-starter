@@ -1,4 +1,4 @@
-export interface FirebaseWebConfig {
+export interface FirebaseConfig {
   readonly apiKey: string;
   readonly authDomain?: string;
   readonly projectId: string;
@@ -11,13 +11,13 @@ export interface FirebaseWebConfig {
 export interface EnvironmentConfig {
   readonly production: boolean;
   readonly gtagMeasurementId: string | null;
-  readonly firebaseWebConfig: FirebaseWebConfig | null;
+  readonly firebaseConfig: FirebaseConfig | null;
 }
 
 export const BASE_ENVIRONMENT: EnvironmentConfig = {
   production: false,
   gtagMeasurementId: null,
-  firebaseWebConfig: {
+  firebaseConfig: {
     apiKey: 'AIzaSyDm7f_73Is6PkeScyWIntJA2Gy2sj1Y1qI',
     authDomain: 'angular-untitled-project.firebaseapp.com',
     projectId: 'angular-untitled-project',

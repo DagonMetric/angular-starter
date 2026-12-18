@@ -75,7 +75,7 @@ export const appConfig: ApplicationConfig = {
     },
     // provideGtagAnalytics(environment.gtagMeasurementId),
     provideFirebaseAnalyticsLogger(() =>
-      createFirebaseAnalyticsAdapter(environment.firebaseWebConfig, {
+      createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
         debugMode: inject(APP_DEBUG_MODE)
       })
     ),

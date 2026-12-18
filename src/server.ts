@@ -27,9 +27,9 @@ const angularApp = new AngularNodeAppEngine();
 const analyticsCsp = buildAnalyticsCspAllowlist({
   enableGtag: Boolean(environment.gtagMeasurementId?.trim()),
   enableFirebaseAnalytics: Boolean(
-    environment.firebaseWebConfig?.apiKey.trim() &&
-    environment.firebaseWebConfig.appId.trim() &&
-    environment.firebaseWebConfig.measurementId?.trim()
+    environment.firebaseConfig?.apiKey.trim() &&
+    environment.firebaseConfig.appId.trim() &&
+    environment.firebaseConfig.measurementId?.trim()
   )
 });
 

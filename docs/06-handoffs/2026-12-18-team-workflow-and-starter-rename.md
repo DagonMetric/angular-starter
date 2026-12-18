@@ -36,7 +36,7 @@ Established a reusable Shared Project Knowledge Base, Persistent Agent Rules, an
 
 1. Point `origin` to the new GitHub repository (`git remote set-url origin <NEW_REPO_URL>` or `git remote rename origin starter && git remote add origin <NEW_REPO_URL>`) and push `main`.
 2. Run `npm install` and then run full verification (`npm run verify:docs-sync`, `npm run lint`, `npm test`, `npm run build`).
-3. _(Optional)_ If migrating to a new Firebase project, update `firebaseWebConfig` in `src/environments/environment.base.ts`.
+3. _(Optional)_ If migrating to a new Firebase project, update `firebaseConfig` in `src/environments/environment.base.ts`.
 4. Mark this handoff `Closed` in `docs/06-handoffs/README.md` once steps 1–2 are verified.
 
 ## 6. Open Questions / Risks
