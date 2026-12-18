@@ -21,6 +21,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     settingsTitleKey: 'labels.siteSettings'
   },
   layout: {
+    useContentContainer: true,
     topToolbar: {
       brandPosition: 'beside-content-container',
       showSiteTitle: true,

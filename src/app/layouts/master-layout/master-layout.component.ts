@@ -72,11 +72,15 @@ export class MasterLayoutComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
 
+  private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
   private readonly topToolbarConfig: TopToolbarConfig = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
   };
 
+  readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
+    transform: (v) => v ?? this.defaultUseContentContainer
+  });
   readonly brandPosition = input<TopToolbarBrandPosition, TopToolbarBrandPosition | undefined>(
     this.topToolbarConfig.brandPosition,
     { transform: (v) => v ?? this.topToolbarConfig.brandPosition }
@@ -125,6 +129,10 @@ export class MasterLayoutComponent {
   );
 
   protected readonly useContainedGrid = computed(() => {
+    if (!this.useContentContainer()) {
+      return false;
+    }
+
     const pos = this.mainNavPosition();
     return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
   });
@@ -198,6 +206,7 @@ export class MasterLayoutComponent {
       this.showSiteTitle();
       this.siteTitleMobileMode();
       this.brandPosition();
+      this.useContentContainer();
       this.showMainNav();
       this.mainNavItems();
       this.mainNavPosition();

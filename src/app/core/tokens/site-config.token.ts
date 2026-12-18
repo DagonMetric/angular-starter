@@ -77,6 +77,7 @@ export const topToolbarConfigSchema = z.object({
 });
 
 export const siteLayoutConfigSchema = z.object({
+  useContentContainer: z.boolean().default(true),
   topToolbar: topToolbarConfigSchema.optional()
 });
 

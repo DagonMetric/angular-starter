@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LanguageService } from '@core/services/language/language.service';
@@ -10,7 +10,7 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
   imports: [RouterLink, LocalizedRoutePipe],
   template: `
     <footer class="site-footer">
-      <div class="site-footer__inner">
+      <div class="site-footer__inner" [class.site-footer__inner--contained]="useContentContainer()">
         <p class="site-footer__copyright">
           {{
             languageService.translate('common.copyright', {
@@ -48,17 +48,22 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
     }
 
     .site-footer__inner {
-      @include m.content-container;
-
+      width: 100%;
+      padding-inline: var(--app-space-4);
       display: flex;
       flex-direction: column;
       gap: var(--app-space-3);
       align-items: flex-start;
 
       @include m.respond-above(m.$breakpoint-tablet) {
+        padding-inline: var(--app-space-6);
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
+      }
+
+      &--contained {
+        @include m.content-container;
       }
     }
 
@@ -89,6 +94,12 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
 export class SiteFooterComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
+
+  private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
+
+  readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
+    transform: (v) => v ?? this.defaultUseContentContainer
+  });
 
   protected readonly currentYear = new Date().getFullYear();
 }

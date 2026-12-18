@@ -54,6 +54,7 @@ describe('MasterLayoutComponent', () => {
             settingsTitleKey: 'labels.settings'
           },
           layout: {
+            useContentContainer: true,
             topToolbar: {
               brandPosition: 'beside-content-container',
               showSiteTitle: true,
@@ -95,6 +96,8 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('main#main-content')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav--content-container-right')).not.toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
+    expect(el.querySelector('main.layout-main--contained')).not.toBeNull();
+    expect(el.querySelector('.site-footer__inner--contained')).not.toBeNull();
     expect(el.querySelector('.topbar__brand--beside-content-container')).not.toBeNull();
     expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
@@ -157,10 +160,14 @@ describe('MasterLayoutComponent', () => {
     settingsBtn?.click();
     expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
 
-    // Hide more menu
+    // Hide more menu and switch to fluid container across topbar, main, and footer
     fixture.componentRef.setInput('showMoreMenu', false);
+    fixture.componentRef.setInput('useContentContainer', false);
     fixture.detectChanges();
     expect(el.querySelector('button.topbar__more-trigger')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    expect(el.querySelector('main.layout-main--contained')).toBeNull();
+    expect(el.querySelector('.site-footer__inner--contained')).toBeNull();
   });
 
   it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {

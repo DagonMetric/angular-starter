@@ -124,9 +124,9 @@
     </mat-toolbar>
   </header>
 
-  <main id="main-content" class="layout-main" tabindex="-1">
+  <main id="main-content" class="layout-main" [class.layout-main--contained]="useContentContainer()" tabindex="-1">
     <router-outlet />
   </main>
 
-  <app-site-footer />
+  <app-site-footer [useContentContainer]="useContentContainer()" />
 </div>
