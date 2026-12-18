@@ -16,11 +16,12 @@ Create a new ADR whenever a change introduces or alters:
 
 ## ADR Index
 
-| ID                                                               | Title                                                   | Category     | Status   | Date       |
-| ---------------------------------------------------------------- | ------------------------------------------------------- | ------------ | -------- | ---------- |
-| [ADR-0001](./ADR-0001-white-label-layer-separation.md)           | White-Label Layer Separation & Token-Driven Config      | Architecture | Accepted | 2026-12-17 |
-| [ADR-0002](./ADR-0002-signal-slice-state-and-ssr-preferences.md) | Decoupled Signal Slice State & SSR-Safe Preferences     | State & SSR  | Accepted | 2026-12-17 |
-| [ADR-0003](./ADR-0003-hybrid-ssr-and-localized-routing.md)       | Hybrid SSR Multi-Mode Builds & Prefix Localized Routing | SSR & i18n   | Accepted | 2026-12-17 |
+| ID                                                                  | Title                                                      | Category     | Status   | Date       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- | ------------ | -------- | ---------- |
+| [ADR-0001](./ADR-0001-white-label-layer-separation.md)              | White-Label Layer Separation & Token-Driven Config         | Architecture | Accepted | 2026-12-17 |
+| [ADR-0002](./ADR-0002-signal-slice-state-and-ssr-preferences.md)    | Decoupled Signal Slice State & SSR-Safe Preferences        | State & SSR  | Accepted | 2026-12-17 |
+| [ADR-0003](./ADR-0003-hybrid-ssr-and-localized-routing.md)          | Hybrid SSR Multi-Mode Builds & Prefix Localized Routing    | SSR & i18n   | Accepted | 2026-12-17 |
+| [ADR-0004](./ADR-0004-single-master-layout-and-flat-site-config.md) | Single Configurable Master Layout & Streamlined SiteConfig | Architecture | Accepted | 2026-12-19 |
 
 ## Lifecycle Statuses
 
