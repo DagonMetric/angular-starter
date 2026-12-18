@@ -102,7 +102,7 @@
           <app-text-size-switcher />
         }
 
-        @if (moreMenuItems().length > 0) {
+        @if (showMoreMenu()) {
           <button
             type="button"
             mat-icon-button
@@ -114,107 +114,10 @@
           </button>
 
           <mat-menu #topbarMoreMenu="matMenu" xPosition="before">
-            @for (item of moreMenuItems(); track item.id) {
-              @switch (item.type) {
-                @case ('link') {
-                  @if (item.external) {
-                    <a
-                      mat-menu-item
-                      [href]="item.path"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      [disabled]="item.disabled ?? false"
-                      (click)="onLinkItemClick(item)"
-                    >
-                      @if (item.icon) {
-                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                      }
-                      <span>{{ languageService.translate(item.labelKey) }}</span>
-                    </a>
-                  } @else {
-                    <a
-                      mat-menu-item
-                      [routerLink]="item.path | localizedRoute: languageService.language()"
-                      [disabled]="item.disabled ?? false"
-                      (click)="onLinkItemClick(item)"
-                    >
-                      @if (item.icon) {
-                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                      }
-                      <span>{{ languageService.translate(item.labelKey) }}</span>
-                    </a>
-                  }
-                }
-                @case ('dialog') {
-                  <button
-                    type="button"
-                    mat-menu-item
-                    [disabled]="item.disabled ?? false"
-                    (click)="onDialogItemClick(item)"
-                  >
-                    @if (item.icon) {
-                      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                    }
-                    <span>{{ resolveDialogItemLabel(item) }}</span>
-                  </button>
-                }
-                @case ('action') {
-                  <button
-                    type="button"
-                    mat-menu-item
-                    [disabled]="item.disabled ?? false"
-                    (click)="onActionItemClick(item)"
-                  >
-                    @if (item.icon) {
-                      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                    }
-                    <span>{{ languageService.translate(item.labelKey) }}</span>
-                  </button>
-                }
-                @case ('toggle') {
-                  <div class="topbar__menu-control" role="none" (click)="stopMenuClose($event)">
-                    <mat-slide-toggle
-                      class="topbar__menu-toggle"
-                      [checked]="item.checked()"
-                      [disabled]="item.disabled ?? false"
-                      (change)="onToggleItemChange(item, $event.checked)"
-                    >
-                      <span class="topbar__menu-control-label">
-                        @if (item.icon) {
-                          <mat-icon class="topbar__menu-control-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-                        }
-                        <span>{{ languageService.translate(item.labelKey) }}</span>
-                      </span>
-                    </mat-slide-toggle>
-                  </div>
-                }
-                @case ('checkbox') {
-                  <div class="topbar__menu-control" role="none" (click)="stopMenuClose($event)">
-                    <mat-checkbox
-                      class="topbar__menu-checkbox"
-                      [checked]="item.checked()"
-                      [disabled]="item.disabled ?? false"
-                      (change)="onCheckboxItemChange(item, $event.checked)"
-                    >
-                      <span class="topbar__menu-control-label">
-                        @if (item.icon) {
-                          <mat-icon class="topbar__menu-control-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
-                        }
-                        <span>{{ languageService.translate(item.labelKey) }}</span>
-                      </span>
-                    </mat-checkbox>
-                  </div>
-                }
-                @case ('component') {
-                  <div class="topbar__menu-custom" role="none" (click)="stopMenuClose($event)">
-                    <ng-container *ngComponentOutlet="item.component; inputs: item.inputs" />
-                  </div>
-                }
-                @default {
-                  <mat-divider />
-                }
-              }
-            }
+            <button type="button" mat-menu-item (click)="openSettingsDialog()">
+              <mat-icon aria-hidden="true">settings</mat-icon>
+              <span>{{ settingsMenuLabel() }}</span>
+            </button>
           </mat-menu>
         }
       </div>

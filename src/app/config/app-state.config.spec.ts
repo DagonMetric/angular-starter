@@ -33,7 +33,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [],
+  mainNavLinks: [],
   footerLinks: []
 });
 

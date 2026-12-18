@@ -1,4 +1,3 @@
-import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -7,18 +6,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
-import { provideTopbarConfig } from '@core/tokens/topbar-config.token';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { MasterLayoutComponent } from './master-layout.component';
-
-@Component({
-  selector: 'app-test-menu-widget',
-  template: `<span class="test-menu-widget">{{ label() }}</span>`
-})
-class TestMenuWidgetComponent {
-  readonly label = input('Custom Widget');
-}
 
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -36,7 +26,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [
+  mainNavLinks: [
     { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
     { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
     { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
@@ -49,10 +39,8 @@ describe('MasterLayoutComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders MasterLayoutComponent with configurable topbar properties and dynamic moreMenuItems', () => {
+  it('renders MasterLayoutComponent with configurable topbar properties and settings more menu', () => {
     const openDialogSpy = vi.fn();
-    const toggleState = signal(false);
-    const checkboxState = signal(true);
 
     TestBed.configureTestingModule({
       imports: [MasterLayoutComponent],
@@ -64,40 +52,21 @@ describe('MasterLayoutComponent', () => {
             surfaceKey: 'labels.app',
             surfaceLongKey: 'labels.app',
             settingsTitleKey: 'labels.settings'
+          },
+          layout: {
+            topToolbar: {
+              brandPosition: 'beside-content-container',
+              showSiteTitle: true,
+              siteTitleMobileMode: 'marquee',
+              showMainNav: true,
+              mainNavPosition: 'content-container-right',
+              showMainNavIcons: false,
+              showLanguagePicker: false,
+              showColorModePicker: true,
+              showTextSizePicker: false,
+              showMoreMenu: true
+            }
           }
-        }),
-        provideTopbarConfig({
-          brandPosition: 'beside-content-container',
-          siteTitleMobileMode: 'marquee',
-          showMainNav: true,
-          mainNavPosition: 'content-container-right',
-          showLanguagePicker: false,
-          showColorModePicker: true,
-          showTextSizePicker: false,
-          moreMenuItems: [
-            { type: 'link', id: 'about-link', labelKey: 'nav.about', icon: 'info', path: '/about' },
-            {
-              type: 'toggle',
-              id: 'compact-toggle',
-              labelKey: 'menu.compact',
-              checked: () => toggleState(),
-              onToggle: (checked) => {
-                toggleState.set(checked);
-              }
-            },
-            {
-              type: 'checkbox',
-              id: 'hints-checkbox',
-              labelKey: 'menu.hints',
-              checked: () => checkboxState(),
-              onChange: (checked) => {
-                checkboxState.set(checked);
-              }
-            },
-            { type: 'component', id: 'custom-widget', component: TestMenuWidgetComponent, inputs: { label: 'Beta' } },
-            { type: 'divider', id: 'div-1' },
-            { type: 'dialog', id: 'settings', icon: 'settings', dialog: 'settings' }
-          ]
         }),
         provideTranslations({
           en: {
@@ -106,8 +75,6 @@ describe('MasterLayoutComponent', () => {
             'common.skipToContent': 'Skip to content',
             'labels.moreOptions': 'More options',
             'labels.settings': 'Settings',
-            'menu.compact': 'Compact mode',
-            'menu.hints': 'Show hints',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
@@ -180,25 +147,23 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('app-language-switcher')).not.toBeNull();
 
-    // Open overflow menu and verify link, toggle, checkbox, custom component, and settings dialog items
+    // Open more menu and click Settings
     const moreBtn = el.querySelector<HTMLButtonElement>('button.topbar__more-trigger');
     moreBtn?.click();
     fixture.detectChanges();
 
-    expect(document.querySelector('a[mat-menu-item]')?.textContent).toContain('About');
-    expect(document.querySelector('mat-slide-toggle')?.textContent).toContain('Compact mode');
-    expect(document.querySelector('mat-checkbox')?.textContent).toContain('Show hints');
-    expect(document.querySelector('.test-menu-widget')?.textContent).toBe('Beta');
-
-    const dialogBtn = Array.from(document.querySelectorAll<HTMLButtonElement>('button[mat-menu-item]')).find((btn) =>
-      btn.textContent.includes('Settings')
-    );
-    expect(dialogBtn).toBeDefined();
-    dialogBtn?.click();
+    const settingsBtn = document.querySelector<HTMLButtonElement>('button[mat-menu-item]');
+    expect(settingsBtn?.textContent).toContain('Settings');
+    settingsBtn?.click();
     expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+
+    // Hide more menu
+    fixture.componentRef.setInput('showMoreMenu', false);
+    fixture.detectChanges();
+    expect(el.querySelector('button.topbar__more-trigger')).toBeNull();
   });
 
-  it('preserves TOPBAR_CONFIG defaults when routed with withComponentInputBinding()', async () => {
+  it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '', component: MasterLayoutComponent }], withComponentInputBinding()),

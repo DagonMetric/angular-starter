@@ -29,7 +29,7 @@ const createTestSiteConfig = (defaultColorMode: SiteConfig['defaultColorMode'] =
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode,
   defaultTextSize: 'default',
-  navigation: [],
+  mainNavLinks: [],
   footerLinks: []
 });
 

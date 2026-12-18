@@ -20,6 +20,20 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     surfaceLongKey: 'labels.website',
     settingsTitleKey: 'labels.siteSettings'
   },
+  layout: {
+    topToolbar: {
+      brandPosition: 'beside-content-container',
+      showSiteTitle: true,
+      siteTitleMobileMode: 'marquee',
+      showMainNav: true,
+      mainNavPosition: 'content-container-left',
+      showMainNavIcons: false,
+      showLanguagePicker: false,
+      showColorModePicker: false,
+      showTextSizePicker: false,
+      showMoreMenu: true
+    }
+  },
   defaultLanguage: 'en',
   supportedLanguages: [
     {
@@ -39,7 +53,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [
+  mainNavLinks: [
     {
       id: 'home',
       labelKey: 'nav.home',

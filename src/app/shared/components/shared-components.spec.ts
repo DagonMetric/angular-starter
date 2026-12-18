@@ -39,7 +39,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [],
+  mainNavLinks: [],
   footerLinks: [
     { labelKey: 'nav.home', path: '/' },
     { labelKey: 'nav.external', path: 'https://example.test/docs', external: true }

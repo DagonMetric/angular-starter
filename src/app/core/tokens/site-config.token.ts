@@ -3,6 +3,15 @@ import { z } from 'zod';
 
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
+export const topToolbarNavPositionSchema = z.enum([
+  'toolbar-left',
+  'content-container-left',
+  'center',
+  'content-container-right',
+  'toolbar-right'
+]);
+export const topToolbarBrandPositionSchema = z.enum(['toolbar-left', 'beside-content-container']);
+export const topToolbarSiteTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
 
 export const siteLanguageOptionSchema = z.object({
   code: z
@@ -53,6 +62,24 @@ export const siteLabelsSchema = z.object({
   settingsTitleKey: z.string().min(1).default('labels.siteSettings')
 });
 
+export const topToolbarConfigSchema = z.object({
+  brandPosition: topToolbarBrandPositionSchema.default('beside-content-container'),
+  showSiteTitle: z.boolean().default(true),
+  siteTitleMobileMode: topToolbarSiteTitleMobileModeSchema.default('marquee'),
+  showMainNav: z.boolean().default(true),
+  mainNavItems: z.array(siteNavItemSchema).optional(),
+  mainNavPosition: topToolbarNavPositionSchema.default('content-container-left'),
+  showMainNavIcons: z.boolean().default(false),
+  showLanguagePicker: z.boolean().default(false),
+  showColorModePicker: z.boolean().default(false),
+  showTextSizePicker: z.boolean().default(false),
+  showMoreMenu: z.boolean().default(true)
+});
+
+export const siteLayoutConfigSchema = z.object({
+  topToolbar: topToolbarConfigSchema.optional()
+});
+
 export const siteConfigSchema = z
   .object({
     siteUrl: z.url(),
@@ -60,11 +87,12 @@ export const siteConfigSchema = z
     brand: siteBrandSchema,
     seo: siteSeoDefaultsSchema,
     labels: siteLabelsSchema.optional(),
+    layout: siteLayoutConfigSchema.optional(),
     defaultLanguage: z.string().min(2),
     supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
     defaultColorMode: colorModePreferenceSchema,
     defaultTextSize: textSizePreferenceSchema,
-    navigation: z.array(siteNavItemSchema),
+    mainNavLinks: z.array(siteNavItemSchema),
     footerLinks: z.array(siteFooterLinkSchema)
   })
   .refine((cfg) => cfg.supportedLanguages.some((lang) => lang.code === cfg.defaultLanguage), {
@@ -84,11 +112,29 @@ export const siteConfigSchema = z
 
 export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
+export type TopToolbarNavPosition = z.infer<typeof topToolbarNavPositionSchema>;
+export type TopToolbarBrandPosition = z.infer<typeof topToolbarBrandPositionSchema>;
+export type TopToolbarSiteTitleMobileMode = z.infer<typeof topToolbarSiteTitleMobileModeSchema>;
+export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
+export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
 export type SiteLabels = z.infer<typeof siteLabelsSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
+
+export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
+  brandPosition: 'beside-content-container',
+  showSiteTitle: true,
+  siteTitleMobileMode: 'marquee',
+  showMainNav: true,
+  mainNavPosition: 'content-container-left',
+  showMainNavIcons: false,
+  showLanguagePicker: false,
+  showColorModePicker: false,
+  showTextSizePicker: false,
+  showMoreMenu: true
+};
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');
 

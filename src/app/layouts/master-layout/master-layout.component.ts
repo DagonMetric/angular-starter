@@ -1,4 +1,4 @@
-import { DOCUMENT, NgComponentOutlet, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -9,35 +9,28 @@ import {
   effect,
   inject,
   input,
-  output,
   signal,
   viewChild
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
-import { MatDivider } from '@angular/material/divider';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { WINDOW } from '@core/tokens/browser-tokens';
-import { SITE_CONFIG, type SiteNavItem } from '@core/tokens/site-config.token';
 import {
-  TOPBAR_CONFIG,
-  type TopbarBrandPosition,
-  type TopbarMoreMenuActionItem,
-  type TopbarMoreMenuCheckboxItem,
-  type TopbarMoreMenuDialogItem,
-  type TopbarMoreMenuItem,
-  type TopbarMoreMenuToggleItem,
-  type TopbarNavPosition,
-  type TopbarSiteTitleMobileMode
-} from '@core/tokens/topbar-config.token';
+  DEFAULT_TOP_TOOLBAR_CONFIG,
+  SITE_CONFIG,
+  type SiteNavItem,
+  type TopToolbarBrandPosition,
+  type TopToolbarConfig,
+  type TopToolbarNavPosition,
+  type TopToolbarSiteTitleMobileMode
+} from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
@@ -49,20 +42,16 @@ const MARQUEE_EDGE_BUFFER_PX = 4;
 @Component({
   selector: 'app-master-layout',
   imports: [
-    NgComponentOutlet,
     NgOptimizedImage,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     MatButton,
-    MatCheckbox,
-    MatDivider,
     MatIconButton,
     MatIcon,
     MatMenu,
     MatMenuItem,
     MatMenuTrigger,
-    MatSlideToggle,
     MatToolbar,
     LocalizedRoutePipe,
     LanguageSwitcherComponent,
@@ -75,7 +64,6 @@ const MARQUEE_EDGE_BUFFER_PX = 4;
 })
 export class MasterLayoutComponent {
   private readonly dialog = inject(MatDialog);
-  private readonly topbarConfig = inject(TOPBAR_CONFIG);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
   private readonly win = inject(WINDOW);
@@ -84,46 +72,48 @@ export class MasterLayoutComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
 
-  readonly brandPosition = input<TopbarBrandPosition, TopbarBrandPosition | undefined>(
-    this.topbarConfig.brandPosition,
-    { transform: (v) => v ?? this.topbarConfig.brandPosition }
+  private readonly topToolbarConfig: TopToolbarConfig = {
+    ...DEFAULT_TOP_TOOLBAR_CONFIG,
+    ...this.siteConfig.layout?.topToolbar
+  };
+
+  readonly brandPosition = input<TopToolbarBrandPosition, TopToolbarBrandPosition | undefined>(
+    this.topToolbarConfig.brandPosition,
+    { transform: (v) => v ?? this.topToolbarConfig.brandPosition }
   );
-  readonly showSiteTitle = input<boolean, boolean | undefined>(this.topbarConfig.showSiteTitle, {
-    transform: (v) => v ?? this.topbarConfig.showSiteTitle
+  readonly showSiteTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showSiteTitle, {
+    transform: (v) => v ?? this.topToolbarConfig.showSiteTitle
   });
-  readonly siteTitleMobileMode = input<TopbarSiteTitleMobileMode, TopbarSiteTitleMobileMode | undefined>(
-    this.topbarConfig.siteTitleMobileMode,
-    { transform: (v) => v ?? this.topbarConfig.siteTitleMobileMode }
+  readonly siteTitleMobileMode = input<TopToolbarSiteTitleMobileMode, TopToolbarSiteTitleMobileMode | undefined>(
+    this.topToolbarConfig.siteTitleMobileMode,
+    { transform: (v) => v ?? this.topToolbarConfig.siteTitleMobileMode }
   );
-  readonly showMainNav = input<boolean, boolean | undefined>(this.topbarConfig.showMainNav, {
-    transform: (v) => v ?? this.topbarConfig.showMainNav
+  readonly showMainNav = input<boolean, boolean | undefined>(this.topToolbarConfig.showMainNav, {
+    transform: (v) => v ?? this.topToolbarConfig.showMainNav
   });
   readonly mainNavItems = input<readonly SiteNavItem[], readonly SiteNavItem[] | undefined>(
-    this.topbarConfig.mainNavItems ?? this.siteConfig.navigation,
-    { transform: (v) => v ?? this.topbarConfig.mainNavItems ?? this.siteConfig.navigation }
+    this.topToolbarConfig.mainNavItems ?? this.siteConfig.mainNavLinks,
+    { transform: (v) => v ?? this.topToolbarConfig.mainNavItems ?? this.siteConfig.mainNavLinks }
   );
-  readonly mainNavPosition = input<TopbarNavPosition, TopbarNavPosition | undefined>(
-    this.topbarConfig.mainNavPosition,
-    { transform: (v) => v ?? this.topbarConfig.mainNavPosition }
+  readonly mainNavPosition = input<TopToolbarNavPosition, TopToolbarNavPosition | undefined>(
+    this.topToolbarConfig.mainNavPosition,
+    { transform: (v) => v ?? this.topToolbarConfig.mainNavPosition }
   );
-  readonly showMainNavIcons = input<boolean, boolean | undefined>(this.topbarConfig.showMainNavIcons, {
-    transform: (v) => v ?? this.topbarConfig.showMainNavIcons
+  readonly showMainNavIcons = input<boolean, boolean | undefined>(this.topToolbarConfig.showMainNavIcons, {
+    transform: (v) => v ?? this.topToolbarConfig.showMainNavIcons
   });
-  readonly showLanguagePicker = input<boolean, boolean | undefined>(this.topbarConfig.showLanguagePicker, {
-    transform: (v) => v ?? this.topbarConfig.showLanguagePicker
+  readonly showLanguagePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showLanguagePicker, {
+    transform: (v) => v ?? this.topToolbarConfig.showLanguagePicker
   });
-  readonly showColorModePicker = input<boolean, boolean | undefined>(this.topbarConfig.showColorModePicker, {
-    transform: (v) => v ?? this.topbarConfig.showColorModePicker
+  readonly showColorModePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showColorModePicker, {
+    transform: (v) => v ?? this.topToolbarConfig.showColorModePicker
   });
-  readonly showTextSizePicker = input<boolean, boolean | undefined>(this.topbarConfig.showTextSizePicker, {
-    transform: (v) => v ?? this.topbarConfig.showTextSizePicker
+  readonly showTextSizePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showTextSizePicker, {
+    transform: (v) => v ?? this.topToolbarConfig.showTextSizePicker
   });
-  readonly moreMenuItems = input<readonly TopbarMoreMenuItem[], readonly TopbarMoreMenuItem[] | undefined>(
-    this.topbarConfig.moreMenuItems,
-    { transform: (v) => v ?? this.topbarConfig.moreMenuItems }
-  );
-
-  readonly moreMenuItemSelected = output<TopbarMoreMenuItem>();
+  readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
+    transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
+  });
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
@@ -137,6 +127,11 @@ export class MasterLayoutComponent {
   protected readonly useContainedGrid = computed(() => {
     const pos = this.mainNavPosition();
     return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
+  });
+
+  protected readonly settingsMenuLabel = computed(() => {
+    const settingsKey = this.siteConfig.labels?.settingsTitleKey ?? 'labels.siteSettings';
+    return this.languageService.translate(settingsKey);
   });
 
   constructor() {
@@ -209,6 +204,7 @@ export class MasterLayoutComponent {
       this.showLanguagePicker();
       this.showColorModePicker();
       this.showTextSizePicker();
+      this.showMoreMenu();
       const wrap = this.brandTitleWrap();
       const text = this.brandTitleText();
 
@@ -221,62 +217,11 @@ export class MasterLayoutComponent {
     });
   }
 
-  protected resolveDialogItemLabel(item: TopbarMoreMenuDialogItem): string {
-    if (item.labelKey) {
-      return this.languageService.translate(item.labelKey);
-    }
-
-    if (item.dialog === 'settings') {
-      const settingsKey = this.siteConfig.labels?.settingsTitleKey ?? 'labels.siteSettings';
-      return this.languageService.translate(settingsKey);
-    }
-
-    return item.id;
-  }
-
-  protected onLinkItemClick(item: TopbarMoreMenuItem): void {
-    this.moreMenuItemSelected.emit(item);
-  }
-
-  protected onActionItemClick(item: TopbarMoreMenuActionItem): void {
-    item.onClick();
-    this.moreMenuItemSelected.emit(item);
-  }
-
-  protected async onDialogItemClick(item: TopbarMoreMenuDialogItem): Promise<void> {
-    const config = Object.assign(
-      new MatDialogConfig(),
-      {
-        width: 'min(480px, 92vw)',
-        autoFocus: 'first-tabbable'
-      },
-      item.dialogConfig
-    );
-
-    if (item.dialog === 'settings') {
-      this.dialog.open(SettingsDialogComponent, config);
-    } else if (item.component) {
-      this.dialog.open(item.component, config);
-    } else if (item.loadComponent) {
-      const componentType = await item.loadComponent();
-      this.dialog.open(componentType, config);
-    }
-
-    this.moreMenuItemSelected.emit(item);
-  }
-
-  protected onToggleItemChange(item: TopbarMoreMenuToggleItem, checked: boolean): void {
-    item.onToggle(checked);
-    this.moreMenuItemSelected.emit(item);
-  }
-
-  protected onCheckboxItemChange(item: TopbarMoreMenuCheckboxItem, checked: boolean): void {
-    item.onChange(checked);
-    this.moreMenuItemSelected.emit(item);
-  }
-
-  protected stopMenuClose(event: Event): void {
-    event.stopPropagation();
+  protected openSettingsDialog(): void {
+    this.dialog.open(SettingsDialogComponent, {
+      width: 'min(480px, 92vw)',
+      autoFocus: 'first-tabbable'
+    });
   }
 
   private observeBrandTitle(observer: ResizeObserver): void {

@@ -29,7 +29,7 @@ const createTestSiteConfig = (defaultTextSize: SiteConfig['defaultTextSize'] = '
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
   defaultTextSize,
-  navigation: [],
+  mainNavLinks: [],
   footerLinks: []
 });
 

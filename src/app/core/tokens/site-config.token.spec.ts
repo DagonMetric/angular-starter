@@ -34,7 +34,7 @@ const createValidSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [
+  mainNavLinks: [
     {
       id: 'home',
       labelKey: 'nav.home',

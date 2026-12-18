@@ -207,35 +207,6 @@
   }
 }
 
-.topbar__menu-control {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding-inline: var(--app-space-4);
-}
-
-.topbar__menu-toggle,
-.topbar__menu-checkbox {
-  width: 100%;
-}
-
-.topbar__menu-control-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-2);
-}
-
-.topbar__menu-control-icon {
-  font-size: 1.125rem;
-  width: 1.125rem;
-  height: 1.125rem;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.topbar__menu-custom {
-  padding: var(--app-space-2) var(--app-space-4);
-}
-
 :host-context(.app-scrolled) {
   .layout-header {
     box-shadow: var(--app-header-scrolled-shadow);
