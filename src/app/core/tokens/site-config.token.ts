@@ -1,7 +1,6 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 import { z } from 'zod';
 
-export const masterLayoutTypeSchema = z.enum(['topbar-1', 'nav-rail']);
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
 
@@ -58,7 +57,6 @@ export const siteConfigSchema = z
   .object({
     siteUrl: z.url(),
     storagePrefix: z.string().min(1),
-    layout: masterLayoutTypeSchema,
     brand: siteBrandSchema,
     seo: siteSeoDefaultsSchema,
     labels: siteLabelsSchema.optional(),
@@ -84,7 +82,6 @@ export const siteConfigSchema = z
     }
   );
 
-export type MasterLayoutType = z.infer<typeof masterLayoutTypeSchema>;
 export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;

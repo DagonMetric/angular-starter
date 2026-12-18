@@ -19,7 +19,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 - **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ([1.5-ssr-and-deployment.md](./docs/01-specs/1.5-ssr-and-deployment.md)).
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([1.3-ui-ux-design-system.md](./docs/01-specs/1.3-ui-ux-design-system.md)).
-- **Reusable Master Layouts**: Extensible route-level shells — `'topbar-1'` and `'nav-rail'` ([03-master-layouts/](./docs/03-master-layouts/README.md)).
+- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`MasterLayoutComponent`) driven by `TOPBAR_CONFIG` and `SITE_CONFIG` ([03-master-layouts/](./docs/03-master-layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([1.4-i18n.md](./docs/01-specs/1.4-i18n.md)).
 - **Core Services**: 11 reusable, SSR-safe core services with co-located models, unit tests, and specs ([02-services/](./docs/02-services/README.md)).
 - **Example Pages**: Reference **Home**, **About**, and **404 Not Found** pages.
@@ -50,7 +50,7 @@ The project is structured so that cloning the template for a new application pri
 │   │   │   ├── tokens/      # SSR-safe browser tokens (WINDOW, LOCAL_STORAGE, NAVIGATOR) & config tokens
 │   │   │   ├── services/    # Reusable services (LanguageService, ColorModeService, TextSizeService, SEO, etc.)
 │   │   │   └── interceptors/# Reusable HTTP / transfer-state / error interceptors
-│   │   ├── layouts/         # Pluggable master layouts (Topbar+Drawer, NavRail, etc.) using <ng-content> + <router-outlet>
+│   │   ├── layouts/         # Configurable single master layout (MasterLayoutComponent) using <router-outlet>
 │   │   ├── shared/          # Pure reusable UI components, directives, and pipes (input()/model() driven)
 │   │   ├── styles/          # Reusable SCSS design system (tokens, Material M3 theme bridge, text scales, mixins, print)
 │   │   └── pages/           # Project-specific routed pages (Home, About, NotFound, feature pages)
@@ -82,7 +82,7 @@ Full documentation and table of contents live in **[`docs/README.md`](./docs/REA
 
 - [01-specs/](./docs/01-specs/README.md) — Product requirements, architecture, UI/UX design system, i18n, and SSR/deployment specs
 - [02-services/](./docs/02-services/README.md) — Reusable core service specifications, unit test matrices, and deterministic AI generation prompts
-- [03-master-layouts/](./docs/03-master-layouts/README.md) — Reusable master layout specifications (`topbar-1`, `nav-rail`) and shared layout contracts
+- [03-master-layouts/](./docs/03-master-layouts/README.md) — Configurable master layout (`MasterLayoutComponent`) specification and `TOPBAR_CONFIG` contract
 - [04-decisions/](./docs/04-decisions/README.md) — Architecture Decision Records (ADRs) capturing the _why_ behind architecture, database/schema, and API choices
 - [05-team-context/](./docs/05-team-context/README.md) — Shared live project status (`5.1-status.md`) and milestone roadmap (`5.2-roadmap.md`)
 - [06-handoffs/](./docs/06-handoffs/README.md) — Distilled session handoffs for seamless cross-developer and cross-agent pickup

@@ -34,14 +34,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
 4. **Keep `docs/02-services/` in sync**: Create or update `docs/02-services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/02-services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/02-services/app-state/`.
 
-## Recipe 3: Add a New Master Layout
+## Recipe 3: Configure the Master Layout Topbar
 
-1. Add the new layout union member to `masterLayoutTypeSchema` in `src/app/core/tokens/site-config.token.ts`.
-2. Create `src/app/layouts/<layout-name>/<layout-name>-layout.component.{ts,html,scss}`:
-   - Include a `.skip-link` to `#main-content`, semantic `<header>`, `<nav>`, `<main id="main-content">`, `<router-outlet />`, and `<app-site-footer />`.
-   - Use CSS custom properties (`--mat-sys-*`, `--app-*`) and CDK `BreakpointObserver` for responsive behavior.
-3. Add a `@case` branch in `src/app/layouts/master-layout/master-layout.component.ts` and add a rendering test in `master-layout.component.spec.ts`.
-4. Add `docs/03-master-layouts/<layout-name>/README.md` and register it in `docs/03-master-layouts/README.md` (enforced by `npm run verify:docs-sync`).
+1. Edit `TOPBAR_CONFIG_VALUE` in `src/app/config/topbar.config.ts` to configure `brandPosition`, `showSiteTitle`, `siteTitleMobileMode`, `showMainNav`, `mainNavItems`, `mainNavPosition`, `showMainNavIcons`, picker visibility toggles, and dynamic `moreMenuItems`.
+2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent` or `TopbarConfig`.
 
 ## Recipe 4: Add a New Language Locale
 
@@ -60,4 +56,4 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Recipe 6: Rebrand for a New Project
 
-See `docs/07-guides/7.1-starter-reuse-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` (including `layout` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.
+See `docs/07-guides/7.1-starter-reuse-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` and `src/app/config/topbar.config.ts`, update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.

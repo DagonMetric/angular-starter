@@ -5,7 +5,6 @@ import { SITE_CONFIG, type SiteConfig, provideSiteConfig, validateSiteConfig } f
 const createValidSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',
@@ -57,7 +56,6 @@ describe('site-config.token', () => {
     const config = createValidSiteConfig();
     const parsed = validateSiteConfig(config);
 
-    expect(parsed.layout).toBe('topbar-1');
     expect(parsed.defaultLanguage).toBe('en');
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
   });

@@ -1,43 +1,58 @@
-# Reusable Master Layouts (`docs/03-master-layouts/`)
+# Master Layout (`docs/03-master-layouts/`)
 
-Master layouts live in `src/app/layouts/` and act as **route-level shell components** wrapping child routes via `<router-outlet>`.
+- **Component**: `MasterLayoutComponent` (`app-master-layout`)
+- **Topbar Config**: `TOPBAR_CONFIG` ([src/app/config/topbar.config.ts](../../src/app/config/topbar.config.ts)) + component signal `input()` overrides
+- **Source**: [src/app/layouts/master-layout/](../../src/app/layouts/master-layout/)
 
-## Layout Index
+## 1. Overview
 
-| Layout Key (`SITE_CONFIG.layout`) | Component                | Source Folder                                | Spec                              | Best For                                                                     |
-| --------------------------------- | ------------------------ | -------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
-| `'topbar-1'`                      | `Topbar1LayoutComponent` | [topbar-1/](../../src/app/layouts/topbar-1/) | [topbar-1/](./topbar-1/README.md) | Clean websites, portals, and configurable app shells without a side drawer   |
-| `'nav-rail'`                      | `NavRailLayoutComponent` | [nav-rail/](../../src/app/layouts/nav-rail/) | [nav-rail/](./nav-rail/README.md) | Modern Material Design 3 apps, workspace tools, and focused navigation flows |
+This starter uses a single, clean, configurable **Master Layout** (`MasterLayoutComponent`) wrapping all localized routes via `<router-outlet>` — suitable for both websites and app-style shells without a side drawer or secondary bar.
 
-## 1. Shared Layout Architecture
-
-- **Brand-Agnostic**: Layouts read brand identity, navigation items, and footer metadata strictly via injected configuration tokens (`SITE_CONFIG`) and core services (`LanguageService`, `ColorModeService`, `TextSizeService`, `ScrollSpyService`).
-- **Design System & Tokens**: Layouts are styled exclusively with `--mat-sys-*` and `--app-*` CSS custom properties and inherit color mode, text size scaling, focus-visible, reduced-motion, and print chrome rules from [1.3-ui-ux-design-system.md](../01-specs/1.3-ui-ux-design-system.md).
-- **Customization Slots**: Layouts support optional customization via component `input()` properties, dedicated layout config tokens (such as `TOPBAR_CONFIG`), or `<ng-content>` so apps can configure shell chrome without duplicating markup.
-- **Accessibility Contract**: Every layout must provide semantic HTML landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), keyboard navigation, print styles, and a keyboard-accessible **"Skip to main content"** link.
-
-## 2. Responsive Breakpoints
-
-All layouts use Angular CDK `BreakpointObserver` with standardized breakpoints:
-
-| Tier    | Viewport Width   | Layout Behavior                                           |
-| ------- | ---------------- | --------------------------------------------------------- |
-| Mobile  | `< 600px`        | Overlay drawer (`mode="over"`), compact top bar           |
-| Tablet  | `600px – 1023px` | Overlay drawer or compact rail depending on layout        |
-| Desktop | `≥ 1024px`       | Full top bar + optional persistent side drawer / nav rail |
-
-## 3. Global Config Layout Selection Pattern
-
-Each project built from this starter selects **one active master layout globally** via `SITE_CONFIG.layout`. A lightweight [`MasterLayoutComponent`](../../src/app/layouts/master-layout/master-layout.component.ts) shell wraps routed pages and renders the configured layout without duplicating route definitions:
-
-```ts
-// src/app/config/site.config.ts
-export const SITE_CONFIG_VALUE: SiteConfig = {
-  // Switch entire application shell in one line:
-  layout: 'topbar-1' // or 'nav-rail'
-  // ...
-};
+```text
++------------------------------------------------------------------------+
+| Topbar: [Brand]  [Primary Nav]                      [Pickers] [⋮ Menu] |
++------------------------------------------------------------------------+
+|                                                                        |
+|                             Main Content                               |
+|                           (<router-outlet>)                            |
+|                                                                        |
++------------------------------------------------------------------------+
+|                                Footer                                  |
++------------------------------------------------------------------------+
 ```
+
+## 2. Architecture & Design Contract
+
+- **Brand-Agnostic**: Reads brand identity, footer metadata, and terminology labels strictly via `SITE_CONFIG`, topbar options via `TOPBAR_CONFIG` (with signal `input()` overrides), and core services (`LanguageService`, `ColorModeService`, `TextSizeService`, `ScrollSpyService`).
+- **Design System & Tokens**: Styled exclusively with `--mat-sys-*` and `--app-*` CSS custom properties and inherits color mode, text size scaling, focus-visible, reduced-motion, and print chrome rules from [1.3-ui-ux-design-system.md](../01-specs/1.3-ui-ux-design-system.md).
+- **Accessibility Contract**: Provides semantic HTML landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), keyboard navigation, clean print styles (`.no-print`), and a keyboard-accessible **"Skip to main content"** link.
+
+## 3. Configurable Topbar Properties (`TOPBAR_CONFIG` & Component `input()`)
+
+Topbar-specific options are kept out of `SITE_CONFIG` and provided via `TOPBAR_CONFIG` (`src/app/config/topbar.config.ts`) with signal `input()` overrides on `MasterLayoutComponent`:
+
+| Property              | Type                                                                                                     | Default                                         | Description                                                                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `brandPosition`       | `'beside-content-container' \| 'toolbar-left'`                                                           | `'beside-content-container'`                    | Place logo + site title immediately outside the left edge of the responsive content container on desktop, or at the far left of the full toolbar |
+| `showSiteTitle`       | `boolean`                                                                                                | `true`                                          | Show or hide the site title text next to the brand logo                                                                                          |
+| `siteTitleMobileMode` | `'marquee' \| 'ellipsis' \| 'hide'`                                                                      | `'marquee'`                                     | Behavior of the site title when space is tight: smooth rolling animation (`marquee`), truncate with ellipsis (`ellipsis`), or hide `< 600px`     |
+| `showMainNav`         | `boolean`                                                                                                | `true`                                          | Show or hide primary navigation links in the topbar                                                                                              |
+| `mainNavItems`        | `readonly SiteNavItem[]`                                                                                 | `SITE_CONFIG.navigation`                        | Primary navigation links rendered in the topbar                                                                                                  |
+| `mainNavPosition`     | `'toolbar-left' \| 'content-container-left' \| 'center' \| 'content-container-right' \| 'toolbar-right'` | `'content-container-left'`                      | Horizontal alignment of the primary navigation links on desktop (`≥ 1024px`); mobile/tablet (`< 1024px`) stays left-aligned                      |
+| `showMainNavIcons`    | `boolean`                                                                                                | `false`                                         | Show or hide optional Material icons on primary navigation links                                                                                 |
+| `showLanguagePicker`  | `boolean`                                                                                                | `false`                                         | Show or hide `<app-language-switcher />` in the topbar                                                                                           |
+| `showColorModePicker` | `boolean`                                                                                                | `false`                                         | Show or hide `<app-color-mode-switcher />` in the topbar                                                                                         |
+| `showTextSizePicker`  | `boolean`                                                                                                | `false`                                         | Show or hide `<app-text-size-switcher />` in the topbar                                                                                          |
+| `moreMenuItems`       | `readonly TopbarMoreMenuItem[]`                                                                          | `[{ type: 'dialog', dialog: 'settings', ... }]` | Dynamic items rendered inside the right-end `more_vert` Material menu (`link`, `dialog`, `action`, `toggle`, `checkbox`, `component`, `divider`) |
+
+## 4. Regions & Behavior
+
+- **Top Header Bar**: Brand link, configurable primary navigation links (visible across all viewport sizes with horizontal scroll on narrow screens), optional quick pickers (`LanguageSwitcher`, `ColorModeSwitcher`, `TextSizeSwitcher`), and a right-end `more_vert` Material menu trigger. Reacts declaratively to `.app-scrolled` (toggled by `ScrollSpyService`) with an elevated M3 surface shift, subtle shadow, and compact height (`--app-topbar-height-compact`) on small viewports (`< 600px`).
+- **Overflow Menu (`more_vert`) & Settings Dialog**: Each `TopbarMoreMenuItem` supports router/external links (`type: 'link'`), opening built-in or custom dialogs (`type: 'dialog'`), custom click actions (`type: 'action'`), slide toggles (`type: 'toggle'`), checkboxes (`type: 'checkbox'`), arbitrary Angular components via `NgComponentOutlet` (`type: 'component'`), and dividers (`type: 'divider'`). Labels like `"Site settings"` vs `"Settings"` are configurable via `SITE_CONFIG.labels` and i18n dictionaries.
+- **Main Content**: `<main id="main-content">` constrained via `@include m.content-container` hosting `<router-outlet>`.
+- **Footer**: Semantic `<footer>` (`<app-site-footer />`) with copyright and footer links.
+
+## 5. Route Wiring
 
 ```ts
 // src/app/app.routes.ts
@@ -54,12 +69,3 @@ export const routes: Routes = [
   }
 ];
 ```
-
-## 4. Adding a New Master Layout
-
-When introducing a new layout (e.g., `minimal`, `auth`, `split-pane`):
-
-1. Add the new layout key to `masterLayoutTypeSchema` in `src/app/core/tokens/site-config.token.ts`.
-2. Create `src/app/layouts/<layout-name>/<layout-name>-layout.component.{ts,html,scss}` named `<LayoutName>LayoutComponent` with selector `app-<layout-name>-layout`.
-3. Register the `@case` branch in `src/app/layouts/master-layout/master-layout.component.ts` and add a rendering test in `master-layout.component.spec.ts`.
-4. Add `docs/03-master-layouts/<layout-name>/README.md` and register it in the **Layout Index** table above (enforced by `npm run verify:docs-sync`).

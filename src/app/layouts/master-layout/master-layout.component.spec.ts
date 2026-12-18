@@ -1,16 +1,28 @@
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type MasterLayoutType, type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { provideTopbarConfig } from '@core/tokens/topbar-config.token';
+import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { MasterLayoutComponent } from './master-layout.component';
 
-const createSiteConfigForLayout = (layout: MasterLayoutType): SiteConfig => ({
+@Component({
+  selector: 'app-test-menu-widget',
+  template: `<span class="test-menu-widget">{{ label() }}</span>`
+})
+class TestMenuWidgetComponent {
+  readonly label = input('Custom Widget');
+}
+
+const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout,
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',
@@ -24,8 +36,12 @@ const createSiteConfigForLayout = (layout: MasterLayoutType): SiteConfig => ({
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  navigation: [{ id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true }],
-  footerLinks: [{ labelKey: 'nav.home', path: '/' }]
+  navigation: [
+    { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
+    { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
+    { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
+  ],
+  footerLinks: []
 });
 
 describe('MasterLayoutComponent', () => {
@@ -33,13 +49,72 @@ describe('MasterLayoutComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders Topbar1LayoutComponent when SITE_CONFIG.layout is topbar-1', () => {
+  it('renders MasterLayoutComponent with configurable topbar properties and dynamic moreMenuItems', () => {
+    const openDialogSpy = vi.fn();
+    const toggleState = signal(false);
+    const checkboxState = signal(true);
+
     TestBed.configureTestingModule({
       imports: [MasterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createSiteConfigForLayout('topbar-1')),
-        provideTranslations({ en: { 'brand.name': 'Test App', 'nav.home': 'Home' } }),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          labels: {
+            surfaceKey: 'labels.app',
+            surfaceLongKey: 'labels.app',
+            settingsTitleKey: 'labels.settings'
+          }
+        }),
+        provideTopbarConfig({
+          brandPosition: 'beside-content-container',
+          siteTitleMobileMode: 'marquee',
+          showMainNav: true,
+          mainNavPosition: 'content-container-right',
+          showLanguagePicker: false,
+          showColorModePicker: true,
+          showTextSizePicker: false,
+          moreMenuItems: [
+            { type: 'link', id: 'about-link', labelKey: 'nav.about', icon: 'info', path: '/about' },
+            {
+              type: 'toggle',
+              id: 'compact-toggle',
+              labelKey: 'menu.compact',
+              checked: () => toggleState(),
+              onToggle: (checked) => {
+                toggleState.set(checked);
+              }
+            },
+            {
+              type: 'checkbox',
+              id: 'hints-checkbox',
+              labelKey: 'menu.hints',
+              checked: () => checkboxState(),
+              onChange: (checked) => {
+                checkboxState.set(checked);
+              }
+            },
+            { type: 'component', id: 'custom-widget', component: TestMenuWidgetComponent, inputs: { label: 'Beta' } },
+            { type: 'divider', id: 'div-1' },
+            { type: 'dialog', id: 'settings', icon: 'settings', dialog: 'settings' }
+          ]
+        }),
+        provideTranslations({
+          en: {
+            'brand.name': 'Starter App',
+            'brand.logoAlt': 'Logo',
+            'common.skipToContent': 'Skip to content',
+            'labels.moreOptions': 'More options',
+            'labels.settings': 'Settings',
+            'menu.compact': 'Compact mode',
+            'menu.hints': 'Show hints',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: MatDialog, useValue: { open: openDialogSpy } },
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -47,27 +122,108 @@ describe('MasterLayoutComponent', () => {
     const fixture = TestBed.createComponent(MasterLayoutComponent);
     fixture.detectChanges();
 
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('app-topbar-1-layout')).not.toBeNull();
-    expect(element.querySelector('app-nav-rail-layout')).toBeNull();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toContain('#main-content');
+    expect(el.querySelector('header')).not.toBeNull();
+    expect(el.querySelector('main#main-content')).not.toBeNull();
+    expect(el.querySelector('nav.topbar__nav--content-container-right')).not.toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
+    expect(el.querySelector('.topbar__brand--beside-content-container')).not.toBeNull();
+    expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
+    expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.querySelector('app-language-switcher')).toBeNull();
+    expect(el.querySelector('app-color-mode-switcher')).not.toBeNull();
+    expect(el.querySelector('app-text-size-switcher')).toBeNull();
+    expect(el.querySelector('button.topbar__more-trigger')?.getAttribute('aria-label')).toBe('More options');
+    expect(el.textContent).toContain('Starter App');
+    expect(el.textContent).toContain('About');
+
+    // Verify marquee activation when site title overflows its container
+    const wrapEl = el.querySelector<HTMLElement>('.brand-link__name-wrap');
+    const textEl = el.querySelector<HTMLElement>('.brand-link__name');
+    expect(wrapEl).not.toBeNull();
+    expect(textEl).not.toBeNull();
+    if (wrapEl && textEl) {
+      Object.defineProperty(wrapEl, 'clientWidth', { value: 80, configurable: true });
+      Object.defineProperty(wrapEl, 'scrollWidth', { value: 160, configurable: true });
+      Object.defineProperty(textEl, 'scrollWidth', { value: 160, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+
+      expect(wrapEl.classList.contains('brand-link__name-wrap--marquee-active')).toBe(true);
+      expect(wrapEl.style.getPropertyValue('--app-brand-marquee-offset')).toBe('-84px');
+      expect(wrapEl.style.getPropertyValue('--app-brand-marquee-duration')).toMatch(/^\d+s$/);
+    }
+
+    // Override inputs dynamically
+    fixture.componentRef.setInput('brandPosition', 'toolbar-left');
+    fixture.componentRef.setInput('mainNavPosition', 'toolbar-right');
+    fixture.componentRef.setInput('siteTitleMobileMode', 'ellipsis');
+    fixture.componentRef.setInput('showMainNavIcons', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar__brand--toolbar-left')).not.toBeNull();
+    expect(el.querySelector('.topbar__brand--beside-content-container')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    expect(el.querySelector('.topbar__nav-container--toolbar-right')).not.toBeNull();
+    expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
+    expect(el.querySelectorAll('nav.topbar__nav mat-icon').length).toBeGreaterThan(0);
+
+    fixture.componentRef.setInput('siteTitleMobileMode', 'hide');
+    fixture.componentRef.setInput('showSiteTitle', false);
+    fixture.componentRef.setInput('showMainNav', false);
+    fixture.componentRef.setInput('showLanguagePicker', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__name')).toBeNull();
+    expect(el.querySelector('a.brand-link')?.getAttribute('aria-label')).toBe('Starter App');
+    expect(el.querySelector('nav.topbar__nav')).toBeNull();
+    expect(el.querySelector('app-language-switcher')).not.toBeNull();
+
+    // Open overflow menu and verify link, toggle, checkbox, custom component, and settings dialog items
+    const moreBtn = el.querySelector<HTMLButtonElement>('button.topbar__more-trigger');
+    moreBtn?.click();
+    fixture.detectChanges();
+
+    expect(document.querySelector('a[mat-menu-item]')?.textContent).toContain('About');
+    expect(document.querySelector('mat-slide-toggle')?.textContent).toContain('Compact mode');
+    expect(document.querySelector('mat-checkbox')?.textContent).toContain('Show hints');
+    expect(document.querySelector('.test-menu-widget')?.textContent).toBe('Beta');
+
+    const dialogBtn = Array.from(document.querySelectorAll<HTMLButtonElement>('button[mat-menu-item]')).find((btn) =>
+      btn.textContent.includes('Settings')
+    );
+    expect(dialogBtn).toBeDefined();
+    dialogBtn?.click();
+    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
   });
 
-  it('renders NavRailLayoutComponent when SITE_CONFIG.layout is nav-rail', () => {
+  it('preserves TOPBAR_CONFIG defaults when routed with withComponentInputBinding()', async () => {
     TestBed.configureTestingModule({
-      imports: [MasterLayoutComponent],
       providers: [
-        provideRouter([]),
-        provideSiteConfig(createSiteConfigForLayout('nav-rail')),
-        provideTranslations({ en: { 'brand.name': 'Test App', 'nav.home': 'Home' } }),
+        provideRouter([{ path: '', component: MasterLayoutComponent }], withComponentInputBinding()),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'brand.name': 'Starter App',
+            'brand.logoAlt': 'Logo',
+            'common.skipToContent': 'Skip to content',
+            'labels.moreOptions': 'More options',
+            'labels.siteSettings': 'Site settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
 
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('app-nav-rail-layout')).not.toBeNull();
-    expect(element.querySelector('app-topbar-1-layout')).toBeNull();
+    const harness = await RouterTestingHarness.create('/');
+    const el = harness.routeNativeElement;
+    expect(el?.textContent).toContain('Starter App');
+    expect(el?.querySelectorAll('nav.topbar__nav a').length).toBe(3);
+    expect(el?.querySelector('button.topbar__more-trigger')).not.toBeNull();
   });
 });

@@ -15,8 +15,6 @@
     "language",
     "light_mode",
     "link",
-    "menu",
-    "menu_open",
     "more_vert",
     "open_in_new",
     "palette",
@@ -27,7 +25,6 @@
     "text_fields",
     "text_increase",
     "thumb_down",
-    "thumb_up",
-    "tune"
+    "thumb_up"
   ]
 }

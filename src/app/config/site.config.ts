@@ -3,7 +3,6 @@ import type { SiteConfig } from '@core/tokens/site-config.token';
 export const SITE_CONFIG_VALUE: SiteConfig = {
   siteUrl: 'https://angular-starter.dagonmetric.dev',
   storagePrefix: 'app:',
-  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'DagonMetric',

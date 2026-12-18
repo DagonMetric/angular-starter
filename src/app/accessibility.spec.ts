@@ -9,8 +9,7 @@ import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
-import { NavRailLayoutComponent } from '@layouts/nav-rail/nav-rail-layout.component';
-import { Topbar1LayoutComponent } from '@layouts/topbar-1/topbar-1-layout.component';
+import { MasterLayoutComponent } from '@layouts/master-layout/master-layout.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
@@ -65,14 +64,11 @@ describe('Accessibility (Axe WCAG AA)', () => {
     }
   });
 
-  it('passes Axe checks on Topbar1LayoutComponent and NavRailLayoutComponent', async () => {
-    const layouts: readonly Type<unknown>[] = [Topbar1LayoutComponent, NavRailLayoutComponent];
-    for (const LayoutComponent of layouts) {
-      const fixture = TestBed.createComponent(LayoutComponent);
-      fixture.detectChanges();
-      await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
-      fixture.destroy();
-    }
+  it('passes Axe checks on MasterLayoutComponent', async () => {
+    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    fixture.detectChanges();
+    await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
+    fixture.destroy();
   });
 
   it('passes Axe checks on SettingsDialogComponent and CookieConsentComponent', async () => {

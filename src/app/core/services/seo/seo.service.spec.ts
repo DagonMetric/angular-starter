@@ -14,7 +14,6 @@ import { SeoService } from './seo.service';
 const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  layout: 'topbar-1',
   brand: {
     nameKey: 'brand.name',
     organizationName: 'Example Org',
