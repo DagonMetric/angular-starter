@@ -3,29 +3,21 @@ import type { SiteConfig } from '@core/tokens/site-config.token';
 export const SITE_CONFIG_VALUE: SiteConfig = {
   siteUrl: 'https://angular-starter.dagonmetric.dev',
   storagePrefix: 'app:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'DagonMetric',
-    logoPath: '/icons/favicon.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: {
-    titleKey: 'seo.defaultTitle',
-    descriptionKey: 'seo.defaultDescription'
-  },
-  labels: {
-    surfaceKey: 'labels.site',
-    surfaceLongKey: 'labels.website',
-    settingsTitleKey: 'labels.siteSettings'
-  },
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
     topToolbar: {
-      brandPosition: 'beside-content-container',
-      showSiteTitle: true,
-      siteTitleMobileMode: 'marquee',
+      logo: {
+        path: '/icons/favicon.svg',
+        altKey: 'site.logoAlt',
+        width: 32,
+        height: 32
+      },
+      logoPosition: 'beside-content-container',
+      titlePosition: 'beside-content-container',
+      titleMobileMode: 'marquee',
       showMainNav: true,
       mainNavPosition: 'content-container-left',
       showMainNavIcons: false,

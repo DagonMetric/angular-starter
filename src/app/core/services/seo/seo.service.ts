@@ -15,7 +15,7 @@ export class SeoService {
   private readonly languageService = inject(LanguageService);
 
   updatePageMeta(options: SeoPageOptions): void {
-    const brandName = this.languageService.translate(this.siteConfig.brand.nameKey);
+    const brandName = this.languageService.translate(this.siteConfig.titleKey);
     const pageTitle = this.languageService.translate(options.titleKey);
     const description = this.languageService.translate(options.descriptionKey);
 
@@ -23,7 +23,7 @@ export class SeoService {
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const activeLocalizedPath = this.languageService.localizePath(options.path);
     const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
-    const ogImageUrl = this.resolveOgImageUrl(origin, options.ogImagePath ?? this.siteConfig.seo.ogImagePath);
+    const ogImageUrl = this.resolveOgImageUrl(origin, options.ogImagePath ?? this.siteConfig.ogImagePath);
     const activeLang = this.languageService.activeLanguageOption();
     const ogLocale = (activeLang.intlLocale ?? activeLang.code).replace('-', '_');
 
@@ -161,15 +161,15 @@ export class SeoService {
 
     const organization: Record<string, unknown> = {
       '@type': 'Organization',
-      name: this.siteConfig.brand.organizationName,
+      name: this.languageService.translate(this.siteConfig.organizationNameKey),
       url: params.origin
     };
 
-    if (this.siteConfig.brand.contactEmail) {
+    if (this.siteConfig.contactEmail) {
       organization['contactPoint'] = {
         '@type': 'ContactPoint',
         contactType: 'customer support',
-        email: this.siteConfig.brand.contactEmail
+        email: this.siteConfig.contactEmail
       };
     }
 

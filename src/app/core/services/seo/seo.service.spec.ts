@@ -14,15 +14,9 @@ import { SeoService } from './seo.service';
 const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/logo.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
   defaultLanguage: 'en',
   supportedLanguages: [
     { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
@@ -49,12 +43,12 @@ describe('SeoService', () => {
         provideSiteConfig(createTestSiteConfig()),
         provideTranslations({
           en: {
-            'brand.name': 'Starter App',
+            'site.title': 'Starter App',
             'pages.about.title': 'About',
             'pages.about.description': 'About Starter App'
           },
           my: {
-            'brand.name': 'စတင်အက်ပ်',
+            'site.title': 'စတင်အက်ပ်',
             'pages.about.title': 'အကြောင်းအရာ',
             'pages.about.description': 'စတင်အက်ပ်အကြောင်း'
           }
@@ -104,7 +98,7 @@ describe('SeoService', () => {
       providers: [
         provideRouter([]),
         provideSiteConfig(createTestSiteConfig()),
-        provideTranslations({ en: { 'brand.name': 'Starter App', 'pages.notFound.title': '404' } }),
+        provideTranslations({ en: { 'site.title': 'Starter App', 'pages.notFound.title': '404' } }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -130,12 +124,12 @@ describe('SeoService', () => {
         provideRouter([]),
         provideSiteConfig(
           createTestSiteConfig({
-            seo: { titleKey: 'seo.title', descriptionKey: 'seo.description', ogImagePath: '/images/og-default.png' }
+            ogImagePath: '/images/og-default.png'
           })
         ),
         provideTranslations({
           en: {
-            'brand.name': 'Starter App',
+            'site.title': 'Starter App',
             'pages.home.title': 'Home',
             'pages.home.description': 'Welcome home'
           }
@@ -168,20 +162,18 @@ describe('SeoService', () => {
   });
 
   it('emits JSON-LD Organization and WebPage structured data and removes it when includeJsonLd is false', () => {
-    const base = createTestSiteConfig();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig({
-          ...base,
-          brand: {
-            ...base.brand,
+        provideSiteConfig(
+          createTestSiteConfig({
             contactEmail: 'support@example.test'
-          }
-        }),
+          })
+        ),
         provideTranslations({
           en: {
-            'brand.name': 'Starter App',
+            'site.title': 'Starter App',
+            'site.organizationName': 'Example Org',
             'pages.about.title': 'About',
             'pages.about.description': 'About page'
           }

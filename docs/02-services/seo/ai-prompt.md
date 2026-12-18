@@ -47,7 +47,7 @@ export interface SeoPageOptions {
    - `languageService = inject(LanguageService)`
 3. Public method `updatePageMeta(options: SeoPageOptions): void`:
    - Translate `brandName`, `pageTitle`, and `description` via `this.languageService.translate(...)`.
-   - Compute `fullTitle`, `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, `ogImageUrl` (from `options.ogImagePath ?? siteConfig.seo.ogImagePath`), and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
+   - Compute `fullTitle`, `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, `ogImageUrl` (from `options.ogImagePath ?? siteConfig.ogImagePath`), and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
    - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `options.noIndex`, else remove).
    - Update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`) and Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, optional `twitter:image`) meta tags.
    - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !options.noIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.

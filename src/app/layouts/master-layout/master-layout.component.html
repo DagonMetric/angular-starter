@@ -5,43 +5,84 @@
 <div class="layout-shell">
   <header class="layout-header no-print">
     <mat-toolbar #topbar class="topbar" [class.topbar--contained-grid]="useContainedGrid()">
-      <div
-        class="topbar__brand"
-        [class.topbar__brand--beside-content-container]="brandPosition() === 'beside-content-container'"
-        [class.topbar__brand--toolbar-left]="brandPosition() === 'toolbar-left'"
-      >
-        <a
-          class="brand-link"
-          [routerLink]="'/' | localizedRoute: languageService.language()"
-          [attr.aria-label]="
-            !showSiteTitle() || siteTitleMobileMode() === 'hide'
-              ? languageService.translate(siteConfig.brand.nameKey)
-              : null
-          "
-        >
-          <img
-            class="brand-link__logo"
-            [ngSrc]="siteConfig.brand.logoPath"
-            [width]="siteConfig.brand.logoWidth"
-            [height]="siteConfig.brand.logoHeight"
-            [alt]="languageService.translate(siteConfig.brand.logoAltKey)"
-            priority
-          />
-          @if (showSiteTitle()) {
-            <span
-              #brandTitleWrap
-              class="brand-link__name-wrap"
-              [class.brand-link__name-wrap--mobile-hide]="siteTitleMobileMode() === 'hide'"
-              [class.brand-link__name-wrap--mobile-ellipsis]="siteTitleMobileMode() === 'ellipsis'"
-              [class.brand-link__name-wrap--mobile-marquee]="siteTitleMobileMode() === 'marquee'"
-              [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
-            >
-              <span #brandTitleText class="brand-link__name">{{
-                languageService.translate(siteConfig.brand.nameKey)
-              }}</span>
-            </span>
-          }
-        </a>
+      <div class="topbar__brand">
+        @if (hasToolbarLeftBrand()) {
+          <a
+            class="brand-link brand-link--toolbar-left"
+            [routerLink]="'/' | localizedRoute: languageService.language()"
+            [attr.aria-label]="
+              titlePosition() !== 'toolbar-left' || titleMobileMode() === 'hide'
+                ? languageService.translate(siteConfig.titleKey)
+                : null
+            "
+          >
+            @if (logo(); as brandLogo) {
+              @if (logoPosition() === 'toolbar-left') {
+                <img
+                  class="brand-link__logo"
+                  [ngSrc]="brandLogo.path"
+                  [width]="brandLogo.width"
+                  [height]="brandLogo.height"
+                  [alt]="languageService.translate(brandLogo.altKey)"
+                  priority
+                />
+              }
+            }
+            @if (titlePosition() === 'toolbar-left') {
+              <span
+                #brandTitleWrap
+                class="brand-link__name-wrap"
+                [class.brand-link__name-wrap--mobile-hide]="titleMobileMode() === 'hide'"
+                [class.brand-link__name-wrap--mobile-ellipsis]="titleMobileMode() === 'ellipsis'"
+                [class.brand-link__name-wrap--mobile-marquee]="titleMobileMode() === 'marquee'"
+                [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
+              >
+                <span #brandTitleText class="brand-link__name">{{
+                  languageService.translate(siteConfig.titleKey)
+                }}</span>
+              </span>
+            }
+          </a>
+        }
+
+        @if (hasBesideContentBrand()) {
+          <a
+            class="brand-link brand-link--beside-content-container"
+            [routerLink]="'/' | localizedRoute: languageService.language()"
+            [attr.aria-label]="
+              titlePosition() !== 'beside-content-container' || titleMobileMode() === 'hide'
+                ? languageService.translate(siteConfig.titleKey)
+                : null
+            "
+          >
+            @if (logo(); as brandLogo) {
+              @if (logoPosition() === 'beside-content-container') {
+                <img
+                  class="brand-link__logo"
+                  [ngSrc]="brandLogo.path"
+                  [width]="brandLogo.width"
+                  [height]="brandLogo.height"
+                  [alt]="languageService.translate(brandLogo.altKey)"
+                  priority
+                />
+              }
+            }
+            @if (titlePosition() === 'beside-content-container') {
+              <span
+                #brandTitleWrap
+                class="brand-link__name-wrap"
+                [class.brand-link__name-wrap--mobile-hide]="titleMobileMode() === 'hide'"
+                [class.brand-link__name-wrap--mobile-ellipsis]="titleMobileMode() === 'ellipsis'"
+                [class.brand-link__name-wrap--mobile-marquee]="titleMobileMode() === 'marquee'"
+                [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
+              >
+                <span #brandTitleText class="brand-link__name">{{
+                  languageService.translate(siteConfig.titleKey)
+                }}</span>
+              </span>
+            }
+          </a>
+        }
       </div>
 
       <div
@@ -108,7 +149,7 @@
             mat-icon-button
             class="topbar__more-trigger"
             [matMenuTriggerFor]="topbarMoreMenu"
-            [attr.aria-label]="languageService.translate('labels.moreOptions')"
+            [attr.aria-label]="languageService.translate('common.moreOptions')"
           >
             <mat-icon aria-hidden="true">more_vert</mat-icon>
           </button>

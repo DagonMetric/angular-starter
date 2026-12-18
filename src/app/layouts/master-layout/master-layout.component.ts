@@ -25,11 +25,12 @@ import { WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_TOP_TOOLBAR_CONFIG,
   SITE_CONFIG,
+  type SiteLogo,
   type SiteNavItem,
-  type TopToolbarBrandPosition,
   type TopToolbarConfig,
+  type TopToolbarItemPosition,
   type TopToolbarNavPosition,
-  type TopToolbarSiteTitleMobileMode
+  type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -81,16 +82,20 @@ export class MasterLayoutComponent {
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
   });
-  readonly brandPosition = input<TopToolbarBrandPosition, TopToolbarBrandPosition | undefined>(
-    this.topToolbarConfig.brandPosition,
-    { transform: (v) => v ?? this.topToolbarConfig.brandPosition }
-  );
-  readonly showSiteTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showSiteTitle, {
-    transform: (v) => v ?? this.topToolbarConfig.showSiteTitle
+  readonly logo = input<SiteLogo | undefined, SiteLogo | undefined>(this.topToolbarConfig.logo, {
+    transform: (v) => v ?? this.topToolbarConfig.logo
   });
-  readonly siteTitleMobileMode = input<TopToolbarSiteTitleMobileMode, TopToolbarSiteTitleMobileMode | undefined>(
-    this.topToolbarConfig.siteTitleMobileMode,
-    { transform: (v) => v ?? this.topToolbarConfig.siteTitleMobileMode }
+  readonly logoPosition = input<TopToolbarItemPosition, TopToolbarItemPosition | undefined>(
+    this.topToolbarConfig.logoPosition,
+    { transform: (v) => v ?? this.topToolbarConfig.logoPosition }
+  );
+  readonly titlePosition = input<TopToolbarItemPosition, TopToolbarItemPosition | undefined>(
+    this.topToolbarConfig.titlePosition,
+    { transform: (v) => v ?? this.topToolbarConfig.titlePosition }
+  );
+  readonly titleMobileMode = input<TopToolbarTitleMobileMode, TopToolbarTitleMobileMode | undefined>(
+    this.topToolbarConfig.titleMobileMode,
+    { transform: (v) => v ?? this.topToolbarConfig.titleMobileMode }
   );
   readonly showMainNav = input<boolean, boolean | undefined>(this.topToolbarConfig.showMainNav, {
     transform: (v) => v ?? this.topToolbarConfig.showMainNav
@@ -123,9 +128,22 @@ export class MasterLayoutComponent {
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
 
+  protected readonly showLogo = computed(() => Boolean(this.logo()) && this.logoPosition() !== 'none');
+  protected readonly showTitle = computed(() => this.titlePosition() !== 'none');
+  protected readonly hasToolbarLeftBrand = computed(
+    () =>
+      (this.showLogo() && this.logoPosition() === 'toolbar-left') ||
+      (this.showTitle() && this.titlePosition() === 'toolbar-left')
+  );
+  protected readonly hasBesideContentBrand = computed(
+    () =>
+      (this.showLogo() && this.logoPosition() === 'beside-content-container') ||
+      (this.showTitle() && this.titlePosition() === 'beside-content-container')
+  );
+
   protected readonly brandTitleOverflowPx = signal(0);
   protected readonly isBrandTitleMarqueeActive = computed(
-    () => this.showSiteTitle() && this.siteTitleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
+    () => this.showTitle() && this.titleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
   );
 
   protected readonly useContainedGrid = computed(() => {
@@ -137,10 +155,7 @@ export class MasterLayoutComponent {
     return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
   });
 
-  protected readonly settingsMenuLabel = computed(() => {
-    const settingsKey = this.siteConfig.labels?.settingsTitleKey ?? 'labels.siteSettings';
-    return this.languageService.translate(settingsKey);
-  });
+  protected readonly settingsMenuLabel = computed(() => this.languageService.translate('settings.title'));
 
   constructor() {
     let resizeObserver: ResizeObserver | null = null;
@@ -203,9 +218,10 @@ export class MasterLayoutComponent {
     effect(() => {
       // Re-measure whenever language, layout inputs, or title elements change
       this.languageService.language();
-      this.showSiteTitle();
-      this.siteTitleMobileMode();
-      this.brandPosition();
+      this.logo();
+      this.logoPosition();
+      this.titlePosition();
+      this.titleMobileMode();
       this.useContentContainer();
       this.showMainNav();
       this.mainNavItems();
@@ -252,7 +268,7 @@ export class MasterLayoutComponent {
     const wrapEl = this.brandTitleWrap()?.nativeElement;
     const textEl = this.brandTitleText()?.nativeElement;
 
-    if (!this.showSiteTitle() || this.siteTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
+    if (!this.showTitle() || this.titleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
       this.brandTitleOverflowPx.set(0);
       wrapEl?.style.removeProperty('--app-brand-marquee-offset');
       wrapEl?.style.removeProperty('--app-brand-marquee-duration');

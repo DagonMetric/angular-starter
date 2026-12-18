@@ -1,12 +1,11 @@
 import type { TranslationDictionary } from '@core/services/language/language.models';
 
 export const MY_TRANSLATIONS: TranslationDictionary = {
-  'brand.name': 'အန်ဂူလာ စတာတာ',
-  'brand.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
-
-  'seo.defaultTitle': 'အန်ဂူလာ စတာတာ',
-  'seo.defaultDescription':
+  'site.title': 'အန်ဂူလာ စတာတာ',
+  'site.description':
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
+  'site.organizationName': 'ဒဂုန်မက်ထရစ်',
+  'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
 
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
   'common.openMenu': 'မီနူး ဖွင့်ရန်',
@@ -14,14 +13,10 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.updateAvailable': 'ဗားရှင်းအသစ် ရရှိပါပြီ။ အပ်ဒိတ်လုပ်ရန် ပြန်လည်ဖွင့်ပါ။',
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
+  'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
 
-  'labels.site': 'ဆိုက်',
-  'labels.website': 'ဝက်ဘ်ဆိုက်',
-  'labels.app': 'အက်ပ်',
-  'labels.siteSettings': 'ဆိုက် ဆက်တင်များ',
-  'labels.settings': 'ဆက်တင်များ',
-  'labels.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
+  'settings.title': 'ဆက်တင်များ',
 
   'cookieConsent.title': 'ကွတ်ကီး ရွေးချယ်မှုများ',
   'cookieConsent.message': 'သင့်ဆက်တင်များကို မှတ်သားရန်နှင့် အသုံးပြုမှုပိုကောင်းစေရန် ကွတ်ကီးများကို အသုံးပြုပါသည်။',

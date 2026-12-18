@@ -15,7 +15,7 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
           {{
             languageService.translate('common.copyright', {
               year: currentYear,
-              organization: siteConfig.brand.organizationName
+              organization: languageService.translate(siteConfig.organizationNameKey)
             })
           }}
         </p>

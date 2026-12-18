@@ -17,15 +17,9 @@ class TestDummyComponent {}
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/logo.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
   defaultLanguage: 'en',
   supportedLanguages: [
     { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },

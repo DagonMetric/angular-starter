@@ -1,12 +1,11 @@
 import type { TranslationDictionary } from '@core/services/language/language.models';
 
 export const EN_TRANSLATIONS: TranslationDictionary = {
-  'brand.name': 'Angular Starter',
-  'brand.logoAlt': 'Angular Starter logo',
-
-  'seo.defaultTitle': 'Angular Starter',
-  'seo.defaultDescription':
+  'site.title': 'Angular Starter',
+  'site.description':
     'A reusable, white-label Angular Material (M3) and Angular SSR starter template with multi-language and appearance controls.',
+  'site.organizationName': 'DagonMetric',
+  'site.logoAlt': 'Angular Starter logo',
 
   'common.skipToContent': 'Skip to main content',
   'common.openMenu': 'Open navigation menu',
@@ -14,14 +13,10 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.updateAvailable': 'A new version is available. Reload to update.',
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',
+  'common.moreOptions': 'More options',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
 
-  'labels.site': 'Site',
-  'labels.website': 'Website',
-  'labels.app': 'App',
-  'labels.siteSettings': 'Site settings',
-  'labels.settings': 'Settings',
-  'labels.moreOptions': 'More options',
+  'settings.title': 'Settings',
 
   'cookieConsent.title': 'Cookie preferences',
   'cookieConsent.message': 'We use essential cookies to remember your preferences and improve your experience.',

@@ -23,15 +23,9 @@ class TestDummyRouteComponent {}
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/logo.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
   defaultLanguage: 'en',
   supportedLanguages: [
     { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
@@ -54,8 +48,9 @@ describe('Shared UI Components', () => {
         provideSiteConfig(createTestSiteConfig()),
         provideTranslations({
           en: {
+            'site.organizationName': 'Example Org',
             'common.copyright': '© {{year}} {{organization}}',
-            'labels.siteSettings': 'Site settings',
+            'settings.title': 'Settings',
             'nav.footer': 'Footer navigation',
             'nav.home': 'Home',
             'nav.external': 'Docs',
@@ -130,7 +125,7 @@ describe('Shared UI Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Site settings');
+    expect(el.textContent).toContain('Settings');
     expect(el.textContent).toContain('Appearance & language');
     expect(el.textContent).toContain('Choose your theme.');
     expect(el.textContent).toContain('Adjust text scale.');
@@ -175,7 +170,7 @@ describe('Shared UI Components', () => {
         }),
         provideTranslations({
           en: {
-            'labels.siteSettings': 'Site settings',
+            'settings.title': 'Settings',
             'appearance.settings.title': 'Appearance & language',
             'appearance.settings.close': 'Close settings',
             'appearance.language': 'Language',

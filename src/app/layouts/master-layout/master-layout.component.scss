@@ -53,19 +53,13 @@
 .topbar__brand {
   display: flex;
   align-items: center;
+  gap: var(--app-space-2);
   flex: 0 2 auto;
   min-width: 0;
 
   @include m.respond-above(m.$breakpoint-desktop) {
     flex: 0 1 auto;
-
-    &--toolbar-left {
-      justify-self: start;
-    }
-
-    &--beside-content-container {
-      justify-self: end;
-    }
+    width: 100%;
   }
 }
 
@@ -76,9 +70,14 @@
   color: inherit;
   text-decoration: none;
   font-weight: 600;
-  width: 100%;
   min-width: 0;
   max-width: 100%;
+
+  @include m.respond-above(m.$breakpoint-desktop) {
+    &--beside-content-container {
+      margin-inline-start: auto;
+    }
+  }
 }
 
 .brand-link__logo {

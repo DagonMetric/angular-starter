@@ -4,7 +4,7 @@ Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta nam
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Reads `siteUrl`, `brand.nameKey`, `brand.organizationName`, `brand.contactEmail`, `seo.ogImagePath`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
+1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `organizationNameKey`, `contactEmail`, `ogImagePath`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
 2. **Localized Metadata**:
    - Translates `brand.nameKey`, `options.titleKey`, and `options.descriptionKey` via `LanguageService.translate()`.
    - Formats `<title>` as `${pageTitle} | ${brandName}` when `pageTitle` is non-empty and differs from `brandName`; otherwise sets `<title>` to `brandName`.
@@ -12,7 +12,7 @@ Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta nam
 3. **Open Graph & Twitter Cards**:
    - Sets `og:site_name`, `og:type` (default `'website'`), `og:title`, `og:description`, `og:url`, and `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`).
    - Sets `twitter:card` (`'summary_large_image'` when an OG image URL is resolved, else `'summary'`), `twitter:title`, and `twitter:description`.
-   - Resolves `options.ogImagePath ?? siteConfig.seo.ogImagePath` against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image` and `twitter:image`, or removes them when absent.
+   - Resolves `options.ogImagePath ?? siteConfig.ogImagePath` against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image` and `twitter:image`, or removes them when absent.
 4. **Indexing Control & Hreflang Guard**:
    - When `options.noIndex` is truthy, sets `<meta name="robots" content="noindex, nofollow">`. Otherwise removes any existing `<meta name="robots">` tag.
    - Upserts `<link rel="canonical" href="...">` using `siteConfig.siteUrl` (trailing slashes stripped) + `languageService.localizePath(options.path)`.

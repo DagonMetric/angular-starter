@@ -13,15 +13,30 @@ import { MasterLayoutComponent } from './master-layout.component';
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/favicon.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
+  layout: {
+    useContentContainer: true,
+    topToolbar: {
+      logo: {
+        path: '/icons/favicon.svg',
+        altKey: 'site.logoAlt',
+        width: 32,
+        height: 32
+      },
+      logoPosition: 'beside-content-container',
+      titlePosition: 'beside-content-container',
+      titleMobileMode: 'marquee',
+      showMainNav: true,
+      mainNavPosition: 'content-container-left',
+      showMainNavIcons: false,
+      showLanguagePicker: false,
+      showColorModePicker: false,
+      showTextSizePicker: false,
+      showMoreMenu: true
+    }
   },
-  seo: { titleKey: 'seo.title', descriptionKey: 'seo.description' },
   defaultLanguage: 'en',
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
@@ -48,17 +63,18 @@ describe('MasterLayoutComponent', () => {
         provideRouter([]),
         provideSiteConfig({
           ...createTestSiteConfig(),
-          labels: {
-            surfaceKey: 'labels.app',
-            surfaceLongKey: 'labels.app',
-            settingsTitleKey: 'labels.settings'
-          },
           layout: {
             useContentContainer: true,
             topToolbar: {
-              brandPosition: 'beside-content-container',
-              showSiteTitle: true,
-              siteTitleMobileMode: 'marquee',
+              logo: {
+                path: '/icons/favicon.svg',
+                altKey: 'site.logoAlt',
+                width: 32,
+                height: 32
+              },
+              logoPosition: 'beside-content-container',
+              titlePosition: 'beside-content-container',
+              titleMobileMode: 'marquee',
               showMainNav: true,
               mainNavPosition: 'content-container-right',
               showMainNavIcons: false,
@@ -71,11 +87,12 @@ describe('MasterLayoutComponent', () => {
         }),
         provideTranslations({
           en: {
-            'brand.name': 'Starter App',
-            'brand.logoAlt': 'Logo',
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
             'common.skipToContent': 'Skip to content',
-            'labels.moreOptions': 'More options',
-            'labels.settings': 'Settings',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
@@ -98,7 +115,8 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el.querySelector('main.layout-main--contained')).not.toBeNull();
     expect(el.querySelector('.site-footer__inner--contained')).not.toBeNull();
-    expect(el.querySelector('.topbar__brand--beside-content-container')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
@@ -127,26 +145,28 @@ describe('MasterLayoutComponent', () => {
       expect(wrapEl.style.getPropertyValue('--app-brand-marquee-duration')).toMatch(/^\d+s$/);
     }
 
-    // Override inputs dynamically
-    fixture.componentRef.setInput('brandPosition', 'toolbar-left');
+    // Split logoPosition and titlePosition independently
+    fixture.componentRef.setInput('logoPosition', 'toolbar-left');
+    fixture.componentRef.setInput('titlePosition', 'beside-content-container');
     fixture.componentRef.setInput('mainNavPosition', 'toolbar-right');
-    fixture.componentRef.setInput('siteTitleMobileMode', 'ellipsis');
+    fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
     fixture.componentRef.setInput('showMainNavIcons', true);
     fixture.detectChanges();
-    expect(el.querySelector('.topbar__brand--toolbar-left')).not.toBeNull();
-    expect(el.querySelector('.topbar__brand--beside-content-container')).toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).toBeNull();
     expect(el.querySelector('.topbar__nav-container--toolbar-right')).not.toBeNull();
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelectorAll('nav.topbar__nav mat-icon').length).toBeGreaterThan(0);
 
-    fixture.componentRef.setInput('siteTitleMobileMode', 'hide');
-    fixture.componentRef.setInput('showSiteTitle', false);
+    // Hide title via titlePosition: 'none'
+    fixture.componentRef.setInput('titleMobileMode', 'hide');
+    fixture.componentRef.setInput('titlePosition', 'none');
     fixture.componentRef.setInput('showMainNav', false);
     fixture.componentRef.setInput('showLanguagePicker', true);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__name')).toBeNull();
-    expect(el.querySelector('a.brand-link')?.getAttribute('aria-label')).toBe('Starter App');
+    expect(el.querySelector('a.brand-link--toolbar-left')?.getAttribute('aria-label')).toBe('Starter App');
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('app-language-switcher')).not.toBeNull();
 
@@ -177,11 +197,12 @@ describe('MasterLayoutComponent', () => {
         provideSiteConfig(createTestSiteConfig()),
         provideTranslations({
           en: {
-            'brand.name': 'Starter App',
-            'brand.logoAlt': 'Logo',
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
             'common.skipToContent': 'Skip to content',
-            'labels.moreOptions': 'More options',
-            'labels.siteSettings': 'Site settings',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',

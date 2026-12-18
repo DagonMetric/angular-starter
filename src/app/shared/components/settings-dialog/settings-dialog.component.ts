@@ -12,7 +12,6 @@ import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
 const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   light: 'light_mode',
@@ -350,8 +349,6 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
   `
 })
 export class SettingsDialogComponent {
-  private readonly siteConfig = inject(SITE_CONFIG);
-
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
   protected readonly languageService = inject(LanguageService);
@@ -362,10 +359,7 @@ export class SettingsDialogComponent {
   protected readonly textSizeIcons = TEXT_SIZE_ICONS;
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
 
-  protected readonly title = computed(() => {
-    const key = this.siteConfig.labels?.settingsTitleKey ?? 'labels.siteSettings';
-    return this.languageService.translate(key);
-  });
+  protected readonly title = computed(() => this.languageService.translate('settings.title'));
 
   protected readonly textSizeIndex = computed(() => {
     const index = TEXT_SIZES.indexOf(this.textSizeService.textSize());

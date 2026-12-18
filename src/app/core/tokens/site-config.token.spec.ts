@@ -5,17 +5,29 @@ import { SITE_CONFIG, type SiteConfig, provideSiteConfig, validateSiteConfig } f
 const createValidSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
-  brand: {
-    nameKey: 'brand.name',
-    organizationName: 'Example Org',
-    logoPath: '/icons/logo.svg',
-    logoAltKey: 'brand.logoAlt',
-    logoWidth: 32,
-    logoHeight: 32
-  },
-  seo: {
-    titleKey: 'seo.title',
-    descriptionKey: 'seo.description'
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.organizationName',
+  layout: {
+    useContentContainer: true,
+    topToolbar: {
+      logo: {
+        path: '/icons/logo.svg',
+        altKey: 'site.logoAlt',
+        width: 32,
+        height: 32
+      },
+      logoPosition: 'beside-content-container',
+      titlePosition: 'beside-content-container',
+      titleMobileMode: 'marquee',
+      showMainNav: true,
+      mainNavPosition: 'content-container-left',
+      showMainNavIcons: false,
+      showLanguagePicker: false,
+      showColorModePicker: false,
+      showTextSizePicker: false,
+      showMoreMenu: true
+    }
   },
   defaultLanguage: 'en',
   supportedLanguages: [
