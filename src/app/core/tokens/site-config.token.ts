@@ -13,6 +13,8 @@ export const topToolbarNavPositionSchema = z.enum([
 export const topToolbarItemPositionSchema = z.enum(['toolbar-left', 'beside-content-container', 'none']);
 export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
+export const footerLinksPositionSchema = z.enum(['left', 'right']);
+export const footerLogoColorModeSchema = z.enum(['original', 'monochrome']);
 
 export const siteLanguageOptionSchema = z.object({
   code: z
@@ -65,9 +67,12 @@ export const topToolbarConfigSchema = z.object({
 
 export const siteFooterConfigSchema = z.object({
   showFooter: z.boolean().default(true),
+  showLogo: z.boolean().default(false),
+  logoColorMode: footerLogoColorModeSchema.default('original'),
   showCopyright: z.boolean().default(true),
   showCookieSettingsLink: z.boolean().default(false),
   showAppVersion: z.boolean().default(false),
+  linksPosition: footerLinksPositionSchema.default('right'),
   links: z.array(siteFooterLinkSchema).default([])
 });
 
@@ -124,6 +129,8 @@ export type TopToolbarItemPosition = z.infer<typeof topToolbarItemPositionSchema
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
+export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
+export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
@@ -148,9 +155,12 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
 
 export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showFooter: true,
+  showLogo: false,
+  logoColorMode: 'original',
   showCopyright: true,
   showCookieSettingsLink: false,
   showAppVersion: false,
+  linksPosition: 'right',
   links: []
 };
 

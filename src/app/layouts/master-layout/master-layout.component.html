@@ -171,9 +171,30 @@
 
   @if (showFooter()) {
     <footer class="site-footer">
-      <div class="site-footer__inner" [class.site-footer__inner--contained]="useContentContainer()">
-        @if (showCopyright() || showAppVersion()) {
+      <div
+        class="site-footer__inner"
+        [class.site-footer__inner--contained]="useContentContainer()"
+        [class.site-footer__inner--links-left]="footerLinksPosition() === 'left'"
+      >
+        @if ((showFooterLogo() && logo()) || showCopyright() || showAppVersion()) {
           <div class="site-footer__meta">
+            @if (showFooterLogo()) {
+              @if (logo(); as brandLogo) {
+                <img
+                  class="site-footer__logo"
+                  [class.site-footer__logo--monochrome-light]="
+                    footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
+                  "
+                  [class.site-footer__logo--monochrome-dark]="
+                    footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
+                  "
+                  [ngSrc]="brandLogo.path"
+                  [width]="brandLogo.width"
+                  [height]="brandLogo.height"
+                  [alt]="languageService.translate(brandLogo.altKey)"
+                />
+              }
+            }
             @if (showCopyright()) {
               <p class="site-footer__copyright">
                 {{

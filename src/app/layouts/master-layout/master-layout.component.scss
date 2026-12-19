@@ -247,6 +247,10 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+
+    &--links-left {
+      flex-direction: row-reverse;
+    }
   }
 
   &--contained {
@@ -259,6 +263,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--app-space-2);
+}
+
+.site-footer__logo {
+  display: block;
+  flex-shrink: 0;
+
+  &--monochrome-light {
+    filter: brightness(0) opacity(0.72);
+  }
+
+  &--monochrome-dark {
+    filter: brightness(0) invert(1) opacity(0.76);
+  }
 }
 
 .site-footer__copyright,

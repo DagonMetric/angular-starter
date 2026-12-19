@@ -38,9 +38,12 @@ const createTestSiteConfig = (): SiteConfig => ({
     },
     footer: {
       showFooter: true,
+      showLogo: false,
+      logoColorMode: 'original',
       showCopyright: true,
       showCookieSettingsLink: false,
       showAppVersion: false,
+      linksPosition: 'right',
       links: [
         { labelKey: 'nav.home', path: '/' },
         { labelKey: 'nav.docs', path: 'https://example.test/docs', external: true }
@@ -283,8 +286,21 @@ describe('MasterLayoutComponent', () => {
 
     fixture.componentRef.setInput('showAppVersion', true);
     fixture.componentRef.setInput('showCookieSettingsLink', true);
+    fixture.componentRef.setInput('showFooterLogo', true);
+    fixture.componentRef.setInput('footerLinksPosition', 'left');
     fixture.detectChanges();
     expect(el.querySelector('.site-footer__version')?.textContent.trim()).toMatch(/^v\d+\.\d+\.\d+/);
+    expect(el.querySelector('img.site-footer__logo')).not.toBeNull();
+    expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();
+
+    fixture.componentRef.setInput('footerLogoColorMode', 'monochrome');
+    fixture.detectChanges();
+    const monoLogo = el.querySelector('img.site-footer__logo');
+    expect(monoLogo).not.toBeNull();
+    expect(
+      monoLogo?.classList.contains('site-footer__logo--monochrome-light') ||
+        monoLogo?.classList.contains('site-footer__logo--monochrome-dark')
+    ).toBe(true);
 
     const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
     expect(cookieBtn).not.toBeNull();

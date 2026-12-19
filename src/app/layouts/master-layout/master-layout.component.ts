@@ -19,6 +19,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
@@ -26,6 +27,8 @@ import { WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_FOOTER_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
+  type FooterLinksPosition,
+  type FooterLogoColorMode,
   SITE_CONFIG,
   type SiteFooterConfig,
   type SiteFooterLink,
@@ -78,6 +81,7 @@ export class MasterLayoutComponent {
 
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
+  protected readonly colorModeService = inject(ColorModeService);
   protected readonly cookieConsentService = inject(CookieConsentService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
@@ -140,6 +144,13 @@ export class MasterLayoutComponent {
   readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
     transform: (v) => v ?? this.footerConfig.showFooter
   });
+  readonly showFooterLogo = input<boolean, boolean | undefined>(this.footerConfig.showLogo, {
+    transform: (v) => v ?? this.footerConfig.showLogo
+  });
+  readonly footerLogoColorMode = input<FooterLogoColorMode, FooterLogoColorMode | undefined>(
+    this.footerConfig.logoColorMode,
+    { transform: (v) => v ?? this.footerConfig.logoColorMode }
+  );
   readonly showCopyright = input<boolean, boolean | undefined>(this.footerConfig.showCopyright, {
     transform: (v) => v ?? this.footerConfig.showCopyright
   });
@@ -149,6 +160,10 @@ export class MasterLayoutComponent {
   readonly showAppVersion = input<boolean, boolean | undefined>(this.footerConfig.showAppVersion, {
     transform: (v) => v ?? this.footerConfig.showAppVersion
   });
+  readonly footerLinksPosition = input<FooterLinksPosition, FooterLinksPosition | undefined>(
+    this.footerConfig.linksPosition,
+    { transform: (v) => v ?? this.footerConfig.linksPosition }
+  );
   readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
     this.footerConfig.links,
     { transform: (v) => v ?? this.footerConfig.links }

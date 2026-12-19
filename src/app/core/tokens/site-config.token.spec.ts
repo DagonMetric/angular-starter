@@ -30,9 +30,12 @@ const createValidSiteConfig = (): SiteConfig => ({
     },
     footer: {
       showFooter: true,
+      showLogo: false,
+      logoColorMode: 'original',
       showCopyright: true,
       showCookieSettingsLink: false,
       showAppVersion: false,
+      linksPosition: 'right',
       links: [
         {
           labelKey: 'nav.home',
