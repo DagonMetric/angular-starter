@@ -240,7 +240,14 @@
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.logoPosition') }}</mat-label>
           <mat-select
-            [value]="layoutConfig.effective().logoPosition"
+            [disabled]="!layoutConfig.effective().useContentContainer"
+            [value]="
+              layoutConfig.effective().useContentContainer
+                ? layoutConfig.effective().logoPosition
+                : layoutConfig.effective().logoPosition === 'none'
+                  ? 'none'
+                  : 'toolbar-left'
+            "
             (selectionChange)="updateLayout({ logoPosition: $event.value })"
           >
             @for (pos of itemPositions; track pos) {
@@ -254,7 +261,14 @@
             languageService.translate('pages.home.layoutAdjustments.topToolbar.titlePosition')
           }}</mat-label>
           <mat-select
-            [value]="layoutConfig.effective().titlePosition"
+            [disabled]="!layoutConfig.effective().useContentContainer"
+            [value]="
+              layoutConfig.effective().useContentContainer
+                ? layoutConfig.effective().titlePosition
+                : layoutConfig.effective().titlePosition === 'none'
+                  ? 'none'
+                  : 'toolbar-left'
+            "
             (selectionChange)="updateLayout({ titlePosition: $event.value })"
           >
             @for (pos of itemPositions; track pos) {
@@ -282,7 +296,10 @@
             languageService.translate('pages.home.layoutAdjustments.topToolbar.mainNavPosition')
           }}</mat-label>
           <mat-select
-            [value]="layoutConfig.effective().mainNavPosition"
+            [disabled]="!layoutConfig.effective().useContentContainer"
+            [value]="
+              layoutConfig.effective().useContentContainer ? layoutConfig.effective().mainNavPosition : 'toolbar-left'
+            "
             (selectionChange)="updateLayout({ mainNavPosition: $event.value })"
           >
             @for (pos of mainNavPositions; track pos) {

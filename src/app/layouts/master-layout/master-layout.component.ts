@@ -178,21 +178,32 @@ export class MasterLayoutComponent {
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
   );
-  protected readonly effectiveLogoPosition = computed(
-    () => this.layoutConfigService.overrides().logoPosition ?? this.logoPosition()
-  );
-  protected readonly effectiveTitlePosition = computed(
-    () => this.layoutConfigService.overrides().titlePosition ?? this.titlePosition()
-  );
+  protected readonly effectiveLogoPosition = computed<TopToolbarItemPosition>(() => {
+    const pos = this.layoutConfigService.overrides().logoPosition ?? this.logoPosition();
+    if (!this.effectiveUseContentContainer()) {
+      return pos === 'none' ? 'none' : 'toolbar-left';
+    }
+    return pos;
+  });
+  protected readonly effectiveTitlePosition = computed<TopToolbarItemPosition>(() => {
+    const pos = this.layoutConfigService.overrides().titlePosition ?? this.titlePosition();
+    if (!this.effectiveUseContentContainer()) {
+      return pos === 'none' ? 'none' : 'toolbar-left';
+    }
+    return pos;
+  });
   protected readonly effectiveTitleMobileMode = computed(
     () => this.layoutConfigService.overrides().titleMobileMode ?? this.titleMobileMode()
   );
   protected readonly effectiveShowMainNav = computed(
     () => this.layoutConfigService.overrides().showMainNav ?? this.showMainNav()
   );
-  protected readonly effectiveMainNavPosition = computed(
-    () => this.layoutConfigService.overrides().mainNavPosition ?? this.mainNavPosition()
-  );
+  protected readonly effectiveMainNavPosition = computed<TopToolbarNavPosition>(() => {
+    if (!this.effectiveUseContentContainer()) {
+      return 'toolbar-left';
+    }
+    return this.layoutConfigService.overrides().mainNavPosition ?? this.mainNavPosition();
+  });
   protected readonly effectiveShowMainNavIcons = computed(
     () => this.layoutConfigService.overrides().showMainNavIcons ?? this.showMainNavIcons()
   );

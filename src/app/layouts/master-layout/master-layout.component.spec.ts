@@ -196,6 +196,8 @@ describe('MasterLayoutComponent', () => {
     expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
 
     // Hide more menu and switch to fluid container across topbar, main, and footer
+    // In fluid mode (useContentContainer = false), brand and main nav lock to toolbar-left
+    fixture.componentRef.setInput('showMainNav', true);
     fixture.componentRef.setInput('showMoreMenu', false);
     fixture.componentRef.setInput('useContentContainer', false);
     fixture.detectChanges();
@@ -203,6 +205,9 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('.topbar--contained-grid')).toBeNull();
     expect(el.querySelector('main.layout-main--contained')).toBeNull();
     expect(el.querySelector('.site-footer__inner--contained')).toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
+    expect(el.querySelector('.topbar__nav--toolbar-left')).not.toBeNull();
   });
 
   it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
