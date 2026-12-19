@@ -13,6 +13,8 @@ import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 
+import { environment } from '../../environments/environment';
+
 import { AboutPage } from './about/about.page';
 import { HomePage } from './home/home.page';
 import { NotFoundPage } from './not-found/not-found.page';
@@ -55,6 +57,7 @@ describe('Routed Page Components', () => {
 
     const headerCells = Array.from(el.querySelectorAll('th[mat-header-cell]')).map((cell) => cell.textContent.trim());
     expect(headerCells).toEqual(['State Property', 'Current Value']);
+    expect(el.textContent).toContain(`v${environment.appVersion}`);
 
     expect(el.querySelectorAll('section.preferences-section').length).toBe(1);
     expect(el.querySelector('.section-description')).toBeNull();
@@ -113,6 +116,7 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/about`
     );
+    expect(el.textContent).toContain(`v${environment.appVersion}`);
   });
 
   it('renders NotFoundPage with a single h1, robots noindex, and no hreflang alternates', () => {

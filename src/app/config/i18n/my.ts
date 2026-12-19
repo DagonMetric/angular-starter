@@ -12,6 +12,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
+  'common.version': 'ဗားရှင်း',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
 
   'settings.title': 'ဆက်တင်များ',

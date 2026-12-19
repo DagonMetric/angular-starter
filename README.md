@@ -131,4 +131,5 @@ npm install
 | `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html` |
 | `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                |
 | `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                    |
+| `npm run release`              | Bump semver, sync `appVersion` & status doc, verify, commit, tag `v<version>`, and push release    |
 | `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`     |

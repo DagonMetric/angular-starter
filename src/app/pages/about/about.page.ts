@@ -8,6 +8,8 @@ import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe
 import { SeoService } from '@core/services/seo/seo.service';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
+import { environment } from '../../../environments/environment';
+
 @Component({
   selector: 'app-about-page',
   imports: [RouterLink, MatButton, MatIcon, LocalizedRoutePipe],
@@ -19,6 +21,7 @@ export class AboutPage {
 
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
+  protected readonly appVersion = environment.appVersion;
 
   constructor() {
     effect(() => {

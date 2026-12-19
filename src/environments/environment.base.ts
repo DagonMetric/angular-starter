@@ -9,12 +9,14 @@ export interface FirebaseConfig {
 }
 
 export interface EnvironmentConfig {
+  readonly appVersion: string;
   readonly production: boolean;
   readonly gtagMeasurementId: string | null;
   readonly firebaseConfig: FirebaseConfig | null;
 }
 
 export const BASE_ENVIRONMENT: EnvironmentConfig = {
+  appVersion: '0.2.3',
   production: false,
   gtagMeasurementId: null,
   firebaseConfig: {

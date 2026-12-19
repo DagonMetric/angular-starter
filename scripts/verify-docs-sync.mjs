@@ -414,6 +414,20 @@ function verifyScriptsAndRoutes() {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   const scripts = new Set(Object.keys(pkg.scripts ?? {}));
 
+  // Verify environment.base.ts appVersion stays in sync with package.json version
+  const envBasePath = join(ROOT, 'src', 'environments', 'environment.base.ts');
+  if (existsSync(envBasePath)) {
+    const envBaseText = readFileSync(envBasePath, 'utf8');
+    const appVersionMatch = /appVersion:\s*'([^']+)'/.exec(envBaseText);
+    if (!appVersionMatch) {
+      fail('src/environments/environment.base.ts is missing an appVersion property.');
+    } else if (appVersionMatch[1] !== pkg.version) {
+      fail(
+        `Version mismatch: src/environments/environment.base.ts has appVersion "${appVersionMatch[1]}" but package.json has version "${pkg.version}".`
+      );
+    }
+  }
+
   const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
     existsSync(f)
   );
@@ -588,6 +602,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     join(DOCS_DIR, '07-guides', 'README.md'),
     join(DOCS_DIR, '07-guides', '7.1-starter-reuse-guide.md'),
     join(DOCS_DIR, '07-guides', '7.2-team-workflow-guide.md'),
+    join(DOCS_DIR, '07-guides', '7.3-release-guide.md'),
     join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
   ];
 

@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+import { applyReleaseVersionToDir, computeNextVersion } from './release.mjs';
+
+describe('release script helpers', () => {
+  it('computes patch, minor, major, and explicit semver versions', () => {
+    assert.equal(computeNextVersion('0.2.3', 'patch'), '0.2.4');
+    assert.equal(computeNextVersion('0.2.3', 'minor'), '0.3.0');
+    assert.equal(computeNextVersion('0.2.3', 'major'), '1.0.0');
+    assert.equal(computeNextVersion('0.2.3', '0.4.0-rc.1'), '0.4.0-rc.1');
+    assert.equal(computeNextVersion('0.2.3', 'v0.5.0'), '0.5.0');
+  });
+
+  it('rejects invalid or identical target versions', () => {
+    assert.throws(() => computeNextVersion('0.2.3', '0.2.3'), /identical/);
+    assert.throws(() => computeNextVersion('0.2.3', 'not-a-version'), /Invalid release target/);
+  });
+
+  it('updates package.json, package-lock.json, environment.base.ts, and 5.1-status.md', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-release-'));
+    try {
+      mkdirSync(join(tempDir, 'src', 'environments'), { recursive: true });
+      mkdirSync(join(tempDir, 'docs', '05-team-context'), { recursive: true });
+
+      writeFileSync(join(tempDir, 'package.json'), '{\n  "name": "angular-starter",\n  "version": "0.2.3"\n}\n');
+      writeFileSync(
+        join(tempDir, 'package-lock.json'),
+        '{\n  "name": "angular-starter",\n  "version": "0.2.3",\n  "packages": {\n    "": {\n      "name": "angular-starter",\n      "version": "0.2.3"\n    }\n  }\n}\n'
+      );
+      writeFileSync(
+        join(tempDir, 'src', 'environments', 'environment.base.ts'),
+        "export const BASE_ENVIRONMENT = {\n  appVersion: '0.2.3',\n  production: false\n};\n"
+      );
+      writeFileSync(
+        join(tempDir, 'docs', '05-team-context', '5.1-status.md'),
+        '> **Last Updated**: 2026-12-19\n> **Current Version / Baseline**: `v0.2.3` (`angular-starter`)\n'
+      );
+
+      const dryResult = applyReleaseVersionToDir(tempDir, '0.2.4', { dryRun: true, date: '2026-12-20' });
+      assert.equal(dryResult.updatedFiles.length, 4);
+      assert.match(readFileSync(join(tempDir, 'package.json'), 'utf8'), /"0\.2\.3"/);
+
+      const result = applyReleaseVersionToDir(tempDir, '0.2.4', { dryRun: false, date: '2026-12-20' });
+      assert.deepEqual(result.updatedFiles, [
+        'package.json',
+        'package-lock.json',
+        'src/environments/environment.base.ts',
+        'docs/05-team-context/5.1-status.md'
+      ]);
+
+      const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
+      assert.equal(pkg.version, '0.2.4');
+
+      const lock = JSON.parse(readFileSync(join(tempDir, 'package-lock.json'), 'utf8'));
+      assert.equal(lock.version, '0.2.4');
+      assert.equal(lock.packages[''].version, '0.2.4');
+
+      assert.match(
+        readFileSync(join(tempDir, 'src', 'environments', 'environment.base.ts'), 'utf8'),
+        /appVersion: '0\.2\.4'/
+      );
+      const statusMd = readFileSync(join(tempDir, 'docs', '05-team-context', '5.1-status.md'), 'utf8');
+      assert.match(statusMd, /`v0\.2\.4`/);
+      assert.match(statusMd, /2026-12-20/);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+});

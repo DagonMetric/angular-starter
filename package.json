@@ -26,6 +26,10 @@
     "sync:appearance-init": "node scripts/sync-appearance-init.mjs",
     "sync:icons-font": "node scripts/sync-material-icons.mjs",
     "init:project": "node scripts/init-project.mjs",
+    "release": "node scripts/release.mjs",
+    "release:patch": "node scripts/release.mjs patch",
+    "release:minor": "node scripts/release.mjs minor",
+    "release:major": "node scripts/release.mjs major",
     "verify:docs-sync": "node scripts/verify-docs-sync.mjs"
   },
   "dependencies": {

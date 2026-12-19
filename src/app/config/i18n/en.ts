@@ -12,6 +12,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',
   'common.moreOptions': 'More options',
+  'common.version': 'Version',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
 
   'settings.title': 'Settings',

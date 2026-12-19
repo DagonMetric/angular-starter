@@ -21,7 +21,8 @@ Single source of truth table of contents for product specifications, reusable co
 | [06-handoffs/](./06-handoffs/README.md)                                             | Index of distilled session handoffs for seamless cross-developer and cross-agent pickup                  |
 | [07-guides/](./07-guides/README.md)                                                 | Reusable operational guides for starter reuse, rebranding, upstream sync, and team workflow              |
 | &nbsp;&nbsp;├─ [7.1-starter-reuse-guide.md](./07-guides/7.1-starter-reuse-guide.md) | Starter cloning/rebranding checklist, reusable file map, and Git upstream selective sync                 |
-| &nbsp;&nbsp;└─ [7.2-team-workflow-guide.md](./07-guides/7.2-team-workflow-guide.md) | Step-by-step developer + AI agent team workflow and ready-to-use prompts                                 |
+| &nbsp;&nbsp;├─ [7.2-team-workflow-guide.md](./07-guides/7.2-team-workflow-guide.md) | Step-by-step developer + AI agent team workflow and ready-to-use prompts                                 |
+| &nbsp;&nbsp;└─ [7.3-release-guide.md](./07-guides/7.3-release-guide.md)             | Automated and manual release instructions, `appVersion` sync, and Firebase Hosting / App Hosting CI/CD   |
 
 ## Where to Start
 
