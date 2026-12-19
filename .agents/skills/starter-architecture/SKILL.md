@@ -37,7 +37,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 ## Recipe 3: Configure the Master Layout Topbar
 
 1. Edit `layout.topToolbar` in `src/app/config/site.config.ts` to configure `logo`, `logoPosition`, `titlePosition`, `titleMobileMode`, `showMainNav`, `mainNavItems`, `mainNavPosition`, `showMainNavIcons`, picker visibility toggles, and `showMoreMenu`.
-2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent` or `TopbarConfig`.
+2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent` or `TopToolbarConfig`.
 
 ## Recipe 4: Add a New Language Locale
 

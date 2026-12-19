@@ -66,15 +66,15 @@ The project is structured so that cloning the template for a new application pri
 
 ### Reusable Layers Overview
 
-| Layer                                      | Responsibility                                                                                            | Reusability Strategy                                                           |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod    |
-| **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                     |
-| **Layouts (`src/app/layouts/`)**           | Built-in master layouts (Topbar + Secondary Bar + Side Drawer; Left Navigation Rail)                      | Route-level wrappers with config-driven or `<ng-content>` slots; extensible    |
-| **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties   |
-| **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project              |
-| **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, and redirects                |
-| **Tooling & AI (`.agents/`, `AGENTS.md`)** | Coding standards, lint/format rules, and agent skills                                                     | Generic Angular rules live in portable skills; project specifics stay isolated |
+| Layer                                      | Responsibility                                                                                            | Reusability Strategy                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod            |
+| **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                             |
+| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`MasterLayoutComponent`) with topbar, settings dialog, and footer      | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides |
+| **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties           |
+| **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project                      |
+| **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, and redirects                        |
+| **Tooling & AI (`.agents/`, `AGENTS.md`)** | Coding standards, lint/format rules, and agent skills                                                     | Generic Angular rules live in portable skills; project specifics stay isolated         |
 
 ## Documentation
 

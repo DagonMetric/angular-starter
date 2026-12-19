@@ -8,8 +8,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'site.logoAlt': 'Angular Starter logo',
 
   'common.skipToContent': 'Skip to main content',
-  'common.openMenu': 'Open navigation menu',
-  'common.closeMenu': 'Close navigation menu',
   'common.updateAvailable': 'A new version is available. Reload to update.',
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',
@@ -25,12 +23,10 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.decline': 'Decline',
 
   'nav.primary': 'Primary navigation',
-  'nav.secondary': 'Secondary navigation',
   'nav.footer': 'Footer navigation',
   'nav.home': 'Home',
   'nav.about': 'About',
 
-  'appearance.section.title': 'Appearance',
   'appearance.settings.title': 'Appearance & language',
   'appearance.settings.close': 'Close settings',
   'appearance.language': 'Language',

@@ -4,7 +4,7 @@
 - **Author / Developer**: Project Maintainer
 - **AI Tool / Agent**: Antigravity / Gemini
 - **Branch / PR**: `main` (commits `3d240eb`..`af94781`)
-- **Status**: `Ready for Review`
+- **Status**: `Closed`
 
 ## 1. Goal & Context
 
@@ -30,7 +30,7 @@ Established a reusable Shared Project Knowledge Base, Persistent Agent Rules, an
 - [x] `node --check scripts/verify-docs-sync.mjs` (syntax valid)
 - [x] `npx prettier --check` on all created/modified files
 - [x] All 109 markdown files verified for zero broken links and zero stale path references
-- [ ] Full `npm install` + `npm run verify:docs-sync` + `npm run lint` + `npm test` + `npm run build` _(deferred because `node_modules/` is not installed yet in this workspace)_
+- [x] Full `npm install` + `npm run verify:docs-sync` + `npm run lint` + `npm test` + `npm run build` _(verified on 2026-12-19)_
 
 ## 5. Exact Next Steps (After Reopening as `angular-starter/`)
 

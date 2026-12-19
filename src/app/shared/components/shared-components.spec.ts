@@ -54,7 +54,6 @@ describe('Shared UI Components', () => {
             'nav.footer': 'Footer navigation',
             'nav.home': 'Home',
             'nav.external': 'Docs',
-            'appearance.section.title': 'Appearance',
             'appearance.settings.title': 'Appearance & language',
             'appearance.settings.close': 'Close settings',
             'appearance.language': 'Language',

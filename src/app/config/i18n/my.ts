@@ -8,8 +8,6 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
 
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
-  'common.openMenu': 'မီနူး ဖွင့်ရန်',
-  'common.closeMenu': 'မီနူး ပိတ်ရန်',
   'common.updateAvailable': 'ဗားရှင်းအသစ် ရရှိပါပြီ။ အပ်ဒိတ်လုပ်ရန် ပြန်လည်ဖွင့်ပါ။',
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
@@ -25,12 +23,10 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.decline': 'ငြင်းပယ်သည်',
 
   'nav.primary': 'အဓိက လမ်းညွှန်',
-  'nav.secondary': 'ဒုတိယ လမ်းညွှန်',
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
 
-  'appearance.section.title': 'အသွင်အပြင်',
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
   'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',
   'appearance.language': 'ဘာသာစကား',

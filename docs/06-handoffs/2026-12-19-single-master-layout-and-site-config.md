@@ -4,7 +4,7 @@
 - **Author / Developer**: Project Maintainer
 - **AI Tool / Agent**: Antigravity
 - **Branch / PR**: `main` (commits `01ae414`..`adae8f9`)
-- **Status**: `Ready for Review`
+- **Status**: `Closed`
 
 ## 1. Goal & Context
 
@@ -33,7 +33,7 @@ Refactored the starter's layout and configuration architecture from a multi-layo
 - [x] `npm run lint`
 - [x] `npx prettier --check <changed-files>`
 - [x] Targeted unit & Axe WCAG AA tests (`site-config.token.spec.ts`, `seo.service.spec.ts`, `master-layout.component.spec.ts`, `shared-components.spec.ts`, `accessibility.spec.ts` — all passing)
-- [ ] Full `npm test` / `npm run build` _(deferred per user's Essential-checks preference)_
+- [x] Full `npm test` (25 files / 131 tests), `npm run build` (Hybrid SSR, 0 warnings), `npm run build:static` (SSG, 0 warnings), and SSR smoke test _(verified on 2026-12-19)_
 
 ## 5. Exact Next Steps (For Next Developer / AI Agent)
 
