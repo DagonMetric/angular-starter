@@ -36,8 +36,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  mainNavLinks: [],
-  footerLinks: []
+  mainNavLinks: []
 });
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {

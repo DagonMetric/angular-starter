@@ -24,8 +24,11 @@ import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import {
+  DEFAULT_FOOTER_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
   SITE_CONFIG,
+  type SiteFooterConfig,
+  type SiteFooterLink,
   type SiteLogo,
   type SiteNavItem,
   type TopToolbarConfig,
@@ -37,8 +40,9 @@ import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switch
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
-import { SiteFooterComponent } from '@shared/components/site-footer/site-footer.component';
 import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
+
+import { environment } from '../../../environments/environment';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 
@@ -60,7 +64,6 @@ const MARQUEE_EDGE_BUFFER_PX = 4;
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     TextSizeSwitcherComponent,
-    SiteFooterComponent,
     CookieConsentComponent
   ],
   templateUrl: './master-layout.component.html',
@@ -82,6 +85,13 @@ export class MasterLayoutComponent {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
   };
+  private readonly footerConfig: SiteFooterConfig = {
+    ...DEFAULT_FOOTER_CONFIG,
+    ...this.siteConfig.layout?.footer
+  };
+
+  protected readonly currentYear = new Date().getFullYear();
+  protected readonly appVersion = environment.appVersion;
 
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
@@ -127,6 +137,22 @@ export class MasterLayoutComponent {
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
   });
+  readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
+    transform: (v) => v ?? this.footerConfig.showFooter
+  });
+  readonly showCopyright = input<boolean, boolean | undefined>(this.footerConfig.showCopyright, {
+    transform: (v) => v ?? this.footerConfig.showCopyright
+  });
+  readonly showCookieSettingsLink = input<boolean, boolean | undefined>(this.footerConfig.showCookieSettingsLink, {
+    transform: (v) => v ?? this.footerConfig.showCookieSettingsLink
+  });
+  readonly showAppVersion = input<boolean, boolean | undefined>(this.footerConfig.showAppVersion, {
+    transform: (v) => v ?? this.footerConfig.showAppVersion
+  });
+  readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
+    this.footerConfig.links,
+    { transform: (v) => v ?? this.footerConfig.links }
+  );
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');

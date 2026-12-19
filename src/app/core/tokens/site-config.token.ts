@@ -63,9 +63,18 @@ export const topToolbarConfigSchema = z.object({
   showMoreMenu: z.boolean().default(true)
 });
 
+export const siteFooterConfigSchema = z.object({
+  showFooter: z.boolean().default(true),
+  showCopyright: z.boolean().default(true),
+  showCookieSettingsLink: z.boolean().default(false),
+  showAppVersion: z.boolean().default(false),
+  links: z.array(siteFooterLinkSchema).default([])
+});
+
 export const siteLayoutConfigSchema = z.object({
   useContentContainer: z.boolean().default(true),
-  topToolbar: topToolbarConfigSchema.optional()
+  topToolbar: topToolbarConfigSchema.optional(),
+  footer: siteFooterConfigSchema.optional()
 });
 
 export const siteCookieConsentConfigSchema = z.object({
@@ -91,8 +100,7 @@ export const siteConfigSchema = z
     supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
     defaultColorMode: colorModePreferenceSchema,
     defaultTextSize: textSizePreferenceSchema,
-    mainNavLinks: z.array(siteNavItemSchema),
-    footerLinks: z.array(siteFooterLinkSchema)
+    mainNavLinks: z.array(siteNavItemSchema)
   })
   .refine((cfg) => cfg.supportedLanguages.some((lang) => lang.code === cfg.defaultLanguage), {
     error: 'defaultLanguage must match one of the supportedLanguages codes',
@@ -115,6 +123,7 @@ export type TopToolbarNavPosition = z.infer<typeof topToolbarNavPositionSchema>;
 export type TopToolbarItemPosition = z.infer<typeof topToolbarItemPositionSchema>;
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
+export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
@@ -135,6 +144,14 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   showColorModePicker: false,
   showTextSizePicker: false,
   showMoreMenu: true
+};
+
+export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
+  showFooter: true,
+  showCopyright: true,
+  showCookieSettingsLink: false,
+  showAppVersion: false,
+  links: []
 };
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');

@@ -27,6 +27,18 @@ const createValidSiteConfig = (): SiteConfig => ({
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    footer: {
+      showFooter: true,
+      showCopyright: true,
+      showCookieSettingsLink: false,
+      showAppVersion: false,
+      links: [
+        {
+          labelKey: 'nav.home',
+          path: '/'
+        }
+      ]
     }
   },
   defaultLanguage: 'en',
@@ -53,12 +65,6 @@ const createValidSiteConfig = (): SiteConfig => ({
       path: '/',
       icon: 'home',
       exact: true
-    }
-  ],
-  footerLinks: [
-    {
-      labelKey: 'nav.home',
-      path: '/'
     }
   ]
 });

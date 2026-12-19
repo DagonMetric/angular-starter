@@ -20,8 +20,7 @@ const createTestSiteConfig = (cookieConsent?: SiteConfig['cookieConsent']): Site
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  mainNavLinks: [],
-  footerLinks: []
+  mainNavLinks: []
 });
 
 describe('CookieConsentService', () => {

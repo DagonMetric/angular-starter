@@ -23,8 +23,7 @@ const createTestSiteConfig = (defaultColorMode: SiteConfig['defaultColorMode'] =
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode,
   defaultTextSize: 'default',
-  mainNavLinks: [],
-  footerLinks: []
+  mainNavLinks: []
 });
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {

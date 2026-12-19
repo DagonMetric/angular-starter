@@ -35,6 +35,16 @@ const createTestSiteConfig = (): SiteConfig => ({
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    footer: {
+      showFooter: true,
+      showCopyright: true,
+      showCookieSettingsLink: false,
+      showAppVersion: false,
+      links: [
+        { labelKey: 'nav.home', path: '/' },
+        { labelKey: 'nav.docs', path: 'https://example.test/docs', external: true }
+      ]
     }
   },
   defaultLanguage: 'en',
@@ -45,8 +55,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
     { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
     { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
-  ],
-  footerLinks: []
+  ]
 });
 
 describe('MasterLayoutComponent', () => {
@@ -218,5 +227,72 @@ describe('MasterLayoutComponent', () => {
     expect(el?.textContent).toContain('Starter App');
     expect(el?.querySelectorAll('nav.topbar__nav a').length).toBe(3);
     expect(el?.querySelector('button.topbar__more-trigger')).not.toBeNull();
+  });
+
+  it('renders configurable footer with copyright, links, version, cookie settings button, and visibility toggle', () => {
+    const openDialogSpy = vi.fn();
+
+    TestBed.configureTestingModule({
+      imports: [MasterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: '/privacy',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.copyright': '© {{year}} {{organization}}',
+            'cookieConsent.title': 'Cookie preferences',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: MatDialog, useValue: { open: openDialogSpy } },
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('footer.site-footer')).not.toBeNull();
+    expect(el.textContent).toContain('Example Org');
+    const footerAnchors = Array.from(el.querySelectorAll('footer.site-footer a'));
+    expect(footerAnchors.length).toBe(2);
+    expect(footerAnchors[1].getAttribute('target')).toBe('_blank');
+    expect(footerAnchors[1].getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.querySelector('.site-footer__version')).toBeNull();
+    expect(el.querySelector('.site-footer__link-btn')).toBeNull();
+
+    fixture.componentRef.setInput('showAppVersion', true);
+    fixture.componentRef.setInput('showCookieSettingsLink', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__version')?.textContent.trim()).toMatch(/^v\d+\.\d+\.\d+/);
+
+    const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
+    expect(cookieBtn).not.toBeNull();
+    cookieBtn?.click();
+    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+
+    fixture.componentRef.setInput('showFooter', false);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).toBeNull();
   });
 });

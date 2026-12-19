@@ -15,7 +15,6 @@ import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-swi
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
 import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
-import { SiteFooterComponent } from './site-footer/site-footer.component';
 import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switcher.component';
 
 @Component({ selector: 'app-test-dummy-route', template: '' })
@@ -34,11 +33,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  mainNavLinks: [],
-  footerLinks: [
-    { labelKey: 'nav.home', path: '/' },
-    { labelKey: 'nav.external', path: 'https://example.test/docs', external: true }
-  ]
+  mainNavLinks: []
 });
 
 describe('Shared UI Components', () => {
@@ -108,18 +103,6 @@ describe('Shared UI Components', () => {
     expect((textFixture.nativeElement as HTMLElement).querySelector('button')?.getAttribute('aria-label')).toBe(
       'Text size'
     );
-  });
-
-  it('renders SiteFooterComponent with copyright and internal/external links', () => {
-    const fixture = TestBed.createComponent(SiteFooterComponent);
-    fixture.detectChanges();
-
-    const footer = fixture.nativeElement as HTMLElement;
-    expect(footer.textContent).toContain('Example Org');
-    const links = Array.from(footer.querySelectorAll('a'));
-    expect(links.length).toBe(2);
-    expect(links[1].getAttribute('target')).toBe('_blank');
-    expect(links[1].getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('renders SettingsDialogComponent with unified Appearance & language section, horizontal toggle buttons, and text size slider', () => {

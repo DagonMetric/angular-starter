@@ -169,7 +169,50 @@
     <router-outlet />
   </main>
 
-  <app-site-footer [useContentContainer]="useContentContainer()" />
+  @if (showFooter()) {
+    <footer class="site-footer">
+      <div class="site-footer__inner" [class.site-footer__inner--contained]="useContentContainer()">
+        @if (showCopyright() || showAppVersion()) {
+          <div class="site-footer__meta">
+            @if (showCopyright()) {
+              <p class="site-footer__copyright">
+                {{
+                  languageService.translate('common.copyright', {
+                    year: currentYear,
+                    organization: languageService.translate(siteConfig.organizationNameKey)
+                  })
+                }}
+              </p>
+            }
+            @if (showAppVersion()) {
+              <span class="site-footer__version">v{{ appVersion }}</span>
+            }
+          </div>
+        }
+
+        @if (footerLinks().length > 0 || (showCookieSettingsLink() && cookieConsentService.enabled)) {
+          <nav class="site-footer__nav no-print" [attr.aria-label]="languageService.translate('nav.footer')">
+            @for (item of footerLinks(); track item.path) {
+              @if (item.external) {
+                <a class="site-footer__link" [href]="item.path" target="_blank" rel="noopener noreferrer">
+                  {{ languageService.translate(item.labelKey) }}
+                </a>
+              } @else {
+                <a class="site-footer__link" [routerLink]="item.path | localizedRoute: languageService.language()">
+                  {{ languageService.translate(item.labelKey) }}
+                </a>
+              }
+            }
+            @if (showCookieSettingsLink() && cookieConsentService.enabled) {
+              <button type="button" class="site-footer__link site-footer__link-btn" (click)="openSettingsDialog()">
+                {{ languageService.translate('cookieConsent.title') }}
+              </button>
+            }
+          </nav>
+        }
+      </div>
+    </footer>
+  }
 
   @if (cookieConsentService.enabled) {
     <app-cookie-consent />

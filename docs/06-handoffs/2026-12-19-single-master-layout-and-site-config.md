@@ -22,7 +22,7 @@ Refactored the starter's layout and configuration architecture from a multi-layo
 - `src/app/core/tokens/site-config.token.ts`, `src/app/config/site.config.ts`, `src/app/config/i18n/{en,my}.ts` — streamlined `SiteConfig` schema, `layout.useContentContainer`, `layout.topToolbar`, `mainNavLinks`, and EN/MY i18n keys.
 - `src/app/layouts/master-layout/master-layout.component.{ts,html,scss,spec.ts}` — single configurable master layout with 3-column desktop content-container grid, independent `logoPosition` / `titlePosition`, mobile `titleMobileMode` (`marquee` / `ellipsis` / `hide`), and `showMoreMenu`.
 - `src/app/shared/components/settings-dialog/settings-dialog.component.ts` — unified `Appearance & language` M3 dialog (horizontal toggle buttons for Color Mode, slider + icons for Text Size, adaptive toggle buttons `<= 2` vs `mat-select` `> 2` for Language).
-- `src/app/shared/components/site-footer/site-footer.component.ts` — synced `useContentContainer` and translated `organizationNameKey`.
+- Former `SiteFooterComponent` (later merged into `src/app/layouts/master-layout/master-layout.component.ts`) — synced `useContentContainer` and translated `organizationNameKey`.
 - `src/app/styles/{_base,_fonts,_tokens}.scss` — global dark-mode dialog contrast/overflow rules, reusable `--app-dialog-*` spacing tokens, and global `@keyframes app-brand-marquee`.
 - Removed `src/app/layouts/{topbar-drawer,topbar-1,nav-rail}/`, `src/app/shared/components/appearance-settings-drawer/`, and `docs/03-master-layouts/{topbar-drawer,topbar-1,nav-rail}/`.
 

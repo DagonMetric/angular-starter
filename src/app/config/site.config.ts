@@ -25,6 +25,26 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    footer: {
+      showFooter: true,
+      showCopyright: true,
+      showCookieSettingsLink: false,
+      showAppVersion: false,
+      links: [
+        {
+          labelKey: 'nav.home',
+          path: '/'
+        },
+        {
+          labelKey: 'nav.about',
+          path: '/about'
+        },
+        {
+          labelKey: 'nav.privacy',
+          path: '/privacy'
+        }
+      ]
     }
   },
   cookieConsent: {
@@ -66,20 +86,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       labelKey: 'nav.about',
       path: '/about',
       icon: 'info'
-    }
-  ],
-  footerLinks: [
-    {
-      labelKey: 'nav.home',
-      path: '/'
-    },
-    {
-      labelKey: 'nav.about',
-      path: '/about'
-    },
-    {
-      labelKey: 'nav.privacy',
-      path: '/privacy'
     }
   ]
 };
