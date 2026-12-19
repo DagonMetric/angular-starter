@@ -108,7 +108,9 @@ describe('MasterLayoutComponent', () => {
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
-            'nav.docs': 'Docs'
+            'nav.docs': 'Docs',
+            'nav.privacy': 'Privacy',
+            'nav.terms': 'Terms'
           }
         }),
         { provide: MatDialog, useValue: { open: openDialogSpy } },
@@ -218,7 +220,9 @@ describe('MasterLayoutComponent', () => {
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
-            'nav.docs': 'Docs'
+            'nav.docs': 'Docs',
+            'nav.privacy': 'Privacy',
+            'nav.terms': 'Terms'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -263,7 +267,9 @@ describe('MasterLayoutComponent', () => {
             'nav.footer': 'Footer nav',
             'nav.home': 'Home',
             'nav.about': 'About',
-            'nav.docs': 'Docs'
+            'nav.docs': 'Docs',
+            'nav.privacy': 'Privacy',
+            'nav.terms': 'Terms'
           }
         }),
         { provide: MatDialog, useValue: { open: openDialogSpy } },
@@ -277,7 +283,7 @@ describe('MasterLayoutComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
     expect(el.textContent).toContain('Example Org');
-    const footerAnchors = Array.from(el.querySelectorAll('footer.site-footer a'));
+    const footerAnchors = Array.from(el.querySelectorAll('footer.site-footer nav a'));
     expect(footerAnchors.length).toBe(2);
     expect(footerAnchors[1].getAttribute('target')).toBe('_blank');
     expect(footerAnchors[1].getAttribute('rel')).toBe('noopener noreferrer');

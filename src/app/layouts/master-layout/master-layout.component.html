@@ -180,19 +180,25 @@
           <div class="site-footer__meta">
             @if (showFooterLogo()) {
               @if (logo(); as brandLogo) {
-                <img
-                  class="site-footer__logo"
-                  [class.site-footer__logo--monochrome-light]="
-                    footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
-                  "
-                  [class.site-footer__logo--monochrome-dark]="
-                    footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
-                  "
-                  [ngSrc]="brandLogo.path"
-                  [width]="brandLogo.width"
-                  [height]="brandLogo.height"
-                  [alt]="languageService.translate(brandLogo.altKey)"
-                />
+                <a
+                  class="site-footer__logo-link"
+                  [routerLink]="'/' | localizedRoute: languageService.language()"
+                  [attr.aria-label]="languageService.translate(siteConfig.titleKey)"
+                >
+                  <img
+                    class="site-footer__logo"
+                    [class.site-footer__logo--monochrome-light]="
+                      footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
+                    "
+                    [class.site-footer__logo--monochrome-dark]="
+                      footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
+                    "
+                    [ngSrc]="brandLogo.path"
+                    [width]="brandLogo.width"
+                    [height]="brandLogo.height"
+                    [alt]="languageService.translate(brandLogo.altKey)"
+                  />
+                </a>
               }
             }
             @if (showCopyright()) {
@@ -204,6 +210,9 @@
                   })
                 }}
               </p>
+            }
+            @if (showCopyright() && showAppVersion()) {
+              <span class="site-footer__separator" aria-hidden="true">·</span>
             }
             @if (showAppVersion()) {
               <span class="site-footer__version">v{{ appVersion }}</span>
@@ -219,7 +228,13 @@
                   {{ languageService.translate(item.labelKey) }}
                 </a>
               } @else {
-                <a class="site-footer__link" [routerLink]="item.path | localizedRoute: languageService.language()">
+                <a
+                  class="site-footer__link"
+                  [routerLink]="item.path | localizedRoute: languageService.language()"
+                  routerLinkActive="site-footer__link--active"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+                >
                   {{ languageService.translate(item.labelKey) }}
                 </a>
               }
