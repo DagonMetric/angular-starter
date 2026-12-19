@@ -16,7 +16,7 @@ export interface EnvironmentConfig {
 }
 
 export const BASE_ENVIRONMENT: EnvironmentConfig = {
-  appVersion: '0.2.3',
+  appVersion: '0.3.0',
   production: false,
   gtagMeasurementId: null,
   firebaseConfig: null
