@@ -1,0 +1,116 @@
+name: Deploy to Firebase App Hosting
+
+on:
+  workflow_call:
+    inputs:
+      backend_id:
+        description: 'Optional Firebase App Hosting backend ID override (defaults to repository variable/secret)'
+        required: false
+        default: ''
+        type: string
+      skip_checks:
+        description: 'Skip install, lint, docs-sync, tests, and local SSR build (e.g., when already verified by caller workflow)'
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      backend_id:
+        description: 'Optional Firebase App Hosting backend ID override (defaults to repository variable/secret)'
+        required: false
+        default: ''
+        type: string
+      skip_checks:
+        description: 'Skip install, lint, docs-sync, tests, and local SSR build'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-firebase-apphosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy to Firebase App Hosting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Install dependencies
+        if: ${{ !inputs.skip_checks }}
+        run: npm ci
+
+      - name: Run lint, docs-sync, tests, and SSR build
+        if: ${{ !inputs.skip_checks }}
+        run: |
+          npm run verify:docs-sync
+          npm run lint
+          npm run prettier:check
+          npm test
+          npm run build
+
+      - name: Prepare credentials and App Hosting config
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          BACKEND_ID: ${{ inputs.backend_id || vars.FIREBASE_APPHOSTING_BACKEND_ID || secrets.FIREBASE_APPHOSTING_BACKEND_ID }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing required secret FIREBASE_SERVICE_ACCOUNT."
+            exit 1
+          fi
+          if [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::error::Missing required secret FIREBASE_PROJECT_ID."
+            exit 1
+          fi
+          if [ -z "$BACKEND_ID" ]; then
+            echo "::error::Missing backend ID. Set FIREBASE_APPHOSTING_BACKEND_ID (variable or secret) or pass backend_id input."
+            exit 1
+          fi
+
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "${RUNNER_TEMP}/gcp-sa.json"
+          node -e '
+            const fs = require("node:fs");
+            const cfg = {
+              apphosting: {
+                backendId: process.env.BACKEND_ID,
+                rootDir: "/",
+                ignore: [
+                  "node_modules",
+                  ".git",
+                  "dist",
+                  "playwright-report",
+                  "test-results",
+                  "firebase-debug.log",
+                  "firebase-debug.*.log"
+                ]
+              }
+            };
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/firebase.apphosting.json`, JSON.stringify(cfg, null, 2));
+          '
+
+      - name: Deploy to Firebase App Hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/gcp-sa.json
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          npx -y firebase-tools@latest deploy \
+            --only apphosting \
+            --project "$FIREBASE_PROJECT_ID" \
+            --config "${RUNNER_TEMP}/firebase.apphosting.json" \
+            --non-interactive
+
+      - name: Clean up temporary files
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/gcp-sa.json" "${RUNNER_TEMP}/firebase.apphosting.json"

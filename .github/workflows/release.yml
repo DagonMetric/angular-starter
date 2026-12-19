@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: 'lts/*'
           cache: npm
 
       - name: Install dependencies
@@ -50,10 +50,19 @@ jobs:
           fi
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE_FLAG
 
-  deploy:
+  deploy-firebase-hosting:
     name: Deploy to Firebase Hosting
     needs: release
-    uses: ./.github/workflows/deploy-firebase.yml
+    uses: ./.github/workflows/deploy-firebase-hosting.yml
     with:
       build_mode: static
+      skip_checks: true
+    secrets: inherit
+
+  deploy-firebase-apphosting:
+    name: Deploy to Firebase App Hosting
+    needs: release
+    uses: ./.github/workflows/deploy-firebase-apphosting.yml
+    with:
+      skip_checks: true
     secrets: inherit

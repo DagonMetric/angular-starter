@@ -8,8 +8,11 @@ on:
         required: false
         default: 'static'
         type: string
-  release:
-    types: [published]
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests (e.g., when already verified by caller workflow)'
+        required: false
+        default: false
+        type: boolean
   workflow_dispatch:
     inputs:
       build_mode:
@@ -20,9 +23,18 @@ on:
         options:
           - static
           - spa
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
+
+concurrency:
+  group: deploy-firebase-hosting
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -35,13 +47,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: 'lts/*'
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run lint, docs-sync, and tests
+        if: ${{ !inputs.skip_checks }}
         run: |
           npm run verify:docs-sync
           npm run lint
