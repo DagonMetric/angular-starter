@@ -168,17 +168,6 @@
   .layout-main {
     padding-inline: var(--app-space-6);
   }
-
-  .site-footer__inner {
-    padding-inline: var(--app-space-6);
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-
-    &--links-left {
-      flex-direction: row-reverse;
-    }
-  }
 }
 
 @include m.respond-above(m.$breakpoint-desktop) {
@@ -257,6 +246,17 @@
   flex-direction: column;
   gap: var(--app-space-3);
   align-items: flex-start;
+
+  @include m.respond-above(m.$breakpoint-tablet) {
+    padding-inline: var(--app-space-6);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    &--links-left {
+      flex-direction: row-reverse;
+    }
+  }
 
   &--contained {
     @include m.content-container;
