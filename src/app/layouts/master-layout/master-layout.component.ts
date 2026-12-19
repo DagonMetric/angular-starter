@@ -46,6 +46,7 @@ import { SettingsDialogComponent } from '@shared/components/settings-dialog/sett
 import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
 
 import { environment } from '../../../environments/environment';
+import { MasterLayoutConfigService } from './master-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 
@@ -83,6 +84,7 @@ export class MasterLayoutComponent {
   protected readonly languageService = inject(LanguageService);
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly cookieConsentService = inject(CookieConsentService);
+  private readonly layoutConfigService = inject(MasterLayoutConfigService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
   private readonly topToolbarConfig: TopToolbarConfig = {
@@ -173,30 +175,85 @@ export class MasterLayoutComponent {
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
 
-  protected readonly showLogo = computed(() => Boolean(this.logo()) && this.logoPosition() !== 'none');
-  protected readonly showTitle = computed(() => this.titlePosition() !== 'none');
+  protected readonly effectiveUseContentContainer = computed(
+    () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
+  );
+  protected readonly effectiveLogoPosition = computed(
+    () => this.layoutConfigService.overrides().logoPosition ?? this.logoPosition()
+  );
+  protected readonly effectiveTitlePosition = computed(
+    () => this.layoutConfigService.overrides().titlePosition ?? this.titlePosition()
+  );
+  protected readonly effectiveTitleMobileMode = computed(
+    () => this.layoutConfigService.overrides().titleMobileMode ?? this.titleMobileMode()
+  );
+  protected readonly effectiveShowMainNav = computed(
+    () => this.layoutConfigService.overrides().showMainNav ?? this.showMainNav()
+  );
+  protected readonly effectiveMainNavPosition = computed(
+    () => this.layoutConfigService.overrides().mainNavPosition ?? this.mainNavPosition()
+  );
+  protected readonly effectiveShowMainNavIcons = computed(
+    () => this.layoutConfigService.overrides().showMainNavIcons ?? this.showMainNavIcons()
+  );
+  protected readonly effectiveShowLanguagePicker = computed(
+    () => this.layoutConfigService.overrides().showLanguagePicker ?? this.showLanguagePicker()
+  );
+  protected readonly effectiveShowColorModePicker = computed(
+    () => this.layoutConfigService.overrides().showColorModePicker ?? this.showColorModePicker()
+  );
+  protected readonly effectiveShowTextSizePicker = computed(
+    () => this.layoutConfigService.overrides().showTextSizePicker ?? this.showTextSizePicker()
+  );
+  protected readonly effectiveShowMoreMenu = computed(
+    () => this.layoutConfigService.overrides().showMoreMenu ?? this.showMoreMenu()
+  );
+  protected readonly effectiveShowFooter = computed(
+    () => this.layoutConfigService.overrides().showFooter ?? this.showFooter()
+  );
+  protected readonly effectiveShowFooterLogo = computed(
+    () => this.layoutConfigService.overrides().showFooterLogo ?? this.showFooterLogo()
+  );
+  protected readonly effectiveFooterLogoColorMode = computed(
+    () => this.layoutConfigService.overrides().footerLogoColorMode ?? this.footerLogoColorMode()
+  );
+  protected readonly effectiveShowCopyright = computed(
+    () => this.layoutConfigService.overrides().showCopyright ?? this.showCopyright()
+  );
+  protected readonly effectiveShowCookieSettingsLink = computed(
+    () => this.layoutConfigService.overrides().showCookieSettingsLink ?? this.showCookieSettingsLink()
+  );
+  protected readonly effectiveShowAppVersion = computed(
+    () => this.layoutConfigService.overrides().showAppVersion ?? this.showAppVersion()
+  );
+  protected readonly effectiveFooterLinksPosition = computed(
+    () => this.layoutConfigService.overrides().footerLinksPosition ?? this.footerLinksPosition()
+  );
+
+  protected readonly showLogo = computed(() => Boolean(this.logo()) && this.effectiveLogoPosition() !== 'none');
+  protected readonly showTitle = computed(() => this.effectiveTitlePosition() !== 'none');
   protected readonly hasToolbarLeftBrand = computed(
     () =>
-      (this.showLogo() && this.logoPosition() === 'toolbar-left') ||
-      (this.showTitle() && this.titlePosition() === 'toolbar-left')
+      (this.showLogo() && this.effectiveLogoPosition() === 'toolbar-left') ||
+      (this.showTitle() && this.effectiveTitlePosition() === 'toolbar-left')
   );
   protected readonly hasBesideContentBrand = computed(
     () =>
-      (this.showLogo() && this.logoPosition() === 'beside-content-container') ||
-      (this.showTitle() && this.titlePosition() === 'beside-content-container')
+      (this.showLogo() && this.effectiveLogoPosition() === 'beside-content-container') ||
+      (this.showTitle() && this.effectiveTitlePosition() === 'beside-content-container')
   );
 
   protected readonly brandTitleOverflowPx = signal(0);
   protected readonly isBrandTitleMarqueeActive = computed(
-    () => this.showTitle() && this.titleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
+    () => this.showTitle() && this.effectiveTitleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
   );
 
   protected readonly useContainedGrid = computed(() => {
-    if (!this.useContentContainer()) {
+    if (!this.effectiveUseContentContainer()) {
       return false;
     }
 
-    const pos = this.mainNavPosition();
+    const pos = this.effectiveMainNavPosition();
     return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
   });
 
@@ -264,17 +321,17 @@ export class MasterLayoutComponent {
       // Re-measure whenever language, layout inputs, or title elements change
       this.languageService.language();
       this.logo();
-      this.logoPosition();
-      this.titlePosition();
-      this.titleMobileMode();
-      this.useContentContainer();
-      this.showMainNav();
+      this.effectiveLogoPosition();
+      this.effectiveTitlePosition();
+      this.effectiveTitleMobileMode();
+      this.effectiveUseContentContainer();
+      this.effectiveShowMainNav();
       this.mainNavItems();
-      this.mainNavPosition();
-      this.showLanguagePicker();
-      this.showColorModePicker();
-      this.showTextSizePicker();
-      this.showMoreMenu();
+      this.effectiveMainNavPosition();
+      this.effectiveShowLanguagePicker();
+      this.effectiveShowColorModePicker();
+      this.effectiveShowTextSizePicker();
+      this.effectiveShowMoreMenu();
       const wrap = this.brandTitleWrap();
       const text = this.brandTitleText();
 
@@ -313,7 +370,7 @@ export class MasterLayoutComponent {
     const wrapEl = this.brandTitleWrap()?.nativeElement;
     const textEl = this.brandTitleText()?.nativeElement;
 
-    if (!this.showTitle() || this.titleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
+    if (!this.showTitle() || this.effectiveTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
       this.brandTitleOverflowPx.set(0);
       wrapEl?.style.removeProperty('--app-brand-marquee-offset');
       wrapEl?.style.removeProperty('--app-brand-marquee-duration');

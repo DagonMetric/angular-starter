@@ -8,6 +8,7 @@ import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
+import { MasterLayoutConfigService } from './master-layout-config.service';
 import { MasterLayoutComponent } from './master-layout.component';
 
 const createTestSiteConfig = (): SiteConfig => ({
@@ -314,6 +315,15 @@ describe('MasterLayoutComponent', () => {
     expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
 
     fixture.componentRef.setInput('showFooter', false);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).toBeNull();
+
+    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+    layoutConfig.patch({ showFooter: true, showAppVersion: true, footerLinksPosition: 'left' });
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).not.toBeNull();
+    expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();
+    layoutConfig.reset();
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();
   });

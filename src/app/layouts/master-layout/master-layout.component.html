@@ -11,13 +11,13 @@
             class="brand-link brand-link--toolbar-left"
             [routerLink]="'/' | localizedRoute: languageService.language()"
             [attr.aria-label]="
-              titlePosition() !== 'toolbar-left' || titleMobileMode() === 'hide'
+              effectiveTitlePosition() !== 'toolbar-left' || effectiveTitleMobileMode() === 'hide'
                 ? languageService.translate(siteConfig.titleKey)
                 : null
             "
           >
             @if (logo(); as brandLogo) {
-              @if (logoPosition() === 'toolbar-left') {
+              @if (effectiveLogoPosition() === 'toolbar-left') {
                 <img
                   class="brand-link__logo"
                   [ngSrc]="brandLogo.path"
@@ -28,13 +28,13 @@
                 />
               }
             }
-            @if (titlePosition() === 'toolbar-left') {
+            @if (effectiveTitlePosition() === 'toolbar-left') {
               <span
                 #brandTitleWrap
                 class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-hide]="titleMobileMode() === 'hide'"
-                [class.brand-link__name-wrap--mobile-ellipsis]="titleMobileMode() === 'ellipsis'"
-                [class.brand-link__name-wrap--mobile-marquee]="titleMobileMode() === 'marquee'"
+                [class.brand-link__name-wrap--mobile-hide]="effectiveTitleMobileMode() === 'hide'"
+                [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
+                [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
               >
                 <span #brandTitleText class="brand-link__name">{{
@@ -50,13 +50,13 @@
             class="brand-link brand-link--beside-content-container"
             [routerLink]="'/' | localizedRoute: languageService.language()"
             [attr.aria-label]="
-              titlePosition() !== 'beside-content-container' || titleMobileMode() === 'hide'
+              effectiveTitlePosition() !== 'beside-content-container' || effectiveTitleMobileMode() === 'hide'
                 ? languageService.translate(siteConfig.titleKey)
                 : null
             "
           >
             @if (logo(); as brandLogo) {
-              @if (logoPosition() === 'beside-content-container') {
+              @if (effectiveLogoPosition() === 'beside-content-container') {
                 <img
                   class="brand-link__logo"
                   [ngSrc]="brandLogo.path"
@@ -67,13 +67,13 @@
                 />
               }
             }
-            @if (titlePosition() === 'beside-content-container') {
+            @if (effectiveTitlePosition() === 'beside-content-container') {
               <span
                 #brandTitleWrap
                 class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-hide]="titleMobileMode() === 'hide'"
-                [class.brand-link__name-wrap--mobile-ellipsis]="titleMobileMode() === 'ellipsis'"
-                [class.brand-link__name-wrap--mobile-marquee]="titleMobileMode() === 'marquee'"
+                [class.brand-link__name-wrap--mobile-hide]="effectiveTitleMobileMode() === 'hide'"
+                [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
+                [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
               >
                 <span #brandTitleText class="brand-link__name">{{
@@ -88,26 +88,28 @@
       <div
         class="topbar__nav-container"
         [class.topbar__nav-container--contained]="useContainedGrid()"
-        [class.topbar__nav-container--toolbar-left]="mainNavPosition() === 'toolbar-left'"
-        [class.topbar__nav-container--content-container-left]="mainNavPosition() === 'content-container-left'"
-        [class.topbar__nav-container--center]="mainNavPosition() === 'center'"
-        [class.topbar__nav-container--content-container-right]="mainNavPosition() === 'content-container-right'"
-        [class.topbar__nav-container--toolbar-right]="mainNavPosition() === 'toolbar-right'"
+        [class.topbar__nav-container--toolbar-left]="effectiveMainNavPosition() === 'toolbar-left'"
+        [class.topbar__nav-container--content-container-left]="effectiveMainNavPosition() === 'content-container-left'"
+        [class.topbar__nav-container--center]="effectiveMainNavPosition() === 'center'"
+        [class.topbar__nav-container--content-container-right]="
+          effectiveMainNavPosition() === 'content-container-right'
+        "
+        [class.topbar__nav-container--toolbar-right]="effectiveMainNavPosition() === 'toolbar-right'"
       >
-        @if (showMainNav() && mainNavItems().length > 0) {
+        @if (effectiveShowMainNav() && mainNavItems().length > 0) {
           <nav
             class="topbar__nav"
-            [class.topbar__nav--toolbar-left]="mainNavPosition() === 'toolbar-left'"
-            [class.topbar__nav--content-container-left]="mainNavPosition() === 'content-container-left'"
-            [class.topbar__nav--center]="mainNavPosition() === 'center'"
-            [class.topbar__nav--content-container-right]="mainNavPosition() === 'content-container-right'"
-            [class.topbar__nav--toolbar-right]="mainNavPosition() === 'toolbar-right'"
+            [class.topbar__nav--toolbar-left]="effectiveMainNavPosition() === 'toolbar-left'"
+            [class.topbar__nav--content-container-left]="effectiveMainNavPosition() === 'content-container-left'"
+            [class.topbar__nav--center]="effectiveMainNavPosition() === 'center'"
+            [class.topbar__nav--content-container-right]="effectiveMainNavPosition() === 'content-container-right'"
+            [class.topbar__nav--toolbar-right]="effectiveMainNavPosition() === 'toolbar-right'"
             [attr.aria-label]="languageService.translate('nav.primary')"
           >
             @for (item of mainNavItems(); track item.id) {
               @if (item.external) {
                 <a mat-button class="topbar__nav-link" [href]="item.path" target="_blank" rel="noopener noreferrer">
-                  @if (showMainNavIcons() && item.icon) {
+                  @if (effectiveShowMainNavIcons() && item.icon) {
                     <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                   }
                   <span>{{ languageService.translate(item.labelKey) }}</span>
@@ -121,7 +123,7 @@
                   ariaCurrentWhenActive="page"
                   [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
                 >
-                  @if (showMainNavIcons() && item.icon) {
+                  @if (effectiveShowMainNavIcons() && item.icon) {
                     <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                   }
                   <span>{{ languageService.translate(item.labelKey) }}</span>
@@ -133,17 +135,17 @@
       </div>
 
       <div class="topbar__actions">
-        @if (showLanguagePicker()) {
+        @if (effectiveShowLanguagePicker()) {
           <app-language-switcher />
         }
-        @if (showColorModePicker()) {
+        @if (effectiveShowColorModePicker()) {
           <app-color-mode-switcher />
         }
-        @if (showTextSizePicker()) {
+        @if (effectiveShowTextSizePicker()) {
           <app-text-size-switcher />
         }
 
-        @if (showMoreMenu()) {
+        @if (effectiveShowMoreMenu()) {
           <button
             type="button"
             mat-icon-button
@@ -165,20 +167,25 @@
     </mat-toolbar>
   </header>
 
-  <main id="main-content" class="layout-main" [class.layout-main--contained]="useContentContainer()" tabindex="-1">
+  <main
+    id="main-content"
+    class="layout-main"
+    [class.layout-main--contained]="effectiveUseContentContainer()"
+    tabindex="-1"
+  >
     <router-outlet />
   </main>
 
-  @if (showFooter()) {
+  @if (effectiveShowFooter()) {
     <footer class="site-footer">
       <div
         class="site-footer__inner"
-        [class.site-footer__inner--contained]="useContentContainer()"
-        [class.site-footer__inner--links-left]="footerLinksPosition() === 'left'"
+        [class.site-footer__inner--contained]="effectiveUseContentContainer()"
+        [class.site-footer__inner--links-left]="effectiveFooterLinksPosition() === 'left'"
       >
-        @if ((showFooterLogo() && logo()) || showCopyright() || showAppVersion()) {
+        @if ((effectiveShowFooterLogo() && logo()) || effectiveShowCopyright() || effectiveShowAppVersion()) {
           <div class="site-footer__meta">
-            @if (showFooterLogo()) {
+            @if (effectiveShowFooterLogo()) {
               @if (logo(); as brandLogo) {
                 <a
                   class="site-footer__logo-link"
@@ -188,10 +195,10 @@
                   <img
                     class="site-footer__logo"
                     [class.site-footer__logo--monochrome-light]="
-                      footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
+                      effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
                     "
                     [class.site-footer__logo--monochrome-dark]="
-                      footerLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
+                      effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
                     "
                     [ngSrc]="brandLogo.path"
                     [width]="brandLogo.width"
@@ -201,7 +208,7 @@
                 </a>
               }
             }
-            @if (showCopyright()) {
+            @if (effectiveShowCopyright()) {
               <p class="site-footer__copyright">
                 {{
                   languageService.translate('common.copyright', {
@@ -211,16 +218,16 @@
                 }}
               </p>
             }
-            @if (showCopyright() && showAppVersion()) {
+            @if (effectiveShowCopyright() && effectiveShowAppVersion()) {
               <span class="site-footer__separator" aria-hidden="true">·</span>
             }
-            @if (showAppVersion()) {
+            @if (effectiveShowAppVersion()) {
               <span class="site-footer__version">v{{ appVersion }}</span>
             }
           </div>
         }
 
-        @if (footerLinks().length > 0 || (showCookieSettingsLink() && cookieConsentService.enabled)) {
+        @if (footerLinks().length > 0 || (effectiveShowCookieSettingsLink() && cookieConsentService.enabled)) {
           <nav class="site-footer__nav no-print" [attr.aria-label]="languageService.translate('nav.footer')">
             @for (item of footerLinks(); track item.path) {
               @if (item.external) {
@@ -239,7 +246,7 @@
                 </a>
               }
             }
-            @if (showCookieSettingsLink() && cookieConsentService.enabled) {
+            @if (effectiveShowCookieSettingsLink() && cookieConsentService.enabled) {
               <button type="button" class="site-footer__link site-footer__link-btn" (click)="openSettingsDialog()">
                 {{ languageService.translate('cookieConsent.title') }}
               </button>

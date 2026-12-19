@@ -12,6 +12,7 @@ import { LanguageService } from '@core/services/language/language.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { MasterLayoutConfigService } from '@layouts/master-layout/master-layout-config.service';
 
 import { environment } from '../../environments/environment';
 
@@ -103,6 +104,34 @@ describe('Routed Page Components', () => {
     largeRadio?.click();
     fixture.detectChanges();
     expect(textSizeService.textSize()).toBe('large');
+  });
+
+  it('renders Layout Adjustments section on HomePage and supports live overrides and reset', () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+
+    expect(el.querySelector('section.layout-adjustments-section')).not.toBeNull();
+    expect(el.textContent).toContain('Layout Adjustments');
+    expect(layoutConfig.hasOverrides()).toBe(false);
+
+    const toggleButton = el.querySelector<HTMLButtonElement>(
+      'section.layout-adjustments-section mat-slide-toggle button[role="switch"]'
+    );
+    expect(toggleButton).not.toBeNull();
+    toggleButton?.click();
+    fixture.detectChanges();
+    expect(layoutConfig.hasOverrides()).toBe(true);
+    expect(layoutConfig.effective().useContentContainer).toBe(false);
+
+    const resetButton = el.querySelector<HTMLButtonElement>('.layout-adjustments__header button');
+    expect(resetButton?.disabled).toBe(false);
+    resetButton?.click();
+    fixture.detectChanges();
+    expect(layoutConfig.hasOverrides()).toBe(false);
+    expect(layoutConfig.effective().useContentContainer).toBe(true);
   });
 
   it('renders AboutPage with a single h1 and sets /about canonical metadata', () => {

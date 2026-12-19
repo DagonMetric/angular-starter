@@ -1,7 +1,10 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import {
   MatCell,
   MatCellDef,
@@ -24,7 +27,18 @@ import { LanguageService } from '@core/services/language/language.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import {
+  type FooterLinksPosition,
+  type FooterLogoColorMode,
+  SITE_CONFIG,
+  type TopToolbarItemPosition,
+  type TopToolbarNavPosition,
+  type TopToolbarTitleMobileMode
+} from '@core/tokens/site-config.token';
+import {
+  MasterLayoutConfigService,
+  type MasterLayoutOverrides
+} from '@layouts/master-layout/master-layout-config.service';
 
 interface AppStateTableRow {
   readonly id: string;
@@ -44,9 +58,14 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   imports: [
     RouterLink,
     MatButton,
+    MatFormField,
+    MatLabel,
     MatIcon,
+    MatOption,
     MatRadioGroup,
     MatRadioButton,
+    MatSelect,
+    MatSlideToggle,
     MatTable,
     MatColumnDef,
     MatHeaderCellDef,
@@ -69,6 +88,7 @@ export class HomePage {
   protected readonly languageService = inject(LanguageService);
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
+  protected readonly layoutConfig = inject(MasterLayoutConfigService);
 
   private readonly languageSlice = this.appState.selectSlice<LanguageSliceState>('language');
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
@@ -87,6 +107,22 @@ export class HomePage {
   protected readonly colorModes = COLOR_MODES;
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
   protected readonly textSizes = TEXT_SIZES;
+
+  protected readonly itemPositions: readonly TopToolbarItemPosition[] = [
+    'toolbar-left',
+    'beside-content-container',
+    'none'
+  ];
+  protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis', 'hide'];
+  protected readonly mainNavPositions: readonly TopToolbarNavPosition[] = [
+    'toolbar-left',
+    'content-container-left',
+    'center',
+    'content-container-right',
+    'toolbar-right'
+  ];
+  protected readonly footerLinksPositions: readonly FooterLinksPosition[] = ['left', 'right'];
+  protected readonly footerLogoColorModes: readonly FooterLogoColorMode[] = ['original', 'monochrome'];
 
   protected readonly defaultQueryParams = {
     [this.languageService.queryParam]: this.siteConfig.defaultLanguage,
@@ -120,6 +156,14 @@ export class HomePage {
 
   protected selectTextSize(size: TextSize): void {
     this.textSizeService.setTextSize(size);
+  }
+
+  protected updateLayout(partial: MasterLayoutOverrides): void {
+    this.layoutConfig.patch(partial);
+  }
+
+  protected resetLayout(): void {
+    this.layoutConfig.reset();
   }
 
   protected readonly stateRows = computed<readonly AppStateTableRow[]>(() => {

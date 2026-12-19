@@ -201,3 +201,201 @@
     </div>
   </div>
 </section>
+
+<section class="layout-adjustments-section no-print" aria-labelledby="layout-adjustments-heading">
+  <div class="layout-adjustments__header">
+    <h2 id="layout-adjustments-heading" class="section-heading">
+      {{ languageService.translate('pages.home.layoutAdjustments.heading') }}
+    </h2>
+    <button type="button" mat-stroked-button [disabled]="!layoutConfig.hasOverrides()" (click)="resetLayout()">
+      <mat-icon aria-hidden="true">history</mat-icon>
+      {{ languageService.translate('pages.home.layoutAdjustments.reset') }}
+    </button>
+  </div>
+
+  <div class="layout-groups">
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.container.heading') }}</span>
+      </h3>
+
+      <div class="layout-toggles">
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().useContentContainer"
+          (change)="updateLayout({ useContentContainer: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.container.useContentContainer') }}
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.heading') }}</span>
+      </h3>
+
+      <div class="layout-selects">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.logoPosition') }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().logoPosition"
+            (selectionChange)="updateLayout({ logoPosition: $event.value })"
+          >
+            @for (pos of itemPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.titlePosition')
+          }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().titlePosition"
+            (selectionChange)="updateLayout({ titlePosition: $event.value })"
+          >
+            @for (pos of itemPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.titleMobileMode')
+          }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().titleMobileMode"
+            (selectionChange)="updateLayout({ titleMobileMode: $event.value })"
+          >
+            @for (mode of titleMobileModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.mainNavPosition')
+          }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().mainNavPosition"
+            (selectionChange)="updateLayout({ mainNavPosition: $event.value })"
+          >
+            @for (pos of mainNavPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="layout-toggles">
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showMainNav"
+          (change)="updateLayout({ showMainNav: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMainNav') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showMainNavIcons"
+          (change)="updateLayout({ showMainNavIcons: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMainNavIcons') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showLanguagePicker"
+          (change)="updateLayout({ showLanguagePicker: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showLanguagePicker') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showColorModePicker"
+          (change)="updateLayout({ showColorModePicker: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showColorModePicker') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showTextSizePicker"
+          (change)="updateLayout({ showTextSizePicker: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showTextSizePicker') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showMoreMenu"
+          (change)="updateLayout({ showMoreMenu: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMoreMenu') }}
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.footer.heading') }}</span>
+      </h3>
+
+      <div class="layout-selects">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.linksPosition') }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().footerLinksPosition"
+            (selectionChange)="updateLayout({ footerLinksPosition: $event.value })"
+          >
+            @for (pos of footerLinksPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.logoColorMode') }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().footerLogoColorMode"
+            (selectionChange)="updateLayout({ footerLogoColorMode: $event.value })"
+          >
+            @for (mode of footerLogoColorModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="layout-toggles">
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showFooter"
+          (change)="updateLayout({ showFooter: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showFooter') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showFooterLogo"
+          (change)="updateLayout({ showFooterLogo: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showLogo') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showCopyright"
+          (change)="updateLayout({ showCopyright: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showCopyright') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showAppVersion"
+          (change)="updateLayout({ showAppVersion: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showAppVersion') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [checked]="layoutConfig.effective().showCookieSettingsLink"
+          (change)="updateLayout({ showCookieSettingsLink: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showCookieSettingsLink') }}
+        </mat-slide-toggle>
+      </div>
+    </div>
+  </div>
+</section>
