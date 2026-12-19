@@ -18,12 +18,12 @@ export const BASE_ENVIRONMENT: EnvironmentConfig = {
   production: false,
   gtagMeasurementId: null,
   firebaseConfig: {
-    apiKey: 'AIzaSyDm7f_73Is6PkeScyWIntJA2Gy2sj1Y1qI',
-    authDomain: 'angular-untitled-project.firebaseapp.com',
-    projectId: 'angular-untitled-project',
-    storageBucket: 'angular-untitled-project.firebasestorage.app',
-    messagingSenderId: '437337311905',
-    appId: '1:437337311905:web:a37aecae2afb001ababee0',
-    measurementId: 'G-HPQ83H8Y7Y'
+    apiKey: 'AIzaSyCmdUHIbDtKAX74dWX_wt_9BxarcIPkYQg',
+    authDomain: 'angular-application-starter.firebaseapp.com',
+    projectId: 'angular-application-starter',
+    storageBucket: 'angular-application-starter.firebasestorage.app',
+    messagingSenderId: '58796318654',
+    appId: '1:58796318654:web:07abb15d6d0105bc0923ef',
+    measurementId: 'G-V2NLPTL9YE'
   }
 };
