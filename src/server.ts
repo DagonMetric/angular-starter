@@ -121,7 +121,7 @@ app.use((req, res, next) => {
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || '4000';
-  app.listen(port, (error) => {
+  const server = app.listen(port, (error) => {
     if (error) {
       throw error;
     }
@@ -129,6 +129,16 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
     // eslint-disable-next-line no-console
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
+
+  const shutdown = (): void => {
+    server.closeAllConnections();
+    server.close(() => {
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 /**

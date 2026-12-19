@@ -3,11 +3,13 @@ on:
     branches: ['main']
     paths:
       - src/**
+      - e2e/**
       - docs/**
       - scripts/**
       - public/**
       - angular.json
       - firebase.json
+      - playwright.config.ts
       - package.json
       - package-lock.json
       - eslint.config.js
@@ -50,6 +52,12 @@ jobs:
 
       - name: Run build (Hybrid SSR)
         run: npm run build --if-present
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E and real-browser Axe tests
+        run: npm run e2e --if-present
 
       - name: Run build (Static SSG)
         run: npm run build:static --if-present

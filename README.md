@@ -30,7 +30,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 - **UI & Styling**: Angular Material (Material Design 3) & CDK, SCSS (`src/app/styles` configured in `stylePreprocessorOptions.includePaths`)
 - **SSR & Server**: `@angular/ssr` (`outputMode: "server"`, prerendering) + Express `^5`
 - **Language & Validation**: TypeScript `~6.0`, Zod `^4`
-- **Testing & Quality**: Vitest, ESLint (`angular-eslint`), Prettier
+- **Testing & Quality**: Vitest, Playwright + `@axe-core/playwright`, ESLint (`angular-eslint`), Prettier
 
 ## Target Architecture
 
@@ -123,6 +123,8 @@ npm install
 | `npm run watch`            | Build in development watch mode                                                                |
 | `npm run serve:ssr:app`    | Run the built Express SSR server (`dist/app/server/server.mjs`)                                |
 | `npm run test`             | Run unit tests with Vitest                                                                     |
+| `npm run e2e`              | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server             |
+| `npm run e2e:ui`           | Open the Playwright interactive UI test runner                                                 |
 | `npm run lint`             | Run ESLint across TypeScript and HTML templates                                                |
 | `npm run prettier:check`   | Check formatting with Prettier                                                                 |
 | `npm run prettier:write`   | Format all files with Prettier                                                                 |
