@@ -19,13 +19,5 @@ export const BASE_ENVIRONMENT: EnvironmentConfig = {
   appVersion: '0.2.3',
   production: false,
   gtagMeasurementId: null,
-  firebaseConfig: {
-    apiKey: 'AIzaSyCmdUHIbDtKAX74dWX_wt_9BxarcIPkYQg',
-    authDomain: 'angular-application-starter.firebaseapp.com',
-    projectId: 'angular-application-starter',
-    storageBucket: 'angular-application-starter.firebasestorage.app',
-    messagingSenderId: '58796318654',
-    appId: '1:58796318654:web:07abb15d6d0105bc0923ef',
-    measurementId: 'G-V2NLPTL9YE'
-  }
+  firebaseConfig: null
 };

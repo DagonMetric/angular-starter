@@ -4,5 +4,14 @@ export type { EnvironmentConfig, FirebaseConfig } from './environment.base';
 
 export const environment: EnvironmentConfig = {
   ...BASE_ENVIRONMENT,
-  production: true
+  production: true,
+  firebaseConfig: {
+    apiKey: 'AIzaSyCmdUHIbDtKAX74dWX_wt_9BxarcIPkYQg',
+    authDomain: 'angular-application-starter.firebaseapp.com',
+    projectId: 'angular-application-starter',
+    storageBucket: 'angular-application-starter.firebasestorage.app',
+    messagingSenderId: '58796318654',
+    appId: '1:58796318654:web:1712b96ccc2463580923ef',
+    measurementId: 'G-12JRG4XC8X'
+  }
 };
