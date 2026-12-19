@@ -14,6 +14,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
   'common.title': 'အမည်',
   'common.version': 'ဗားရှင်း',
+  'common.build': 'တည်ဆောက်မှု',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
 
   'settings.title': 'ဆက်တင်များ',
@@ -64,8 +65,6 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.about.title': 'အကြောင်းအရာ',
   'pages.about.description': 'ဒီ Angular starter ရဲ့ white-label architecture နဲ့ reusable layer များအကြောင်း လေ့လာပါ။',
   'pages.about.heading': 'အကြောင်းအရာ',
-  'pages.about.table.columns.property': 'အချက်အလက်',
-  'pages.about.table.columns.value': 'တန်ဖိုး',
 
   'pages.notFound.title': 'စာမျက်နှာ မတွေ့ပါ',
   'pages.notFound.description': 'သင်ရှာဖွေနေသော စာမျက်နှာကို မတွေ့ရှိပါ။',

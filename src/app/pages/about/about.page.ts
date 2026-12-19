@@ -1,16 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow,
-  MatRowDef,
-  MatTable
-} from '@angular/material/table';
+import { MatCell, MatCellDef, MatColumnDef, MatRow, MatRowDef, MatTable } from '@angular/material/table';
 
 import { LanguageService } from '@core/services/language/language.service';
 import { SeoService } from '@core/services/seo/seo.service';
@@ -26,18 +15,7 @@ interface AboutInfoRow {
 
 @Component({
   selector: 'app-about-page',
-  imports: [
-    MatTable,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow
-  ],
+  imports: [MatTable, MatColumnDef, MatCellDef, MatCell, MatRowDef, MatRow],
   templateUrl: './about.page.html',
   styleUrl: './about.page.scss'
 })
@@ -48,6 +26,7 @@ export class AboutPage {
   protected readonly languageService = inject(LanguageService);
 
   protected readonly appVersion = environment.appVersion;
+  protected readonly isProduction = environment.production;
   protected readonly displayedColumns: readonly string[] = ['property', 'value'];
 
   protected readonly infoRows = computed<readonly AboutInfoRow[]>(() => {
@@ -63,6 +42,11 @@ export class AboutPage {
         id: 'version',
         property: this.languageService.translate('common.version'),
         value: `v${this.appVersion}`
+      },
+      {
+        id: 'build',
+        property: this.languageService.translate('common.build'),
+        value: this.isProduction ? 'Production' : 'Development'
       }
     ];
   });

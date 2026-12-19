@@ -117,8 +117,17 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/about`
     );
+    const headerRows = el.querySelectorAll('tr[mat-header-row]');
+    expect(headerRows.length).toBe(0);
     const cells = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
-    expect(cells).toEqual(['Title', 'Angular Starter', 'Version', `v${environment.appVersion}`]);
+    expect(cells).toEqual([
+      'Title',
+      'Angular Starter',
+      'Version',
+      `v${environment.appVersion}`,
+      'Build',
+      environment.production ? 'Production' : 'Development'
+    ]);
     expect(el.querySelector('a')).toBeNull();
   });
 

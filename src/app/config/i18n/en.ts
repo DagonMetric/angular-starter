@@ -14,6 +14,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.moreOptions': 'More options',
   'common.title': 'Title',
   'common.version': 'Version',
+  'common.build': 'Build',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
 
   'settings.title': 'Settings',
@@ -64,8 +65,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.about.title': 'About',
   'pages.about.description': 'Learn about the white-label architecture and reusable layers of this Angular starter.',
   'pages.about.heading': 'About',
-  'pages.about.table.columns.property': 'Property',
-  'pages.about.table.columns.value': 'Value',
 
   'pages.notFound.title': 'Page Not Found',
   'pages.notFound.description': 'The page you are looking for could not be found.',
