@@ -116,7 +116,7 @@ export function applyRebrandToDir(rootDir, options) {
     }
   };
 
-  // 1. package.json
+  // 1. package.json & src/environments/environment.base.ts (appVersion)
   updateFile('package.json', (content) => {
     const pkg = JSON.parse(content);
     pkg.name = options.name;
@@ -124,6 +124,9 @@ export function applyRebrandToDir(rootDir, options) {
     pkg.author = options.org;
     return `${JSON.stringify(pkg, null, 2)}\n`;
   });
+  updateFile('src/environments/environment.base.ts', (content) =>
+    content.replace(/appVersion:\s*'[^']*'/, "appVersion: '0.1.0'")
+  );
 
   // 2. angular.json
   updateFile('angular.json', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
@@ -188,9 +191,9 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 11. Optional: clear starter Firebase config
   if (options.clearFirebase) {
-    updateFile('src/environments/environment.base.ts', (content) =>
-      content.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null')
-    );
+    for (const envPath of ['src/environments/environment.base.ts', 'src/environments/environment.production.ts']) {
+      updateFile(envPath, (content) => content.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null'));
+    }
   }
 
   return { updatedFiles, skippedFiles };

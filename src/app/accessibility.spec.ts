@@ -16,6 +16,8 @@ import { SettingsDialogComponent } from '@shared/components/settings-dialog/sett
 import { AboutPage } from './pages/about/about.page';
 import { HomePage } from './pages/home/home.page';
 import { NotFoundPage } from './pages/not-found/not-found.page';
+import { PrivacyPage } from './pages/privacy/privacy.page';
+import { TermsPage } from './pages/terms/terms.page';
 
 @Component({ selector: 'app-a11y-dummy-route', template: '' })
 class A11yDummyRouteComponent {}
@@ -54,8 +56,8 @@ describe('Accessibility (Axe WCAG AA)', () => {
     TestBed.resetTestingModule();
   });
 
-  it('passes Axe checks on HomePage, AboutPage, and NotFoundPage', async () => {
-    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, NotFoundPage];
+  it('passes Axe checks on HomePage, AboutPage, PrivacyPage, TermsPage, and NotFoundPage', async () => {
+    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, PrivacyPage, TermsPage, NotFoundPage];
     for (const PageComponent of pages) {
       const fixture = TestBed.createComponent(PageComponent);
       fixture.detectChanges();

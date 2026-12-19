@@ -21,8 +21,8 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([1.3-ui-ux-design-system.md](./docs/01-specs/1.3-ui-ux-design-system.md)).
 - **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`MasterLayoutComponent`) driven by `SITE_CONFIG.layout.topToolbar` ([03-master-layouts/](./docs/03-master-layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([1.4-i18n.md](./docs/01-specs/1.4-i18n.md)).
-- **Core Services**: 11 reusable, SSR-safe core services with co-located models, unit tests, and specs ([02-services/](./docs/02-services/README.md)).
-- **Example Pages**: Reference **Home**, **About**, and **404 Not Found** pages.
+- **Core Services**: 12 reusable, SSR-safe core services with co-located models, unit tests, and specs ([02-services/](./docs/02-services/README.md)).
+- **Example Pages**: Reference **Home**, **About**, **Privacy**, **Terms**, and **404 Not Found** pages.
 
 ## Tech Stack
 

@@ -19,7 +19,8 @@ const TARGET_FILES = [
   'public/robots.txt',
   'public/sitemap.xml',
   'README.md',
-  'src/environments/environment.base.ts'
+  'src/environments/environment.base.ts',
+  'src/environments/environment.production.ts'
 ];
 const APPEARANCE_SOURCE_FILES = [
   'src/app/app.config.ts',
@@ -139,7 +140,11 @@ describe('init-project CLI helpers', () => {
       assert.match(robots, /https:\/\/portal\.acme\.dev\/sitemap\.xml/);
 
       const envBase = readFileSync(join(tempDir, 'src/environments/environment.base.ts'), 'utf8');
+      assert.match(envBase, /appVersion: '0\.1\.0'/);
       assert.match(envBase, /firebaseConfig: null/);
+
+      const envProd = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
+      assert.match(envProd, /firebaseConfig: null/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

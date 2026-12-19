@@ -24,4 +24,28 @@
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/about" />
   </url>
+  <url>
+    <loc>https://angular-starter.dagonmetric.dev/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/privacy" />
+    <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/privacy" />
+  </url>
+  <url>
+    <loc>https://angular-starter.dagonmetric.dev/my/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/privacy" />
+    <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/privacy" />
+  </url>
+  <url>
+    <loc>https://angular-starter.dagonmetric.dev/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/terms" />
+    <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/terms" />
+  </url>
+  <url>
+    <loc>https://angular-starter.dagonmetric.dev/my/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/terms" />
+    <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/terms" />
+  </url>
 </urlset>
