@@ -28,8 +28,8 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     },
     footer: {
       showFooter: true,
-      showLogo: false,
-      logoColorMode: 'original',
+      showLogo: true,
+      logoColorMode: 'monochrome',
       showCopyright: true,
       showCookieSettingsLink: false,
       showAppVersion: false,
@@ -46,6 +46,10 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
         {
           labelKey: 'nav.privacy',
           path: '/privacy'
+        },
+        {
+          labelKey: 'nav.terms',
+          path: '/terms'
         }
       ]
     }

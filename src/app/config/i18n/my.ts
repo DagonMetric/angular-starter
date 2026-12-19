@@ -34,6 +34,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
   'nav.privacy': 'ကိုယ်ရေးမူဝါဒ',
+  'nav.terms': 'စည်းကမ်းချက်များ',
 
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
   'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',
@@ -84,6 +85,20 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.privacy.status.accepted': 'လက်ရှိရွေးချယ်မှု — Analytics ကွတ်ကီးများကို လက်ခံထားပါသည်။',
   'pages.privacy.status.declined': 'လက်ရှိရွေးချယ်မှု — Analytics ကွတ်ကီးများကို ငြင်းပယ်ထားပါသည်။',
   'pages.privacy.status.unset': 'လက်ရှိရွေးချယ်မှု — မရွေးချယ်ရသေးပါ (Analytics ပိတ်ထားပါသည်)။',
+
+  'pages.terms.title': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
+  'pages.terms.description': 'ဤဝဘ်အက်ပ်လီကေးရှင်း အသုံးပြုခြင်းဆိုင်ရာ စည်းကမ်းချက်များကို ဖတ်ရှုပါ။',
+  'pages.terms.heading': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
+  'pages.terms.lead': 'ဤအက်ပ်လီကေးရှင်းကို အသုံးပြုခြင်းဖြင့် အောက်ပါစည်းကမ်းချက်များကို သဘောတူလက်ခံသည်ဟု မှတ်ယူပါသည်။',
+  'pages.terms.usage.heading': 'ဝန်ဆောင်မှု အသုံးပြုခြင်း',
+  'pages.terms.usage.body':
+    'သက်ဆိုင်ရာ ဥပဒေများနှင့်အညီ တာဝန်သိစွာ အသုံးပြုရမည်ဖြစ်ပြီး စနစ်ကို နှောင့်ယှက်ခြင်း သို့မဟုတ် ခွင့်ပြုချက်မရှိဘဲ ဝင်ရောက်ရန် ကြိုးပမ်းခြင်း မပြုလုပ်ရပါ။',
+  'pages.terms.intellectualProperty.heading': 'မူပိုင်ခွင့်',
+  'pages.terms.intellectualProperty.body':
+    'အခြားဖော်ပြချက်မရှိပါက ဤဝဘ်ဆိုဒ်ရှိ အကြောင်းအရာ၊ အမှတ်တံဆိပ်နှင့် ဆော့ဖ်ဝဲများသည် သက်ဆိုင်ရာ ပိုင်ရှင်များ၏ မူပိုင်ခွင့်ဖြစ်ပါသည်။',
+  'pages.terms.changes.heading': 'ပြင်ဆင်မှုနှင့် တာဝန်ကန့်သတ်ချက်',
+  'pages.terms.changes.body':
+    'ဤဝန်ဆောင်မှုကို လက်ရှိအခြေအနေအတိုင်း ပံ့ပိုးထားပြီး စည်းကမ်းချက်များကို အခါအားလျော်စွာ ပြင်ဆင်နိုင်ပါသည်။ ဆက်လက်အသုံးပြုခြင်းသည် ပြင်ဆင်ချက်များကို လက်ခံခြင်းဖြစ်ပါသည်။',
 
   'pages.notFound.title': 'စာမျက်နှာ မတွေ့ပါ',
   'pages.notFound.description': 'သင်ရှာဖွေနေသော စာမျက်နှာကို မတွေ့ရှိပါ။',

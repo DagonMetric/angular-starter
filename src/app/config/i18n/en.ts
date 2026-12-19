@@ -34,6 +34,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.home': 'Home',
   'nav.about': 'About',
   'nav.privacy': 'Privacy',
+  'nav.terms': 'Terms',
 
   'appearance.settings.title': 'Appearance & language',
   'appearance.settings.close': 'Close settings',
@@ -84,6 +85,20 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.privacy.status.accepted': 'Current preference: Analytics cookies accepted.',
   'pages.privacy.status.declined': 'Current preference: Analytics cookies declined.',
   'pages.privacy.status.unset': 'Current preference: Not set yet (analytics disabled).',
+
+  'pages.terms.title': 'Terms of Service',
+  'pages.terms.description': 'Review the terms and conditions governing the use of this web application.',
+  'pages.terms.heading': 'Terms of Service',
+  'pages.terms.lead': 'By accessing or using this application, you agree to the terms outlined below.',
+  'pages.terms.usage.heading': 'Use of Service',
+  'pages.terms.usage.body':
+    'You agree to use this service responsibly and in compliance with all applicable laws without disrupting or attempting unauthorized access to the platform.',
+  'pages.terms.intellectualProperty.heading': 'Intellectual Property',
+  'pages.terms.intellectualProperty.body':
+    'All content, branding, and software provided on this site remain the property of their respective owners unless otherwise stated.',
+  'pages.terms.changes.heading': 'Disclaimer & Updates',
+  'pages.terms.changes.body':
+    'This service is provided "as is" without warranties of any kind. We may update these terms periodically, and continued use constitutes acceptance of any revisions.',
 
   'pages.notFound.title': 'Page Not Found',
   'pages.notFound.description': 'The page you are looking for could not be found.',

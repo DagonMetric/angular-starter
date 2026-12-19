@@ -1,0 +1,17 @@
+.terms-article {
+  max-width: 48rem;
+  padding-block: var(--app-space-4);
+}
+
+.terms-article__header {
+  margin-bottom: var(--app-space-6);
+}
+
+.terms-article__lead {
+  font-size: 1.0625rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.terms-article__section {
+  margin-bottom: var(--app-space-6);
+}

@@ -19,6 +19,7 @@ import { AboutPage } from './about/about.page';
 import { HomePage } from './home/home.page';
 import { NotFoundPage } from './not-found/not-found.page';
 import { PrivacyPage } from './privacy/privacy.page';
+import { TermsPage } from './terms/terms.page';
 
 @Component({ selector: 'app-pages-dummy-route', template: '' })
 class PagesDummyRouteComponent {}
@@ -157,6 +158,21 @@ describe('Routed Page Components', () => {
     expect(title.getTitle()).toContain('Privacy');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/privacy`
+    );
+  });
+
+  it('renders TermsPage with a single h1 and /terms canonical metadata', () => {
+    const fixture = TestBed.createComponent(TermsPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const title = TestBed.inject(Title);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(el.querySelectorAll('h1').length).toBe(1);
+    expect(title.getTitle()).toContain('Terms');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${SITE_CONFIG_VALUE.siteUrl}/terms`
     );
   });
 });

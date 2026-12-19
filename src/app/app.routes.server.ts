@@ -14,6 +14,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
+    path: 'terms',
+    renderMode: RenderMode.Prerender
+  },
+  {
     path: 'my',
     renderMode: RenderMode.Prerender
   },
@@ -23,6 +27,10 @@ export const serverRoutes: ServerRoute[] = [
   },
   {
     path: 'my/privacy',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'my/terms',
     renderMode: RenderMode.Prerender
   },
   {
