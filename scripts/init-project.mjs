@@ -1,0 +1,326 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
+const PACKAGE_NAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
+const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+
+/**
+ * @typedef {object} InitProjectOptions
+ * @property {string} name
+ * @property {string} title
+ * @property {string} titleMy
+ * @property {string} domain
+ * @property {string} org
+ * @property {string} orgMy
+ * @property {string} storagePrefix
+ * @property {boolean} clearFirebase
+ * @property {boolean} dryRun
+ */
+
+/**
+ * @param {string} raw
+ * @returns {string}
+ */
+export function normalizeStoragePrefix(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return 'app:';
+  }
+  return trimmed.endsWith(':') ? trimmed : `${trimmed}:`;
+}
+
+/**
+ * @param {string} raw
+ * @returns {string}
+ */
+export function normalizeDomain(raw) {
+  return raw
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+}
+
+/**
+ * @param {InitProjectOptions} options
+ * @returns {string[]}
+ */
+export function validateOptions(options) {
+  /** @type {string[]} */
+  const errors = [];
+
+  if (!PACKAGE_NAME_REGEX.test(options.name)) {
+    errors.push(`Invalid package name "${options.name}" (use lowercase kebab-case, e.g. "my-angular-app").`);
+  }
+  if (!options.title.trim()) {
+    errors.push('App title (--title) must not be empty.');
+  }
+  if (!DOMAIN_REGEX.test(options.domain)) {
+    errors.push(`Invalid domain "${options.domain}" (e.g. "app.example.com").`);
+  }
+  if (!options.org.trim()) {
+    errors.push('Organization name (--org) must not be empty.');
+  }
+  if (!/^[a-z0-9_-]+:$/.test(options.storagePrefix)) {
+    errors.push(
+      `Invalid storage prefix "${options.storagePrefix}" (use lowercase alphanumeric + ":", e.g. "my-app:").`
+    );
+  }
+
+  return errors;
+}
+
+/**
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeSingleQuotedTs(value) {
+  return value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+/**
+ * @param {string} rootDir
+ * @param {InitProjectOptions} options
+ * @returns {{ updatedFiles: string[]; skippedFiles: string[] }}
+ */
+export function applyRebrandToDir(rootDir, options) {
+  /** @type {string[]} */
+  const updatedFiles = [];
+  /** @type {string[]} */
+  const skippedFiles = [];
+
+  /**
+   * @param {string} relPath
+   * @param {(content: string) => string} transform
+   */
+  const updateFile = (relPath, transform) => {
+    const absPath = join(rootDir, relPath);
+    if (!existsSync(absPath)) {
+      skippedFiles.push(relPath);
+      return;
+    }
+
+    const before = readFileSync(absPath, 'utf8');
+    const after = transform(before);
+    if (after !== before) {
+      if (!options.dryRun) {
+        writeFileSync(absPath, after, 'utf8');
+      }
+      updatedFiles.push(relPath);
+    }
+  };
+
+  // 1. package.json
+  updateFile('package.json', (content) => {
+    const pkg = JSON.parse(content);
+    pkg.name = options.name;
+    pkg.version = '0.1.0';
+    pkg.author = options.org;
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  // 2. angular.json
+  updateFile('angular.json', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
+
+  // 3. src/index.html
+  updateFile('src/index.html', (content) =>
+    content.replace(/<title>[^<]*<\/title>/, `<title>${options.title}</title>`)
+  );
+
+  // 4. src/app/config/site.config.ts
+  updateFile('src/app/config/site.config.ts', (content) =>
+    content
+      .replace(/siteUrl:\s*'[^']*'/, `siteUrl: 'https://${escapeSingleQuotedTs(options.domain)}'`)
+      .replace(/storagePrefix:\s*'[^']*'/, `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
+  );
+
+  // 5. public/appearance-init.js (must stay in sync with SITE_CONFIG.storagePrefix)
+  updateFile('public/appearance-init.js', (content) =>
+    content.replace(/var prefix\s*=\s*'[^']*';/, `var prefix = '${escapeSingleQuotedTs(options.storagePrefix)}';`)
+  );
+
+  // 6. src/app/config/i18n/en.ts
+  updateFile('src/app/config/i18n/en.ts', (content) =>
+    content
+      .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.title)}'`)
+      .replace(/'site\.organizationName':\s*'[^']*'/, `'site.organizationName': '${escapeSingleQuotedTs(options.org)}'`)
+      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`)
+  );
+
+  // 7. src/app/config/i18n/my.ts
+  updateFile('src/app/config/i18n/my.ts', (content) =>
+    content
+      .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.titleMy)}'`)
+      .replace(
+        /'site\.organizationName':\s*'[^']*'/,
+        `'site.organizationName': '${escapeSingleQuotedTs(options.orgMy)}'`
+      )
+      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`)
+  );
+
+  // 8. public/manifest.webmanifest
+  updateFile('public/manifest.webmanifest', (content) => {
+    const manifest = JSON.parse(content);
+    manifest.name = options.title;
+    manifest.short_name = options.title;
+    return `${JSON.stringify(manifest, null, 2)}\n`;
+  });
+
+  // 9. public/robots.txt & public/sitemap.xml
+  updateFile('public/robots.txt', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
+  updateFile('public/sitemap.xml', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
+
+  // 10. README.md
+  updateFile('README.md', (content) => content.replace(/^# .+$/m, `# ${options.title}`));
+
+  // 11. Optional: clear starter Firebase config
+  if (options.clearFirebase) {
+    updateFile('src/environments/environment.base.ts', (content) =>
+      content.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null')
+    );
+  }
+
+  return { updatedFiles, skippedFiles };
+}
+
+function printHelp() {
+  process.stdout.write(`Usage: npm run init:project -- [options]
+
+Rebrand this white-label Angular SSR starter into a new project.
+Run without flags for interactive prompts, or pass flags for non-interactive mode.
+
+Options:
+  --name <kebab-case>        Package name in package.json (e.g. my-app)
+  --title <text>             English application title (e.g. "My App")
+  --title-my <text>          Myanmar application title (defaults to --title)
+  --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
+  --org <text>               English organization / author name (e.g. "Acme Corp")
+  --org-my <text>            Myanmar organization name (defaults to --org)
+  --storage-prefix <prefix:> LocalStorage/cookie prefix (default: "<name>:")
+  --clear-firebase           Reset firebaseConfig in environment.base.ts to null
+  --dry-run                  Preview files that would change without modifying disk
+  -h, --help                 Show this help message
+`);
+}
+
+async function runCli() {
+  const { values } = parseArgs({
+    options: {
+      name: { type: 'string' },
+      title: { type: 'string' },
+      'title-my': { type: 'string' },
+      domain: { type: 'string' },
+      org: { type: 'string' },
+      'org-my': { type: 'string' },
+      'storage-prefix': { type: 'string' },
+      'clear-firebase': { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false }
+    }
+  });
+
+  if (values.help) {
+    printHelp();
+    return;
+  }
+
+  const hasNonInteractiveFlags = Boolean(values.name || values.title || values.domain || values.org);
+
+  /** @type {InitProjectOptions} */
+  let options;
+
+  if (hasNonInteractiveFlags) {
+    const name = (values.name ?? '').trim();
+    const title = (values.title ?? '').trim();
+    const titleMy = (values['title-my'] ?? title).trim();
+    const domain = normalizeDomain(values.domain ?? '');
+    const org = (values.org ?? '').trim();
+    const orgMy = (values['org-my'] ?? org).trim();
+    const storagePrefix = normalizeStoragePrefix(values['storage-prefix'] ?? `${name}:`);
+
+    options = {
+      name,
+      title,
+      titleMy,
+      domain,
+      org,
+      orgMy,
+      storagePrefix,
+      clearFirebase: Boolean(values['clear-firebase']),
+      dryRun: Boolean(values['dry-run'])
+    };
+  } else {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      const ask = async (label, fallback) => {
+        const answer = (await rl.question(`${label} (${fallback}): `)).trim();
+        return answer || fallback;
+      };
+
+      const name = await ask('Package name (kebab-case)', 'my-angular-app');
+      const title = await ask('English app title', 'My Angular App');
+      const titleMy = await ask('Myanmar app title', title);
+      const domain = normalizeDomain(await ask('Production domain', `${name}.example.com`));
+      const org = await ask('Organization / author name (EN)', 'My Organization');
+      const orgMy = await ask('Organization name (MY)', org);
+      const storagePrefix = normalizeStoragePrefix(await ask('Storage key prefix', `${name}:`));
+      const clearFirebaseAnswer = await ask('Clear starter firebaseConfig to null? (y/N)', 'N');
+
+      options = {
+        name,
+        title,
+        titleMy,
+        domain,
+        org,
+        orgMy,
+        storagePrefix,
+        clearFirebase: clearFirebaseAnswer.toLowerCase() === 'y',
+        dryRun: Boolean(values['dry-run'])
+      };
+    } finally {
+      rl.close();
+    }
+  }
+
+  const errors = validateOptions(options);
+  if (errors.length > 0) {
+    for (const err of errors) {
+      process.stderr.write(`[init:project] Error: ${err}\n`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  const rootDir = resolve(process.cwd());
+  const { updatedFiles, skippedFiles } = applyRebrandToDir(rootDir, options);
+  const modeLabel = options.dryRun ? '[init:project] DRY RUN — would update' : '[init:project] Updated';
+
+  process.stdout.write(`${modeLabel} ${updatedFiles.length} file(s):\n`);
+  for (const file of updatedFiles) {
+    process.stdout.write(`  - ${file}\n`);
+  }
+
+  if (skippedFiles.length > 0) {
+    process.stdout.write(`[init:project] Skipped missing file(s): ${skippedFiles.join(', ')}\n`);
+  }
+
+  if (!options.dryRun) {
+    process.stdout.write(
+      '\nNext steps:\n' +
+        '  1. Run `npm install` to refresh package-lock.json\n' +
+        '  2. Swap brand palettes in src/app/styles/_theme.scss and icons in public/\n' +
+        '  3. Run `npm run verify:docs-sync && npm run lint && npm test`\n'
+    );
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runCli().catch((error) => {
+    process.stderr.write(`[init:project] ${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  });
+}

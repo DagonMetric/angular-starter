@@ -129,4 +129,5 @@ npm install
 | `npm run prettier:check`   | Check formatting with Prettier                                                                 |
 | `npm run prettier:write`   | Format all files with Prettier                                                                 |
 | `npm run sync:icons-font`  | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures            |
+| `npm run init:project`     | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                |
 | `npm run verify:docs-sync` | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**` |

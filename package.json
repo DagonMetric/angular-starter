@@ -19,6 +19,7 @@
     "prettier:check": "npx prettier . --check",
     "prettier:write": "npx prettier . --write",
     "sync:icons-font": "node scripts/sync-material-icons.mjs",
+    "init:project": "node scripts/init-project.mjs",
     "verify:docs-sync": "node scripts/verify-docs-sync.mjs"
   },
   "dependencies": {
