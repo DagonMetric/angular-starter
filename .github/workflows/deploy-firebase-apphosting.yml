@@ -92,12 +92,13 @@ jobs:
                   "dist",
                   "playwright-report",
                   "test-results",
+                  "firebase.apphosting.tmp.json",
                   "firebase-debug.log",
                   "firebase-debug.*.log"
                 ]
               }
             };
-            fs.writeFileSync(`${process.env.RUNNER_TEMP}/firebase.apphosting.json`, JSON.stringify(cfg, null, 2));
+            fs.writeFileSync("firebase.apphosting.tmp.json", JSON.stringify(cfg, null, 2));
           '
 
       - name: Deploy to Firebase App Hosting
@@ -108,9 +109,9 @@ jobs:
           npx -y firebase-tools@latest deploy \
             --only apphosting \
             --project "$FIREBASE_PROJECT_ID" \
-            --config "${RUNNER_TEMP}/firebase.apphosting.json" \
+            --config "firebase.apphosting.tmp.json" \
             --non-interactive
 
       - name: Clean up temporary files
         if: always()
-        run: rm -f "${RUNNER_TEMP}/gcp-sa.json" "${RUNNER_TEMP}/firebase.apphosting.json"
+        run: rm -f "${RUNNER_TEMP}/gcp-sa.json" "firebase.apphosting.tmp.json"

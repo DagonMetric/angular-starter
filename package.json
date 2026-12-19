@@ -4,6 +4,9 @@
   "author": "DagonMetric",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.22.3"
+  },
   "scripts": {
     "ng": "ng",
     "lint": "ng lint",
