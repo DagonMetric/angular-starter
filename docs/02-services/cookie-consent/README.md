@@ -1,0 +1,46 @@
+# CookieConsentService Specification
+
+## 1. Overview & Purpose
+
+`CookieConsentService` is a brand-agnostic, SSR-safe Angular core service that manages user cookie consent (`accepted` / `declined` / `null`) driven by `SITE_CONFIG.cookieConsent` (or optional `COOKIE_CONSENT_CONFIG` overrides). It persists decisions via `PREFERENCE_STORAGE`, synchronizes across browser tabs via the `storage` event, emits consent analytics events via `LoggerService`, and exposes `isAnalyticsAllowed` so Firebase Analytics and Google Analytics (`gtag`) Consent Mode remain disabled until the user explicitly accepts.
+
+## 2. Source Files
+
+- `src/app/core/services/cookie-consent/cookie-consent.models.ts`
+- `src/app/core/services/cookie-consent/cookie-consent.service.ts`
+- `src/app/core/services/cookie-consent/cookie-consent.service.spec.ts`
+
+## 3. Public API & Contracts
+
+### Models (`cookie-consent.models.ts`)
+
+- `COOKIE_CONSENT_DECISIONS` — `['accepted', 'declined'] as const`
+- `CookieConsentDecision` — `'accepted' | 'declined'`
+- `CookieConsentConfig` — optional overrides (`storageKey`, `enabled`, `showDecline`, `learnMorePath`)
+- `COOKIE_CONSENT_CONFIG` — `InjectionToken<CookieConsentConfig>`
+- `provideCookieConsentConfig(config: CookieConsentConfig)` — registers `COOKIE_CONSENT_CONFIG`
+- `isCookieConsentDecision(value: unknown)` — runtime type guard
+
+### Service (`CookieConsentService`)
+
+Injected tokens/services: `PLATFORM_ID`, `DestroyRef`, `WINDOW`, `PREFERENCE_STORAGE`, `SITE_CONFIG`, `LoggerService`, `COOKIE_CONSENT_CONFIG` (optional).
+
+| Public Member        | Type                                    | Description                                                                    |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------ |
+| `storageKey`         | `readonly string`                       | Defaults to `${siteConfig.storagePrefix}cookie-consent`                        |
+| `enabled`            | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.enabled ?? false`                       |
+| `showDecline`        | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.showDecline ?? true`                    |
+| `learnMorePath`      | `readonly string \| null`               | Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`                  |
+| `decision`           | `Signal<CookieConsentDecision \| null>` | Readonly signal of the saved user decision                                     |
+| `hasDecision`        | `Signal<boolean>`                       | `true` when `decision()` is `'accepted'` or `'declined'`                       |
+| `isAnalyticsAllowed` | `Signal<boolean>`                       | `true` when `!enabled` or `decision() === 'accepted'`; `false` otherwise       |
+| `setDecision(d)`     | `void`                                  | Persists decision, updates signal, tracks `accept_cookies` / `decline_cookies` |
+| `accept()`           | `void`                                  | Shorthand for `setDecision('accepted')`                                        |
+| `decline()`          | `void`                                  | Shorthand for `setDecision('declined')`                                        |
+| `reset()`            | `void`                                  | Clears persisted decision and sets signal back to `null`                       |
+
+## 4. SSR & Analytics Consent Mode Behavior
+
+- On SSR, reads any existing cookie via `PREFERENCE_STORAGE` without accessing `window` directly.
+- When `enabled` is `false`, `isAnalyticsAllowed()` returns `true` so analytics adapters operate normally.
+- When `enabled` is `true`, `isAnalyticsAllowed()` stays `false` until `accept()` is called. Firebase Analytics (`createFirebaseAnalyticsAdapter`) and `gtag` (`provideGtagAnalytics`) reactively update Consent Mode v2 (`analytics_storage: 'granted' | 'denied'`) whenever `isAnalyticsAllowed()` changes.

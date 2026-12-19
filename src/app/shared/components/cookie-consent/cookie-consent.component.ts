@@ -3,13 +3,11 @@ import { Component, PLATFORM_ID, afterNextRender, computed, inject, input, outpu
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
-import { LoggerService } from '@core/services/logger/logger.service';
-import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
-export type CookieConsentDecision = 'accepted' | 'declined';
+export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie-consent.models';
 
 @Component({
   selector: 'app-cookie-consent',
@@ -24,7 +22,7 @@ export type CookieConsentDecision = 'accepted' | 'declined';
         <div class="cookie-consent__content">
           <p class="cookie-consent__message">
             {{ languageService.translate(messageKey()) }}
-            @if (learnMorePath(); as path) {
+            @if (resolvedLearnMorePath(); as path) {
               <a class="cookie-consent__link" [routerLink]="path | localizedRoute: languageService.language()">
                 {{ languageService.translate('cookieConsent.learnMore') }}
               </a>
@@ -32,7 +30,7 @@ export type CookieConsentDecision = 'accepted' | 'declined';
           </p>
 
           <div class="cookie-consent__actions">
-            @if (showDecline()) {
+            @if (resolvedShowDecline()) {
               <button type="button" mat-stroked-button (click)="decline()">
                 {{ languageService.translate('cookieConsent.decline') }}
               </button>
@@ -95,33 +93,33 @@ export type CookieConsentDecision = 'accepted' | 'declined';
 })
 export class CookieConsentComponent {
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly storage = inject(PREFERENCE_STORAGE);
-  private readonly siteConfig = inject(SITE_CONFIG);
-  private readonly logger = inject(LoggerService);
+  private readonly cookieConsentService = inject(CookieConsentService);
 
   protected readonly languageService = inject(LanguageService);
 
   readonly messageKey = input<string>('cookieConsent.message');
-  readonly learnMorePath = input<string | null>(null);
-  readonly showDecline = input<boolean>(true);
-  readonly storageKeyOverride = input<string | null>(null);
+  readonly learnMorePath = input<string | null | undefined>(undefined);
+  readonly showDecline = input<boolean | undefined>(undefined);
 
   readonly accepted = output();
   readonly declined = output();
 
-  readonly storageKey = computed(
-    () => this.storageKeyOverride()?.trim() || `${this.siteConfig.storagePrefix}cookie-consent`
+  protected readonly resolvedLearnMorePath = computed(() =>
+    this.learnMorePath() !== undefined ? (this.learnMorePath() ?? null) : this.cookieConsentService.learnMorePath
+  );
+
+  protected readonly resolvedShowDecline = computed(() =>
+    this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline
   );
 
   private readonly hydratedSignal = signal(false);
-  private readonly dismissedSignal = signal(false);
 
   readonly visible = computed(() => {
-    if (!this.hydratedSignal() || this.dismissedSignal() || !isPlatformBrowser(this.platformId)) {
+    if (!this.hydratedSignal() || !isPlatformBrowser(this.platformId)) {
       return false;
     }
 
-    return this.readSavedDecision() === null;
+    return !this.cookieConsentService.hasDecision();
   });
 
   constructor() {
@@ -131,33 +129,12 @@ export class CookieConsentComponent {
   }
 
   accept(): void {
-    this.saveDecision('accepted');
-    this.dismissedSignal.set(true);
-    this.logger.trackEvent({ name: 'accept_cookies' });
+    this.cookieConsentService.accept();
     this.accepted.emit();
   }
 
   decline(): void {
-    this.saveDecision('declined');
-    this.dismissedSignal.set(true);
-    this.logger.trackEvent({ name: 'decline_cookies' });
+    this.cookieConsentService.decline();
     this.declined.emit();
-  }
-
-  private readSavedDecision(): CookieConsentDecision | null {
-    try {
-      const value = this.storage.getItem(this.storageKey());
-      return value === 'accepted' || value === 'declined' ? value : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private saveDecision(decision: CookieConsentDecision): void {
-    try {
-      this.storage.setItem(this.storageKey(), decision);
-    } catch {
-      // Ignore storage write errors in restricted contexts
-    }
   }
 }

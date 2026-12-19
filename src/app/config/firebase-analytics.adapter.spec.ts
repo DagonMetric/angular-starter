@@ -151,4 +151,39 @@ describe('firebase-analytics.adapter', () => {
     expect(sdk.logEvent).toHaveBeenNthCalledWith(1, expect.anything(), 'ev_2', undefined);
     expect(sdk.logEvent).toHaveBeenNthCalledWith(2, expect.anything(), 'ev_3', undefined);
   });
+
+  it('stays dormant while initialAnalyticsConsent is false and toggles consent/collection dynamically', async () => {
+    const sdk = createMockSdk({
+      setConsent: vi.fn(),
+      setAnalyticsCollectionEnabled: vi.fn()
+    });
+    const sdkLoader = vi.fn(() => Promise.resolve(sdk));
+
+    const adapter = createFirebaseAnalyticsAdapter(VALID_CONFIG, {
+      initialAnalyticsConsent: false,
+      sdkLoader
+    });
+
+    adapter?.logEvent('blocked_event');
+    await flushMicrotasks();
+
+    expect(sdkLoader).not.toHaveBeenCalled();
+    expect(sdk.logEvent).not.toHaveBeenCalled();
+
+    adapter?.setAnalyticsConsent(true);
+    adapter?.logEvent('allowed_event');
+    await flushMicrotasks();
+
+    expect(sdkLoader).toHaveBeenCalledTimes(1);
+    expect(sdk.setConsent).toHaveBeenCalledWith({ analytics_storage: 'granted' });
+    expect(sdk.setAnalyticsCollectionEnabled).toHaveBeenCalledWith(expect.anything(), true);
+    expect(sdk.logEvent).toHaveBeenCalledWith(expect.anything(), 'allowed_event', undefined);
+
+    adapter?.setAnalyticsConsent(false);
+    adapter?.logEvent('revoked_event');
+
+    expect(sdk.setConsent).toHaveBeenCalledWith({ analytics_storage: 'denied' });
+    expect(sdk.setAnalyticsCollectionEnabled).toHaveBeenCalledWith(expect.anything(), false);
+    expect(sdk.logEvent).toHaveBeenCalledTimes(1);
+  });
 });

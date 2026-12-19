@@ -14,11 +14,19 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server
   },
   {
+    path: 'privacy',
+    renderMode: RenderMode.Server
+  },
+  {
     path: 'my',
     renderMode: RenderMode.Server
   },
   {
     path: 'my/about',
+    renderMode: RenderMode.Server
+  },
+  {
+    path: 'my/privacy',
     renderMode: RenderMode.Server
   },
   {

@@ -6,10 +6,14 @@ import { MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { RouterLink } from '@angular/router';
 
 import { COLOR_MODES, type ColorMode } from '@core/services/color-mode/color-mode.models';
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
+import type { CookieConsentDecision } from '@core/services/cookie-consent/cookie-consent.models';
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
+import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 
@@ -38,7 +42,9 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     MatSelect,
     MatOption,
     MatSlider,
-    MatSliderThumb
+    MatSliderThumb,
+    RouterLink,
+    LocalizedRoutePipe
   ],
   template: `
     <div class="settings-dialog__header">
@@ -181,6 +187,70 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
           }
         </div>
       </section>
+
+      @if (cookieConsentService.enabled) {
+        <mat-divider />
+
+        <section class="settings-dialog__section" aria-labelledby="settings-privacy-cookies-heading">
+          <h3 id="settings-privacy-cookies-heading" class="settings-dialog__section-title">
+            {{ languageService.translate('cookieConsent.title') }}
+          </h3>
+
+          <div class="settings-dialog__group">
+            <h4 id="settings-dialog-cookie-consent-heading" class="settings-dialog__heading">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>{{ languageService.translate('cookieConsent.analytics.label') }}</span>
+            </h4>
+            <p id="settings-dialog-cookie-consent-desc" class="settings-dialog__description">
+              {{ languageService.translate('cookieConsent.analytics.description') }}
+              @if (cookieConsentService.learnMorePath; as path) {
+                <a
+                  class="settings-dialog__link"
+                  mat-dialog-close
+                  [routerLink]="path | localizedRoute: languageService.language()"
+                >
+                  {{ languageService.translate('cookieConsent.learnMore') }}
+                </a>
+              }
+            </p>
+
+            <div
+              class="settings-dialog__button-group"
+              role="group"
+              aria-labelledby="settings-dialog-cookie-consent-heading"
+              aria-describedby="settings-dialog-cookie-consent-desc"
+            >
+              <button
+                type="button"
+                class="settings-dialog__toggle-btn"
+                [class.settings-dialog__toggle-btn--selected]="cookieConsentService.decision() === 'accepted'"
+                [attr.aria-pressed]="cookieConsentService.decision() === 'accepted'"
+                (click)="selectCookieConsent('accepted')"
+              >
+                @if (cookieConsentService.decision() === 'accepted') {
+                  <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
+                }
+                <span>{{ languageService.translate('cookieConsent.accept') }}</span>
+              </button>
+
+              @if (cookieConsentService.showDecline) {
+                <button
+                  type="button"
+                  class="settings-dialog__toggle-btn"
+                  [class.settings-dialog__toggle-btn--selected]="cookieConsentService.decision() === 'declined'"
+                  [attr.aria-pressed]="cookieConsentService.decision() === 'declined'"
+                  (click)="selectCookieConsent('declined')"
+                >
+                  @if (cookieConsentService.decision() === 'declined') {
+                    <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
+                  }
+                  <span>{{ languageService.translate('cookieConsent.decline') }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      }
     </mat-dialog-content>
   `,
   styles: `
@@ -241,6 +311,11 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       font-size: 0.8125rem;
       line-height: 1.45;
       color: var(--mat-sys-on-surface-variant);
+    }
+
+    .settings-dialog__link {
+      margin-inline-start: var(--app-space-1);
+      font-weight: 500;
     }
 
     .settings-dialog__button-group {
@@ -352,6 +427,7 @@ export class SettingsDialogComponent {
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
   protected readonly languageService = inject(LanguageService);
+  protected readonly cookieConsentService = inject(CookieConsentService);
 
   protected readonly colorModes = COLOR_MODES;
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
@@ -387,5 +463,9 @@ export class SettingsDialogComponent {
 
   protected selectLanguage(code: string): void {
     this.languageService.setLanguage(code);
+  }
+
+  protected selectCookieConsent(decision: CookieConsentDecision): void {
+    this.cookieConsentService.setDecision(decision);
   }
 }

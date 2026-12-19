@@ -20,8 +20,12 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'settings.title': 'Settings',
 
   'cookieConsent.title': 'Cookie preferences',
-  'cookieConsent.message': 'We use essential cookies to remember your preferences and improve your experience.',
-  'cookieConsent.learnMore': 'Learn more',
+  'cookieConsent.message':
+    'We use essential cookies to remember your preferences and optional analytics cookies to improve your experience.',
+  'cookieConsent.analytics.label': 'Analytics cookies',
+  'cookieConsent.analytics.description':
+    'Allow Firebase Analytics / Google Analytics to measure usage and improve the app.',
+  'cookieConsent.learnMore': 'Privacy & Cookie Policy',
   'cookieConsent.accept': 'Accept',
   'cookieConsent.decline': 'Decline',
 
@@ -29,6 +33,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.footer': 'Footer navigation',
   'nav.home': 'Home',
   'nav.about': 'About',
+  'nav.privacy': 'Privacy',
 
   'appearance.settings.title': 'Appearance & language',
   'appearance.settings.close': 'Close settings',
@@ -65,6 +70,20 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.about.title': 'About',
   'pages.about.description': 'Learn about the white-label architecture and reusable layers of this Angular starter.',
   'pages.about.heading': 'About',
+
+  'pages.privacy.title': 'Privacy & Cookie Policy',
+  'pages.privacy.description': 'Learn how essential preference cookies and optional analytics cookies are used.',
+  'pages.privacy.heading': 'Privacy & Cookie Policy',
+  'pages.privacy.lead': 'We respect your privacy and give you full control over optional analytics cookies.',
+  'pages.privacy.essential.heading': 'Essential Cookies',
+  'pages.privacy.essential.body':
+    'Essential cookies store your language, color mode, text size, and cookie consent preferences so pages render consistently across visits.',
+  'pages.privacy.analytics.heading': 'Analytics Cookies',
+  'pages.privacy.analytics.body':
+    'Optional analytics cookies (Firebase Analytics / Google Analytics) remain disabled until you accept. You can change your preference at any time here or in Settings.',
+  'pages.privacy.status.accepted': 'Current preference: Analytics cookies accepted.',
+  'pages.privacy.status.declined': 'Current preference: Analytics cookies declined.',
+  'pages.privacy.status.unset': 'Current preference: Not set yet (analytics disabled).',
 
   'pages.notFound.title': 'Page Not Found',
   'pages.notFound.description': 'The page you are looking for could not be found.',

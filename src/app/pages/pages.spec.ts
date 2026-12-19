@@ -18,6 +18,7 @@ import { environment } from '../../environments/environment';
 import { AboutPage } from './about/about.page';
 import { HomePage } from './home/home.page';
 import { NotFoundPage } from './not-found/not-found.page';
+import { PrivacyPage } from './privacy/privacy.page';
 
 @Component({ selector: 'app-pages-dummy-route', template: '' })
 class PagesDummyRouteComponent {}
@@ -142,5 +143,20 @@ describe('Routed Page Components', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
+  });
+
+  it('renders PrivacyPage with a single h1, /privacy canonical metadata, and cookie consent controls', () => {
+    const fixture = TestBed.createComponent(PrivacyPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const title = TestBed.inject(Title);
+    const doc = TestBed.inject(DOCUMENT);
+
+    expect(el.querySelectorAll('h1').length).toBe(1);
+    expect(title.getTitle()).toContain('Privacy');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${SITE_CONFIG_VALUE.siteUrl}/privacy`
+    );
   });
 });

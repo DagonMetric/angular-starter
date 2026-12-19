@@ -67,6 +67,12 @@ export const siteLayoutConfigSchema = z.object({
   topToolbar: topToolbarConfigSchema.optional()
 });
 
+export const siteCookieConsentConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  showDecline: z.boolean().default(true),
+  learnMorePath: z.string().min(1).nullable().optional()
+});
+
 export const siteConfigSchema = z
   .object({
     siteUrl: z.url(),
@@ -77,6 +83,7 @@ export const siteConfigSchema = z
     ogImagePath: z.string().min(1).optional(),
     contactEmail: z.email().optional(),
     layout: siteLayoutConfigSchema.optional(),
+    cookieConsent: siteCookieConsentConfigSchema.optional(),
     defaultLanguage: z.string().min(2),
     supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
     defaultColorMode: colorModePreferenceSchema,
@@ -106,6 +113,7 @@ export type TopToolbarItemPosition = z.infer<typeof topToolbarItemPositionSchema
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
+export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
 export type SiteLogo = z.infer<typeof siteLogoSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;

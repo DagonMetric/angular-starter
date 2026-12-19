@@ -27,6 +27,11 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showMoreMenu: true
     }
   },
+  cookieConsent: {
+    enabled: true,
+    showDecline: true,
+    learnMorePath: '/privacy'
+  },
   defaultLanguage: 'en',
   supportedLanguages: [
     {
@@ -69,6 +74,10 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     {
       labelKey: 'nav.about',
       path: '/about'
+    },
+    {
+      labelKey: 'nav.privacy',
+      path: '/privacy'
     }
   ]
 };

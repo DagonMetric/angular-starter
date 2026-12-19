@@ -20,8 +20,12 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'settings.title': 'ဆက်တင်များ',
 
   'cookieConsent.title': 'ကွတ်ကီး ရွေးချယ်မှုများ',
-  'cookieConsent.message': 'သင့်ဆက်တင်များကို မှတ်သားရန်နှင့် အသုံးပြုမှုပိုကောင်းစေရန် ကွတ်ကီးများကို အသုံးပြုပါသည်။',
-  'cookieConsent.learnMore': 'ပိုမိုလေ့လာရန်',
+  'cookieConsent.message':
+    'သင့်ဆက်တင်များကို မှတ်သားရန် မရှိမဖြစ် ကွတ်ကီးများနှင့် အသုံးပြုမှုတိုးတက်စေရန် ရွေးချယ်နိုင်သော Analytics ကွတ်ကီးများကို အသုံးပြုပါသည်။',
+  'cookieConsent.analytics.label': 'Analytics ကွတ်ကီးများ',
+  'cookieConsent.analytics.description':
+    'အက်ပ်တိုးတက်စေရန် Firebase Analytics / Google Analytics ဖြင့် အသုံးပြုမှုတိုင်းတာခြင်းကို ခွင့်ပြုပါ။',
+  'cookieConsent.learnMore': 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ',
   'cookieConsent.accept': 'လက်ခံသည်',
   'cookieConsent.decline': 'ငြင်းပယ်သည်',
 
@@ -29,6 +33,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
+  'nav.privacy': 'ကိုယ်ရေးမူဝါဒ',
 
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
   'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',
@@ -65,6 +70,20 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.about.title': 'အကြောင်းအရာ',
   'pages.about.description': 'ဒီ Angular starter ရဲ့ white-label architecture နဲ့ reusable layer များအကြောင်း လေ့လာပါ။',
   'pages.about.heading': 'အကြောင်းအရာ',
+
+  'pages.privacy.title': 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ',
+  'pages.privacy.description': 'မရှိမဖြစ် ကွတ်ကီးများနှင့် ရွေးချယ်နိုင်သော Analytics ကွတ်ကီးများ အသုံးပြုပုံကို လေ့လာပါ။',
+  'pages.privacy.heading': 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ',
+  'pages.privacy.lead': 'သင့်ကိုယ်ရေးအချက်အလက်ကို လေးစားပြီး Analytics ကွတ်ကီးများကို သင်ကိုယ်တိုင် ထိန်းချုပ်နိုင်ပါသည်။',
+  'pages.privacy.essential.heading': 'မရှိမဖြစ် ကွတ်ကီးများ',
+  'pages.privacy.essential.body':
+    'ဘာသာစကား၊ အရောင်မုဒ်၊ စာလုံးအရွယ်အစားနှင့် ကွတ်ကီးရွေးချယ်မှုများကို မှတ်သားထားရန် မရှိမဖြစ် ကွတ်ကီးများကို အသုံးပြုပါသည်။',
+  'pages.privacy.analytics.heading': 'Analytics ကွတ်ကီးများ',
+  'pages.privacy.analytics.body':
+    'Firebase Analytics / Google Analytics ကွတ်ကီးများကို သင်လက်ခံမှသာ ဖွင့်ပေးပါသည်။ ဤစာမျက်နှာ သို့မဟုတ် ဆက်တင်များထဲတွင် အချိန်မရွေး ပြန်ပြောင်းနိုင်ပါသည်။',
+  'pages.privacy.status.accepted': 'လက်ရှိရွေးချယ်မှု — Analytics ကွတ်ကီးများကို လက်ခံထားပါသည်။',
+  'pages.privacy.status.declined': 'လက်ရှိရွေးချယ်မှု — Analytics ကွတ်ကီးများကို ငြင်းပယ်ထားပါသည်။',
+  'pages.privacy.status.unset': 'လက်ရှိရွေးချယ်မှု — မရွေးချယ်ရသေးပါ (Analytics ပိတ်ထားပါသည်)။',
 
   'pages.notFound.title': 'စာမျက်နှာ မတွေ့ပါ',
   'pages.notFound.description': 'သင်ရှာဖွေနေသော စာမျက်နှာကို မတွေ့ရှိပါ။',

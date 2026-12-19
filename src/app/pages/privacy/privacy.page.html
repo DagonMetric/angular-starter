@@ -1,0 +1,43 @@
+<article class="privacy-article">
+  <header class="privacy-article__header">
+    <h1>{{ languageService.translate('pages.privacy.heading') }}</h1>
+    <p class="privacy-article__lead">{{ languageService.translate('pages.privacy.lead') }}</p>
+  </header>
+
+  <section class="privacy-article__section">
+    <h2>{{ languageService.translate('pages.privacy.essential.heading') }}</h2>
+    <p>{{ languageService.translate('pages.privacy.essential.body') }}</p>
+  </section>
+
+  <section class="privacy-article__section">
+    <h2>{{ languageService.translate('pages.privacy.analytics.heading') }}</h2>
+    <p>{{ languageService.translate('pages.privacy.analytics.body') }}</p>
+  </section>
+
+  @if (cookieConsentService.enabled) {
+    <section class="privacy-article__section privacy-article__preferences no-print">
+      <h2>{{ languageService.translate('cookieConsent.title') }}</h2>
+      <p class="privacy-article__status">
+        {{
+          languageService.translate(
+            cookieConsentService.decision() === 'accepted'
+              ? 'pages.privacy.status.accepted'
+              : cookieConsentService.decision() === 'declined'
+                ? 'pages.privacy.status.declined'
+                : 'pages.privacy.status.unset'
+          )
+        }}
+      </p>
+      <div class="privacy-article__actions">
+        <button type="button" mat-flat-button (click)="acceptCookies()">
+          {{ languageService.translate('cookieConsent.accept') }}
+        </button>
+        @if (cookieConsentService.showDecline) {
+          <button type="button" mat-stroked-button (click)="declineCookies()">
+            {{ languageService.translate('cookieConsent.decline') }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+</article>

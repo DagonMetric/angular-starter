@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
 import { LoggerService } from '@core/services/logger/logger.service';
@@ -70,6 +71,8 @@ describe('Shared UI Components', () => {
             'appearance.textSize.large': 'Large',
             'cookieConsent.title': 'Cookie preferences',
             'cookieConsent.message': 'We use cookies.',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics cookies.',
             'cookieConsent.learnMore': 'Learn more',
             'cookieConsent.accept': 'Accept',
             'cookieConsent.decline': 'Decline'
@@ -212,5 +215,66 @@ describe('Shared UI Components', () => {
         .events()
         .some((e) => e.name === 'accept_cookies')
     ).toBe(true);
+  });
+
+  it('allows changing cookie consent inside SettingsDialogComponent when cookieConsent is enabled', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: { enabled: true, showDecline: true, learnMorePath: '/privacy' }
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select language.',
+            'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose theme.',
+            'appearance.colorMode.light': 'Light',
+            'appearance.colorMode.dark': 'Dark',
+            'appearance.colorMode.system': 'System',
+            'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust scale.',
+            'appearance.textSize.small': 'Small',
+            'appearance.textSize.default': 'Default',
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics.',
+            'cookieConsent.learnMore': 'Privacy & Cookie Policy',
+            'cookieConsent.accept': 'Accept',
+            'cookieConsent.decline': 'Decline'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const cookieConsent = TestBed.inject(CookieConsentService);
+    expect(el.textContent).toContain('Cookie preferences');
+    expect(el.querySelector('a.settings-dialog__link')?.getAttribute('href')).toBe('/privacy');
+
+    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
+    const acceptBtn = buttons.find((btn) => btn.textContent.trim() === 'Accept');
+    const declineBtn = buttons.find((btn) => btn.textContent.trim() === 'Decline');
+
+    acceptBtn?.click();
+    fixture.detectChanges();
+    expect(cookieConsent.decision()).toBe('accepted');
+    expect(cookieConsent.isAnalyticsAllowed()).toBe(true);
+
+    declineBtn?.click();
+    fixture.detectChanges();
+    expect(cookieConsent.decision()).toBe('declined');
+    expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
   });
 });

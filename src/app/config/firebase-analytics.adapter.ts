@@ -14,11 +14,19 @@ export interface FirebaseAnalyticsSdk {
   logEvent(analyticsInstance: Analytics, eventName: string, eventParams?: Record<string, unknown>): void;
   setUserId(analyticsInstance: Analytics, id: string | null): void;
   setDefaultEventParameters(customParams: Record<string, unknown>): void;
+  setConsent?(consentSettings: Record<string, 'granted' | 'denied'>): void;
+  setAnalyticsCollectionEnabled?(analyticsInstance: Analytics, enabled: boolean): void;
+}
+
+export interface ConsentAwareFirebaseAnalyticsAdapter extends FirebaseAnalyticsAdapter {
+  setAnalyticsConsent(granted: boolean): void;
 }
 
 export interface FirebaseAnalyticsAdapterOptions {
   /** Disable adapter creation (returns `null`). */
   readonly disabled?: boolean;
+  /** Initial analytics consent state. When `false`, Firebase Analytics stays dormant until `setAnalyticsConsent(true)` is called. Defaults to `true`. */
+  readonly initialAnalyticsConsent?: boolean;
   /** Enable GA4 DebugView (`debug_mode: true`) in initial analytics config. */
   readonly debugMode?: boolean;
   /** Whether gtag should send its own initial `page_view`. Defaults to `false` because `ScreenTrackingService` emits `screen_view`. */
@@ -58,6 +66,12 @@ async function loadFirebaseAnalyticsSdk(): Promise<FirebaseAnalyticsSdk> {
     },
     setDefaultEventParameters: (customParams) => {
       analyticsModule.setDefaultEventParameters(customParams);
+    },
+    setConsent: (consentSettings) => {
+      analyticsModule.setConsent(consentSettings);
+    },
+    setAnalyticsCollectionEnabled: (analyticsInstance, enabled) => {
+      analyticsModule.setAnalyticsCollectionEnabled(analyticsInstance, enabled);
     }
   };
 }
@@ -72,7 +86,7 @@ async function loadFirebaseAnalyticsSdk(): Promise<FirebaseAnalyticsSdk> {
 export function createFirebaseAnalyticsAdapter(
   config: FirebaseOptions | null | undefined,
   options?: FirebaseAnalyticsAdapterOptions
-): FirebaseAnalyticsAdapter | null {
+): ConsentAwareFirebaseAnalyticsAdapter | null {
   if (options?.disabled === true || !isFirebaseAnalyticsConfigured(config) || !config) {
     return null;
   }
@@ -80,12 +94,14 @@ export function createFirebaseAnalyticsAdapter(
   const maxPendingCalls = Math.max(1, options?.maxPendingCalls ?? DEFAULT_MAX_PENDING_CALLS);
   const sdkLoader = options?.sdkLoader ?? loadFirebaseAnalyticsSdk;
 
+  let consentGranted = options?.initialAnalyticsConsent ?? true;
+  let initStarted = false;
   let ready: { readonly sdk: FirebaseAnalyticsSdk; readonly analytics: Analytics } | null = null;
   let failed = false;
   const pendingCalls: PendingCall[] = [];
 
   const dispatch = (call: PendingCall): void => {
-    if (!ready) {
+    if (!ready || !consentGranted) {
       return;
     }
 
@@ -103,7 +119,7 @@ export function createFirebaseAnalyticsAdapter(
   };
 
   const enqueueOrDispatch = (call: PendingCall): void => {
-    if (failed) {
+    if (failed || !consentGranted) {
       return;
     }
 
@@ -120,6 +136,11 @@ export function createFirebaseAnalyticsAdapter(
   };
 
   const init = async (): Promise<void> => {
+    if (initStarted) {
+      return;
+    }
+    initStarted = true;
+
     try {
       const sdk = await sdkLoader();
       const supported = await sdk.isSupported();
@@ -128,6 +149,8 @@ export function createFirebaseAnalyticsAdapter(
         pendingCalls.length = 0;
         return;
       }
+
+      sdk.setConsent?.({ analytics_storage: consentGranted ? 'granted' : 'denied' });
 
       const app = sdk.getApps().length > 0 ? sdk.getApp() : sdk.initializeApp(config);
       const analyticsConfig: Record<string, unknown> = {
@@ -142,10 +165,16 @@ export function createFirebaseAnalyticsAdapter(
         analytics = sdk.getAnalytics(app);
       }
 
+      sdk.setAnalyticsCollectionEnabled?.(analytics, consentGranted);
       ready = { sdk, analytics };
-      const queued = pendingCalls.splice(0, pendingCalls.length);
-      for (const call of queued) {
-        dispatch(call);
+
+      if (consentGranted) {
+        const queued = pendingCalls.splice(0, pendingCalls.length);
+        for (const call of queued) {
+          dispatch(call);
+        }
+      } else {
+        pendingCalls.length = 0;
       }
     } catch {
       failed = true;
@@ -153,7 +182,9 @@ export function createFirebaseAnalyticsAdapter(
     }
   };
 
-  void init();
+  if (consentGranted) {
+    void init();
+  }
 
   return {
     logEvent(eventName: string, eventParams?: LogEventParams): void {
@@ -164,6 +195,19 @@ export function createFirebaseAnalyticsAdapter(
     },
     setDefaultEventParameters(properties: LogEventParams): void {
       enqueueOrDispatch({ kind: 'setDefaultEventParameters', properties });
+    },
+    setAnalyticsConsent(granted: boolean): void {
+      consentGranted = granted;
+      if (!granted) {
+        pendingCalls.length = 0;
+      }
+
+      if (ready) {
+        ready.sdk.setConsent?.({ analytics_storage: granted ? 'granted' : 'denied' });
+        ready.sdk.setAnalyticsCollectionEnabled?.(ready.analytics, granted);
+      } else if (granted && !failed) {
+        void init();
+      }
     }
   };
 }

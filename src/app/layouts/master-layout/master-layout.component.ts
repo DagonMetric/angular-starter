@@ -19,6 +19,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { WINDOW } from '@core/tokens/browser-tokens';
@@ -33,6 +34,7 @@ import {
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
+import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 import { SiteFooterComponent } from '@shared/components/site-footer/site-footer.component';
@@ -58,7 +60,8 @@ const MARQUEE_EDGE_BUFFER_PX = 4;
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     TextSizeSwitcherComponent,
-    SiteFooterComponent
+    SiteFooterComponent,
+    CookieConsentComponent
   ],
   templateUrl: './master-layout.component.html',
   styleUrl: './master-layout.component.scss'
@@ -72,6 +75,7 @@ export class MasterLayoutComponent {
 
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
+  protected readonly cookieConsentService = inject(CookieConsentService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
   private readonly topToolbarConfig: TopToolbarConfig = {

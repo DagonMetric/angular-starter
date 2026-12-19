@@ -1,6 +1,14 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { CSP_NONCE, type EnvironmentProviders, PLATFORM_ID, inject, makeEnvironmentProviders } from '@angular/core';
+import {
+  CSP_NONCE,
+  type EnvironmentProviders,
+  PLATFORM_ID,
+  effect,
+  inject,
+  makeEnvironmentProviders
+} from '@angular/core';
 
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LOG_SINK, type LogEventParams, type LogSink } from '@core/services/logger/logger.models';
 import { type GtagFunction, createGtagLogSink } from '@core/services/logger/providers/gtag-logger.sink';
 import { WINDOW } from '@core/tokens/browser-tokens';
@@ -18,6 +26,8 @@ interface GtagWindow extends Window {
 
 export interface GtagAdapterOptions {
   readonly disabled?: boolean;
+  /** When `false`, emits Google Consent Mode v2 `consent default` with `analytics_storage: 'denied'` before `config`. Defaults to `true`. */
+  readonly analyticsConsentGranted?: boolean;
   /** Enable GA4 DebugView (`debug_mode: true`) in initial gtag config. */
   readonly debugMode?: boolean;
   /** Whether gtag should send its own initial `page_view`. Defaults to `false` because `ScreenTrackingService` emits page views. */
@@ -97,6 +107,10 @@ export function createGtagAdapter(
     options.documentRef.head.appendChild(script);
   }
 
+  if (options.analyticsConsentGranted === false) {
+    rawGtag('consent', 'default', { analytics_storage: 'denied' });
+  }
+
   rawGtag('js', new Date());
   rawGtag('config', normalizedId, {
     send_page_view: options.sendPageView ?? false,
@@ -132,12 +146,14 @@ export function provideGtagAnalytics(
         const documentRef = inject(DOCUMENT);
         const cspNonce = inject(CSP_NONCE, { optional: true });
         const debugMode = inject(APP_DEBUG_MODE);
+        const cookieConsent = inject(CookieConsentService, { optional: true });
 
         const gtag = createGtagAdapter(normalizedId, {
           windowRef,
           documentRef,
           cspNonce,
           debugMode,
+          analyticsConsentGranted: cookieConsent ? cookieConsent.isAnalyticsAllowed() : true,
           sendPageView: options?.sendPageView
         });
 
@@ -145,9 +161,32 @@ export function provideGtagAnalytics(
           return createGtagLogSink({ measurementId: '', disabled: true });
         }
 
+        if (cookieConsent?.enabled) {
+          let initialized = false;
+          effect(() => {
+            const allowed = cookieConsent.isAnalyticsAllowed();
+            if (!initialized) {
+              initialized = true;
+              return;
+            }
+            if (windowRef) {
+              (windowRef as GtagWindow).gtag?.('consent', 'update', {
+                analytics_storage: allowed ? 'granted' : 'denied'
+              });
+            }
+          });
+        }
+
+        const consentGuardedGtag: GtagFunction = (command, targetOrEvent, params) => {
+          if (cookieConsent && !cookieConsent.isAnalyticsAllowed() && command === 'event') {
+            return;
+          }
+          gtag(command, targetOrEvent, params);
+        };
+
         return createGtagLogSink({
           measurementId: normalizedId,
-          gtag
+          gtag: consentGuardedGtag
         });
       }
     }

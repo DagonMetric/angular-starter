@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   type ApplicationConfig,
   PLATFORM_ID,
+  effect,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners
@@ -24,6 +25,7 @@ import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { AppStateService } from '@core/services/app-state/app-state.service';
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LocalizedRouteReuseStrategy } from '@core/services/language/localized-route-reuse.strategy';
@@ -74,11 +76,21 @@ export const appConfig: ApplicationConfig = {
         })
     },
     // provideGtagAnalytics(environment.gtagMeasurementId),
-    provideFirebaseAnalyticsLogger(() =>
-      createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
-        debugMode: inject(APP_DEBUG_MODE)
-      })
-    ),
+    provideFirebaseAnalyticsLogger(() => {
+      const cookieConsent = inject(CookieConsentService);
+      const adapter = createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
+        debugMode: inject(APP_DEBUG_MODE),
+        initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed()
+      });
+
+      if (adapter && cookieConsent.enabled) {
+        effect(() => {
+          adapter.setAnalyticsConsent(cookieConsent.isAnalyticsAllowed());
+        });
+      }
+
+      return adapter;
+    }),
     provideSiteConfig(SITE_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
     ...provideAppStateSlices(),

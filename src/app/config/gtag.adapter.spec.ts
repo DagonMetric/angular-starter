@@ -132,4 +132,21 @@ describe('gtag.adapter', () => {
     TestBed.inject(LOG_SINK);
     expect(doc.querySelector('script[src*="G-SSR000"]')).toBeNull();
   });
+
+  it('emits Consent Mode v2 default denied before config when analyticsConsentGranted is false', () => {
+    const doc = TestBed.inject(DOCUMENT);
+    createGtagAdapter('G-CONSENT1', {
+      windowRef: window,
+      documentRef: doc,
+      analyticsConsentGranted: false
+    });
+
+    const dataLayer = (window as TestGtagWindow).dataLayer ?? [];
+    expect(Array.from(dataLayer[0] as ArrayLike<unknown>)).toEqual([
+      'consent',
+      'default',
+      { analytics_storage: 'denied' }
+    ]);
+    expect(Array.from(dataLayer[2] as ArrayLike<unknown>)).toEqual(['config', 'G-CONSENT1', { send_page_view: false }]);
+  });
 });

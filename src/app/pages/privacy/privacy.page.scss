@@ -1,0 +1,35 @@
+.privacy-article {
+  max-width: 48rem;
+  padding-block: var(--app-space-4);
+}
+
+.privacy-article__header {
+  margin-bottom: var(--app-space-6);
+}
+
+.privacy-article__lead {
+  font-size: 1.0625rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.privacy-article__section {
+  margin-bottom: var(--app-space-6);
+}
+
+.privacy-article__preferences {
+  padding: var(--app-space-4);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--app-radius-md);
+  background-color: var(--mat-sys-surface);
+}
+
+.privacy-article__status {
+  margin-bottom: var(--app-space-4);
+  font-weight: 500;
+}
+
+.privacy-article__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+}
