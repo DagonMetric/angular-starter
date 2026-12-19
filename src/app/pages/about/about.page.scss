@@ -4,23 +4,20 @@
 }
 
 .about-article__header {
-  margin-bottom: var(--app-space-6);
+  margin-bottom: var(--app-space-5);
 }
 
-.about-article__lead {
-  font-size: 1.125rem;
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--app-radius-md);
+  background-color: var(--mat-sys-surface);
+
+  table {
+    width: 100%;
+  }
 }
 
-.about-article__section {
-  margin-bottom: var(--app-space-6);
-}
-
-.about-article__version {
-  margin-top: var(--app-space-3);
-  color: var(--mat-sys-on-surface-variant);
+.about-cell__label {
   font-weight: 500;
-}
-
-.about-article__actions {
-  margin-top: var(--app-space-5);
 }

@@ -26,8 +26,6 @@ import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.mo
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
-import { environment } from '../../../environments/environment';
-
 interface AppStateTableRow {
   readonly id: string;
   readonly icon: string;
@@ -71,8 +69,6 @@ export class HomePage {
   protected readonly languageService = inject(LanguageService);
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
-
-  protected readonly appVersion = environment.appVersion;
 
   private readonly languageSlice = this.appState.selectSlice<LanguageSliceState>('language');
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
@@ -159,12 +155,6 @@ export class HomePage {
         icon: 'format_size',
         property: this.languageService.translate('appearance.textSize.label'),
         value: `${this.languageService.translate(`appearance.textSize.${size}`)} (${size})`
-      },
-      {
-        id: 'version',
-        icon: 'info',
-        property: this.languageService.translate('common.version'),
-        value: `v${this.appVersion}`
       }
     ];
   });

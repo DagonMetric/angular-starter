@@ -57,7 +57,7 @@ describe('Routed Page Components', () => {
 
     const headerCells = Array.from(el.querySelectorAll('th[mat-header-cell]')).map((cell) => cell.textContent.trim());
     expect(headerCells).toEqual(['State Property', 'Current Value']);
-    expect(el.textContent).toContain(`v${environment.appVersion}`);
+    expect(el.textContent).not.toContain(`v${environment.appVersion}`);
 
     expect(el.querySelectorAll('section.preferences-section').length).toBe(1);
     expect(el.querySelector('.section-description')).toBeNull();
@@ -112,11 +112,14 @@ describe('Routed Page Components', () => {
     const doc = TestBed.inject(DOCUMENT);
 
     expect(el.querySelectorAll('h1').length).toBe(1);
+    expect(el.querySelector('h1')?.textContent.trim()).toBe('About');
     expect(title.getTitle()).toContain('About');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/about`
     );
-    expect(el.textContent).toContain(`v${environment.appVersion}`);
+    const cells = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
+    expect(cells).toEqual(['Title', 'Angular Starter', 'Version', `v${environment.appVersion}`]);
+    expect(el.querySelector('a')).toBeNull();
   });
 
   it('renders NotFoundPage with a single h1, robots noindex, and no hreflang alternates', () => {

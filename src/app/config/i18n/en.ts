@@ -12,6 +12,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',
   'common.moreOptions': 'More options',
+  'common.title': 'Title',
   'common.version': 'Version',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
 
@@ -62,9 +63,9 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
 
   'pages.about.title': 'About',
   'pages.about.description': 'Learn about the white-label architecture and reusable layers of this Angular starter.',
-  'pages.about.heading': 'About This Starter',
-  'pages.about.lead':
-    'Designed to separate brand-agnostic infrastructure from project-specific configuration so new web apps launch faster.',
+  'pages.about.heading': 'About',
+  'pages.about.table.columns.property': 'Property',
+  'pages.about.table.columns.value': 'Value',
 
   'pages.notFound.title': 'Page Not Found',
   'pages.notFound.description': 'The page you are looking for could not be found.',

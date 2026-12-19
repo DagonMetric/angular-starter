@@ -12,6 +12,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
+  'common.title': 'အမည်',
   'common.version': 'ဗားရှင်း',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
 
@@ -62,9 +63,9 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
 
   'pages.about.title': 'အကြောင်းအရာ',
   'pages.about.description': 'ဒီ Angular starter ရဲ့ white-label architecture နဲ့ reusable layer များအကြောင်း လေ့လာပါ။',
-  'pages.about.heading': 'ဒီ Starter အကြောင်း',
-  'pages.about.lead':
-    'ပရောဂျက်အသစ်များကို လျင်မြန်စွာ စတင်နိုင်ရန် reusable infrastructure နှင့် project-specific config များကို စနစ်တကျ ခွဲခြားတည်ဆောက်ထားပါသည်။',
+  'pages.about.heading': 'အကြောင်းအရာ',
+  'pages.about.table.columns.property': 'အချက်အလက်',
+  'pages.about.table.columns.value': 'တန်ဖိုး',
 
   'pages.notFound.title': 'စာမျက်နှာ မတွေ့ပါ',
   'pages.notFound.description': 'သင်ရှာဖွေနေသော စာမျက်နှာကို မတွေ့ရှိပါ။',
