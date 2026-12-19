@@ -48,10 +48,13 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
 
 describe('TextSizeService', () => {
   const clearCookies = (): void => {
-    const doc = TestBed.inject(DOCUMENT);
-    doc.cookie = 'test%3Atext-size=; Path=/; Max-Age=0; SameSite=Lax';
-    doc.cookie = 'custom.font=; Path=/; Max-Age=0; SameSite=Lax';
+    document.cookie = 'test%3Atext-size=; Path=/; Max-Age=0; SameSite=Lax';
+    document.cookie = 'custom.font=; Path=/; Max-Age=0; SameSite=Lax';
   };
+
+  beforeEach(() => {
+    clearCookies();
+  });
 
   afterEach(() => {
     clearCookies();

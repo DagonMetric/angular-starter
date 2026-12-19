@@ -48,10 +48,13 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
 
 describe('ColorModeService', () => {
   const clearCookies = (): void => {
-    const doc = TestBed.inject(DOCUMENT);
-    doc.cookie = 'test%3Acolor-mode=; Path=/; Max-Age=0; SameSite=Lax';
-    doc.cookie = 'custom.theme=; Path=/; Max-Age=0; SameSite=Lax';
+    document.cookie = 'test%3Acolor-mode=; Path=/; Max-Age=0; SameSite=Lax';
+    document.cookie = 'custom.theme=; Path=/; Max-Age=0; SameSite=Lax';
   };
+
+  beforeEach(() => {
+    clearCookies();
+  });
 
   afterEach(() => {
     clearCookies();

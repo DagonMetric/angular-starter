@@ -81,6 +81,8 @@ describe('Shared UI Components', () => {
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
     doc.cookie = 'test%3Alanguage=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'test%3Acolor-mode=; Path=/; Max-Age=0; SameSite=Lax';
+    doc.cookie = 'test%3Atext-size=; Path=/; Max-Age=0; SameSite=Lax';
     doc.cookie = 'test%3Acookie-consent=; Path=/; Max-Age=0; SameSite=Lax';
     TestBed.resetTestingModule();
   });
