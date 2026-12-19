@@ -57,7 +57,7 @@ describe('Express SSR middleware', () => {
     expect(isHashedStaticAsset('/dist/app/browser/main-XRHUH36B.js')).toBe(true);
     expect(isHashedStaticAsset('C:\\dist\\app\\browser\\styles-DSFSI7MX.css')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/media/material-symbols-outlined-JELYGMGR.woff2')).toBe(true);
-    expect(isHashedStaticAsset('/dist/app/browser/appearance-init.js')).toBe(false);
+    expect(isHashedStaticAsset('/dist/app/browser/appearance-init-2A60A950.js')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/manifest.webmanifest')).toBe(false);
     expect(isHashedStaticAsset('/dist/app/browser/robots.txt')).toBe(false);
 
@@ -66,7 +66,7 @@ describe('Express SSR middleware', () => {
     expect(hashed.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
 
     const unhashed = createMockResponse();
-    setStaticAssetCacheHeaders(unhashed.res, '/dist/app/browser/appearance-init.js');
+    setStaticAssetCacheHeaders(unhashed.res, '/dist/app/browser/manifest.webmanifest');
     expect(unhashed.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
   });
 

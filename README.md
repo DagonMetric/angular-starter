@@ -113,21 +113,22 @@ npm install
 
 ### Available Scripts
 
-| Command                    | Description                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run ng -- serve`      | Start the local Angular development server                                                     |
-| `npm run build`            | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR)                |
-| `npm run build:ssr`        | Build in **Full SSR** mode (all routes rendered dynamically on Express server)                 |
-| `npm run build:static`     | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)                    |
-| `npm run build:spa`        | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)                       |
-| `npm run watch`            | Build in development watch mode                                                                |
-| `npm run serve:ssr:app`    | Run the built Express SSR server (`dist/app/server/server.mjs`)                                |
-| `npm run test`             | Run unit tests with Vitest                                                                     |
-| `npm run e2e`              | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server             |
-| `npm run e2e:ui`           | Open the Playwright interactive UI test runner                                                 |
-| `npm run lint`             | Run ESLint across TypeScript and HTML templates                                                |
-| `npm run prettier:check`   | Check formatting with Prettier                                                                 |
-| `npm run prettier:write`   | Format all files with Prettier                                                                 |
-| `npm run sync:icons-font`  | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures            |
-| `npm run init:project`     | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                |
-| `npm run verify:docs-sync` | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**` |
+| Command                        | Description                                                                                        |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `npm run ng -- serve`          | Start the local Angular development server                                                         |
+| `npm run build`                | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR)                    |
+| `npm run build:ssr`            | Build in **Full SSR** mode (all routes rendered dynamically on Express server)                     |
+| `npm run build:static`         | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)                        |
+| `npm run build:spa`            | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)                           |
+| `npm run watch`                | Build in development watch mode                                                                    |
+| `npm run serve:ssr:app`        | Run the built Express SSR server (`dist/app/server/server.mjs`)                                    |
+| `npm run test`                 | Run unit tests with Vitest                                                                         |
+| `npm run e2e`                  | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server                 |
+| `npm run e2e:ui`               | Open the Playwright interactive UI test runner                                                     |
+| `npm run lint`                 | Run ESLint across TypeScript and HTML templates                                                    |
+| `npm run prettier:check`       | Check formatting with Prettier                                                                     |
+| `npm run prettier:write`       | Format all files with Prettier                                                                     |
+| `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html` |
+| `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                |
+| `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                    |
+| `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`     |

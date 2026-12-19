@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import ts from 'typescript';
 
+import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 
 const ROOT = process.cwd();
@@ -299,12 +300,18 @@ function verifyIndexHtmlContract(queryParamConsts) {
   if (!existsSync(indexHtmlPath)) {
     return;
   }
-  const indexHtml = readFileSync(indexHtmlPath, 'utf8');
-  const appearanceInitPath = join(ROOT, 'public', 'appearance-init.js');
-  const antiFoucSource = existsSync(appearanceInitPath) ? readFileSync(appearanceInitPath, 'utf8') : indexHtml;
 
-  if (existsSync(appearanceInitPath) && !indexHtml.includes('/appearance-init.js')) {
-    fail('src/index.html does not load public/appearance-init.js.');
+  let antiFoucSource = readFileSync(indexHtmlPath, 'utf8');
+  try {
+    const syncResult = syncAppearanceInit(ROOT, { check: true });
+    antiFoucSource = syncResult.content;
+    if (!syncResult.inSync) {
+      for (const issue of syncResult.issues) {
+        fail(`${issue} Run "npm run sync:appearance-init" to regenerate.`);
+      }
+    }
+  } catch (error) {
+    fail(`Anti-FOUC script verification failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 
   const colorModeParam = queryParamConsts['COLOR_MODE_QUERY_PARAM'];
@@ -317,18 +324,11 @@ function verifyIndexHtmlContract(queryParamConsts) {
     fail(`Anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
   }
 
-  // Verify storagePrefix and siteUrl consistency across public/ artifacts
+  // Verify siteUrl consistency across public/ artifacts
   const siteConfigPath = join(ROOT, 'src', 'app', 'config', 'site.config.ts');
   if (existsSync(siteConfigPath)) {
     const siteConfigText = readFileSync(siteConfigPath, 'utf8');
-    const storagePrefix = /storagePrefix:\s*'([^']+)'/.exec(siteConfigText)?.[1];
     const siteUrl = /siteUrl:\s*'([^']+)'/.exec(siteConfigText)?.[1]?.replace(/\/+$/, '');
-
-    if (storagePrefix && !antiFoucSource.includes(`'${storagePrefix}'`)) {
-      fail(
-        `Anti-FOUC script storage prefix does not match SITE_CONFIG_VALUE.storagePrefix ('${storagePrefix}') in src/app/config/site.config.ts.`
-      );
-    }
 
     const robotsPath = join(ROOT, 'public', 'robots.txt');
     if (siteUrl && existsSync(robotsPath)) {

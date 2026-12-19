@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { applyRebrandToDir, normalizeDomain, normalizeStoragePrefix, validateOptions } from './init-project.mjs';
+import { findAppearanceInitFiles } from './sync-appearance-init.mjs';
 
 const REPO_ROOT = resolve(process.cwd());
 const TARGET_FILES = [
@@ -12,7 +13,6 @@ const TARGET_FILES = [
   'angular.json',
   'src/index.html',
   'src/app/config/site.config.ts',
-  'public/appearance-init.js',
   'src/app/config/i18n/en.ts',
   'src/app/config/i18n/my.ts',
   'public/manifest.webmanifest',
@@ -21,11 +21,21 @@ const TARGET_FILES = [
   'README.md',
   'src/environments/environment.base.ts'
 ];
+const APPEARANCE_SOURCE_FILES = [
+  'src/app/app.config.ts',
+  'src/app/core/services/color-mode/color-mode.models.ts',
+  'src/app/core/services/color-mode/color-mode.service.ts',
+  'src/app/core/services/text-size/text-size.models.ts',
+  'src/app/core/services/text-size/text-size.service.ts'
+];
 
 function createTempProjectCopy() {
   const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-init-test-'));
-  for (const relPath of TARGET_FILES) {
+  for (const relPath of [...TARGET_FILES, ...APPEARANCE_SOURCE_FILES]) {
     cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
+  }
+  for (const fileName of findAppearanceInitFiles(join(REPO_ROOT, 'public'))) {
+    cpSync(join(REPO_ROOT, 'public', fileName), join(tempDir, 'public', fileName));
   }
   return tempDir;
 }
@@ -69,7 +79,7 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.equal(result.updatedFiles.length, TARGET_FILES.length);
+      assert.equal(result.updatedFiles.length, TARGET_FILES.length + 1);
       assert.equal(readFileSync(join(tempDir, 'package.json'), 'utf8'), originalPkg);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
@@ -92,7 +102,7 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.equal(result.updatedFiles.length, TARGET_FILES.length);
+      assert.equal(result.updatedFiles.length, TARGET_FILES.length + 1);
 
       const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
       assert.equal(pkg.name, 'acme-portal');
@@ -103,8 +113,15 @@ describe('init-project CLI helpers', () => {
       assert.match(siteConfig, /siteUrl: 'https:\/\/portal\.acme\.dev'/);
       assert.match(siteConfig, /storagePrefix: 'acme:'/);
 
-      const appearanceInit = readFileSync(join(tempDir, 'public/appearance-init.js'), 'utf8');
-      assert.match(appearanceInit, /var prefix = 'acme:';/);
+      const appearanceFiles = findAppearanceInitFiles(join(tempDir, 'public'));
+      assert.equal(appearanceFiles.length, 1);
+      assert.match(appearanceFiles[0], /^appearance-init-[0-9A-F]{8}\.js$/);
+      const appearanceInit = readFileSync(join(tempDir, 'public', appearanceFiles[0]), 'utf8');
+      assert.match(appearanceInit, /'acme:color-mode'/);
+      assert.match(appearanceInit, /'acme:text-size'/);
+
+      const indexHtml = readFileSync(join(tempDir, 'src/index.html'), 'utf8');
+      assert.ok(indexHtml.includes(`<script src="/${appearanceFiles[0]}" nonce="__CSP_NONCE__"></script>`));
 
       const enI18n = readFileSync(join(tempDir, 'src/app/config/i18n/en.ts'), 'utf8');
       assert.match(enI18n, /'site\.title': 'Acme Portal'/);

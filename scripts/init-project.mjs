@@ -5,6 +5,8 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { syncAppearanceInit } from './sync-appearance-init.mjs';
+
 const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
 const PACKAGE_NAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
 const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
@@ -138,10 +140,17 @@ export function applyRebrandToDir(rootDir, options) {
       .replace(/storagePrefix:\s*'[^']*'/, `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
-  // 5. public/appearance-init.js (must stay in sync with SITE_CONFIG.storagePrefix)
-  updateFile('public/appearance-init.js', (content) =>
-    content.replace(/var prefix\s*=\s*'[^']*';/, `var prefix = '${escapeSingleQuotedTs(options.storagePrefix)}';`)
-  );
+  // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference
+  const appearanceResult = syncAppearanceInit(rootDir, {
+    dryRun: options.dryRun,
+    storagePrefixOverride: options.storagePrefix
+  });
+  if (appearanceResult.wroteScript || appearanceResult.removedFiles.length > 0) {
+    updatedFiles.push(`public/${appearanceResult.fileName}`);
+  }
+  if (appearanceResult.updatedIndexHtml && !updatedFiles.includes('src/index.html')) {
+    updatedFiles.push('src/index.html');
+  }
 
   // 6. src/app/config/i18n/en.ts
   updateFile('src/app/config/i18n/en.ts', (content) =>
