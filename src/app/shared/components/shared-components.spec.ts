@@ -200,7 +200,11 @@ describe('Shared UI Components', () => {
     fixture.componentInstance.accepted.subscribe(acceptedSpy);
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('aside.cookie-consent')).not.toBeNull();
+    const banner = el.querySelector('aside.cookie-consent');
+    expect(banner).not.toBeNull();
+    expect(banner?.classList.contains('cookie-consent--right')).toBe(true);
+    expect(banner?.classList.contains('cookie-consent--inverse')).toBe(true);
+    expect(banner?.querySelector('mat-icon')?.textContent.trim()).toBe('cookie');
 
     const acceptBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
       b.textContent.includes('Accept')
@@ -224,7 +228,13 @@ describe('Shared UI Components', () => {
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
         provideSiteConfig({
           ...createTestSiteConfig(),
-          cookieConsent: { enabled: true, showDecline: true, learnMorePath: '/privacy' }
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: '/privacy',
+            position: 'right',
+            useInverseColorMode: true
+          }
         }),
         provideTranslations({
           en: {

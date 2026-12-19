@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { LOG_SINK } from '@core/services/logger/logger.models';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
@@ -33,7 +34,9 @@ describe('CookieConsentService', () => {
   it('allows analytics by default when cookieConsent is disabled in SITE_CONFIG', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig({ enabled: false, showDecline: true })),
+        provideSiteConfig(
+          createTestSiteConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
+        ),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -47,7 +50,15 @@ describe('CookieConsentService', () => {
   it('blocks analytics until accepted when cookieConsent is enabled, and persists accept/decline/reset', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig({ enabled: true, showDecline: true, learnMorePath: '/privacy' })),
+        provideSiteConfig(
+          createTestSiteConfig({
+            enabled: true,
+            showDecline: true,
+            learnMorePath: '/privacy',
+            position: 'right',
+            useInverseColorMode: true
+          })
+        ),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -81,12 +92,16 @@ describe('CookieConsentService', () => {
   it('supports provideCookieConsentConfig overrides', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig({ enabled: false, showDecline: true })),
+        provideSiteConfig(
+          createTestSiteConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
+        ),
         provideCookieConsentConfig({
           enabled: true,
           showDecline: false,
           learnMorePath: '/cookies',
-          storageKey: 'custom:cc'
+          storageKey: 'custom:cc',
+          position: 'left',
+          useInverseColorMode: false
         }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -97,5 +112,36 @@ describe('CookieConsentService', () => {
     expect(service.showDecline).toBe(false);
     expect(service.learnMorePath).toBe('/cookies');
     expect(service.storageKey).toBe('custom:cc');
+    expect(service.position).toBe('left');
+    expect(service.useInverseColorMode).toBe(false);
+  });
+
+  it('avoids circular DI when a LOG_SINK factory injects CookieConsentService', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(
+          createTestSiteConfig({ enabled: true, showDecline: true, position: 'right', useInverseColorMode: true })
+        ),
+        { provide: LOCAL_STORAGE, useValue: null },
+        {
+          provide: LOG_SINK,
+          multi: true,
+          useFactory: () => {
+            const consent = TestBed.inject(CookieConsentService);
+            return {
+              name: 'consentTestSink',
+              write: () => {
+                consent.isAnalyticsAllowed();
+              }
+            };
+          }
+        }
+      ]
+    });
+
+    const logger = TestBed.inject(LoggerService);
+    const consent = TestBed.inject(CookieConsentService);
+    expect(logger).toBeDefined();
+    expect(consent.isAnalyticsAllowed()).toBe(false);
   });
 });

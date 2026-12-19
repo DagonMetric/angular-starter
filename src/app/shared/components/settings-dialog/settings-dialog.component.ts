@@ -198,7 +198,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
 
           <div class="settings-dialog__group">
             <h4 id="settings-dialog-cookie-consent-heading" class="settings-dialog__heading">
-              <mat-icon aria-hidden="true">info</mat-icon>
+              <mat-icon aria-hidden="true">cookie</mat-icon>
               <span>{{ languageService.translate('cookieConsent.analytics.label') }}</span>
             </h4>
             <p id="settings-dialog-cookie-consent-desc" class="settings-dialog__description">

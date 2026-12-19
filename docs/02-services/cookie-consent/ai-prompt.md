@@ -5,8 +5,8 @@ Generate a brand-agnostic, SSR-safe Angular v22+ `@Service()` named `CookieConse
 1. `cookie-consent.models.ts`:
    - Export `COOKIE_CONSENT_DECISIONS = ['accepted', 'declined'] as const`, `CookieConsentDecision`, `CookieConsentConfig`, `COOKIE_CONSENT_CONFIG`, `provideCookieConsentConfig()`, and `isCookieConsentDecision()`.
 2. `cookie-consent.service.ts`:
-   - Inject `PLATFORM_ID`, `DestroyRef`, `WINDOW`, `PREFERENCE_STORAGE`, `SITE_CONFIG`, `LoggerService`, and optional `COOKIE_CONSENT_CONFIG`.
-   - Expose readonly config properties `storageKey`, `enabled`, `showDecline`, `learnMorePath`, readonly signals `decision`, `hasDecision`, `isAnalyticsAllowed`, and methods `setDecision()`, `accept()`, `decline()`, `reset()`.
+   - Inject `PLATFORM_ID`, `DestroyRef`, `WINDOW`, `PREFERENCE_STORAGE`, `SITE_CONFIG`, `Injector` (for lazy `LoggerService` lookup to prevent circular DI with `LOG_SINK`), and optional `COOKIE_CONSENT_CONFIG`.
+   - Expose readonly config properties `storageKey`, `enabled`, `showDecline`, `learnMorePath`, `position`, `useInverseColorMode`, readonly signals `decision`, `hasDecision`, `isAnalyticsAllowed`, and methods `setDecision()`, `accept()`, `decline()`, `reset()`.
    - Persist via `PREFERENCE_STORAGE`, synchronize across browser tabs via `window` `storage` events (cleaned up via `DestroyRef`), and log `accept_cookies` / `decline_cookies` via `LoggerService.trackEvent()`.
    - Never hardcode brand names or storage prefixes.
 3. `cookie-consent.service.spec.ts`:

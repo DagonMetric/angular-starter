@@ -1,10 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injector, PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { type CookieConsentPosition, SITE_CONFIG } from '@core/tokens/site-config.token';
 
 import { COOKIE_CONSENT_CONFIG, type CookieConsentDecision, isCookieConsentDecision } from './cookie-consent.models';
 
@@ -15,13 +15,17 @@ export class CookieConsentService {
   private readonly windowRef = inject(WINDOW);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly siteConfig = inject(SITE_CONFIG);
-  private readonly logger = inject(LoggerService);
+  private readonly injector = inject(Injector);
   private readonly config = inject(COOKIE_CONSENT_CONFIG, { optional: true });
 
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}cookie-consent`;
   readonly enabled = this.config?.enabled ?? this.siteConfig.cookieConsent?.enabled ?? false;
   readonly showDecline = this.config?.showDecline ?? this.siteConfig.cookieConsent?.showDecline ?? true;
   readonly learnMorePath = this.config?.learnMorePath ?? this.siteConfig.cookieConsent?.learnMorePath ?? null;
+  readonly position: CookieConsentPosition =
+    this.config?.position ?? this.siteConfig.cookieConsent?.position ?? 'right';
+  readonly useInverseColorMode =
+    this.config?.useInverseColorMode ?? this.siteConfig.cookieConsent?.useInverseColorMode ?? true;
 
   private readonly decisionSignal = signal<CookieConsentDecision | null>(this.readStoredDecision());
 
@@ -57,7 +61,7 @@ export class CookieConsentService {
     this.decisionSignal.set(decision);
 
     if (previous !== decision) {
-      this.logger.trackEvent({
+      this.injector.get(LoggerService, null)?.trackEvent({
         name: decision === 'accepted' ? 'accept_cookies' : 'decline_cookies'
       });
     }

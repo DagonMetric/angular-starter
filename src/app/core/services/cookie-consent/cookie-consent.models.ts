@@ -1,5 +1,7 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 
+import type { CookieConsentPosition } from '@core/tokens/site-config.token';
+
 export const COOKIE_CONSENT_DECISIONS = ['accepted', 'declined'] as const;
 
 export type CookieConsentDecision = (typeof COOKIE_CONSENT_DECISIONS)[number];
@@ -13,6 +15,10 @@ export interface CookieConsentConfig {
   readonly showDecline?: boolean;
   /** Override the Privacy / Cookie Policy route path. Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`. */
   readonly learnMorePath?: string | null;
+  /** Override the horizontal position of the banner (`left` | `center` | `right`). Defaults to `siteConfig.cookieConsent?.position ?? 'right'`. */
+  readonly position?: CookieConsentPosition;
+  /** Override whether the banner uses inverse color mode tokens. Defaults to `siteConfig.cookieConsent?.useInverseColorMode ?? true`. */
+  readonly useInverseColorMode?: boolean;
 }
 
 export const COOKIE_CONSENT_CONFIG = new InjectionToken<CookieConsentConfig>('COOKIE_CONSENT_CONFIG');

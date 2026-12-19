@@ -30,7 +30,9 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   cookieConsent: {
     enabled: true,
     showDecline: true,
-    learnMorePath: '/privacy'
+    learnMorePath: '/privacy',
+    position: 'right',
+    useInverseColorMode: true
   },
   defaultLanguage: 'en',
   supportedLanguages: [

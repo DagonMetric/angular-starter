@@ -1,41 +1,50 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, PLATFORM_ID, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
+import type { CookieConsentPosition } from '@core/tokens/site-config.token';
 
 export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie-consent.models';
 
 @Component({
   selector: 'app-cookie-consent',
-  imports: [MatButton, RouterLink, LocalizedRoutePipe],
+  imports: [MatButton, MatIcon, RouterLink, LocalizedRoutePipe],
   template: `
     @if (visible()) {
       <aside
         class="cookie-consent no-print"
+        [class.cookie-consent--inverse]="resolvedUseInverseColorMode()"
+        [class.cookie-consent--left]="resolvedPosition() === 'left'"
+        [class.cookie-consent--center]="resolvedPosition() === 'center'"
+        [class.cookie-consent--right]="resolvedPosition() === 'right'"
         role="region"
         [attr.aria-label]="languageService.translate('cookieConsent.title')"
       >
         <div class="cookie-consent__content">
-          <p class="cookie-consent__message">
-            {{ languageService.translate(messageKey()) }}
-            @if (resolvedLearnMorePath(); as path) {
-              <a class="cookie-consent__link" [routerLink]="path | localizedRoute: languageService.language()">
-                {{ languageService.translate('cookieConsent.learnMore') }}
-              </a>
-            }
-          </p>
+          <div class="cookie-consent__body">
+            <mat-icon class="cookie-consent__icon" aria-hidden="true">cookie</mat-icon>
+            <p class="cookie-consent__message">
+              {{ languageService.translate(messageKey()) }}
+              @if (resolvedLearnMorePath(); as path) {
+                <a class="cookie-consent__link" [routerLink]="path | localizedRoute: languageService.language()">
+                  {{ languageService.translate('cookieConsent.learnMore') }}
+                </a>
+              }
+            </p>
+          </div>
 
           <div class="cookie-consent__actions">
             @if (resolvedShowDecline()) {
-              <button type="button" mat-stroked-button (click)="decline()">
+              <button type="button" mat-stroked-button class="cookie-consent__decline-btn" (click)="decline()">
                 {{ languageService.translate('cookieConsent.decline') }}
               </button>
             }
-            <button type="button" mat-flat-button (click)="accept()">
+            <button type="button" mat-flat-button class="cookie-consent__accept-btn" (click)="accept()">
               {{ languageService.translate('cookieConsent.accept') }}
             </button>
           </div>
@@ -48,17 +57,46 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
 
     .cookie-consent {
       position: fixed;
-      inset-block-end: var(--app-space-4);
+      inset-block-end: 6.5rem;
       inset-inline: var(--app-space-4);
       z-index: var(--app-z-header);
-      margin-inline: auto;
-      max-width: 48rem;
       padding: var(--app-space-4);
       border: 1px solid var(--mat-sys-outline-variant);
       border-radius: var(--app-radius-md);
       background-color: var(--mat-sys-surface-container-high);
       color: var(--mat-sys-on-surface);
       box-shadow: var(--app-header-scrolled-shadow);
+
+      @include m.respond-above(m.$breakpoint-tablet) {
+        inset-block-end: 5.5rem;
+      }
+
+      &--inverse {
+        border-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 16%, transparent);
+        background-color: var(--mat-sys-inverse-surface);
+        color: var(--mat-sys-inverse-on-surface);
+      }
+
+      &--center {
+        margin-inline: auto;
+        max-width: 46rem;
+      }
+
+      &--left {
+        @include m.respond-above(m.$breakpoint-tablet) {
+          inset-inline-start: var(--app-space-5);
+          inset-inline-end: auto;
+          max-width: 26rem;
+        }
+      }
+
+      &--right {
+        @include m.respond-above(m.$breakpoint-tablet) {
+          inset-inline-start: auto;
+          inset-inline-end: var(--app-space-5);
+          max-width: 26rem;
+        }
+      }
     }
 
     .cookie-consent__content {
@@ -66,28 +104,68 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
       flex-direction: column;
       gap: var(--app-space-3);
 
-      @include m.respond-above(m.$breakpoint-tablet) {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+      .cookie-consent--center & {
+        @include m.respond-above(m.$breakpoint-tablet) {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+    }
+
+    .cookie-consent__body {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--app-space-3);
+    }
+
+    .cookie-consent__icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--mat-sys-primary);
+
+      .cookie-consent--inverse & {
+        color: var(--mat-sys-inverse-primary);
       }
     }
 
     .cookie-consent__message {
       margin: 0;
       font-size: 0.875rem;
+      line-height: 1.5;
       color: var(--mat-sys-on-surface-variant);
+
+      .cookie-consent--inverse & {
+        color: var(--mat-sys-inverse-on-surface);
+      }
     }
 
     .cookie-consent__link {
       margin-inline-start: var(--app-space-1);
+      color: var(--mat-sys-primary);
       font-weight: 500;
+      text-decoration: underline;
+
+      .cookie-consent--inverse & {
+        color: var(--mat-sys-inverse-primary);
+      }
     }
 
     .cookie-consent__actions {
       display: flex;
       flex-shrink: 0;
+      justify-content: flex-end;
       gap: var(--app-space-2);
+    }
+
+    .cookie-consent--inverse .cookie-consent__accept-btn {
+      --mat-button-filled-container-color: var(--mat-sys-inverse-primary);
+      --mat-button-filled-label-text-color: var(--mat-sys-inverse-surface);
+    }
+
+    .cookie-consent--inverse .cookie-consent__decline-btn {
+      --mat-button-outlined-label-text-color: var(--mat-sys-inverse-on-surface);
+      --mat-button-outlined-outline-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 40%, transparent);
     }
   `
 })
@@ -100,6 +178,8 @@ export class CookieConsentComponent {
   readonly messageKey = input<string>('cookieConsent.message');
   readonly learnMorePath = input<string | null | undefined>(undefined);
   readonly showDecline = input<boolean | undefined>(undefined);
+  readonly position = input<CookieConsentPosition | undefined>(undefined);
+  readonly useInverseColorMode = input<boolean | undefined>(undefined);
 
   readonly accepted = output();
   readonly declined = output();
@@ -110,6 +190,16 @@ export class CookieConsentComponent {
 
   protected readonly resolvedShowDecline = computed(() =>
     this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline
+  );
+
+  protected readonly resolvedPosition = computed<CookieConsentPosition>(
+    () => this.position() ?? this.cookieConsentService.position
+  );
+
+  protected readonly resolvedUseInverseColorMode = computed(() =>
+    this.useInverseColorMode() !== undefined
+      ? Boolean(this.useInverseColorMode())
+      : this.cookieConsentService.useInverseColorMode
   );
 
   private readonly hydratedSignal = signal(false);
