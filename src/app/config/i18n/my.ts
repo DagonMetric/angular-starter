@@ -14,6 +14,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
   'common.title': 'အမည်',
   'common.version': 'ဗားရှင်း',
+  'common.releaseDate': 'ထုတ်ဝေသည့်ရက်စွဲ',
   'common.build': 'တည်ဆောက်မှု',
   'common.copyright': '© {{year}} {{organization}}။ မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။',
 

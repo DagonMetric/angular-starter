@@ -426,6 +426,15 @@ function verifyScriptsAndRoutes() {
         `Version mismatch: src/environments/environment.base.ts has appVersion "${appVersionMatch[1]}" but package.json has version "${pkg.version}".`
       );
     }
+
+    const releaseDateMatch = /releaseDate:\s*'([^']+)'/.exec(envBaseText);
+    if (!releaseDateMatch) {
+      fail('src/environments/environment.base.ts is missing a releaseDate property.');
+    } else if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(releaseDateMatch[1])) {
+      fail(
+        `Invalid releaseDate format in src/environments/environment.base.ts: "${releaseDateMatch[1]}" (expected UTC ISO-8601, e.g. "2026-12-20T09:00:00Z").`
+      );
+    }
   }
 
   const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>

@@ -26,6 +26,7 @@ export class AboutPage {
   protected readonly languageService = inject(LanguageService);
 
   protected readonly appVersion = environment.appVersion;
+  protected readonly releaseDate = environment.releaseDate;
   protected readonly isProduction = environment.production;
   protected readonly displayedColumns: readonly string[] = ['property', 'value'];
 
@@ -42,6 +43,15 @@ export class AboutPage {
         id: 'version',
         property: this.languageService.translate('common.version'),
         value: `v${this.appVersion}`
+      },
+      {
+        id: 'releaseDate',
+        property: this.languageService.translate('common.releaseDate'),
+        value: `${this.languageService.formatDate(this.releaseDate, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          timeZone: 'UTC'
+        })} UTC`
       },
       {
         id: 'build',

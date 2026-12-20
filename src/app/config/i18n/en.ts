@@ -14,6 +14,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.moreOptions': 'More options',
   'common.title': 'Title',
   'common.version': 'Version',
+  'common.releaseDate': 'Release date',
   'common.build': 'Build',
   'common.copyright': '© {{year}} {{organization}}. All rights reserved.',
 

@@ -33,18 +33,26 @@ describe('release script helpers', () => {
       );
       writeFileSync(
         join(tempDir, 'src', 'environments', 'environment.base.ts'),
-        "export const BASE_ENVIRONMENT = {\n  appVersion: '0.2.3',\n  production: false\n};\n"
+        "export const BASE_ENVIRONMENT = {\n  appVersion: '0.2.3',\n  releaseDate: '2026-12-19T00:00:00Z',\n  production: false\n};\n"
       );
       writeFileSync(
         join(tempDir, 'docs', '05-team-context', '5.1-status.md'),
         '> **Last Updated**: 2026-12-19\n> **Current Version / Baseline**: `v0.2.3` (`angular-starter`)\n'
       );
 
-      const dryResult = applyReleaseVersionToDir(tempDir, '0.2.4', { dryRun: true, date: '2026-12-20' });
+      const dryResult = applyReleaseVersionToDir(tempDir, '0.2.4', {
+        dryRun: true,
+        date: '2026-12-20',
+        releaseDate: '2026-12-20T09:15:00Z'
+      });
       assert.equal(dryResult.updatedFiles.length, 4);
       assert.match(readFileSync(join(tempDir, 'package.json'), 'utf8'), /"0\.2\.3"/);
 
-      const result = applyReleaseVersionToDir(tempDir, '0.2.4', { dryRun: false, date: '2026-12-20' });
+      const result = applyReleaseVersionToDir(tempDir, '0.2.4', {
+        dryRun: false,
+        date: '2026-12-20',
+        releaseDate: '2026-12-20T09:15:00Z'
+      });
       assert.deepEqual(result.updatedFiles, [
         'package.json',
         'package-lock.json',
@@ -59,10 +67,9 @@ describe('release script helpers', () => {
       assert.equal(lock.version, '0.2.4');
       assert.equal(lock.packages[''].version, '0.2.4');
 
-      assert.match(
-        readFileSync(join(tempDir, 'src', 'environments', 'environment.base.ts'), 'utf8'),
-        /appVersion: '0\.2\.4'/
-      );
+      const envBaseText = readFileSync(join(tempDir, 'src', 'environments', 'environment.base.ts'), 'utf8');
+      assert.match(envBaseText, /appVersion: '0\.2\.4'/);
+      assert.match(envBaseText, /releaseDate: '2026-12-20T09:15:00Z'/);
       const statusMd = readFileSync(join(tempDir, 'docs', '05-team-context', '5.1-status.md'), 'utf8');
       assert.match(statusMd, /`v0\.2\.4`/);
       assert.match(statusMd, /2026-12-20/);

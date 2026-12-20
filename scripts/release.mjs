@@ -55,12 +55,13 @@ export function computeNextVersion(currentVersion, bumpOrVersion) {
  *
  * @param {string} rootDir
  * @param {string} nextVersion
- * @param {{ dryRun?: boolean; date?: string }} [options]
+ * @param {{ dryRun?: boolean; date?: string; releaseDate?: string }} [options]
  * @returns {{ updatedFiles: string[] }}
  */
 export function applyReleaseVersionToDir(rootDir, nextVersion, options = {}) {
   const dryRun = options.dryRun === true;
-  const dateStr = options.date ?? new Date().toISOString().slice(0, 10);
+  const releaseDate = options.releaseDate ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const dateStr = options.date ?? releaseDate.slice(0, 10);
   /** @type {string[]} */
   const updatedFiles = [];
 
@@ -102,7 +103,12 @@ export function applyReleaseVersionToDir(rootDir, nextVersion, options = {}) {
     if (!/appVersion:\s*'[^']+'/.test(content)) {
       throw new Error('Could not find appVersion property in src/environments/environment.base.ts.');
     }
-    return content.replace(/appVersion:\s*'[^']+'/, `appVersion: '${nextVersion}'`);
+    if (!/releaseDate:\s*'[^']+'/.test(content)) {
+      throw new Error('Could not find releaseDate property in src/environments/environment.base.ts.');
+    }
+    return content
+      .replace(/appVersion:\s*'[^']+'/, `appVersion: '${nextVersion}'`)
+      .replace(/releaseDate:\s*'[^']+'/, `releaseDate: '${releaseDate}'`);
   });
 
   updateFile('docs/05-team-context/5.1-status.md', (content) => {

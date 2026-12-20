@@ -151,14 +151,15 @@ describe('Routed Page Components', () => {
     const headerRows = el.querySelectorAll('tr[mat-header-row]');
     expect(headerRows.length).toBe(0);
     const cells = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
-    expect(cells).toEqual([
+    expect(cells.slice(0, 5)).toEqual([
       'Title',
       'Angular Starter',
       'Version',
       `v${environment.appVersion}`,
-      'Build',
-      environment.production ? 'Production' : 'Development'
+      'Release date'
     ]);
+    expect(cells[5]).toContain('UTC');
+    expect(cells.slice(6)).toEqual(['Build', environment.production ? 'Production' : 'Development']);
     expect(el.querySelector('a')).toBeNull();
   });
 
