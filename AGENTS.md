@@ -116,6 +116,14 @@ Always use the release script (`scripts/release.mjs`) instead of bumping version
 - Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies, creates the GitHub Release, and runs `.github/workflows/deploy-firebase-hosting.yml` and `.github/workflows/deploy-firebase-apphosting.yml` with `skip_checks: true`.
 - `npm run verify:docs-sync` enforces that `src/environments/environment.base.ts` (`appVersion`) always matches `package.json` (`version`).
 
+## Optional Dev Notes Capture (With Confirmation)
+
+Whenever a conversation produces reusable, non-project-specific development notes, technical references, best practices, or troubleshooting findings worth keeping — or when the user explicitly requests saving (e.g., `save to dev-notes`, `save to dev-note`, `save dev-notes`, `dev-notes ဆီသိမ်းမယ်`):
+
+- **Detect Locally (Relative Paths Only)**: Check whether a local `dev-notes` git repository exists relative to this repository root (e.g., `../dev-notes` or `../../dev-notes`). Never assume a fixed absolute path; if no local `dev-notes` repository exists on the machine, skip silently on proactive capture (or report that `dev-notes` was not found when explicitly requested) without cloning or creating it.
+- **Ask First on Proactive Capture (Direct Save on Explicit Request)**: Never write, commit, or push to `dev-notes` automatically without asking first; ask the user for confirmation on proactive capture, and save/commit/push directly when the user explicitly asks to save to `dev-notes`.
+- **Follow Target Repo Conventions**: Read and follow `AGENTS.md` and `.markdownlint.json` inside `dev-notes` (place notes in the closest lowercase topic folder with lowercase hyphen-separated filenames, update its `README.md` Table of Contents, match the discussion language, and exclude credentials, tokens, or project-specific sensitive IDs), then commit with a concise `docs:` message and push to its `origin`.
+
 ## Verification Before Completion
 
 Use a **Hybrid Verification** workflow to avoid unnecessary full-suite overhead on small edits:
