@@ -70,12 +70,12 @@ describe('Express SSR middleware', () => {
     expect(unhashed.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
   });
 
-  it('sets default HTML revalidation Cache-Control header when absent', () => {
+  it('sets default HTML no-store Cache-Control header when absent to protect per-request CSP nonces', () => {
     const { res, headers } = createMockResponse();
     const next = vi.fn() as unknown as NextFunction;
 
     htmlCacheControlMiddleware(createMockRequest({}), res, next);
-    expect(headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(headers.get('cache-control')).toBe('private, no-store');
     expect(next).toHaveBeenCalledTimes(1);
 
     res.setHeader('Cache-Control', 'no-store');

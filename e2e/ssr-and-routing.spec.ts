@@ -63,7 +63,8 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
       expect(headers['content-security-policy']).toContain('nonce-');
       expect(headers['x-content-type-options']).toBe('nosniff');
       expect(headers['x-frame-options']).toBe('DENY');
-      expect(headers['cache-control']).toBe('public, max-age=0, must-revalidate');
+      expect(headers['cache-control']).toBe('private, no-store');
+      expect(headers['etag']).toBeUndefined();
 
       await expect(page.locator('html')).toHaveAttribute('lang', route.lang);
       await expect(page).toHaveTitle(new RegExp(route.titlePart));

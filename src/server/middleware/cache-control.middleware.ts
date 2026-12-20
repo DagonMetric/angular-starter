@@ -17,7 +17,7 @@ export function setStaticAssetCacheHeaders(res: Response, filePath: string): voi
 
 export function htmlCacheControlMiddleware(_req: Request, res: Response, next: NextFunction): void {
   if (!res.getHeader('Cache-Control')) {
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'private, no-store');
   }
   next();
 }

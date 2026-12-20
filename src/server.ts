@@ -92,6 +92,8 @@ app.use((req, res, next) => {
         const html = applyCspNonceToHtml(await response.text(), nonce);
         const headers = new Headers(response.headers);
         headers.delete('content-length');
+        headers.delete('etag');
+        headers.set('Cache-Control', 'private, no-store');
         headers.set(
           'Content-Security-Policy',
           buildContentSecurityPolicy({
