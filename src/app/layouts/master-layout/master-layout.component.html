@@ -110,6 +110,7 @@
       <div
         class="topbar__nav-container"
         [class.topbar__nav-container--contained]="useContainedGrid()"
+        [class.topbar__nav-container--has-title]="effectiveTitlePosition() === 'content-container-left'"
         [class.topbar__nav-container--toolbar-left]="effectiveMainNavPosition() === 'toolbar-left'"
         [class.topbar__nav-container--content-container-left]="effectiveMainNavPosition() === 'content-container-left'"
         [class.topbar__nav-container--center]="effectiveMainNavPosition() === 'center'"
@@ -118,6 +119,27 @@
         "
         [class.topbar__nav-container--toolbar-right]="effectiveMainNavPosition() === 'toolbar-right'"
       >
+        @if (effectiveTitlePosition() === 'content-container-left') {
+          <a
+            class="brand-link brand-link--content-container-left"
+            [routerLink]="'/' | localizedRoute: languageService.language()"
+            [attr.aria-label]="
+              effectiveTitleMobileMode() === 'hide' ? languageService.translate(siteConfig.titleKey) : null
+            "
+          >
+            <span
+              #brandTitleWrap
+              class="brand-link__name-wrap"
+              [class.brand-link__name-wrap--mobile-hide]="effectiveTitleMobileMode() === 'hide'"
+              [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
+              [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
+              [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
+            >
+              <span #brandTitleText class="brand-link__name">{{ languageService.translate(siteConfig.titleKey) }}</span>
+            </span>
+          </a>
+        }
+
         @if (effectiveShowMainNav() && mainNavItems().length > 0) {
           <nav
             class="topbar__nav"

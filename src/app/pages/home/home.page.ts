@@ -33,7 +33,8 @@ import {
   SITE_CONFIG,
   type TopToolbarItemPosition,
   type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode
+  type TopToolbarTitleMobileMode,
+  type TopToolbarTitlePosition
 } from '@core/tokens/site-config.token';
 import {
   MasterLayoutConfigService,
@@ -111,6 +112,12 @@ export class HomePage {
   protected readonly itemPositions: readonly TopToolbarItemPosition[] = [
     'toolbar-left',
     'beside-content-container',
+    'none'
+  ];
+  protected readonly titlePositions: readonly TopToolbarTitlePosition[] = [
+    'toolbar-left',
+    'beside-content-container',
+    'content-container-left',
     'none'
   ];
   protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis', 'hide'];

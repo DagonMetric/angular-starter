@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { MatCell, MatCellDef, MatColumnDef, MatRow, MatRowDef, MatTable } from '@angular/material/table';
 
 import { LanguageService } from '@core/services/language/language.service';
@@ -25,6 +25,8 @@ export class AboutPage {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
 
+  private readonly useLocalTime = signal(false);
+
   protected readonly appVersion = environment.appVersion;
   protected readonly releaseDate = environment.releaseDate;
   protected readonly isProduction = environment.production;
@@ -32,6 +34,17 @@ export class AboutPage {
 
   protected readonly infoRows = computed<readonly AboutInfoRow[]>(() => {
     this.languageService.language();
+
+    const formattedReleaseDate = this.useLocalTime()
+      ? this.languageService.formatDate(this.releaseDate, {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        })
+      : `${this.languageService.formatDate(this.releaseDate, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          timeZone: 'UTC'
+        })} UTC`;
 
     return [
       {
@@ -47,11 +60,7 @@ export class AboutPage {
       {
         id: 'releaseDate',
         property: this.languageService.translate('common.releaseDate'),
-        value: `${this.languageService.formatDate(this.releaseDate, {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-          timeZone: 'UTC'
-        })} UTC`
+        value: formattedReleaseDate
       },
       {
         id: 'build',
@@ -62,6 +71,10 @@ export class AboutPage {
   });
 
   constructor() {
+    afterNextRender(() => {
+      this.useLocalTime.set(true);
+    });
+
     effect(() => {
       this.languageService.language();
       this.seoService.updatePageMeta({

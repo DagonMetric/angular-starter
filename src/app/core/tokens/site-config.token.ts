@@ -11,6 +11,12 @@ export const topToolbarNavPositionSchema = z.enum([
   'toolbar-right'
 ]);
 export const topToolbarItemPositionSchema = z.enum(['toolbar-left', 'beside-content-container', 'none']);
+export const topToolbarTitlePositionSchema = z.enum([
+  'toolbar-left',
+  'beside-content-container',
+  'content-container-left',
+  'none'
+]);
 export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
@@ -53,7 +59,7 @@ export const siteLogoSchema = z.object({
 export const topToolbarConfigSchema = z.object({
   useWordMarkLogo: z.boolean().default(false),
   logoPosition: topToolbarItemPositionSchema.default('beside-content-container'),
-  titlePosition: topToolbarItemPositionSchema.default('beside-content-container'),
+  titlePosition: topToolbarTitlePositionSchema.default('beside-content-container'),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
   showMainNav: z.boolean().default(true),
   mainNavItems: z.array(siteNavItemSchema).optional(),
@@ -129,6 +135,7 @@ export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
 export type TopToolbarNavPosition = z.infer<typeof topToolbarNavPositionSchema>;
 export type TopToolbarItemPosition = z.infer<typeof topToolbarItemPositionSchema>;
+export type TopToolbarTitlePosition = z.infer<typeof topToolbarTitlePositionSchema>;
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;

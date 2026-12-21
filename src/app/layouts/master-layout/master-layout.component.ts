@@ -37,7 +37,8 @@ import {
   type TopToolbarConfig,
   type TopToolbarItemPosition,
   type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode
+  type TopToolbarTitleMobileMode,
+  type TopToolbarTitlePosition
 } from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
@@ -117,7 +118,7 @@ export class MasterLayoutComponent {
     this.topToolbarConfig.logoPosition,
     { transform: (v) => v ?? this.topToolbarConfig.logoPosition }
   );
-  readonly titlePosition = input<TopToolbarItemPosition, TopToolbarItemPosition | undefined>(
+  readonly titlePosition = input<TopToolbarTitlePosition, TopToolbarTitlePosition | undefined>(
     this.topToolbarConfig.titlePosition,
     { transform: (v) => v ?? this.topToolbarConfig.titlePosition }
   );
@@ -199,7 +200,7 @@ export class MasterLayoutComponent {
     }
     return pos;
   });
-  protected readonly effectiveTitlePosition = computed<TopToolbarItemPosition>(() => {
+  protected readonly effectiveTitlePosition = computed<TopToolbarTitlePosition>(() => {
     const pos = this.layoutConfigService.overrides().titlePosition ?? this.titlePosition();
     if (!this.effectiveUseContentContainer()) {
       return pos === 'none' ? 'none' : 'toolbar-left';
@@ -288,6 +289,10 @@ export class MasterLayoutComponent {
   protected readonly useContainedGrid = computed(() => {
     if (!this.effectiveUseContentContainer()) {
       return false;
+    }
+
+    if (this.effectiveTitlePosition() === 'content-container-left') {
+      return true;
     }
 
     const pos = this.effectiveMainNavPosition();

@@ -8,14 +8,15 @@ import {
   SITE_CONFIG,
   type TopToolbarItemPosition,
   type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode
+  type TopToolbarTitleMobileMode,
+  type TopToolbarTitlePosition
 } from '@core/tokens/site-config.token';
 
 export interface MasterLayoutOverrides {
   readonly useContentContainer?: boolean;
   readonly useWordMarkLogo?: boolean;
   readonly logoPosition?: TopToolbarItemPosition;
-  readonly titlePosition?: TopToolbarItemPosition;
+  readonly titlePosition?: TopToolbarTitlePosition;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showMainNav?: boolean;
   readonly mainNavPosition?: TopToolbarNavPosition;

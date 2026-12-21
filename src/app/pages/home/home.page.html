@@ -271,7 +271,7 @@
             "
             (selectionChange)="updateLayout({ titlePosition: $event.value })"
           >
-            @for (pos of itemPositions; track pos) {
+            @for (pos of titlePositions; track pos) {
               <mat-option [value]="pos">{{ pos }}</mat-option>
             }
           </mat-select>

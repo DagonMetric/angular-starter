@@ -15,9 +15,11 @@
 
   table {
     width: 100%;
+    table-layout: fixed;
   }
 }
 
 .about-cell__label {
+  width: clamp(9rem, 36%, 14rem);
   font-weight: 500;
 }

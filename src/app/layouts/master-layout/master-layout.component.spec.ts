@@ -189,6 +189,13 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelectorAll('nav.topbar__nav mat-icon').length).toBeGreaterThan(0);
 
+    // Place title inside content container left edge (activates contained grid even when nav is toolbar-right)
+    fixture.componentRef.setInput('titlePosition', 'content-container-left');
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
+    expect(el.querySelector('.topbar__nav-container--has-title')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+
     // Hide title via titlePosition: 'none'
     fixture.componentRef.setInput('titleMobileMode', 'hide');
     fixture.componentRef.setInput('titlePosition', 'none');

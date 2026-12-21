@@ -93,6 +93,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  gap: var(--app-space-2);
   min-width: 0;
 }
 
@@ -214,6 +215,20 @@
     &--toolbar-right {
       justify-content: flex-end;
     }
+
+    &--has-title {
+      justify-content: flex-start;
+      gap: var(--app-space-3);
+
+      .topbar__nav--center {
+        margin-inline: auto;
+      }
+
+      .topbar__nav--content-container-right,
+      .topbar__nav--toolbar-right {
+        margin-inline-start: auto;
+      }
+    }
   }
 
   .topbar__actions {
@@ -251,10 +266,14 @@
     padding-inline: var(--app-space-6);
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    gap: var(--app-space-3) var(--app-space-6);
 
-    &--links-left {
-      flex-direction: row-reverse;
+    .site-footer__nav {
+      margin-inline-start: auto;
+    }
+
+    &--links-left .site-footer__nav {
+      margin-inline-start: 0;
     }
   }
 
