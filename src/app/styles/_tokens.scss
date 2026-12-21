@@ -20,16 +20,16 @@
   --app-dialog-group-gap: var(--app-space-5);
   --app-dialog-field-gap: var(--app-space-2);
 
-  // Border radii
-  --app-radius-sm: 0.375rem;
-  --app-radius-md: 0.75rem;
-  --app-radius-lg: 1rem;
+  // Border radii (fixed px so chrome stays crisp across text sizes)
+  --app-radius-sm: 6px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 16px;
   --app-radius-pill: 9999px;
 
-  // Layout dimensions
-  --app-topbar-height: 4rem;
-  --app-topbar-height-compact: 3.25rem;
-  --app-content-max-width: 75rem;
+  // Layout chrome dimensions (fixed px so header & container geometry stay stable across text sizes)
+  --app-topbar-height: 64px;
+  --app-topbar-height-compact: 52px;
+  --app-content-max-width: 1200px;
 
   // Elevation
   --app-header-scrolled-shadow: 0 2px 8px color-mix(in srgb, var(--mat-sys-shadow) 12%, transparent);

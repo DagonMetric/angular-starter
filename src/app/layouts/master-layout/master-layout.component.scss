@@ -86,9 +86,10 @@
 .brand-link__name {
   display: inline-block;
   white-space: nowrap;
+  font-size: 20px;
 
   &--with-wordmark {
-    font-size: 1.125rem;
+    font-size: 18px;
     font-weight: 500;
   }
 }
@@ -119,6 +120,8 @@
 .topbar__nav-link {
   flex-shrink: 0;
   white-space: nowrap;
+  font-size: 14px;
+  --mat-button-text-label-text-size: 14px;
 }
 
 .topbar__nav-link--active {
@@ -304,7 +307,7 @@
 .site-footer__logo {
   display: block;
   width: auto;
-  height: 1.5rem;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 
@@ -321,7 +324,7 @@
 .site-footer__version,
 .site-footer__separator {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 14px;
   color: var(--mat-sys-on-surface-variant);
 }
 
@@ -336,7 +339,7 @@
   display: inline-flex;
   align-items: center;
   padding-block: var(--app-space-1);
-  font-size: 0.875rem;
+  font-size: 14px;
   color: var(--mat-sys-on-surface-variant);
   text-decoration: none;
 
