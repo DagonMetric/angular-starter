@@ -1,5 +1,5 @@
 .about-article {
-  max-width: 48rem;
+  max-width: 768px;
   padding-block: var(--app-space-4);
 }
 
@@ -20,6 +20,6 @@
 }
 
 .about-cell__label {
-  width: clamp(9rem, 36%, 14rem);
+  width: clamp(144px, 36%, 224px);
   font-weight: 500;
 }
