@@ -6,13 +6,14 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   titleKey: 'site.title',
   descriptionKey: 'site.description',
   organizationNameKey: 'site.organizationName',
+  ogImagePath: '/images/og-image-wide.jpg',
   layout: {
     useContentContainer: true,
     topToolbar: {
       logo: {
-        path: '/icons/favicon.svg',
+        path: '/images/logo-32h.svg',
         altKey: 'site.logoAlt',
-        width: 32,
+        width: 26,
         height: 32
       },
       logoPosition: 'beside-content-container',
