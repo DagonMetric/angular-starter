@@ -48,9 +48,12 @@
                 [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
               >
-                <span #brandTitleText class="brand-link__name">{{
-                  languageService.translate(siteConfig.titleKey)
-                }}</span>
+                <span
+                  #brandTitleText
+                  class="brand-link__name"
+                  [class.brand-link__name--with-wordmark]="showLogo() && effectiveUseWordMarkLogo()"
+                  >{{ languageService.translate(siteConfig.titleKey) }}</span
+                >
               </span>
             }
           </a>
@@ -98,9 +101,12 @@
                 [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
               >
-                <span #brandTitleText class="brand-link__name">{{
-                  languageService.translate(siteConfig.titleKey)
-                }}</span>
+                <span
+                  #brandTitleText
+                  class="brand-link__name"
+                  [class.brand-link__name--with-wordmark]="showLogo() && effectiveUseWordMarkLogo()"
+                  >{{ languageService.translate(siteConfig.titleKey) }}</span
+                >
               </span>
             }
           </a>
@@ -135,7 +141,12 @@
               [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
               [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
             >
-              <span #brandTitleText class="brand-link__name">{{ languageService.translate(siteConfig.titleKey) }}</span>
+              <span
+                #brandTitleText
+                class="brand-link__name"
+                [class.brand-link__name--with-wordmark]="showLogo() && effectiveUseWordMarkLogo()"
+                >{{ languageService.translate(siteConfig.titleKey) }}</span
+              >
             </span>
           </a>
         }

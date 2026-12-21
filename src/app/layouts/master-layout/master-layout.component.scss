@@ -86,6 +86,11 @@
 .brand-link__name {
   display: inline-block;
   white-space: nowrap;
+
+  &--with-wordmark {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
 }
 
 .topbar__nav-container {

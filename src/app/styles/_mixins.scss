@@ -1,5 +1,5 @@
 $breakpoint-tablet: 600px;
-$breakpoint-desktop: 1024px;
+$breakpoint-desktop: 1440px;
 
 @mixin respond-above($breakpoint) {
   @media (min-width: $breakpoint) {
