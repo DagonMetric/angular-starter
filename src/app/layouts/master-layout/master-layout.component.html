@@ -16,16 +16,27 @@
                 : null
             "
           >
-            @if (logo(); as brandLogo) {
+            @if (activeTopToolbarLogo(); as brandLogo) {
               @if (effectiveLogoPosition() === 'toolbar-left') {
-                <img
-                  class="brand-link__logo"
-                  [ngSrc]="brandLogo.path"
-                  [width]="brandLogo.width"
-                  [height]="brandLogo.height"
-                  [alt]="languageService.translate(brandLogo.altKey)"
-                  priority
-                />
+                @if (effectiveUseWordMarkLogo()) {
+                  <img
+                    class="brand-link__logo"
+                    [ngSrc]="brandLogo.path"
+                    [width]="brandLogo.width"
+                    [height]="brandLogo.height"
+                    [alt]="languageService.translate(brandLogo.altKey)"
+                    priority
+                  />
+                } @else {
+                  <img
+                    class="brand-link__logo"
+                    [ngSrc]="brandLogo.path"
+                    [width]="brandLogo.width"
+                    [height]="brandLogo.height"
+                    [alt]="languageService.translate(brandLogo.altKey)"
+                    priority
+                  />
+                }
               }
             }
             @if (effectiveTitlePosition() === 'toolbar-left') {
@@ -55,16 +66,27 @@
                 : null
             "
           >
-            @if (logo(); as brandLogo) {
+            @if (activeTopToolbarLogo(); as brandLogo) {
               @if (effectiveLogoPosition() === 'beside-content-container') {
-                <img
-                  class="brand-link__logo"
-                  [ngSrc]="brandLogo.path"
-                  [width]="brandLogo.width"
-                  [height]="brandLogo.height"
-                  [alt]="languageService.translate(brandLogo.altKey)"
-                  priority
-                />
+                @if (effectiveUseWordMarkLogo()) {
+                  <img
+                    class="brand-link__logo"
+                    [ngSrc]="brandLogo.path"
+                    [width]="brandLogo.width"
+                    [height]="brandLogo.height"
+                    [alt]="languageService.translate(brandLogo.altKey)"
+                    priority
+                  />
+                } @else {
+                  <img
+                    class="brand-link__logo"
+                    [ngSrc]="brandLogo.path"
+                    [width]="brandLogo.width"
+                    [height]="brandLogo.height"
+                    [alt]="languageService.translate(brandLogo.altKey)"
+                    priority
+                  />
+                }
               }
             }
             @if (effectiveTitlePosition() === 'beside-content-container') {
@@ -183,28 +205,46 @@
         [class.site-footer__inner--contained]="effectiveUseContentContainer()"
         [class.site-footer__inner--links-left]="effectiveFooterLinksPosition() === 'left'"
       >
-        @if ((effectiveShowFooterLogo() && logo()) || effectiveShowCopyright() || effectiveShowAppVersion()) {
+        @if (
+          (effectiveShowFooterLogo() && activeFooterLogo()) || effectiveShowCopyright() || effectiveShowAppVersion()
+        ) {
           <div class="site-footer__meta">
             @if (effectiveShowFooterLogo()) {
-              @if (logo(); as brandLogo) {
+              @if (activeFooterLogo(); as brandLogo) {
                 <a
                   class="site-footer__logo-link"
                   [routerLink]="'/' | localizedRoute: languageService.language()"
                   [attr.aria-label]="languageService.translate(siteConfig.titleKey)"
                 >
-                  <img
-                    class="site-footer__logo"
-                    [class.site-footer__logo--monochrome-light]="
-                      effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
-                    "
-                    [class.site-footer__logo--monochrome-dark]="
-                      effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
-                    "
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                  />
+                  @if (effectiveFooterUseWordMarkLogo()) {
+                    <img
+                      class="site-footer__logo"
+                      [class.site-footer__logo--monochrome-light]="
+                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
+                      "
+                      [class.site-footer__logo--monochrome-dark]="
+                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
+                      "
+                      [ngSrc]="brandLogo.path"
+                      [width]="brandLogo.width"
+                      [height]="brandLogo.height"
+                      [alt]="languageService.translate(brandLogo.altKey)"
+                    />
+                  } @else {
+                    <img
+                      class="site-footer__logo"
+                      [class.site-footer__logo--monochrome-light]="
+                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
+                      "
+                      [class.site-footer__logo--monochrome-dark]="
+                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
+                      "
+                      [ngSrc]="brandLogo.path"
+                      [width]="brandLogo.width"
+                      [height]="brandLogo.height"
+                      [alt]="languageService.translate(brandLogo.altKey)"
+                    />
+                  }
                 </a>
               }
             }

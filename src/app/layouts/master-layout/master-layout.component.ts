@@ -87,6 +87,8 @@ export class MasterLayoutComponent {
   private readonly layoutConfigService = inject(MasterLayoutConfigService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
+  private readonly defaultLogo = this.siteConfig.layout?.logo;
+  private readonly defaultWordMarkLogo = this.siteConfig.layout?.wordMarkLogo;
   private readonly topToolbarConfig: TopToolbarConfig = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
@@ -102,8 +104,14 @@ export class MasterLayoutComponent {
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
   });
-  readonly logo = input<SiteLogo | undefined, SiteLogo | undefined>(this.topToolbarConfig.logo, {
-    transform: (v) => v ?? this.topToolbarConfig.logo
+  readonly logo = input<SiteLogo | undefined, SiteLogo | undefined>(this.defaultLogo, {
+    transform: (v) => v ?? this.defaultLogo
+  });
+  readonly wordMarkLogo = input<SiteLogo | undefined, SiteLogo | undefined>(this.defaultWordMarkLogo, {
+    transform: (v) => v ?? this.defaultWordMarkLogo
+  });
+  readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
+    transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
   readonly logoPosition = input<TopToolbarItemPosition, TopToolbarItemPosition | undefined>(
     this.topToolbarConfig.logoPosition,
@@ -149,6 +157,9 @@ export class MasterLayoutComponent {
   readonly showFooterLogo = input<boolean, boolean | undefined>(this.footerConfig.showLogo, {
     transform: (v) => v ?? this.footerConfig.showLogo
   });
+  readonly footerUseWordMarkLogo = input<boolean, boolean | undefined>(this.footerConfig.useWordMarkLogo, {
+    transform: (v) => v ?? this.footerConfig.useWordMarkLogo
+  });
   readonly footerLogoColorMode = input<FooterLogoColorMode, FooterLogoColorMode | undefined>(
     this.footerConfig.logoColorMode,
     { transform: (v) => v ?? this.footerConfig.logoColorMode }
@@ -177,6 +188,9 @@ export class MasterLayoutComponent {
 
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
+  );
+  protected readonly effectiveUseWordMarkLogo = computed(
+    () => this.layoutConfigService.overrides().useWordMarkLogo ?? this.useWordMarkLogo()
   );
   protected readonly effectiveLogoPosition = computed<TopToolbarItemPosition>(() => {
     const pos = this.layoutConfigService.overrides().logoPosition ?? this.logoPosition();
@@ -225,6 +239,9 @@ export class MasterLayoutComponent {
   protected readonly effectiveShowFooterLogo = computed(
     () => this.layoutConfigService.overrides().showFooterLogo ?? this.showFooterLogo()
   );
+  protected readonly effectiveFooterUseWordMarkLogo = computed(
+    () => this.layoutConfigService.overrides().footerUseWordMarkLogo ?? this.footerUseWordMarkLogo()
+  );
   protected readonly effectiveFooterLogoColorMode = computed(
     () => this.layoutConfigService.overrides().footerLogoColorMode ?? this.footerLogoColorMode()
   );
@@ -241,7 +258,16 @@ export class MasterLayoutComponent {
     () => this.layoutConfigService.overrides().footerLinksPosition ?? this.footerLinksPosition()
   );
 
-  protected readonly showLogo = computed(() => Boolean(this.logo()) && this.effectiveLogoPosition() !== 'none');
+  protected readonly activeTopToolbarLogo = computed(() =>
+    this.effectiveUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
+  );
+  protected readonly activeFooterLogo = computed(() =>
+    this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
+  );
+
+  protected readonly showLogo = computed(
+    () => Boolean(this.activeTopToolbarLogo()) && this.effectiveLogoPosition() !== 'none'
+  );
   protected readonly showTitle = computed(() => this.effectiveTitlePosition() !== 'none');
   protected readonly hasToolbarLeftBrand = computed(
     () =>
@@ -331,7 +357,7 @@ export class MasterLayoutComponent {
     effect(() => {
       // Re-measure whenever language, layout inputs, or title elements change
       this.languageService.language();
-      this.logo();
+      this.activeTopToolbarLogo();
       this.effectiveLogoPosition();
       this.effectiveTitlePosition();
       this.effectiveTitleMobileMode();

@@ -9,13 +9,20 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   ogImagePath: '/images/og-image-wide.jpg',
   layout: {
     useContentContainer: true,
+    logo: {
+      path: '/images/logo-32h.svg',
+      altKey: 'site.logoAlt',
+      width: 26,
+      height: 32
+    },
+    wordMarkLogo: {
+      path: '/images/wordmark-logo-22h.svg',
+      altKey: 'site.logoAlt',
+      width: 128,
+      height: 22
+    },
     topToolbar: {
-      logo: {
-        path: '/images/logo-32h.svg',
-        altKey: 'site.logoAlt',
-        width: 26,
-        height: 32
-      },
+      useWordMarkLogo: false,
       logoPosition: 'beside-content-container',
       titlePosition: 'beside-content-container',
       titleMobileMode: 'marquee',
@@ -30,6 +37,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     footer: {
       showFooter: true,
       showLogo: true,
+      useWordMarkLogo: false,
       logoColorMode: 'monochrome',
       showCopyright: true,
       showCookieSettingsLink: false,

@@ -10,13 +10,20 @@ const createValidSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
+    logo: {
+      path: '/icons/logo.svg',
+      altKey: 'site.logoAlt',
+      width: 32,
+      height: 32
+    },
+    wordMarkLogo: {
+      path: '/images/wordmark-logo-22h.svg',
+      altKey: 'site.logoAlt',
+      width: 128,
+      height: 22
+    },
     topToolbar: {
-      logo: {
-        path: '/icons/logo.svg',
-        altKey: 'site.logoAlt',
-        width: 32,
-        height: 32
-      },
+      useWordMarkLogo: false,
       logoPosition: 'beside-content-container',
       titlePosition: 'beside-content-container',
       titleMobileMode: 'marquee',
@@ -31,6 +38,7 @@ const createValidSiteConfig = (): SiteConfig => ({
     footer: {
       showFooter: true,
       showLogo: false,
+      useWordMarkLogo: false,
       logoColorMode: 'original',
       showCopyright: true,
       showCookieSettingsLink: false,

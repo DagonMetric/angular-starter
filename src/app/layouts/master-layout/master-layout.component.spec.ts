@@ -19,13 +19,20 @@ const createTestSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
+    logo: {
+      path: '/icons/favicon.svg',
+      altKey: 'site.logoAlt',
+      width: 32,
+      height: 32
+    },
+    wordMarkLogo: {
+      path: '/images/wordmark-logo-22h.svg',
+      altKey: 'site.logoAlt',
+      width: 128,
+      height: 22
+    },
     topToolbar: {
-      logo: {
-        path: '/icons/favicon.svg',
-        altKey: 'site.logoAlt',
-        width: 32,
-        height: 32
-      },
+      useWordMarkLogo: false,
       logoPosition: 'beside-content-container',
       titlePosition: 'beside-content-container',
       titleMobileMode: 'marquee',
@@ -40,6 +47,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     footer: {
       showFooter: true,
       showLogo: false,
+      useWordMarkLogo: false,
       logoColorMode: 'original',
       showCopyright: true,
       showCookieSettingsLink: false,
@@ -78,13 +86,20 @@ describe('MasterLayoutComponent', () => {
           ...createTestSiteConfig(),
           layout: {
             useContentContainer: true,
+            logo: {
+              path: '/icons/favicon.svg',
+              altKey: 'site.logoAlt',
+              width: 32,
+              height: 32
+            },
+            wordMarkLogo: {
+              path: '/images/wordmark-logo-22h.svg',
+              altKey: 'site.logoAlt',
+              width: 128,
+              height: 22
+            },
             topToolbar: {
-              logo: {
-                path: '/icons/favicon.svg',
-                altKey: 'site.logoAlt',
-                width: 32,
-                height: 32
-              },
+              useWordMarkLogo: false,
               logoPosition: 'beside-content-container',
               titlePosition: 'beside-content-container',
               titleMobileMode: 'marquee',
@@ -313,6 +328,18 @@ describe('MasterLayoutComponent', () => {
       monoLogo?.classList.contains('site-footer__logo--monochrome-light') ||
         monoLogo?.classList.contains('site-footer__logo--monochrome-dark')
     ).toBe(true);
+
+    fixture.componentRef.setInput('useWordMarkLogo', true);
+    fixture.componentRef.setInput('footerUseWordMarkLogo', true);
+    fixture.detectChanges();
+    expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
+    expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
+
+    fixture.componentRef.setInput('useWordMarkLogo', false);
+    fixture.componentRef.setInput('footerUseWordMarkLogo', false);
+    fixture.detectChanges();
+    expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
+    expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
 
     const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
     expect(cookieBtn).not.toBeNull();

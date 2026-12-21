@@ -51,7 +51,7 @@ export const siteLogoSchema = z.object({
 });
 
 export const topToolbarConfigSchema = z.object({
-  logo: siteLogoSchema.optional(),
+  useWordMarkLogo: z.boolean().default(false),
   logoPosition: topToolbarItemPositionSchema.default('beside-content-container'),
   titlePosition: topToolbarItemPositionSchema.default('beside-content-container'),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
@@ -68,6 +68,7 @@ export const topToolbarConfigSchema = z.object({
 export const siteFooterConfigSchema = z.object({
   showFooter: z.boolean().default(true),
   showLogo: z.boolean().default(false),
+  useWordMarkLogo: z.boolean().default(false),
   logoColorMode: footerLogoColorModeSchema.default('original'),
   showCopyright: z.boolean().default(true),
   showCookieSettingsLink: z.boolean().default(false),
@@ -78,6 +79,8 @@ export const siteFooterConfigSchema = z.object({
 
 export const siteLayoutConfigSchema = z.object({
   useContentContainer: z.boolean().default(true),
+  logo: siteLogoSchema.optional(),
+  wordMarkLogo: siteLogoSchema.optional(),
   topToolbar: topToolbarConfigSchema.optional(),
   footer: siteFooterConfigSchema.optional()
 });
@@ -141,6 +144,7 @@ export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
 export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
+  useWordMarkLogo: false,
   logoPosition: 'beside-content-container',
   titlePosition: 'beside-content-container',
   titleMobileMode: 'marquee',
@@ -156,6 +160,7 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
 export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showFooter: true,
   showLogo: false,
+  useWordMarkLogo: false,
   logoColorMode: 'original',
   showCopyright: true,
   showCookieSettingsLink: false,

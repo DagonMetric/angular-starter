@@ -13,6 +13,7 @@ import {
 
 export interface MasterLayoutOverrides {
   readonly useContentContainer?: boolean;
+  readonly useWordMarkLogo?: boolean;
   readonly logoPosition?: TopToolbarItemPosition;
   readonly titlePosition?: TopToolbarItemPosition;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
@@ -25,6 +26,7 @@ export interface MasterLayoutOverrides {
   readonly showMoreMenu?: boolean;
   readonly showFooter?: boolean;
   readonly showFooterLogo?: boolean;
+  readonly footerUseWordMarkLogo?: boolean;
   readonly footerLogoColorMode?: FooterLogoColorMode;
   readonly showCopyright?: boolean;
   readonly showCookieSettingsLink?: boolean;
@@ -44,6 +46,7 @@ export class MasterLayoutConfigService {
 
   readonly defaults: ResolvedMasterLayoutSettings = {
     useContentContainer: this.siteConfig.layout?.useContentContainer ?? true,
+    useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     logoPosition: this.siteConfig.layout?.topToolbar?.logoPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoPosition,
     titlePosition: this.siteConfig.layout?.topToolbar?.titlePosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.titlePosition,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
@@ -60,6 +63,7 @@ export class MasterLayoutConfigService {
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
     showFooter: this.siteConfig.layout?.footer?.showFooter ?? DEFAULT_FOOTER_CONFIG.showFooter,
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,
+    footerUseWordMarkLogo: this.siteConfig.layout?.footer?.useWordMarkLogo ?? DEFAULT_FOOTER_CONFIG.useWordMarkLogo,
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
     showCookieSettingsLink:
