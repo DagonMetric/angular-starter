@@ -1,6 +1,7 @@
-import { Component, DOCUMENT } from '@angular/core';
+import { Component, DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { EMPTY } from 'rxjs';
 
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
@@ -14,6 +15,7 @@ import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.tok
 import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
+import { ROUTE_LOADING_BAR_DELAY_MS, RouteLoadingBarComponent } from './route-loading-bar/route-loading-bar.component';
 import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
 import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switcher.component';
 
@@ -45,6 +47,7 @@ describe('Shared UI Components', () => {
         provideTranslations({
           en: {
             'site.organizationName': 'Example Org',
+            'common.loadingPage': 'Loading page',
             'common.copyright': '© {{year}} {{organization}}',
             'settings.title': 'Settings',
             'nav.footer': 'Footer navigation',
@@ -271,5 +274,55 @@ describe('Shared UI Components', () => {
     fixture.detectChanges();
     expect(cookieConsent.decision()).toBe('declined');
     expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
+  });
+
+  it('shows RouteLoadingBarComponent only after perceptual delay during active navigation and hides on completion', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const currentNavigation = signal<unknown>(null);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: Router,
+            useValue: {
+              currentNavigation,
+              url: '/',
+              events: EMPTY
+            }
+          },
+          provideSiteConfig(createTestSiteConfig()),
+          provideTranslations({ en: { 'common.loadingPage': 'Loading page' } }),
+          { provide: LOCAL_STORAGE, useValue: null }
+        ]
+      });
+
+      const fixture = TestBed.createComponent(RouteLoadingBarComponent);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[role="progressbar"]')).toBeNull();
+
+      currentNavigation.set({ id: 1 });
+      fixture.detectChanges();
+
+      // Still hidden before ROUTE_LOADING_BAR_DELAY_MS
+      vi.advanceTimersByTime(ROUTE_LOADING_BAR_DELAY_MS - 5);
+      fixture.detectChanges();
+      expect(el.querySelector('[role="progressbar"]')).toBeNull();
+
+      // Visible once perceptual threshold is reached
+      vi.advanceTimersByTime(10);
+      fixture.detectChanges();
+      const bar = el.querySelector('[role="progressbar"]');
+      expect(bar).not.toBeNull();
+      expect(bar?.getAttribute('aria-label')).toBe('Loading page');
+
+      // Hides cleanly when navigation finishes
+      currentNavigation.set(null);
+      fixture.detectChanges();
+      expect(el.querySelector('[role="progressbar"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

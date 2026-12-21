@@ -1,6 +1,10 @@
-<a class="skip-link" [routerLink]="[]" fragment="main-content">
+<a class="skip-link" [routerLink]="[]" fragment="main-content" (click)="skipToMainContent($event)">
   {{ languageService.translate('common.skipToContent') }}
 </a>
+
+@defer (when isBrowser) {
+  <app-route-loading-bar />
+}
 
 <div class="layout-shell">
   <header class="layout-header no-print">
@@ -223,6 +227,7 @@
   </header>
 
   <main
+    #mainContent
     id="main-content"
     class="layout-main"
     [class.layout-main--contained]="effectiveUseContentContainer()"
@@ -330,7 +335,9 @@
     </footer>
   }
 
-  @if (cookieConsentService.enabled) {
-    <app-cookie-consent />
+  @if (cookieConsentService.enabled && !cookieConsentService.hasDecision()) {
+    @defer (when isBrowser) {
+      <app-cookie-consent />
+    }
   }
 </div>

@@ -75,7 +75,7 @@ describe('MasterLayoutComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders MasterLayoutComponent with configurable topbar properties and settings more menu', () => {
+  it('renders MasterLayoutComponent with configurable topbar properties and settings more menu', async () => {
     const openDialogSpy = vi.fn();
 
     TestBed.configureTestingModule({
@@ -138,9 +138,13 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('a.skip-link')?.getAttribute('href')).toContain('#main-content');
+    const skipLink = el.querySelector<HTMLAnchorElement>('a.skip-link');
+    const mainEl = el.querySelector<HTMLElement>('main#main-content');
+    expect(skipLink?.getAttribute('href')).toContain('#main-content');
     expect(el.querySelector('header')).not.toBeNull();
-    expect(el.querySelector('main#main-content')).not.toBeNull();
+    expect(mainEl).not.toBeNull();
+    skipLink?.click();
+    expect(document.activeElement).toBe(mainEl);
     expect(el.querySelector('nav.topbar__nav--content-container-right')).not.toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el.querySelector('main.layout-main--contained')).not.toBeNull();
@@ -215,7 +219,9 @@ describe('MasterLayoutComponent', () => {
     const settingsBtn = document.querySelector<HTMLButtonElement>('button[mat-menu-item]');
     expect(settingsBtn?.textContent).toContain('Settings');
     settingsBtn?.click();
-    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+    await vi.waitFor(() => {
+      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+    });
 
     // Hide more menu and switch to fluid container across topbar, main, and footer
     // In fluid mode (useContentContainer = false), brand and main nav lock to toolbar-left
@@ -264,7 +270,7 @@ describe('MasterLayoutComponent', () => {
     expect(el?.querySelector('button.topbar__more-trigger')).not.toBeNull();
   });
 
-  it('renders configurable footer with copyright, links, version, cookie settings button, and visibility toggle', () => {
+  it('renders configurable footer with copyright, links, version, cookie settings button, and visibility toggle', async () => {
     const openDialogSpy = vi.fn();
 
     TestBed.configureTestingModule({
@@ -351,7 +357,9 @@ describe('MasterLayoutComponent', () => {
     const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
     expect(cookieBtn).not.toBeNull();
     cookieBtn?.click();
-    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+    await vi.waitFor(() => {
+      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+    });
 
     fixture.componentRef.setInput('showFooter', false);
     fixture.detectChanges();

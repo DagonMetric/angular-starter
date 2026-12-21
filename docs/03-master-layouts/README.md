@@ -25,7 +25,7 @@ This starter uses a single, clean, configurable **Master Layout** (`MasterLayout
 
 - **Brand-Agnostic**: Reads site identity, logo, footer metadata, and `layout` options strictly via `SITE_CONFIG` (with signal `input()` overrides) and core services (`LanguageService`, `ColorModeService`, `TextSizeService`, `ScrollSpyService`).
 - **Design System & Tokens**: Styled exclusively with `--mat-sys-*` and `--app-*` CSS custom properties and inherits color mode, text size scaling, focus-visible, reduced-motion, and print chrome rules from [1.3-ui-ux-design-system.md](../01-specs/1.3-ui-ux-design-system.md).
-- **Accessibility Contract**: Provides semantic HTML landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), keyboard navigation, clean print styles (`.no-print`), and a keyboard-accessible **"Skip to main content"** link.
+- **Accessibility Contract**: Provides semantic HTML landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), keyboard navigation, clean print styles (`.no-print`), and a keyboard-accessible **"Skip to main content"** link that moves DOM focus directly to `<main id="main-content" tabindex="-1">`.
 
 ## 3. Configurable Layout & Top Toolbar Properties (`SITE_CONFIG.layout` & Component `input()`)
 
@@ -52,7 +52,8 @@ Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/
 ## 4. Regions & Behavior
 
 - **Top Header Bar**: Brand link, configurable primary navigation links (visible across all viewport sizes with horizontal scroll on narrow screens), optional quick pickers (`LanguageSwitcher`, `ColorModeSwitcher`, `TextSizeSwitcher`), and a right-end `more_vert` Material menu trigger. Reacts declaratively to `.app-scrolled` (toggled by `ScrollSpyService`) with an elevated M3 surface shift, subtle shadow, and compact height (`--app-topbar-height-compact`) on small viewports (`< 600px`).
-- **Overflow Menu (`more_vert`) & Settings Dialog**: When `showMoreMenu` is `true`, renders a right-end `more_vert` button with a Settings menu item (`settings` icon) that opens `SettingsDialogComponent`.
+- **Overflow Menu (`more_vert`) & Settings Dialog**: When `showMoreMenu` is `true`, renders a right-end `more_vert` button with a Settings menu item (`settings` icon) that lazy-loads `SettingsDialogComponent` on demand via dynamic `import()`.
+- **Client-Deferred Chrome Overlays (`@defer`)**: Defers `<app-route-loading-bar />` (30ms perceptual-delay top progress indicator for slow lazy-route navigations) and `<app-cookie-consent />` (skipped entirely once a consent decision exists) behind `@defer (when isBrowser)` so zero non-SSR overlay work runs during server rendering.
 - **Main Content**: `<main id="main-content">` constrained via `@include m.content-container` hosting `<router-outlet>`.
 - **Footer**: Built-in semantic `<footer>` controlled via `SITE_CONFIG.layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode` (`'original' | 'monochrome'`), `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition` (`'left' | 'right'`, keeping logo/copyright anchored left while aligning links beside or opposite them), `links`) and matching `MasterLayoutComponent` route-level input overrides.
 

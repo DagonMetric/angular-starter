@@ -12,15 +12,19 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { provideClientHydration } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
+  Router,
+  createUrlTreeFromSnapshot,
+  isActive,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withRouterConfig,
   withViewTransitions
 } from '@angular/router';
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
-// import { provideGtagAnalytics } from '@config/gtag.adapter';
+import { provideGtagAnalytics } from '@config/gtag.adapter';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
@@ -35,7 +39,7 @@ import {
   FIREBASE_ANALYTICS_LOG_SINK_NAME,
   provideFirebaseAnalyticsLogger
 } from '@core/services/logger/providers/firebase-analytics-logger.sink';
-// import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
+import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
@@ -54,11 +58,11 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => ({
         minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
         providers: {
-          // [GTAG_LOG_SINK_NAME]: {
-          //   minLevel: 'error',
-          //   trackEvents: true,
-          //   trackPageViews: true
-          // },
+          [GTAG_LOG_SINK_NAME]: {
+            minLevel: 'error',
+            trackEvents: true,
+            trackPageViews: true
+          },
           [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
             minLevel: 'error',
             trackEvents: true,
@@ -75,7 +79,7 @@ export const appConfig: ApplicationConfig = {
           disabled: !isPlatformBrowser(inject(PLATFORM_ID)) || !inject(APP_DEBUG_MODE)
         })
     },
-    // provideGtagAnalytics(environment.gtagMeasurementId),
+    provideGtagAnalytics(environment.gtagMeasurementId),
     provideFirebaseAnalyticsLogger(() => {
       const cookieConsent = inject(CookieConsentService);
       const adapter = createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
@@ -97,11 +101,27 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
       withInMemoryScrolling({
         anchorScrolling: 'enabled',
         scrollPositionRestoration: 'enabled'
       }),
-      withViewTransitions()
+      withViewTransitions({
+        onViewTransitionCreated: ({ transition, to }) => {
+          const router = inject(Router);
+          const toTree = createUrlTreeFromSnapshot(to, []);
+          const isSamePath = isActive(toTree, router, {
+            paths: 'exact',
+            matrixParams: 'exact',
+            fragment: 'ignored',
+            queryParams: 'ignored'
+          });
+
+          if (isSamePath()) {
+            transition.skipTransition();
+          }
+        }
+      })
     ),
     { provide: RouteReuseStrategy, useClass: LocalizedRouteReuseStrategy },
     provideClientHydration(),

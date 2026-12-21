@@ -8,6 +8,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'site.logoAlt': 'Angular Starter logo',
 
   'common.skipToContent': 'Skip to main content',
+  'common.loadingPage': 'Loading page',
   'common.updateAvailable': 'A new version is available. Reload to update.',
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',

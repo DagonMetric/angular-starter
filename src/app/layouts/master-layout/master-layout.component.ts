@@ -43,7 +43,7 @@ import {
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
-import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
+import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
 import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
 
 import { environment } from '../../../environments/environment';
@@ -69,6 +69,7 @@ const MARQUEE_EDGE_BUFFER_PX = 4;
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     TextSizeSwitcherComponent,
+    RouteLoadingBarComponent,
     CookieConsentComponent
   ],
   templateUrl: './master-layout.component.html',
@@ -99,7 +100,8 @@ export class MasterLayoutComponent {
     ...this.siteConfig.layout?.footer
   };
 
-  protected readonly currentYear = new Date().getFullYear();
+  protected readonly isBrowser = isPlatformBrowser(this.platformId);
+  protected readonly currentYear = new Date().getUTCFullYear();
   protected readonly appVersion = environment.appVersion;
 
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
@@ -184,6 +186,7 @@ export class MasterLayoutComponent {
   );
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
+  private readonly mainContentRef = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
 
@@ -386,7 +389,21 @@ export class MasterLayoutComponent {
     });
   }
 
-  protected openSettingsDialog(): void {
+  protected skipToMainContent(event: Event): void {
+    const mainEl = this.mainContentRef()?.nativeElement;
+    if (!mainEl) {
+      return;
+    }
+
+    event.preventDefault();
+    mainEl.focus();
+    if (typeof mainEl.scrollIntoView === 'function') {
+      mainEl.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  protected async openSettingsDialog(): Promise<void> {
+    const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
     this.dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
       autoFocus: 'first-tabbable'

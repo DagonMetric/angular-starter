@@ -11,6 +11,7 @@ import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
 import { MasterLayoutComponent } from '@layouts/master-layout/master-layout.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
+import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { AboutPage } from './pages/about/about.page';
@@ -73,8 +74,12 @@ describe('Accessibility (Axe WCAG AA)', () => {
     fixture.destroy();
   });
 
-  it('passes Axe checks on SettingsDialogComponent and CookieConsentComponent', async () => {
-    const components: readonly Type<unknown>[] = [SettingsDialogComponent, CookieConsentComponent];
+  it('passes Axe checks on SettingsDialogComponent, CookieConsentComponent, and RouteLoadingBarComponent', async () => {
+    const components: readonly Type<unknown>[] = [
+      SettingsDialogComponent,
+      CookieConsentComponent,
+      RouteLoadingBarComponent
+    ];
     for (const SharedComponent of components) {
       const fixture = TestBed.createComponent(SharedComponent);
       fixture.detectChanges();

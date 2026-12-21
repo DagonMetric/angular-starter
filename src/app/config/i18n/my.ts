@@ -8,6 +8,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
 
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
+  'common.loadingPage': 'စာမျက်နှာ ဖွင့်နေသည်',
   'common.updateAvailable': 'ဗားရှင်းအသစ် ရရှိပါပြီ။ အပ်ဒိတ်လုပ်ရန် ပြန်လည်ဖွင့်ပါ။',
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
