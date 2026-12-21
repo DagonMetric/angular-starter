@@ -115,9 +115,9 @@ Follow the Angular commit message standard: `<type>(<optional-scope>): <imperati
 Always use the release script (`scripts/release.mjs`) instead of bumping versions or creating release tags manually (see `docs/07-guides/7.3-release-guide.md` for full automated and manual instructions):
 
 - Run `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` (supports `--dry-run`, `--no-push`, `--skip-verify`, and `--allow-branch`).
-- The script requires a clean working tree on `main` (unless `--allow-branch`), synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion`), and `docs/05-team-context/5.1-status.md`, runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
+- The script requires a clean working tree on `main` (unless `--allow-branch`), synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`), and `docs/05-team-context/5.1-status.md`, runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 - Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies, creates the GitHub Release, and runs `.github/workflows/deploy-firebase-hosting.yml` and `.github/workflows/deploy-firebase-apphosting.yml` with `skip_checks: true`.
-- `npm run verify:docs-sync` enforces that `src/environments/environment.base.ts` (`appVersion`) always matches `package.json` (`version`).
+- `npm run verify:docs-sync` enforces that `src/environments/environment.base.ts` (`appVersion`) always matches `package.json` (`version`) and that `releaseDate` is a valid UTC ISO-8601 timestamp.
 
 ## Optional Dev Notes Capture (With Confirmation)
 

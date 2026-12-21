@@ -1,7 +1,7 @@
 # Master Layout (`docs/03-master-layouts/`)
 
 - **Component**: `MasterLayoutComponent` (`app-master-layout`)
-- **Config**: `SITE_CONFIG.layout.topToolbar` ([src/app/config/site.config.ts](../../src/app/config/site.config.ts)) + component signal `input()` overrides
+- **Config**: `SITE_CONFIG.layout` (`useContentContainer`, `logo`, `wordMarkLogo`, `topToolbar`, `footer` in [src/app/config/site.config.ts](../../src/app/config/site.config.ts)) + component signal `input()` overrides
 - **Source**: [src/app/layouts/master-layout/](../../src/app/layouts/master-layout/)
 
 ## 1. Overview
@@ -54,7 +54,7 @@ Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/
 - **Top Header Bar**: Brand link, configurable primary navigation links (visible across all viewport sizes with horizontal scroll on narrow screens), optional quick pickers (`LanguageSwitcher`, `ColorModeSwitcher`, `TextSizeSwitcher`), and a right-end `more_vert` Material menu trigger. Reacts declaratively to `.app-scrolled` (toggled by `ScrollSpyService`) with an elevated M3 surface shift, subtle shadow, and compact height (`--app-topbar-height-compact`) on small viewports (`< 600px`).
 - **Overflow Menu (`more_vert`) & Settings Dialog**: When `showMoreMenu` is `true`, renders a right-end `more_vert` button with a Settings menu item (`settings` icon) that opens `SettingsDialogComponent`.
 - **Main Content**: `<main id="main-content">` constrained via `@include m.content-container` hosting `<router-outlet>`.
-- **Footer**: Built-in semantic `<footer>` controlled via `SITE_CONFIG.layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode` (`'original' | 'monochrome'`), `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition` (`'left' | 'right'`), `links`) and matching `MasterLayoutComponent` route-level input overrides.
+- **Footer**: Built-in semantic `<footer>` controlled via `SITE_CONFIG.layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode` (`'original' | 'monochrome'`), `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition` (`'left' | 'right'`, keeping logo/copyright anchored left while aligning links beside or opposite them), `links`) and matching `MasterLayoutComponent` route-level input overrides.
 
 ## 5. Route Wiring
 
@@ -64,12 +64,12 @@ export const routes: Routes = [
   {
     path: 'my',
     component: MasterLayoutComponent,
-    children: localizedPageRoutes // '/my', '/my/about', '/my/404'
+    children: localizedPageRoutes // '/my', '/my/about', '/my/privacy', '/my/terms', '/my/404'
   },
   {
     path: '',
     component: MasterLayoutComponent,
-    children: localizedPageRoutes // '/', '/about', '/404'
+    children: localizedPageRoutes // '/', '/about', '/privacy', '/terms', '/404'
   }
 ];
 ```

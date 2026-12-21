@@ -19,3 +19,4 @@ AI chat histories are stored locally per developer and cannot be read by teammat
 | ---------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------ | ------------------ |
 | 2026-12-18 | [2026-12-18-team-workflow-and-starter-rename.md](./2026-12-18-team-workflow-and-starter-rename.md)         | Team workflow knowledge base & starter rename             | Closed | Project Maintainer |
 | 2026-12-19 | [2026-12-19-single-master-layout-and-site-config.md](./2026-12-19-single-master-layout-and-site-config.md) | Single MasterLayoutComponent, SettingsDialog & SiteConfig | Closed | Project Maintainer |
+| 2026-12-21 | [2026-12-21-assets-layout-and-ssr-polish.md](./2026-12-21-assets-layout-and-ssr-polish.md)                 | Brand media, wordmark layout, fixed-px chrome & SSR audit | Closed | Project Maintainer |
