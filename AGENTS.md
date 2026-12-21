@@ -48,6 +48,9 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 ## SSR, Prerendering & SEO
 
 - Keep all components and services SSR-safe: never access `window`, `document`, `localStorage`, or `navigator` directly during server rendering. Reuse the tokens in `src/app/core/tokens/browser-tokens.ts` (`WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR`), Angular's `DOCUMENT` token, `isPlatformBrowser`, or `afterNextRender`.
+- **SSR-First, Zero-Flicker & Zero-CLS**: Design every SSR/prerendered view so server HTML and hydrated browser output match identically on first paint without visual flicker or layout shifts:
+  - Keep initial rendered text and markup deterministic across server and client (e.g., format timestamps in explicit `UTC` on SSR/prerendered pages rather than flashing UTC → browser local time via `afterNextRender`; avoid client-only initial markup swaps, `Math.random()`, or unguarded timezone-dependent formatting).
+  - Prevent CLS across first paint, hydration, font loading, and language switches by providing intrinsic dimensions on images (`NgOptimizedImage`), using `table-layout: fixed` with explicit column widths on info/data tables, and reserving space for dynamic regions.
 - Register static routes for prerendering in `src/app/app.routes.server.ts`.
 - Ensure every routed page sets an accurate `<title>` and SEO meta description, uses semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), maintains a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`), and supports clean print styling.
 

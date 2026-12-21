@@ -19,6 +19,7 @@ Follow these patterns whenever extending this repository or any project cloned f
    - Class name must end with `Page`; selector `app-<name>-page`.
    - Use `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
+   - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps) and lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables).
 2. Add translation keys in every dictionary under `src/app/config/i18n/` (`en.ts`, `my.ts`, etc.).
 3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
 4. Register all localized static paths (`'<name>'`, `'my/<name>'`, etc.) in `src/app/app.routes.server.ts` with `RenderMode.Prerender`.
@@ -34,10 +35,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
 4. **Keep `docs/02-services/` in sync**: Create or update `docs/02-services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/02-services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/02-services/app-state/`.
 
-## Recipe 3: Configure the Master Layout Topbar
+## Recipe 3: Configure the Master Layout Topbar & Footer
 
-1. Edit `layout.topToolbar` in `src/app/config/site.config.ts` to configure `logo`, `logoPosition`, `titlePosition`, `titleMobileMode`, `showMainNav`, `mainNavItems`, `mainNavPosition`, `showMainNavIcons`, picker visibility toggles, and `showMoreMenu`.
-2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent` or `TopToolbarConfig`.
+1. Edit `layout` (`useContentContainer`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`useWordMarkLogo`, `logoPosition`, `titlePosition`, `titleMobileMode`, `showMainNav`, `mainNavItems`, `mainNavPosition`, `showMainNavIcons`, picker visibility toggles, `showMoreMenu`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
+2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, or `SiteFooterConfig`.
 
 ## Recipe 4: Add a New Language Locale
 
