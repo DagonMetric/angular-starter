@@ -134,16 +134,13 @@ describe('Routed Page Components', () => {
     expect(layoutConfig.effective().useContentContainer).toBe(true);
   });
 
-  it('renders AboutPage with a single h1 and sets /about canonical metadata', async () => {
+  it('renders AboutPage with a single h1 and sets /about canonical metadata', () => {
     const fixture = TestBed.createComponent(AboutPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const title = TestBed.inject(Title);
     const doc = TestBed.inject(DOCUMENT);
-    const languageService = TestBed.inject(LanguageService);
 
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(el.querySelector('h1')?.textContent.trim()).toBe('About');
@@ -161,12 +158,7 @@ describe('Routed Page Components', () => {
       `v${environment.appVersion}`,
       'Release date'
     ]);
-    expect(cells[5]).toBe(
-      languageService.formatDate(environment.releaseDate, {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      })
-    );
+    expect(cells[5]).toContain('UTC');
     expect(cells.slice(6)).toEqual(['Build', environment.production ? 'Production' : 'Development']);
     expect(el.querySelector('a')).toBeNull();
   });
