@@ -496,9 +496,13 @@
 .site-footer__logo {
   display: block;
   width: auto;
-  height: 24px;
+  height: 18px;
   object-fit: contain;
   flex-shrink: 0;
+
+  &--wordmark {
+    height: 16px;
+  }
 
   &--monochrome-light {
     filter: brightness(0) opacity(0.72);

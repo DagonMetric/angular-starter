@@ -118,7 +118,7 @@ export const secondaryToolbarConfigSchema = z.object({
 export const siteFooterConfigSchema = z.object({
   showFooter: z.boolean().default(true),
   showLogo: z.boolean().default(false),
-  useWordMarkLogo: z.boolean().default(false),
+  useWordMarkLogo: z.boolean().default(true),
   logoColorMode: footerLogoColorModeSchema.default('original'),
   showCopyright: z.boolean().default(true),
   showCookieSettingsLink: z.boolean().default(false),
@@ -243,7 +243,7 @@ export const DEFAULT_SECONDARY_TOOLBAR_CONFIG: SecondaryToolbarConfig = {
 export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showFooter: true,
   showLogo: false,
-  useWordMarkLogo: false,
+  useWordMarkLogo: true,
   logoColorMode: 'original',
   showCopyright: true,
   showCookieSettingsLink: false,

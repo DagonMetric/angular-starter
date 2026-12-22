@@ -416,6 +416,7 @@
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.linksPosition') }}</mat-label>
           <mat-select
+            [disabled]="!layoutConfig.effective().showFooter"
             [value]="layoutConfig.effective().footerLinksPosition"
             (selectionChange)="updateLayout({ footerLinksPosition: $event.value })"
           >
@@ -428,6 +429,7 @@
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.logoColorMode') }}</mat-label>
           <mat-select
+            [disabled]="!layoutConfig.effective().showFooter || !layoutConfig.effective().showFooterLogo"
             [value]="layoutConfig.effective().footerLogoColorMode"
             (selectionChange)="updateLayout({ footerLogoColorMode: $event.value })"
           >
@@ -446,30 +448,35 @@
           {{ languageService.translate('pages.home.layoutAdjustments.footer.showFooter') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter"
           [checked]="layoutConfig.effective().showFooterLogo"
           (change)="updateLayout({ showFooterLogo: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.footer.showLogo') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter || !layoutConfig.effective().showFooterLogo"
           [checked]="layoutConfig.effective().footerUseWordMarkLogo"
           (change)="updateLayout({ footerUseWordMarkLogo: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.footer.useWordMarkLogo') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter"
           [checked]="layoutConfig.effective().showCopyright"
           (change)="updateLayout({ showCopyright: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.footer.showCopyright') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter"
           [checked]="layoutConfig.effective().showAppVersion"
           (change)="updateLayout({ showAppVersion: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.footer.showAppVersion') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter"
           [checked]="layoutConfig.effective().showCookieSettingsLink"
           (change)="updateLayout({ showCookieSettingsLink: $event.checked })"
         >

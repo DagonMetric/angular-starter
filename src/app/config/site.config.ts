@@ -51,7 +51,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     footer: {
       showFooter: true,
       showLogo: true,
-      useWordMarkLogo: false,
+      useWordMarkLogo: true,
       logoColorMode: 'monochrome',
       showCopyright: true,
       showCookieSettingsLink: false,

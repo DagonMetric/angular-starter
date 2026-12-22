@@ -375,12 +375,14 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
+    expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(true);
 
     fixture.componentRef.setInput('useWordMarkLogo', false);
     fixture.componentRef.setInput('footerUseWordMarkLogo', false);
     fixture.detectChanges();
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
+    expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
 
     const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
     expect(cookieBtn).not.toBeNull();
