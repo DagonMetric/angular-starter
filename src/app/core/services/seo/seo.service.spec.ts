@@ -70,6 +70,7 @@ describe('SeoService', () => {
 
     expect(title.getTitle()).toBe('About | Starter App');
     expect(meta.getTag('name="description"')?.content).toBe('About Starter App');
+    expect(meta.getTag('name="robots"')?.content).toBe('index, follow, max-image-preview:large');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://example.test/about');
 
     const alternates = Array.from(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]')).map(
@@ -114,6 +115,7 @@ describe('SeoService', () => {
     });
 
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(doc.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
   });
 
@@ -144,6 +146,7 @@ describe('SeoService', () => {
     });
 
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://example.test/about');
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
   });
 
@@ -750,5 +753,55 @@ describe('SeoService', () => {
     expect(meta.getTag('property="article:section"')).toBeNull();
     expect(doc.head.querySelectorAll('meta[property="article:author"]').length).toBe(0);
     expect(doc.head.querySelectorAll('meta[property="article:tag"]').length).toBe(0);
+  });
+
+  it('supports dynamic title/description, appendBrandTitle, canonicalPath, path normalization, and custom robots', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const title = TestBed.inject(Title);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      title: 'Starter App — Best Angular SSR Starter',
+      description: 'Dynamic CMS description',
+      path: '/blog/post/?utm_source=newsletter#top',
+      appendBrandTitle: false,
+      robots: 'index, follow, max-snippet:160'
+    });
+
+    expect(title.getTitle()).toBe('Starter App — Best Angular SSR Starter');
+    expect(meta.getTag('name="description"')?.content).toBe('Dynamic CMS description');
+    expect(meta.getTag('name="robots"')?.content).toBe('index, follow, max-snippet:160');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://example.test/blog/post'
+    );
+
+    seo.updatePageMeta({
+      title: 'Syndicated Post',
+      description: '   ',
+      path: '/blog/repost',
+      canonicalPath: 'https://source.example.test/original#section',
+      noIndex: true,
+      robots: 'noindex, follow'
+    });
+
+    expect(meta.getTag('name="description"')).toBeNull();
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, follow');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://source.example.test/original'
+    );
   });
 });

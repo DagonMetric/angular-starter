@@ -5,20 +5,21 @@ Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta nam
 ## 1. Requirements
 
 1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
-2. **Localized Metadata**:
-   - Translates `siteConfig.titleKey`, `options.titleKey`, and `options.descriptionKey` via `LanguageService.translate()`.
-   - Formats `<title>` as `${pageTitle} ${titleSeparator} ${brandName}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`) when `pageTitle` is non-empty and differs from `brandName`; otherwise sets `<title>` to `brandName`.
-   - Updates `<meta name="description">`.
+2. **Localized & Dynamic Metadata**:
+   - Accepts either i18n keys (`titleKey` / `descriptionKey`, translated via `LanguageService.translate()`) or literal dynamic strings (`title` / `description`, ideal for CMS/blog/product pages).
+   - Formats `<title>` as `${pageTitle} ${titleSeparator} ${brandName}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`) when `options.appendBrandTitle !== false` and `pageTitle` is non-empty and differs from `brandName`; otherwise uses `pageTitle || brandName`.
+   - Updates `<meta name="description">`, or removes it when empty/whitespace.
 3. **Open Graph & Twitter Cards**:
    - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:locale:alternate`, `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`), `article:*` meta tags, and `twitter:card`.
    - Otherwise, sets `og:site_name` (removed when empty), `og:type` (`options.openGraph?.type ?? 'website'`, supporting `'website' | 'article' | 'profile' | 'book' | 'product' | (string & {})`), `og:title` (with optional `openGraph.title` / `titleKey` override), `og:description` (with optional `openGraph.description` / `descriptionKey` override; removed when empty), `og:url`, `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`), and `og:locale:alternate` tags for every other supported language when `includeHreflang` is enabled.
    - Resolves `options.openGraph?.imagePath` (falling back to `siteConfig.ogImagePath` only when `siteConfig.useDefaultOpenGraphFallback !== false`) against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image`, `og:image:type` (explicit `openGraph.imageType` or auto-inferred from `.jpg`/`.jpeg`/`.png`/`.webp`/`.gif`/`.avif`), `og:image:alt` (`openGraph.imageAlt` / `imageAltKey`, falling back to `siteConfig.ogImageAltKey` only when using the default site OG image, then `og:title`), and `twitter:card` (`'summary_large_image'`), or removes them (along with `og:image:width` and `og:image:height`) when absent; relies on `og:title`, `og:description`, and `og:image` fallback instead of emitting redundant `twitter:title`, `twitter:description`, or `twitter:image` tags.
    - Optionally sets `og:image:width` and `og:image:height` when positive integer dimensions are available (`options.openGraph?.imageWidth` / `options.openGraph?.imageHeight`, falling back to `siteConfig.ogImageWidth` / `siteConfig.ogImageHeight` only when `siteConfig.useDefaultOpenGraphFallback !== false` and using the default site OG image so custom page `openGraph.imagePath` overrides never inherit mismatched default dimensions); removes the dimension tags otherwise.
    - When `og:type` is `'article'`, emits optional `article:published_time` / `article:modified_time` (falling back to `jsonLd.datePublished` / `dateModified` when omitted), `article:section`, `article:author`, and `article:tag` meta tags, and cleans them up on non-article routes.
-4. **Indexing Control & Hreflang Guard**:
-   - Computes `isNoIndex = siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
-   - When `isNoIndex` is true, sets `<meta name="robots" content="noindex, nofollow">`. Otherwise removes any existing `<meta name="robots">` tag.
-   - Upserts `<link rel="canonical" href="...">` using `siteConfig.siteUrl` (trailing slashes stripped) + `languageService.localizePath(options.path)`.
+4. **Indexing Control, Robots, Canonical & Hreflang Guard**:
+   - Computes `siteBlocksIndexing = siteConfig.allowSearchIndexing === false`, `isPageNoIndex = Boolean(options.noIndex)`, and `isNoIndex = siteBlocksIndexing || isPageNoIndex`.
+   - Sets `<meta name="robots">` to `'noindex, nofollow'` whenever `siteBlocksIndexing` is true (cannot be bypassed per page), `options.robots || 'noindex, nofollow'` when `isPageNoIndex` is true, or `options.robots || 'index, follow, max-image-preview:large'` (Google Discover & Search rich preview eligibility) on indexable pages.
+   - Normalizes `options.path` (strips `?query` and `#fragment`, collapses duplicate slashes, trims trailing slash on non-root paths) and supports optional `options.canonicalPath` (localized internal path or external absolute URL for syndicated content).
+   - Upserts `<link rel="canonical" href="...">` on indexable pages (and staging previews when only `siteBlocksIndexing` is true, or when `canonicalPath` is explicitly set); removes `<link rel="canonical">` on `noIndex: true` pages (such as 404) without an explicit `canonicalPath`.
    - Removes previously generated `<link rel="alternate" data-app-hreflang="true">` tags. When `options.includeHreflang ?? !isNoIndex` is true, appends one per `supportedLanguages` entry plus an `x-default` entry pointing to `defaultLanguage`.
 5. **JSON-LD Structured Data**:
    - Exposes `getJsonLdIds(path: string): SeoJsonLdIds` returning canonical `@id` references (`publisherId`, `logoId`, `webSiteId`, `webPageId`, `primaryImageId`, `breadcrumbId`) so page-level `extraNodes` can link directly into the base `@graph` without hardcoding fragment IDs.
@@ -128,15 +129,37 @@ export interface SeoJsonLdOptions {
   extraNodes?: JsonLdNode | readonly JsonLdNode[];
 }
 
-export interface SeoPageOptions {
-  titleKey: string;
-  descriptionKey: string;
-  path: string;
-  noIndex?: boolean;
-  includeHreflang?: boolean;
-  openGraph?: SeoOpenGraphOptions | false;
-  jsonLd?: SeoJsonLdOptions | false;
-}
+export type SeoTitleInput =
+  | {
+      titleKey: string;
+      title?: never;
+    }
+  | {
+      title: string;
+      titleKey?: never;
+    };
+
+export type SeoDescriptionInput =
+  | {
+      descriptionKey: string;
+      description?: never;
+    }
+  | {
+      description: string;
+      descriptionKey?: never;
+    };
+
+export type SeoPageOptions = SeoTitleInput &
+  SeoDescriptionInput & {
+    path: string;
+    canonicalPath?: string;
+    appendBrandTitle?: boolean;
+    noIndex?: boolean;
+    robots?: string;
+    includeHreflang?: boolean;
+    openGraph?: SeoOpenGraphOptions | false;
+    jsonLd?: SeoJsonLdOptions | false;
+  };
 ```
 
 ### Service (`SeoService`)

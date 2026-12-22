@@ -34,45 +34,55 @@ export class SeoService {
 
   getJsonLdIds(path: string): SeoJsonLdIds {
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
-    const activeLocalizedPath = this.languageService.localizePath(path);
+    const normalizedPath = this.normalizeRoutePath(path);
+    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
     const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
-    const publisherType = this.siteConfig.organizationType ?? 'Organization';
 
-    return {
-      publisherId: `${origin}/#${publisherType.toLowerCase()}`,
-      logoId: `${origin}/#logo`,
-      webSiteId: `${origin}/#website`,
-      webPageId: `${canonicalHref}#webpage`,
-      primaryImageId: `${canonicalHref}#primaryimage`,
-      breadcrumbId: `${canonicalHref}#breadcrumb`
-    };
+    return this.buildJsonLdIds(origin, canonicalHref);
   }
 
   updatePageMeta(options: SeoPageOptions): void {
-    const brandName = this.languageService.translate(this.siteConfig.titleKey);
-    const pageTitle = this.languageService.translate(options.titleKey);
-    const description = this.languageService.translate(options.descriptionKey);
+    const brandName = this.languageService.translate(this.siteConfig.titleKey).trim();
+    const pageTitle = (
+      options.titleKey ? this.languageService.translate(options.titleKey) : (options.title ?? '')
+    ).trim();
+    const description = (
+      options.descriptionKey ? this.languageService.translate(options.descriptionKey) : (options.description ?? '')
+    ).trim();
 
     const titleSeparator = this.siteConfig.titleSeparator?.trim() || '|';
-    const fullTitle = pageTitle && pageTitle !== brandName ? `${pageTitle} ${titleSeparator} ${brandName}` : brandName;
+    const shouldAppendBrand = options.appendBrandTitle !== false;
+    const fullTitle =
+      pageTitle && shouldAppendBrand && brandName && pageTitle !== brandName
+        ? `${pageTitle} ${titleSeparator} ${brandName}`
+        : pageTitle || brandName;
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
-    const activeLocalizedPath = this.languageService.localizePath(options.path);
-    const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const normalizedPath = this.normalizeRoutePath(options.path);
+    const canonicalHref = this.resolveCanonicalHref(origin, options.canonicalPath, normalizedPath);
     const activeLang = this.languageService.activeLanguageOption();
     const ogLocale = (activeLang.intlLocale ?? activeLang.code).replace('-', '_');
 
     this.title.setTitle(fullTitle);
-    this.meta.updateTag({ name: 'description', content: description });
-
-    const isNoIndex = this.siteConfig.allowSearchIndexing === false || Boolean(options.noIndex);
-
-    if (isNoIndex) {
-      this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    if (description) {
+      this.meta.updateTag({ name: 'description', content: description });
     } else {
-      this.meta.removeTag('name="robots"');
+      this.meta.removeTag('name="description"');
     }
 
+    const siteBlocksIndexing = this.siteConfig.allowSearchIndexing === false;
+    const isPageNoIndex = Boolean(options.noIndex);
+    const isNoIndex = siteBlocksIndexing || isPageNoIndex;
+    const customRobots = options.robots?.trim();
+    const robotsContent = siteBlocksIndexing
+      ? 'noindex, nofollow'
+      : isPageNoIndex
+        ? customRobots || 'noindex, nofollow'
+        : customRobots || 'index, follow, max-image-preview:large';
+
+    this.meta.updateTag({ name: 'robots', content: robotsContent });
+
     const includeHreflang = options.includeHreflang ?? !isNoIndex;
+    const includeCanonical = !isPageNoIndex || Boolean(options.canonicalPath?.trim());
 
     let ogImageUrl: string | null = null;
     let ogImageWidth: number | null = null;
@@ -151,7 +161,7 @@ export class SeoService {
       });
     }
 
-    this.updateCanonicalAndAlternates(origin, canonicalHref, options.path, includeHreflang);
+    this.updateCanonicalAndAlternates(origin, canonicalHref, normalizedPath, includeCanonical, includeHreflang);
 
     if (options.jsonLd === false) {
       this.removeJsonLd();
@@ -163,7 +173,7 @@ export class SeoService {
         fullTitle,
         description,
         inLanguage: activeLang.code,
-        ids: this.getJsonLdIds(options.path),
+        ids: this.buildJsonLdIds(origin, canonicalHref),
         includePublisher: options.jsonLd?.includePublisher,
         includeWebSite: options.jsonLd?.includeWebSite,
         datePublished: options.jsonLd?.datePublished,
@@ -176,6 +186,49 @@ export class SeoService {
         extraNodes: options.jsonLd?.extraNodes
       });
     }
+  }
+
+  private buildJsonLdIds(origin: string, canonicalHref: string): SeoJsonLdIds {
+    const publisherType = this.siteConfig.organizationType ?? 'Organization';
+
+    return {
+      publisherId: `${origin}/#${publisherType.toLowerCase()}`,
+      logoId: `${origin}/#logo`,
+      webSiteId: `${origin}/#website`,
+      webPageId: `${canonicalHref}#webpage`,
+      primaryImageId: `${canonicalHref}#primaryimage`,
+      breadcrumbId: `${canonicalHref}#breadcrumb`
+    };
+  }
+
+  private normalizeRoutePath(path: string): string {
+    const withoutQueryOrHash = path.split(/[?#]/, 1)[0].trim();
+    if (!withoutQueryOrHash || withoutQueryOrHash === '/') {
+      return '/';
+    }
+
+    const collapsed = withoutQueryOrHash.replace(/\/{2,}/g, '/').replace(/\/+$/, '');
+    if (!collapsed) {
+      return '/';
+    }
+
+    return collapsed.startsWith('/') ? collapsed : `/${collapsed}`;
+  }
+
+  private resolveCanonicalHref(origin: string, canonicalPath: string | undefined, normalizedPath: string): string {
+    const trimmedCanonical = canonicalPath?.trim();
+    if (trimmedCanonical) {
+      if (/^https?:\/\//i.test(trimmedCanonical)) {
+        return trimmedCanonical.split('#', 1)[0];
+      }
+
+      const normalizedCanonical = this.normalizeRoutePath(trimmedCanonical);
+      const localizedCanonical = this.languageService.localizePath(normalizedCanonical);
+      return `${origin}${localizedCanonical === '/' ? '/' : localizedCanonical}`;
+    }
+
+    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
+    return `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
   }
 
   private resolveAbsoluteUrl(origin: string, pathOrUrl?: string): string | null {
@@ -374,14 +427,20 @@ export class SeoService {
     origin: string,
     canonicalHref: string,
     basePath: string,
+    includeCanonical: boolean,
     includeHreflang: boolean
   ): void {
-    this.upsertLinkTag('link[rel="canonical"]', {
-      rel: 'canonical',
-      href: canonicalHref
-    });
-
     const head = this.document.head;
+
+    if (includeCanonical) {
+      this.upsertLinkTag('link[rel="canonical"]', {
+        rel: 'canonical',
+        href: canonicalHref
+      });
+    } else {
+      head.querySelector('link[rel="canonical"]')?.remove();
+    }
+
     head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').forEach((node) => {
       node.remove();
     });

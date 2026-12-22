@@ -71,12 +71,34 @@ export interface SeoJsonLdOptions {
   extraNodes?: JsonLdNode | readonly JsonLdNode[];
 }
 
-export interface SeoPageOptions {
-  titleKey: string;
-  descriptionKey: string;
-  path: string;
-  noIndex?: boolean;
-  includeHreflang?: boolean;
-  openGraph?: SeoOpenGraphOptions | false;
-  jsonLd?: SeoJsonLdOptions | false;
-}
+export type SeoTitleInput =
+  | {
+      titleKey: string;
+      title?: never;
+    }
+  | {
+      title: string;
+      titleKey?: never;
+    };
+
+export type SeoDescriptionInput =
+  | {
+      descriptionKey: string;
+      description?: never;
+    }
+  | {
+      description: string;
+      descriptionKey?: never;
+    };
+
+export type SeoPageOptions = SeoTitleInput &
+  SeoDescriptionInput & {
+    path: string;
+    canonicalPath?: string;
+    appendBrandTitle?: boolean;
+    noIndex?: boolean;
+    robots?: string;
+    includeHreflang?: boolean;
+    openGraph?: SeoOpenGraphOptions | false;
+    jsonLd?: SeoJsonLdOptions | false;
+  };
