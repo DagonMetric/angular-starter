@@ -804,4 +804,114 @@ describe('SeoService', () => {
       'https://source.example.test/original'
     );
   });
+
+  it('supports paginated self-canonicals with prev/next, suppresses hreflang on cross-page canonicals, and emits rich LocalBusiness/SearchAction/Twitter attribution', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            organizationType: 'EmploymentAgency',
+            twitterSite: '@starterjobs',
+            contactEmail: 'jobs@example.test',
+            contactTelephone: '+95-9-123456789',
+            address: {
+              streetAddress: '123 Main Rd',
+              addressLocality: 'Yangon',
+              addressCountry: 'MM'
+            },
+            searchUrlTemplate: '/jobs?q={search_term_string}'
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter Jobs',
+            'site.organizationName': 'Starter Recruitment'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      title: 'Open Positions — Page 2',
+      description: 'Browse open positions page 2',
+      path: '/jobs',
+      canonicalPath: '/jobs?page=2',
+      pagination: {
+        prevPath: '/jobs',
+        nextPath: '/jobs?page=3'
+      },
+      openGraph: {
+        twitterCreator: '@recruiter'
+      }
+    });
+
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://example.test/jobs?page=2'
+    );
+    expect(doc.head.querySelector('link[rel="prev"]')?.getAttribute('href')).toBe('https://example.test/jobs');
+    expect(doc.head.querySelector('link[rel="next"]')?.getAttribute('href')).toBe('https://example.test/jobs?page=3');
+
+    const paginatedAlternates = Array.from(
+      doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]')
+    ).map((el) => [el.getAttribute('hreflang'), el.getAttribute('href')]);
+    expect(paginatedAlternates).toEqual([
+      ['en', 'https://example.test/jobs?page=2'],
+      ['my', 'https://example.test/my/jobs?page=2'],
+      ['x-default', 'https://example.test/jobs?page=2']
+    ]);
+
+    expect(meta.getTag('name="twitter:site"')?.content).toBe('@starterjobs');
+    expect(meta.getTag('name="twitter:creator"')?.content).toBe('@recruiter');
+
+    const parsed = JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+      '@graph': Record<string, unknown>[];
+    };
+    expect(parsed['@graph'][0]).toEqual({
+      '@type': 'EmploymentAgency',
+      '@id': 'https://example.test/#employmentagency',
+      name: 'Starter Recruitment',
+      url: 'https://example.test',
+      telephone: '+95-9-123456789',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'jobs@example.test',
+        telephone: '+95-9-123456789'
+      },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '123 Main Rd',
+        addressLocality: 'Yangon',
+        addressCountry: 'MM'
+      }
+    });
+    expect(parsed['@graph'][1]['potentialAction']).toEqual({
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://example.test/jobs?q={search_term_string}'
+      },
+      'query-input': 'required name=search_term_string'
+    });
+
+    seo.updatePageMeta({
+      title: 'Featured Jobs Alias',
+      description: 'Alias pointing to main jobs listing',
+      path: '/featured-jobs',
+      canonicalPath: '/jobs'
+    });
+
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://example.test/jobs');
+    expect(doc.head.querySelector('link[rel="prev"]')).toBeNull();
+    expect(doc.head.querySelector('link[rel="next"]')).toBeNull();
+    expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
+    expect(doc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(0);
+    expect(meta.getTag('name="twitter:creator"')).toBeNull();
+  });
 });

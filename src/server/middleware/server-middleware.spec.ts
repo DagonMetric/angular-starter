@@ -40,12 +40,14 @@ function createMockResponse(): {
 }
 
 function createMockRequest(options: {
+  method?: string;
   path?: string;
   originalUrl?: string;
   secure?: boolean;
   forwardedProto?: string;
 }): Request {
   return {
+    method: options.method ?? 'GET',
     path: options.path ?? '/',
     originalUrl: options.originalUrl ?? options.path ?? '/',
     secure: options.secure ?? false,
@@ -106,6 +108,22 @@ describe('Express SSR middleware', () => {
     middleware(createMockRequest({ path: '/about' }), third.res, next3);
     expect(third.redirectCalls).toEqual([]);
     expect(next3).toHaveBeenCalledTimes(1);
+
+    const trailingSlash = createMockResponse();
+    const next4 = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/about/', originalUrl: '/about/?utm=1' }), trailingSlash.res, next4);
+    expect(trailingSlash.redirectCalls).toEqual([{ status: 301, url: '/about?utm=1' }]);
+    expect(next4).not.toHaveBeenCalled();
+
+    const openRedirectGuard = createMockResponse();
+    const next5 = vi.fn() as unknown as NextFunction;
+    middleware(
+      createMockRequest({ path: '//evil.example/', originalUrl: '//evil.example/' }),
+      openRedirectGuard.res,
+      next5
+    );
+    expect(openRedirectGuard.redirectCalls).toEqual([]);
+    expect(next5).toHaveBeenCalledTimes(1);
   });
 
   it('generates CSP nonces, applies placeholders, detects HTTPS, and sets security headers', () => {

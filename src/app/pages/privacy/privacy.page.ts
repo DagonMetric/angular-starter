@@ -23,7 +23,13 @@ export class PrivacyPage {
       this.seoService.updatePageMeta({
         titleKey: 'pages.privacy.title',
         descriptionKey: 'pages.privacy.description',
-        path: '/privacy'
+        path: '/privacy',
+        jsonLd: {
+          breadcrumbs: [
+            { labelKey: 'nav.home', path: '/' },
+            { labelKey: 'nav.privacy', path: '/privacy' }
+          ]
+        }
       });
     });
   }

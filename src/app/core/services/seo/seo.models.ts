@@ -42,7 +42,13 @@ export interface SeoOpenGraphOptions {
   imageType?: string;
   imageAlt?: string;
   imageAltKey?: string;
+  twitterCreator?: string;
   article?: SeoOpenGraphArticleOptions;
+}
+
+export interface SeoPaginationOptions {
+  prevPath?: string;
+  nextPath?: string;
 }
 
 export type SeoBreadcrumbItem =
@@ -104,6 +110,7 @@ export type SeoPageOptions = SeoTitleInput &
     noIndex?: boolean;
     robots?: string;
     includeHreflang?: boolean;
+    pagination?: SeoPaginationOptions;
     openGraph?: SeoOpenGraphOptions | false;
     jsonLd?: SeoJsonLdOptions | false;
   };

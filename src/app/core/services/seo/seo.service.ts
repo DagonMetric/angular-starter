@@ -12,6 +12,7 @@ import {
   type SeoOpenGraphArticleOptions,
   type SeoOpenGraphType,
   type SeoPageOptions,
+  type SeoPaginationOptions,
   type SeoWebPageSchemaType
 } from './seo.models';
 
@@ -32,13 +33,19 @@ export class SeoService {
   private readonly siteConfig = inject(SITE_CONFIG);
   private readonly languageService = inject(LanguageService);
 
-  getJsonLdIds(path: string): SeoJsonLdIds {
+  getJsonLdIds(path: string, canonicalPath?: string): SeoJsonLdIds {
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const normalizedPath = this.normalizeRoutePath(path);
     const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
-    const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const defaultSelfCanonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const resolvedCanonical = this.resolveCanonicalTarget(
+      origin,
+      canonicalPath,
+      normalizedPath,
+      defaultSelfCanonicalHref
+    );
 
-    return this.buildJsonLdIds(origin, canonicalHref);
+    return this.buildJsonLdIds(origin, resolvedCanonical.canonicalHref);
   }
 
   updatePageMeta(options: SeoPageOptions): void {
@@ -58,7 +65,14 @@ export class SeoService {
         : pageTitle || brandName;
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const normalizedPath = this.normalizeRoutePath(options.path);
-    const canonicalHref = this.resolveCanonicalHref(origin, options.canonicalPath, normalizedPath);
+    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
+    const defaultSelfCanonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const { canonicalHref, canonicalQuery, isSelfCanonical } = this.resolveCanonicalTarget(
+      origin,
+      options.canonicalPath,
+      normalizedPath,
+      defaultSelfCanonicalHref
+    );
     const activeLang = this.languageService.activeLanguageOption();
     const ogLocale = (activeLang.intlLocale ?? activeLang.code).replace('-', '_');
 
@@ -81,7 +95,7 @@ export class SeoService {
 
     this.meta.updateTag({ name: 'robots', content: robotsContent });
 
-    const includeHreflang = options.includeHreflang ?? !isNoIndex;
+    const includeHreflang = options.includeHreflang ?? (!isNoIndex && isSelfCanonical);
     const includeCanonical = !isPageNoIndex || Boolean(options.canonicalPath?.trim());
 
     let ogImageUrl: string | null = null;
@@ -157,11 +171,21 @@ export class SeoService {
         ogImageHeight,
         ogImageType,
         ogImageAlt,
+        twitterSite: this.siteConfig.twitterSite?.trim() || null,
+        twitterCreator: openGraph?.twitterCreator?.trim() || null,
         article: articleMeta
       });
     }
 
-    this.updateCanonicalAndAlternates(origin, canonicalHref, normalizedPath, includeCanonical, includeHreflang);
+    this.updateCanonicalAndAlternates(
+      origin,
+      canonicalHref,
+      normalizedPath,
+      canonicalQuery,
+      includeCanonical,
+      includeHreflang,
+      options.pagination
+    );
 
     if (options.jsonLd === false) {
       this.removeJsonLd();
@@ -215,20 +239,57 @@ export class SeoService {
     return collapsed.startsWith('/') ? collapsed : `/${collapsed}`;
   }
 
-  private resolveCanonicalHref(origin: string, canonicalPath: string | undefined, normalizedPath: string): string {
+  private resolveCanonicalTarget(
+    origin: string,
+    canonicalPath: string | undefined,
+    normalizedPagePath: string,
+    defaultSelfCanonicalHref: string
+  ): { canonicalHref: string; canonicalQuery: string; isSelfCanonical: boolean } {
     const trimmedCanonical = canonicalPath?.trim();
-    if (trimmedCanonical) {
-      if (/^https?:\/\//i.test(trimmedCanonical)) {
-        return trimmedCanonical.split('#', 1)[0];
-      }
-
-      const normalizedCanonical = this.normalizeRoutePath(trimmedCanonical);
-      const localizedCanonical = this.languageService.localizePath(normalizedCanonical);
-      return `${origin}${localizedCanonical === '/' ? '/' : localizedCanonical}`;
+    if (!trimmedCanonical) {
+      return {
+        canonicalHref: defaultSelfCanonicalHref,
+        canonicalQuery: '',
+        isSelfCanonical: true
+      };
     }
 
-    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
-    return `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const withoutHash = trimmedCanonical.split('#', 1)[0].trim();
+    if (/^https?:\/\//i.test(withoutHash)) {
+      return {
+        canonicalHref: withoutHash,
+        canonicalQuery: '',
+        isSelfCanonical: withoutHash === defaultSelfCanonicalHref
+      };
+    }
+
+    const queryIndex = withoutHash.indexOf('?');
+    const rawPath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+    const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+    const normalizedCanonicalPath = this.normalizeRoutePath(rawPath);
+    const localizedCanonical = this.languageService.localizePath(normalizedCanonicalPath);
+    const canonicalHref = `${origin}${localizedCanonical === '/' ? '/' : localizedCanonical}${query}`;
+
+    return {
+      canonicalHref,
+      canonicalQuery: query,
+      isSelfCanonical: normalizedCanonicalPath === normalizedPagePath
+    };
+  }
+
+  private resolveLocalizedHrefPreservingQuery(origin: string, pathOrUrl: string): string {
+    const withoutHash = pathOrUrl.split('#', 1)[0].trim();
+    if (/^https?:\/\//i.test(withoutHash)) {
+      return withoutHash;
+    }
+
+    const queryIndex = withoutHash.indexOf('?');
+    const rawPath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+    const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+    const normalizedPath = this.normalizeRoutePath(rawPath);
+    const localizedPath = this.languageService.localizePath(normalizedPath);
+
+    return `${origin}${localizedPath === '/' ? '/' : localizedPath}${query}`;
   }
 
   private resolveAbsoluteUrl(origin: string, pathOrUrl?: string): string | null {
@@ -303,6 +364,8 @@ export class SeoService {
     ogImageHeight: number | null;
     ogImageType: string | null;
     ogImageAlt: string | null;
+    twitterSite: string | null;
+    twitterCreator: string | null;
     article?: SeoOpenGraphArticleOptions;
   }): void {
     const trimmedBrandName = params.brandName.trim();
@@ -359,6 +422,18 @@ export class SeoService {
       this.meta.removeTag('property="og:image:alt"');
     }
 
+    if (params.twitterSite) {
+      this.meta.updateTag({ name: 'twitter:site', content: params.twitterSite });
+    } else {
+      this.meta.removeTag('name="twitter:site"');
+    }
+
+    if (params.twitterCreator) {
+      this.meta.updateTag({ name: 'twitter:creator', content: params.twitterCreator });
+    } else {
+      this.meta.removeTag('name="twitter:creator"');
+    }
+
     this.updateOpenGraphArticleTags(params.article);
   }
 
@@ -404,6 +479,8 @@ export class SeoService {
     this.meta.removeTag('property="og:image:height"');
     this.meta.removeTag('property="og:image:alt"');
     this.meta.removeTag('name="twitter:card"');
+    this.meta.removeTag('name="twitter:site"');
+    this.meta.removeTag('name="twitter:creator"');
     this.replaceHeadMetaList('og:locale:alternate', 'data-app-og-locale-alternate', []);
     this.updateOpenGraphArticleTags(undefined);
   }
@@ -427,8 +504,10 @@ export class SeoService {
     origin: string,
     canonicalHref: string,
     basePath: string,
+    canonicalQuery: string,
     includeCanonical: boolean,
-    includeHreflang: boolean
+    includeHreflang: boolean,
+    pagination?: SeoPaginationOptions
   ): void {
     const head = this.document.head;
 
@@ -441,6 +520,26 @@ export class SeoService {
       head.querySelector('link[rel="canonical"]')?.remove();
     }
 
+    const prevPath = pagination?.prevPath?.trim();
+    if (prevPath) {
+      this.upsertLinkTag('link[rel="prev"]', {
+        rel: 'prev',
+        href: this.resolveLocalizedHrefPreservingQuery(origin, prevPath)
+      });
+    } else {
+      head.querySelector('link[rel="prev"]')?.remove();
+    }
+
+    const nextPath = pagination?.nextPath?.trim();
+    if (nextPath) {
+      this.upsertLinkTag('link[rel="next"]', {
+        rel: 'next',
+        href: this.resolveLocalizedHrefPreservingQuery(origin, nextPath)
+      });
+    } else {
+      head.querySelector('link[rel="next"]')?.remove();
+    }
+
     head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').forEach((node) => {
       node.remove();
     });
@@ -451,12 +550,12 @@ export class SeoService {
 
     for (const lang of this.siteConfig.supportedLanguages) {
       const langPath = this.languageService.localizePath(basePath, lang.code);
-      const href = `${origin}${langPath === '/' ? '/' : langPath}`;
+      const href = `${origin}${langPath === '/' ? '/' : langPath}${canonicalQuery}`;
       this.appendAlternateLink(lang.code, href);
     }
 
     const defaultPath = this.languageService.localizePath(basePath, this.siteConfig.defaultLanguage);
-    const defaultHref = `${origin}${defaultPath === '/' ? '/' : defaultPath}`;
+    const defaultHref = `${origin}${defaultPath === '/' ? '/' : defaultPath}${canonicalQuery}`;
     this.appendAlternateLink('x-default', defaultHref);
   }
 
@@ -521,16 +620,36 @@ export class SeoService {
         publisher['sameAs'] = this.siteConfig.organizationSameAs;
       }
 
-      if (this.siteConfig.contactEmail) {
+      const contactEmail = this.siteConfig.contactEmail?.trim();
+      const contactTelephone = this.siteConfig.contactTelephone?.trim();
+
+      if (contactTelephone) {
+        publisher['telephone'] = contactTelephone;
+      }
+
+      if (contactEmail || contactTelephone) {
         if (publisherType === 'Person') {
-          publisher['email'] = this.siteConfig.contactEmail;
+          if (contactEmail) {
+            publisher['email'] = contactEmail;
+          }
         } else {
-          publisher['contactPoint'] = {
+          const contactPoint: JsonLdNode = {
             '@type': 'ContactPoint',
-            contactType: 'customer support',
-            email: this.siteConfig.contactEmail
+            contactType: 'customer support'
           };
+          if (contactEmail) {
+            contactPoint['email'] = contactEmail;
+          }
+          if (contactTelephone) {
+            contactPoint['telephone'] = contactTelephone;
+          }
+          publisher['contactPoint'] = contactPoint;
         }
+      }
+
+      const postalAddress = this.buildPostalAddress();
+      if (postalAddress) {
+        publisher['address'] = postalAddress;
       }
 
       graph.push(publisher);
@@ -552,6 +671,11 @@ export class SeoService {
 
       if (includePublisher) {
         webSite['publisher'] = { '@id': publisherId };
+      }
+
+      const searchAction = this.buildWebSiteSearchAction(params.origin);
+      if (searchAction) {
+        webSite['potentialAction'] = searchAction;
       }
 
       graph.push(webSite);
@@ -666,6 +790,46 @@ export class SeoService {
     }
 
     return items;
+  }
+
+  private buildPostalAddress(): JsonLdNode | null {
+    const addr = this.siteConfig.address;
+    if (!addr) {
+      return null;
+    }
+
+    const postalAddress: JsonLdNode = { '@type': 'PostalAddress' };
+    let hasField = false;
+
+    for (const key of ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry'] as const) {
+      const value = addr[key]?.trim();
+      if (value) {
+        postalAddress[key] = value;
+        hasField = true;
+      }
+    }
+
+    return hasField ? postalAddress : null;
+  }
+
+  private buildWebSiteSearchAction(origin: string): JsonLdNode | null {
+    const template = this.siteConfig.searchUrlTemplate?.trim();
+    if (!template?.includes('{search_term_string}')) {
+      return null;
+    }
+
+    const urlTemplate = /^https?:\/\//i.test(template)
+      ? template
+      : `${origin}${template.startsWith('/') ? template : `/${template}`}`;
+
+    return {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate
+      },
+      'query-input': 'required name=search_term_string'
+    };
   }
 
   private normalizeExtraJsonLdNodes(nodes: JsonLdNode | readonly JsonLdNode[]): readonly JsonLdNode[] {

@@ -225,5 +225,35 @@ describe('site-config.token', () => {
         organizationSameAs: ['not-a-url']
       })
     ).toThrow();
+
+    const richPublicConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      twitterSite: '@dagonmetric',
+      contactTelephone: '+95-9-123456789',
+      address: {
+        addressLocality: 'Yangon',
+        addressCountry: 'MM'
+      },
+      searchUrlTemplate: '/jobs?q={search_term_string}'
+    });
+
+    expect(richPublicConfig.twitterSite).toBe('@dagonmetric');
+    expect(richPublicConfig.contactTelephone).toBe('+95-9-123456789');
+    expect(richPublicConfig.address?.addressCountry).toBe('MM');
+    expect(richPublicConfig.searchUrlTemplate).toBe('/jobs?q={search_term_string}');
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        twitterSite: 'missing_at_sign'
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        searchUrlTemplate: '/jobs?q=fixed'
+      })
+    ).toThrow();
   });
 });

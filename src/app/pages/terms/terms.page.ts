@@ -19,7 +19,13 @@ export class TermsPage {
       this.seoService.updatePageMeta({
         titleKey: 'pages.terms.title',
         descriptionKey: 'pages.terms.description',
-        path: '/terms'
+        path: '/terms',
+        jsonLd: {
+          breadcrumbs: [
+            { labelKey: 'nav.home', path: '/' },
+            { labelKey: 'nav.terms', path: '/terms' }
+          ]
+        }
       });
     });
   }

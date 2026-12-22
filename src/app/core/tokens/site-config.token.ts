@@ -75,6 +75,14 @@ export const siteLogoSchema = z.object({
   height: z.number().int().positive()
 });
 
+export const sitePostalAddressSchema = z.object({
+  streetAddress: z.string().trim().min(1).optional(),
+  addressLocality: z.string().trim().min(1).optional(),
+  addressRegion: z.string().trim().min(1).optional(),
+  postalCode: z.string().trim().min(1).optional(),
+  addressCountry: z.string().trim().min(1).optional()
+});
+
 export const topToolbarConfigSchema = z.object({
   useWordMarkLogo: z.boolean().default(false),
   logoPosition: topToolbarItemPositionSchema.default('beside-content-container'),
@@ -134,7 +142,15 @@ export const siteConfigSchema = z
     ogImageWidth: z.number().int().positive().optional(),
     ogImageHeight: z.number().int().positive().optional(),
     ogImageAltKey: z.string().min(1).optional(),
+    twitterSite: z
+      .string()
+      .trim()
+      .regex(/^@[A-Za-z0-9_]{1,15}$/)
+      .optional(),
     contactEmail: z.email().optional(),
+    contactTelephone: z.string().trim().min(1).optional(),
+    address: sitePostalAddressSchema.optional(),
+    searchUrlTemplate: z.string().trim().includes('{search_term_string}').optional(),
     allowSearchIndexing: z.boolean().optional(),
     layout: siteLayoutConfigSchema.optional(),
     cookieConsent: siteCookieConsentConfigSchema.optional(),
@@ -173,6 +189,7 @@ export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
 export type SiteLogo = z.infer<typeof siteLogoSchema>;
+export type SitePostalAddress = z.infer<typeof sitePostalAddressSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
