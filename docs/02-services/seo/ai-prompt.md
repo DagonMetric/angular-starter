@@ -31,10 +31,15 @@ export type SeoWebPageSchemaType =
   | 'CollectionPage'
   | 'ContactPage'
   | 'FAQPage'
+  | 'ImageGallery'
   | 'ItemPage'
+  | 'MediaGallery'
+  | 'MedicalWebPage'
   | 'ProfilePage'
   | 'QAPage'
+  | 'RealEstateListing'
   | 'SearchResultsPage'
+  | 'VideoGallery'
   | (string & {});
 
 export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});

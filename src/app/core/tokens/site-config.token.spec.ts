@@ -205,6 +205,20 @@ describe('site-config.token', () => {
     expect(personConfig.organizationLogoPath).toBe('/icons/icon-512.png');
     expect(personConfig.organizationSameAs).toEqual(['https://github.com/example']);
 
+    const agencyConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      organizationType: 'EmploymentAgency'
+    });
+
+    expect(agencyConfig.organizationType).toBe('EmploymentAgency');
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        organizationType: 'invalid type'
+      })
+    ).toThrow();
+
     expect(() =>
       validateSiteConfig({
         ...createValidSiteConfig(),

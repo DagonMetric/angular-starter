@@ -24,7 +24,7 @@ Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta nam
 5. **JSON-LD Structured Data**:
    - Exposes `getJsonLdIds(path: string): SeoJsonLdIds` returning canonical `@id` references (`publisherId`, `logoId`, `webSiteId`, `webPageId`, `primaryImageId`, `breadcrumbId`) so page-level `extraNodes` can link directly into the base `@graph` without hardcoding fragment IDs.
    - Unless `options.jsonLd === false`, upserts `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped (SSR XSS-safe) containing a connected Schema.org `@graph` linked via `@id`:
-     - Site publisher node (`@id: "${origin}/#${type}"`, `siteConfig.organizationType ?? 'Organization'`, supporting `'Organization'` with optional `ImageObject` `logo` + `image` ref & `contactPoint`, or `'Person'` with optional `ImageObject` `image` & direct `email`, plus optional `sameAs`), omitted when `options.jsonLd?.includePublisher === false`,
+     - Site publisher node (`@id: "${origin}/#${type}"`, `siteConfig.organizationType ?? 'Organization'`, supporting `'Organization'` and its Schema.org subtypes such as `'EmploymentAgency'` / `'LocalBusiness'` with optional `ImageObject` `logo` + `image` ref & `contactPoint`, or `'Person'` with optional `ImageObject` `image` & direct `email`, plus optional `sameAs`), omitted when `options.jsonLd?.includePublisher === false`,
      - `WebSite` node (`@id: "${origin}/#website"`, `name`, optional localized `description` from `siteConfig.descriptionKey`, `url`, `inLanguage`, linked `publisher`), omitted when `options.jsonLd?.includeWebSite === false`,
      - Page node (`@id: "${canonicalHref}#webpage"`, `options.jsonLd?.webPageType ?? 'WebPage'`, linked `isPartOf` to `WebSite` or fallback `publisher` when `WebSite` is omitted, optional `primaryImageOfPage` `ImageObject` with `@id` & `contentUrl` plus `image` ref when an OG image is resolved, optional `breadcrumb` link, and optional `datePublished` / `dateModified`),
      - Optional `BreadcrumbList` node (`@id: "${canonicalHref}#breadcrumb"`) generated from `options.jsonLd?.breadcrumbs` with translated `labelKey` or literal `label` (skipping blank entries while keeping sequential 1-based `position`) and localized absolute `item` URLs, and
@@ -67,10 +67,15 @@ export type SeoWebPageSchemaType =
   | 'CollectionPage'
   | 'ContactPage'
   | 'FAQPage'
+  | 'ImageGallery'
   | 'ItemPage'
+  | 'MediaGallery'
+  | 'MedicalWebPage'
   | 'ProfilePage'
   | 'QAPage'
+  | 'RealEstateListing'
   | 'SearchResultsPage'
+  | 'VideoGallery'
   | (string & {});
 
 export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});

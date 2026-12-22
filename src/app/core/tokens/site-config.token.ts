@@ -21,7 +21,25 @@ export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'h
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
 export const footerLogoColorModeSchema = z.enum(['original', 'monochrome']);
-export const siteOrganizationTypeSchema = z.enum(['Organization', 'Person']);
+
+export type SiteOrganizationType =
+  | 'Organization'
+  | 'Person'
+  | 'Corporation'
+  | 'EducationalOrganization'
+  | 'EmploymentAgency'
+  | 'GovernmentOrganization'
+  | 'LocalBusiness'
+  | 'MedicalOrganization'
+  | 'NGO'
+  | 'OnlineBusiness'
+  | 'ProfessionalService'
+  | (string & {});
+
+export const siteOrganizationTypeSchema: z.ZodType<SiteOrganizationType> = z
+  .string()
+  .trim()
+  .regex(/^[A-Z][A-Za-z0-9]*$/, 'organizationType must be a valid Schema.org PascalCase type name');
 
 export const siteLanguageOptionSchema = z.object({
   code: z
@@ -151,7 +169,6 @@ export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
-export type SiteOrganizationType = z.infer<typeof siteOrganizationTypeSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
