@@ -93,7 +93,7 @@ export const sitePostalAddressSchema = z.object({
 export const topToolbarConfigSchema = z.object({
   brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
   showLogo: z.boolean().default(true),
-  useWordMarkLogo: z.boolean().default(false),
+  useWordMarkLogo: z.boolean().default(true),
   showTitle: z.boolean().default(true),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
   showLanguagePicker: z.boolean().default(false),
@@ -217,7 +217,7 @@ export const DEFAULT_LAYOUT_NAV_CONFIG = {
 export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   brandPosition: 'cross-content-container',
   showLogo: true,
-  useWordMarkLogo: false,
+  useWordMarkLogo: true,
   showTitle: true,
   titleMobileMode: 'marquee',
   showLanguagePicker: false,

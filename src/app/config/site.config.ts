@@ -36,7 +36,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     topToolbar: {
       brandPosition: 'cross-content-container',
       showLogo: true,
-      useWordMarkLogo: false,
+      useWordMarkLogo: true,
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
