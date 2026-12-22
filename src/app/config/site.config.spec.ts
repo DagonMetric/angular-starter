@@ -18,5 +18,10 @@ describe('SITE_CONFIG_VALUE', () => {
     expect(parsed.defaultLanguage).toBe('en');
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
     expect(parsed.allowSearchIndexing).toBe(environment.allowSearchIndexing);
+    expect(parsed.themeColors).toEqual({
+      light: '#005cbb',
+      dark: '#101418',
+      background: '#ffffff'
+    });
   });
 });

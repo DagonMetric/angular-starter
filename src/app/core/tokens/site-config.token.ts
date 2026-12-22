@@ -142,6 +142,17 @@ export const siteLayoutConfigSchema = z.object({
   footer: siteFooterConfigSchema.optional()
 });
 
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'color must be a valid 3- or 6-digit hex color (e.g. "#005cbb")');
+
+export const siteThemeColorsSchema = z.object({
+  light: hexColorSchema,
+  dark: hexColorSchema,
+  background: hexColorSchema
+});
+
 export const siteCookieConsentConfigSchema = z.object({
   enabled: z.boolean().default(false),
   showDecline: z.boolean().default(true),
@@ -176,6 +187,7 @@ export const siteConfigSchema = z
     address: sitePostalAddressSchema.optional(),
     searchUrlTemplate: z.string().trim().includes('{search_term_string}').optional(),
     allowSearchIndexing: z.boolean().optional(),
+    themeColors: siteThemeColorsSchema.optional(),
     layout: siteLayoutConfigSchema.optional(),
     cookieConsent: siteCookieConsentConfigSchema.optional(),
     defaultLanguage: z.string().min(2),
@@ -211,6 +223,7 @@ export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
+export type SiteThemeColors = z.infer<typeof siteThemeColorsSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
 export type SiteLogo = z.infer<typeof siteLogoSchema>;

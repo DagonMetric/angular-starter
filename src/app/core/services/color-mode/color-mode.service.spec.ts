@@ -340,6 +340,53 @@ describe('ColorModeService', () => {
     expect(doc.head.querySelector('meta[name="theme-color"]:not([media])')?.getAttribute('content')).toBe('#ffffff');
   });
 
+  it('reads themeColors from SITE_CONFIG and updates media-qualified theme-color meta tags', () => {
+    const lightMeta = document.createElement('meta');
+    lightMeta.setAttribute('name', 'theme-color');
+    lightMeta.setAttribute('content', '#005cbb');
+    lightMeta.setAttribute('media', '(prefers-color-scheme: light)');
+
+    const darkMeta = document.createElement('meta');
+    darkMeta.setAttribute('name', 'theme-color');
+    darkMeta.setAttribute('content', '#101418');
+    darkMeta.setAttribute('media', '(prefers-color-scheme: dark)');
+
+    document.head.appendChild(lightMeta);
+    document.head.appendChild(darkMeta);
+
+    try {
+      TestBed.configureTestingModule({
+        providers: [
+          provideSiteConfig({
+            ...createTestSiteConfig('system'),
+            themeColors: { light: '#005cbb', dark: '#101418', background: '#ffffff' }
+          }),
+          { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
+        ]
+      });
+
+      const service = TestBed.inject(ColorModeService);
+
+      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
+      expect(darkMeta.getAttribute('content')).toBe('#101418');
+
+      service.setMode('dark');
+      expect(lightMeta.getAttribute('content')).toBe('#101418');
+      expect(darkMeta.getAttribute('content')).toBe('#101418');
+
+      service.setMode('light');
+      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
+      expect(darkMeta.getAttribute('content')).toBe('#005cbb');
+
+      service.setMode('system');
+      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
+      expect(darkMeta.getAttribute('content')).toBe('#101418');
+    } finally {
+      lightMeta.remove();
+      darkMeta.remove();
+    }
+  });
+
   it('cleans up color-mode query param after applying when cleanupQueryParam is true', async () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({

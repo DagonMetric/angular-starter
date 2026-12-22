@@ -29,6 +29,14 @@
       if (colorSchemeMeta) {
         colorSchemeMeta.setAttribute('content', colorMode === 'system' ? 'light dark' : colorMode);
       }
+      var lightThemeMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
+      if (lightThemeMeta) {
+        lightThemeMeta.setAttribute('content', colorMode === 'dark' ? '#101418' : '#005cbb');
+      }
+      var darkThemeMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
+      if (darkThemeMeta) {
+        darkThemeMeta.setAttribute('content', colorMode === 'light' ? '#005cbb' : '#101418');
+      }
     }
 
     var textSize = resolvePreference(['small', 'default', 'large'], 'text-size', 'app:text-size');

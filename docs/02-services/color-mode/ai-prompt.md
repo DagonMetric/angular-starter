@@ -32,7 +32,7 @@ Export exactly:
 
 ### File 2: `src/app/core/services/color-mode/color-mode.service.ts`
 
-1. Module constant: `const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';`
+1. Module constants: `const LIGHT_MEDIA_QUERY = '(prefers-color-scheme: light)';` and `const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';`
 2. Decorate class `ColorModeService` with `@Service()`.
 3. Top-of-class `private readonly` injections (in order):
    - `document = inject(DOCUMENT)`
@@ -53,7 +53,7 @@ Export exactly:
    - `trackEvent = this.config?.trackEvent === true`
    - `cleanupQueryParam = this.config?.cleanupQueryParam === true`
    - `syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false`
-   - `themeColors = this.config?.themeColors`
+   - `themeColors = this.config?.themeColors ?? this.siteConfig.themeColors`
    - `modeSignal = signal<ColorMode>(this.readInitialMode())`
    - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
 6. Public readonly signals:
@@ -95,7 +95,7 @@ Export exactly:
      - Guard same as above; attach `change` listener updating `systemPrefersDarkSignal.set(event.matches)` and calling `this.applyMetaTags('system')` when `this.modeSignal() === 'system'`; remove listener in `this.destroyRef.onDestroy(...)`.
    - `applyToDocument(mode: ColorMode): void`:
      - `this.document.documentElement.setAttribute('data-color-mode', mode);`
-     - Call `this.applyMetaTags(mode)` to upsert `meta[name="color-scheme"]` (when `syncColorSchemeMeta !== false`) and `meta[name="theme-color"]:not([media])` (when `themeColors` is configured).
+     - Call `this.applyMetaTags(mode)` to upsert `meta[name="color-scheme"]` (when `syncColorSchemeMeta !== false`) and, when `themeColors` is configured, update media-qualified `meta[name="theme-color"][media="(prefers-color-scheme: light|dark)"]` tags if present (matching both tags to the active color in explicit `light`/`dark` mode and restoring distinct light/dark values in `system` mode) or upsert `meta[name="theme-color"]:not([media])` otherwise.
    - `cleanupQueryParamIfNeeded(url?: string): void`:
      - When `cleanupQueryParam === true`, `router` exists, and running in browser, strip `this.queryParam` via `removeQueryParamFromUrl(...)` and `navigateByUrl(..., { replaceUrl: true, scroll: 'manual' })`.
    - `persistMode(mode: ColorMode): void`:
@@ -103,7 +103,7 @@ Export exactly:
 
 ### File 3: `src/app/core/services/color-mode/color-mode.service.spec.ts`
 
-Implement all 14 test cases specified in `docs/02-services/color-mode/test-spec.md`.
+Implement all 15 test cases specified in `docs/02-services/color-mode/test-spec.md`.
 
 ### Verification
 

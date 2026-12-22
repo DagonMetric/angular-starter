@@ -25,6 +25,7 @@ import {
   isColorMode
 } from './color-mode.models';
 
+const LIGHT_MEDIA_QUERY = '(prefers-color-scheme: light)';
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 @Service()
@@ -46,7 +47,7 @@ export class ColorModeService {
   private readonly trackEvent = this.config?.trackEvent === true;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
   private readonly syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false;
-  private readonly themeColors = this.config?.themeColors;
+  private readonly themeColors = this.config?.themeColors ?? this.siteConfig.themeColors;
 
   private readonly modeSignal = signal<ColorMode>(this.readInitialMode());
   private readonly systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark());
@@ -210,15 +211,31 @@ export class ColorModeService {
     }
 
     if (this.themeColors) {
-      const resolved = mode === 'system' ? (this.systemPrefersDarkSignal() ? 'dark' : 'light') : mode;
-      const color = this.themeColors[resolved];
-      let themeColorMeta = this.document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
-      if (!themeColorMeta) {
-        themeColorMeta = this.document.createElement('meta');
-        themeColorMeta.setAttribute('name', 'theme-color');
-        this.document.head.appendChild(themeColorMeta);
+      const lightMediaMeta = this.document.head.querySelector<HTMLMetaElement>(
+        `meta[name="theme-color"][media="${LIGHT_MEDIA_QUERY}"]`
+      );
+      const darkMediaMeta = this.document.head.querySelector<HTMLMetaElement>(
+        `meta[name="theme-color"][media="${DARK_MEDIA_QUERY}"]`
+      );
+
+      if (lightMediaMeta || darkMediaMeta) {
+        if (lightMediaMeta) {
+          lightMediaMeta.setAttribute('content', mode === 'dark' ? this.themeColors.dark : this.themeColors.light);
+        }
+        if (darkMediaMeta) {
+          darkMediaMeta.setAttribute('content', mode === 'light' ? this.themeColors.light : this.themeColors.dark);
+        }
+      } else {
+        const resolved = mode === 'system' ? (this.systemPrefersDarkSignal() ? 'dark' : 'light') : mode;
+        const color = this.themeColors[resolved];
+        let themeColorMeta = this.document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
+        if (!themeColorMeta) {
+          themeColorMeta = this.document.createElement('meta');
+          themeColorMeta.setAttribute('name', 'theme-color');
+          this.document.head.appendChild(themeColorMeta);
+        }
+        themeColorMeta.setAttribute('content', color);
       }
-      themeColorMeta.setAttribute('content', color);
     }
   }
 

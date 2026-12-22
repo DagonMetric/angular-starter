@@ -10,6 +10,10 @@ export const DEFAULT_ROOT = resolve(__dirname, '..');
 
 export const APPEARANCE_INIT_FILE_PATTERN = /^appearance-init(?:-[0-9A-Za-z_-]{8})?\.js$/;
 const SCRIPT_TAG_PATTERN = /<script\s+src="\/appearance-init(?:-[0-9A-Za-z_-]{8})?\.js"([^>]*)><\/script>/;
+const LIGHT_THEME_COLOR_META_PATTERN =
+  /(<meta\s+name="theme-color"\s+content=")([^"]*)("\s+media="\(prefers-color-scheme:\s*light\)"\s*\/?>)/;
+const DARK_THEME_COLOR_META_PATTERN =
+  /(<meta\s+name="theme-color"\s+content=")([^"]*)("\s+media="\(prefers-color-scheme:\s*dark\)"\s*\/?>)/;
 
 /**
  * Strips single-line and multi-line comments from TypeScript source while
@@ -83,21 +87,54 @@ function extractDefaultStorageSuffix(source, fallback) {
 }
 
 /**
+ * Extracts a `themeColors: { light: '...', dark: '...', background?: '...' }` object literal.
+ * @param {string} source
+ * @returns {{ light?: string; dark?: string; background?: string } | null}
+ */
+function extractThemeColors(source) {
+  const match = /\bthemeColors\s*:\s*\{([\s\S]*?)\}/.exec(source);
+  if (!match?.[1]) {
+    return null;
+  }
+
+  const body = match[1];
+  /** @type {{ light?: string; dark?: string; background?: string }} */
+  const colors = {};
+
+  const lightMatch = /\blight\s*:\s*['"]([^'"]+)['"]/.exec(body);
+  if (lightMatch?.[1]?.trim()) {
+    colors.light = lightMatch[1].trim();
+  }
+
+  const darkMatch = /\bdark\s*:\s*['"]([^'"]+)['"]/.exec(body);
+  if (darkMatch?.[1]?.trim()) {
+    colors.dark = darkMatch[1].trim();
+  }
+
+  const bgMatch = /\bbackground\s*:\s*['"]([^'"]+)['"]/.exec(body);
+  if (bgMatch?.[1]?.trim()) {
+    colors.background = bgMatch[1].trim();
+  }
+
+  return Object.keys(colors).length > 0 ? colors : null;
+}
+
+/**
  * Extracts optional config overrides from a provider call in `app.config.ts`,
- * e.g. `provideColorModeConfig({ storageKey: '...', queryParam: '...', syncColorSchemeMeta: false })`.
+ * e.g. `provideColorModeConfig({ storageKey: '...', queryParam: '...', syncColorSchemeMeta: false, themeColors: { light: '...', dark: '...' } })`.
  * @param {string} cleanAppConfig
  * @param {string} providerFnName
- * @returns {{ storageKey?: string; queryParam?: string; syncColorSchemeMeta?: boolean }}
+ * @returns {{ storageKey?: string; queryParam?: string; syncColorSchemeMeta?: boolean; themeColors?: { light?: string; dark?: string } }}
  */
 function extractProviderConfigOverrides(cleanAppConfig, providerFnName) {
-  const regex = new RegExp(`${providerFnName}\\s*\\(\\s*\\{([\\s\\S]*?)\\}\\s*\\)`);
+  const regex = new RegExp(`${providerFnName}\\s*\\(\\s*\\{((?:[^{}]|\\{[^{}]*\\})*)\\}\\s*\\)`);
   const match = regex.exec(cleanAppConfig);
   if (!match?.[1]) {
     return {};
   }
 
   const body = match[1];
-  /** @type {{ storageKey?: string; queryParam?: string; syncColorSchemeMeta?: boolean }} */
+  /** @type {{ storageKey?: string; queryParam?: string; syncColorSchemeMeta?: boolean; themeColors?: { light?: string; dark?: string } }} */
   const overrides = {};
 
   const storageKeyMatch = /\bstorageKey\s*:\s*['"]([^'"]+)['"]/.exec(body);
@@ -113,6 +150,14 @@ function extractProviderConfigOverrides(cleanAppConfig, providerFnName) {
   const syncMetaMatch = /\bsyncColorSchemeMeta\s*:\s*(true|false)\b/.exec(body);
   if (syncMetaMatch?.[1]) {
     overrides.syncColorSchemeMeta = syncMetaMatch[1] === 'true';
+  }
+
+  const themeColors = extractThemeColors(body);
+  if (themeColors?.light || themeColors?.dark) {
+    overrides.themeColors = {
+      ...(themeColors.light ? { light: themeColors.light } : {}),
+      ...(themeColors.dark ? { dark: themeColors.dark } : {})
+    };
   }
 
   return overrides;
@@ -131,15 +176,17 @@ export function readAppearanceConfig(rootDir = DEFAULT_ROOT, options = {}) {
   const textSizeServicePath = join(rootDir, 'src', 'app', 'core', 'services', 'text-size', 'text-size.service.ts');
   const appConfigPath = join(rootDir, 'src', 'app', 'app.config.ts');
 
+  const siteConfigSource = stripTsComments(readFileSync(siteConfigPath, 'utf8'));
   let storagePrefix = options.storagePrefixOverride?.trim();
   if (!storagePrefix) {
-    const siteConfigSource = stripTsComments(readFileSync(siteConfigPath, 'utf8'));
     const storagePrefixMatch = /\bstoragePrefix\s*:\s*['"]([^'"]+)['"]/.exec(siteConfigSource);
     if (!storagePrefixMatch?.[1]) {
       throw new Error(`Could not extract storagePrefix from ${siteConfigPath}.`);
     }
     storagePrefix = storagePrefixMatch[1];
   }
+
+  const siteThemeColors = extractThemeColors(siteConfigSource);
 
   const colorModeModelsSource = stripTsComments(readFileSync(colorModeModelsPath, 'utf8'));
   const colorModes = extractStringArrayConst(colorModeModelsSource, 'COLOR_MODES');
@@ -163,8 +210,21 @@ export function readAppearanceConfig(rootDir = DEFAULT_ROOT, options = {}) {
   const colorModeOverrides = extractProviderConfigOverrides(cleanAppConfig, 'provideColorModeConfig');
   const textSizeOverrides = extractProviderConfigOverrides(cleanAppConfig, 'provideTextSizeConfig');
 
+  const resolvedLight = colorModeOverrides.themeColors?.light ?? siteThemeColors?.light;
+  const resolvedDark = colorModeOverrides.themeColors?.dark ?? siteThemeColors?.dark;
+  const resolvedBackground = siteThemeColors?.background;
+  const themeColors =
+    resolvedLight && resolvedDark
+      ? {
+          light: resolvedLight,
+          dark: resolvedDark,
+          ...(resolvedBackground ? { background: resolvedBackground } : {})
+        }
+      : null;
+
   return {
     storagePrefix,
+    themeColors,
     colorMode: {
       values: colorModes,
       queryParam: colorModeOverrides.queryParam || defaultColorModeQueryParam,
@@ -201,6 +261,20 @@ export function buildAppearanceInitScript(config) {
       ]
     : [];
 
+  const themeColorMetaBlock =
+    config.themeColors?.light && config.themeColors?.dark
+      ? [
+          '      var lightThemeMeta = document.querySelector(\'meta[name="theme-color"][media="(prefers-color-scheme: light)"]\');',
+          '      if (lightThemeMeta) {',
+          `        lightThemeMeta.setAttribute('content', colorMode === 'dark' ? ${toSingleQuotedJs(config.themeColors.dark)} : ${toSingleQuotedJs(config.themeColors.light)});`,
+          '      }',
+          '      var darkThemeMeta = document.querySelector(\'meta[name="theme-color"][media="(prefers-color-scheme: dark)"]\');',
+          '      if (darkThemeMeta) {',
+          `        darkThemeMeta.setAttribute('content', colorMode === 'light' ? ${toSingleQuotedJs(config.themeColors.light)} : ${toSingleQuotedJs(config.themeColors.dark)});`,
+          '      }'
+        ]
+      : [];
+
   return [
     '// Generated by scripts/sync-appearance-init.mjs — do not edit manually.',
     '(function () {',
@@ -230,6 +304,7 @@ export function buildAppearanceInitScript(config) {
     '    if (colorMode) {',
     "      document.documentElement.setAttribute('data-color-mode', colorMode);",
     ...colorSchemeMetaBlock,
+    ...themeColorMetaBlock,
     '    }',
     '',
     `    var textSize = resolvePreference(${textSizesLiteral}, ${textSizeQueryParam}, ${textSizeStorageKey});`,
@@ -295,8 +370,48 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
   if (!SCRIPT_TAG_PATTERN.test(indexHtml)) {
     throw new Error(`Could not find appearance-init <script> tag in ${indexHtmlPath}.`);
   }
-  const updatedIndexHtml = indexHtml.replace(SCRIPT_TAG_PATTERN, `<script src="${scriptSrc}"$1></script>`);
+  let updatedIndexHtml = indexHtml.replace(SCRIPT_TAG_PATTERN, `<script src="${scriptSrc}"$1></script>`);
+  const scriptSrcChanged = updatedIndexHtml !== indexHtml;
+
+  let lightMetaChanged = false;
+  let darkMetaChanged = false;
+  if (config.themeColors) {
+    if (LIGHT_THEME_COLOR_META_PATTERN.test(updatedIndexHtml)) {
+      const next = updatedIndexHtml.replace(LIGHT_THEME_COLOR_META_PATTERN, `$1${config.themeColors.light}$3`);
+      lightMetaChanged = next !== updatedIndexHtml;
+      updatedIndexHtml = next;
+    }
+    if (DARK_THEME_COLOR_META_PATTERN.test(updatedIndexHtml)) {
+      const next = updatedIndexHtml.replace(DARK_THEME_COLOR_META_PATTERN, `$1${config.themeColors.dark}$3`);
+      darkMetaChanged = next !== updatedIndexHtml;
+      updatedIndexHtml = next;
+    }
+  }
   const indexHtmlChanged = updatedIndexHtml !== indexHtml;
+
+  const manifestPath = join(publicDir, 'manifest.webmanifest');
+  let manifestChanged = false;
+  /** @type {string | null} */
+  let updatedManifestContent = null;
+  if (config.themeColors && existsSync(manifestPath)) {
+    const manifestRaw = readFileSync(manifestPath, 'utf8');
+    const manifest = JSON.parse(manifestRaw);
+    const targetThemeColor = config.themeColors.light;
+    const targetBgColor = config.themeColors.background;
+
+    if (manifest.theme_color !== targetThemeColor) {
+      manifest.theme_color = targetThemeColor;
+      manifestChanged = true;
+    }
+    if (targetBgColor && manifest.background_color !== targetBgColor) {
+      manifest.background_color = targetBgColor;
+      manifestChanged = true;
+    }
+    if (manifestChanged) {
+      const trailingNewline = manifestRaw.endsWith('\n') ? '\n' : '';
+      updatedManifestContent = `${JSON.stringify(manifest, null, 2)}${trailingNewline}`;
+    }
+  }
 
   const issues = [];
   if (!targetExistsWithSameContent) {
@@ -305,8 +420,17 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
   if (staleFiles.length > 0) {
     issues.push(`Stale appearance-init file(s) found in public/: ${staleFiles.join(', ')}.`);
   }
-  if (indexHtmlChanged) {
+  if (scriptSrcChanged) {
     issues.push(`src/index.html does not reference "${scriptSrc}".`);
+  }
+  if (lightMetaChanged && config.themeColors) {
+    issues.push(`src/index.html light theme-color meta does not match "${config.themeColors.light}".`);
+  }
+  if (darkMetaChanged && config.themeColors) {
+    issues.push(`src/index.html dark theme-color meta does not match "${config.themeColors.dark}".`);
+  }
+  if (manifestChanged && config.themeColors) {
+    issues.push(`public/manifest.webmanifest theme_color/background_color does not match site.config.ts themeColors.`);
   }
 
   const inSync = issues.length === 0;
@@ -322,6 +446,9 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
     if (indexHtmlChanged) {
       writeFileSync(indexHtmlPath, updatedIndexHtml, 'utf8');
     }
+    if (manifestChanged && updatedManifestContent !== null) {
+      writeFileSync(manifestPath, updatedManifestContent, 'utf8');
+    }
   }
 
   return {
@@ -334,7 +461,8 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
     issues,
     wroteScript: !targetExistsWithSameContent,
     removedFiles: staleFiles,
-    updatedIndexHtml: indexHtmlChanged
+    updatedIndexHtml: indexHtmlChanged,
+    updatedManifest: manifestChanged
   };
 }
 
@@ -371,6 +499,9 @@ function main() {
   }
   if (result.updatedIndexHtml) {
     process.stdout.write(`${prefix} Updated src/index.html -> ${result.scriptSrc}\n`);
+  }
+  if (result.updatedManifest) {
+    process.stdout.write(`${prefix} Updated public/manifest.webmanifest theme_color/background_color\n`);
   }
 }
 

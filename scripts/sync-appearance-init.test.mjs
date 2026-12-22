@@ -15,6 +15,7 @@ import {
 const REPO_ROOT = resolve(process.cwd());
 const SOURCE_FILES = [
   'src/index.html',
+  'public/manifest.webmanifest',
   'src/app/app.config.ts',
   'src/app/config/site.config.ts',
   'src/app/core/services/color-mode/color-mode.models.ts',
@@ -41,6 +42,11 @@ describe('sync-appearance-init generator', () => {
     try {
       const config = readAppearanceConfig(tempDir);
       assert.equal(config.storagePrefix, 'app:');
+      assert.deepEqual(config.themeColors, {
+        light: '#005cbb',
+        dark: '#101418',
+        background: '#ffffff'
+      });
       assert.deepEqual(config.colorMode, {
         values: ['light', 'dark', 'system'],
         queryParam: 'color-mode',
@@ -129,9 +135,60 @@ describe('sync-appearance-init generator', () => {
     }
   });
 
+  it('syncs themeColors changes to appearance-init, src/index.html, and public/manifest.webmanifest', () => {
+    const tempDir = createTempProject();
+    try {
+      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      writeFileSync(
+        siteConfigPath,
+        readFileSync(siteConfigPath, 'utf8')
+          .replace("light: '#005cbb'", "light: '#112233'")
+          .replace("dark: '#101418'", "dark: '#0a0b0c'")
+          .replace("background: '#ffffff'", "background: '#fafafa'"),
+        'utf8'
+      );
+
+      const checkBefore = syncAppearanceInit(tempDir, { check: true });
+      assert.equal(checkBefore.inSync, false);
+      assert.ok(checkBefore.issues.some((i) => i.includes('light theme-color')));
+      assert.ok(checkBefore.issues.some((i) => i.includes('dark theme-color')));
+      assert.ok(checkBefore.issues.some((i) => i.includes('manifest.webmanifest')));
+
+      const updated = syncAppearanceInit(tempDir);
+      assert.equal(updated.updatedIndexHtml, true);
+      assert.equal(updated.updatedManifest, true);
+
+      const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
+      assert.ok(
+        indexHtml.includes('<meta name="theme-color" content="#112233" media="(prefers-color-scheme: light)" />')
+      );
+      assert.ok(
+        indexHtml.includes('<meta name="theme-color" content="#0a0b0c" media="(prefers-color-scheme: dark)" />')
+      );
+
+      const manifest = JSON.parse(readFileSync(join(tempDir, 'public', 'manifest.webmanifest'), 'utf8'));
+      assert.equal(manifest.theme_color, '#112233');
+      assert.equal(manifest.background_color, '#fafafa');
+
+      const generatedJs = readFileSync(join(tempDir, 'public', updated.fileName), 'utf8');
+      assert.ok(generatedJs.includes("colorMode === 'dark' ? '#0a0b0c' : '#112233'"));
+      assert.ok(generatedJs.includes("colorMode === 'light' ? '#112233' : '#0a0b0c'"));
+
+      const checkAfter = syncAppearanceInit(tempDir, { check: true });
+      assert.equal(checkAfter.inSync, true);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it('produces deterministic script content matching buildAppearanceInitScript', () => {
     const script = buildAppearanceInitScript({
       storagePrefix: 'demo:',
+      themeColors: {
+        light: '#005cbb',
+        dark: '#101418',
+        background: '#ffffff'
+      },
       colorMode: {
         values: ['light', 'dark', 'system'],
         queryParam: 'color-mode',
