@@ -113,6 +113,23 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
   return directives.join('; ');
 }
 
+export function resolveRuntimeAllowSearchIndexing(defaultValue = true, rawEnvValue?: string): boolean {
+  const normalized = rawEnvValue?.trim().toLowerCase();
+  if (!normalized) {
+    return defaultValue;
+  }
+
+  if (normalized === 'true' || normalized === '1' || normalized === 'yes') {
+    return true;
+  }
+
+  if (normalized === 'false' || normalized === '0' || normalized === 'no') {
+    return false;
+  }
+
+  return defaultValue;
+}
+
 export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewareOptions = {}) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const isHttps = isHttpsRequest(req);

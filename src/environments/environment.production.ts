@@ -1,10 +1,11 @@
-import { BASE_ENVIRONMENT, type EnvironmentConfig } from './environment.base';
+import { BASE_ENVIRONMENT, type EnvironmentConfig, resolveAllowSearchIndexing } from './environment.base';
 
 export type { EnvironmentConfig, FirebaseConfig } from './environment.base';
 
 export const environment: EnvironmentConfig = {
   ...BASE_ENVIRONMENT,
   production: true,
+  allowSearchIndexing: resolveAllowSearchIndexing(true),
   firebaseConfig: {
     apiKey: 'AIzaSyCmdUHIbDtKAX74dWX_wt_9BxarcIPkYQg',
     authDomain: 'angular-application-starter.firebaseapp.com',

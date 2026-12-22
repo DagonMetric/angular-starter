@@ -1,5 +1,7 @@
 import type { SiteConfig } from '@core/tokens/site-config.token';
 
+import { environment } from '../../environments/environment';
+
 export const SITE_CONFIG_VALUE: SiteConfig = {
   siteUrl: 'https://angular-starter.dagonmetric.dev',
   storagePrefix: 'app:',
@@ -7,7 +9,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   descriptionKey: 'site.description',
   organizationNameKey: 'site.organizationName',
   ogImagePath: '/images/og-image-wide.jpg',
-  allowSearchIndexing: true,
+  allowSearchIndexing: environment.allowSearchIndexing,
   layout: {
     useContentContainer: true,
     logo: {

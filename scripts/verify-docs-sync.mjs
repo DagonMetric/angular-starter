@@ -612,6 +612,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     join(DOCS_DIR, '07-guides', '7.1-starter-reuse-guide.md'),
     join(DOCS_DIR, '07-guides', '7.2-team-workflow-guide.md'),
     join(DOCS_DIR, '07-guides', '7.3-release-guide.md'),
+    join(DOCS_DIR, '07-guides', '7.4-search-indexing-guide.md'),
     join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
   ];
 

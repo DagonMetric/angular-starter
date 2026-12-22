@@ -62,6 +62,8 @@ jobs:
           npm test
 
       - name: Build static output
+        env:
+          ALLOW_SEARCH_INDEXING: ${{ vars.ALLOW_SEARCH_INDEXING }}
         run: npm run build:${{ inputs.build_mode || 'static' }}
 
       - name: Deploy to Firebase Hosting

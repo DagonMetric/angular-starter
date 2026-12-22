@@ -17,7 +17,8 @@ import {
   buildAnalyticsCspAllowlist,
   buildContentSecurityPolicy,
   createSecurityHeadersMiddleware,
-  isHttpsRequest
+  isHttpsRequest,
+  resolveRuntimeAllowSearchIndexing
 } from './server/middleware/security-headers.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -34,13 +35,18 @@ const analyticsCsp = buildAnalyticsCspAllowlist({
   )
 });
 
+const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
+  SITE_CONFIG_VALUE.allowSearchIndexing,
+  process.env['ALLOW_SEARCH_INDEXING']
+);
+
 /**
  * Reusable security headers (including per-request nonce-based CSP) for all responses
  */
 app.use(
   createSecurityHeadersMiddleware({
     isDev: isDevMode(),
-    allowSearchIndexing: SITE_CONFIG_VALUE.allowSearchIndexing,
+    allowSearchIndexing,
     csp: analyticsCsp
   })
 );

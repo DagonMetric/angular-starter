@@ -13,7 +13,8 @@ import {
   buildContentSecurityPolicy,
   createSecurityHeadersMiddleware,
   generateCspNonce,
-  isHttpsRequest
+  isHttpsRequest,
+  resolveRuntimeAllowSearchIndexing
 } from './security-headers.middleware';
 
 function createMockResponse(): {
@@ -167,5 +168,15 @@ describe('Express SSR middleware', () => {
     createSecurityHeadersMiddleware({ allowSearchIndexing: false })(createMockRequest({}), blocked.res, nextBlocked);
     expect(blocked.headers.get('x-robots-tag')).toBe('noindex, nofollow');
     expect(nextBlocked).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves runtime ALLOW_SEARCH_INDEXING env override with fallback to default', () => {
+    expect(resolveRuntimeAllowSearchIndexing(true, undefined)).toBe(true);
+    expect(resolveRuntimeAllowSearchIndexing(false, '')).toBe(false);
+    expect(resolveRuntimeAllowSearchIndexing(true, 'false')).toBe(false);
+    expect(resolveRuntimeAllowSearchIndexing(true, '0')).toBe(false);
+    expect(resolveRuntimeAllowSearchIndexing(false, 'true')).toBe(true);
+    expect(resolveRuntimeAllowSearchIndexing(false, '1')).toBe(true);
+    expect(resolveRuntimeAllowSearchIndexing(true, 'invalid')).toBe(true);
   });
 });
