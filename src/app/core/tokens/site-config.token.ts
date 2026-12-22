@@ -64,9 +64,12 @@ const safeUrlPathSchema = z
   .string()
   .trim()
   .min(1)
-  .refine((val) => val.startsWith('/') || /^https?:\/\//i.test(val), {
-    error: 'path must be an app-relative path starting with "/" or an http(s) URL'
-  });
+  .refine(
+    (val) => (val.startsWith('/') && !val.startsWith('//') && !val.startsWith('/\\')) || /^https?:\/\//i.test(val),
+    {
+      error: 'path must be an app-relative path starting with "/" or an http(s) URL'
+    }
+  );
 
 export const siteNavItemSchema = z.object({
   id: z.string().min(1),

@@ -19,7 +19,6 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
@@ -91,7 +90,6 @@ export class MasterLayoutComponent {
 
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
-  protected readonly colorModeService = inject(ColorModeService);
   protected readonly cookieConsentService = inject(CookieConsentService);
   private readonly layoutConfigService = inject(MasterLayoutConfigService);
 
@@ -346,6 +344,16 @@ export class MasterLayoutComponent {
   protected readonly activeFooterLogo = computed(() =>
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
   );
+  protected readonly hasFooterMeta = computed(
+    () =>
+      (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) ||
+      this.effectiveShowCopyright() ||
+      this.effectiveShowAppVersion()
+  );
+  protected readonly hasFooterNav = computed(
+    () => this.footerLinks().length > 0 || (this.effectiveShowCookieSettingsLink() && this.cookieConsentService.enabled)
+  );
+  protected readonly hasFooterContent = computed(() => this.hasFooterMeta() || this.hasFooterNav());
 
   protected readonly hasVisibleLogo = computed(() => Boolean(this.activeTopToolbarLogo()) && this.effectiveShowLogo());
   protected readonly hasVisibleTitle = computed(() => this.effectiveShowTitle());

@@ -317,11 +317,59 @@ describe('site-config.token', () => {
     });
   });
 
-  it('rejects unsafe javascript: or data: URL schemes in nav, footer, and logo paths', () => {
+  it('rejects unsafe javascript:, data:, and protocol-relative URL schemes in nav, footer, and logo paths', () => {
     expect(() =>
       validateSiteConfig({
         ...createValidSiteConfig(),
         mainNavLinks: [{ id: 'bad', labelKey: 'nav.home', path: 'javascript:alert(1)', external: true }]
+      })
+    ).toThrow(/path/);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          showMainNavIn: 'topToolbar',
+          mainNavPosition: 'content-container-left',
+          showMainNavIcons: false,
+          footer: {
+            showFooter: true,
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showCookieSettingsLink: false,
+            showAppVersion: false,
+            linksPosition: 'right',
+            links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }]
+          }
+        }
+      })
+    ).toThrow(/path/);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          showMainNavIn: 'topToolbar',
+          mainNavPosition: 'content-container-left',
+          showMainNavIcons: false,
+          footer: {
+            showFooter: true,
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showCookieSettingsLink: false,
+            showAppVersion: false,
+            linksPosition: 'right',
+            links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }]
+          }
+        }
       })
     ).toThrow(/path/);
 

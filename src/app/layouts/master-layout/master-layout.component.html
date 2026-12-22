@@ -328,33 +328,22 @@
     <router-outlet />
   </main>
 
-  @if (effectiveShowFooter()) {
+  @if (effectiveShowFooter() && hasFooterContent()) {
     <footer class="site-footer">
       <div
         class="site-footer__inner"
         [class.site-footer__inner--contained]="effectiveUseContentContainer()"
         [class.site-footer__inner--links-left]="effectiveFooterLinksPosition() === 'left'"
       >
-        @if (
-          (effectiveShowFooterLogo() && activeFooterLogo()) || effectiveShowCopyright() || effectiveShowAppVersion()
-        ) {
+        @if (hasFooterMeta()) {
           <div class="site-footer__meta">
             @if (effectiveShowFooterLogo()) {
               @if (activeFooterLogo(); as brandLogo) {
-                <a
-                  class="site-footer__logo-link"
-                  [routerLink]="'/' | localizedRoute: languageService.language()"
-                  [attr.aria-label]="languageService.translate(siteConfig.titleKey)"
-                >
+                <a class="site-footer__logo-link" [routerLink]="'/' | localizedRoute: languageService.language()">
                   @if (effectiveFooterUseWordMarkLogo()) {
                     <img
                       class="site-footer__logo site-footer__logo--wordmark"
-                      [class.site-footer__logo--monochrome-light]="
-                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
-                      "
-                      [class.site-footer__logo--monochrome-dark]="
-                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
-                      "
+                      [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
                       [ngSrc]="brandLogo.path"
                       [width]="brandLogo.width"
                       [height]="brandLogo.height"
@@ -363,12 +352,7 @@
                   } @else {
                     <img
                       class="site-footer__logo"
-                      [class.site-footer__logo--monochrome-light]="
-                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'light'
-                      "
-                      [class.site-footer__logo--monochrome-dark]="
-                        effectiveFooterLogoColorMode() === 'monochrome' && colorModeService.resolvedMode() === 'dark'
-                      "
+                      [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
                       [ngSrc]="brandLogo.path"
                       [width]="brandLogo.width"
                       [height]="brandLogo.height"
@@ -379,14 +363,14 @@
               }
             }
             @if (effectiveShowCopyright()) {
-              <p class="site-footer__copyright">
+              <small class="site-footer__copyright">
                 {{
                   languageService.translate('common.copyright', {
                     year: currentYear,
                     organization: languageService.translate(siteConfig.organizationNameKey)
                   })
                 }}
-              </p>
+              </small>
             }
             @if (effectiveShowCopyright() && effectiveShowAppVersion()) {
               <span class="site-footer__separator" aria-hidden="true">·</span>
@@ -397,9 +381,9 @@
           </div>
         }
 
-        @if (footerLinks().length > 0 || (effectiveShowCookieSettingsLink() && cookieConsentService.enabled)) {
+        @if (hasFooterNav()) {
           <nav class="site-footer__nav no-print" [attr.aria-label]="languageService.translate('nav.footer')">
-            @for (item of footerLinks(); track item.path) {
+            @for (item of footerLinks(); track `${item.labelKey}:${item.path}`) {
               @if (item.external) {
                 <a class="site-footer__link" [href]="item.path" target="_blank" rel="noopener noreferrer">
                   {{ languageService.translate(item.labelKey) }}

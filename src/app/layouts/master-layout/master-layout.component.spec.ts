@@ -365,10 +365,10 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
     const monoLogo = el.querySelector('img.site-footer__logo');
     expect(monoLogo).not.toBeNull();
-    expect(
-      monoLogo?.classList.contains('site-footer__logo--monochrome-light') ||
-        monoLogo?.classList.contains('site-footer__logo--monochrome-dark')
-    ).toBe(true);
+    expect(monoLogo?.classList.contains('site-footer__logo--monochrome')).toBe(true);
+    expect(el.querySelector('a.site-footer__logo-link')?.getAttribute('aria-label')).toBeNull();
+    expect(monoLogo?.getAttribute('alt')).toBe('Logo');
+    expect(el.querySelector('small.site-footer__copyright')).not.toBeNull();
 
     fixture.componentRef.setInput('useWordMarkLogo', true);
     fixture.componentRef.setInput('footerUseWordMarkLogo', true);
@@ -390,6 +390,19 @@ describe('MasterLayoutComponent', () => {
     await vi.waitFor(() => {
       expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
     });
+
+    // Suppress empty <footer> landmark when all footer sections are hidden/empty
+    fixture.componentRef.setInput('showFooterLogo', false);
+    fixture.componentRef.setInput('showCopyright', false);
+    fixture.componentRef.setInput('showAppVersion', false);
+    fixture.componentRef.setInput('showCookieSettingsLink', false);
+    fixture.componentRef.setInput('footerLinks', []);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).toBeNull();
+
+    fixture.componentRef.setInput('showCopyright', true);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).not.toBeNull();
 
     fixture.componentRef.setInput('showFooter', false);
     fixture.detectChanges();
