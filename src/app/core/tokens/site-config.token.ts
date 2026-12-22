@@ -3,19 +3,19 @@ import { z } from 'zod';
 
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
-export const topToolbarNavPositionSchema = z.enum([
+export const mainNavLocationSchema = z.enum(['topToolbar', 'secondaryToolbar', 'none']);
+export const mainNavPositionSchema = z.enum([
   'toolbar-left',
   'content-container-left',
   'center',
   'content-container-right',
   'toolbar-right'
 ]);
-export const topToolbarItemPositionSchema = z.enum(['toolbar-left', 'beside-content-container', 'none']);
-export const topToolbarTitlePositionSchema = z.enum([
+export const topToolbarBrandPositionSchema = z.enum([
   'toolbar-left',
   'beside-content-container',
   'content-container-left',
-  'none'
+  'cross-content-container'
 ]);
 export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
@@ -91,18 +91,19 @@ export const sitePostalAddressSchema = z.object({
 });
 
 export const topToolbarConfigSchema = z.object({
+  brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
+  showLogo: z.boolean().default(true),
   useWordMarkLogo: z.boolean().default(false),
-  logoPosition: topToolbarItemPositionSchema.default('beside-content-container'),
-  titlePosition: topToolbarTitlePositionSchema.default('beside-content-container'),
+  showTitle: z.boolean().default(true),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
-  showMainNav: z.boolean().default(true),
-  mainNavItems: z.array(siteNavItemSchema).optional(),
-  mainNavPosition: topToolbarNavPositionSchema.default('content-container-left'),
-  showMainNavIcons: z.boolean().default(false),
   showLanguagePicker: z.boolean().default(false),
   showColorModePicker: z.boolean().default(false),
   showTextSizePicker: z.boolean().default(false),
   showMoreMenu: z.boolean().default(true)
+});
+
+export const secondaryToolbarConfigSchema = z.object({
+  sticky: z.boolean().default(true)
 });
 
 export const siteFooterConfigSchema = z.object({
@@ -119,9 +120,13 @@ export const siteFooterConfigSchema = z.object({
 
 export const siteLayoutConfigSchema = z.object({
   useContentContainer: z.boolean().default(true),
+  showMainNavIn: mainNavLocationSchema.default('topToolbar'),
+  mainNavPosition: mainNavPositionSchema.default('content-container-left'),
+  showMainNavIcons: z.boolean().default(false),
   logo: siteLogoSchema.optional(),
   wordMarkLogo: siteLogoSchema.optional(),
   topToolbar: topToolbarConfigSchema.optional(),
+  secondaryToolbar: secondaryToolbarConfigSchema.optional(),
   footer: siteFooterConfigSchema.optional()
 });
 
@@ -184,11 +189,12 @@ export const siteConfigSchema = z
 
 export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
-export type TopToolbarNavPosition = z.infer<typeof topToolbarNavPositionSchema>;
-export type TopToolbarItemPosition = z.infer<typeof topToolbarItemPositionSchema>;
-export type TopToolbarTitlePosition = z.infer<typeof topToolbarTitlePositionSchema>;
+export type MainNavLocation = z.infer<typeof mainNavLocationSchema>;
+export type MainNavPosition = z.infer<typeof mainNavPositionSchema>;
+export type TopToolbarBrandPosition = z.infer<typeof topToolbarBrandPositionSchema>;
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
+export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
@@ -202,18 +208,26 @@ export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
+export const DEFAULT_LAYOUT_NAV_CONFIG = {
+  showMainNavIn: 'topToolbar' as MainNavLocation,
+  mainNavPosition: 'content-container-left' as MainNavPosition,
+  showMainNavIcons: false
+};
+
 export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
+  brandPosition: 'cross-content-container',
+  showLogo: true,
   useWordMarkLogo: false,
-  logoPosition: 'beside-content-container',
-  titlePosition: 'beside-content-container',
+  showTitle: true,
   titleMobileMode: 'marquee',
-  showMainNav: true,
-  mainNavPosition: 'content-container-left',
-  showMainNavIcons: false,
   showLanguagePicker: false,
   showColorModePicker: false,
   showTextSizePicker: false,
   showMoreMenu: true
+};
+
+export const DEFAULT_SECONDARY_TOOLBAR_CONFIG: SecondaryToolbarConfig = {
+  sticky: true
 };
 
 export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {

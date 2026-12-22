@@ -19,6 +19,9 @@ const createTestSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
+    showMainNavIn: 'topToolbar',
+    mainNavPosition: 'content-container-left',
+    showMainNavIcons: false,
     logo: {
       path: '/icons/favicon.svg',
       altKey: 'site.logoAlt',
@@ -32,17 +35,18 @@ const createTestSiteConfig = (): SiteConfig => ({
       height: 22
     },
     topToolbar: {
+      brandPosition: 'beside-content-container',
+      showLogo: true,
       useWordMarkLogo: false,
-      logoPosition: 'beside-content-container',
-      titlePosition: 'beside-content-container',
+      showTitle: true,
       titleMobileMode: 'marquee',
-      showMainNav: true,
-      mainNavPosition: 'content-container-left',
-      showMainNavIcons: false,
       showLanguagePicker: false,
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    secondaryToolbar: {
+      sticky: true
     },
     footer: {
       showFooter: true,
@@ -60,7 +64,10 @@ const createTestSiteConfig = (): SiteConfig => ({
     }
   },
   defaultLanguage: 'en',
-  supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
+  supportedLanguages: [
+    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
+    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' }
+  ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
   mainNavLinks: [
@@ -86,6 +93,9 @@ describe('MasterLayoutComponent', () => {
           ...createTestSiteConfig(),
           layout: {
             useContentContainer: true,
+            showMainNavIn: 'topToolbar',
+            mainNavPosition: 'content-container-right',
+            showMainNavIcons: false,
             logo: {
               path: '/icons/favicon.svg',
               altKey: 'site.logoAlt',
@@ -99,13 +109,11 @@ describe('MasterLayoutComponent', () => {
               height: 22
             },
             topToolbar: {
+              brandPosition: 'beside-content-container',
+              showLogo: true,
               useWordMarkLogo: false,
-              logoPosition: 'beside-content-container',
-              titlePosition: 'beside-content-container',
+              showTitle: true,
               titleMobileMode: 'marquee',
-              showMainNav: true,
-              mainNavPosition: 'content-container-right',
-              showMainNavIcons: false,
               showLanguagePicker: false,
               showColorModePicker: true,
               showTextSizePicker: false,
@@ -179,31 +187,43 @@ describe('MasterLayoutComponent', () => {
       expect(wrapEl.style.getPropertyValue('--app-brand-marquee-duration')).toMatch(/^\d+s$/);
     }
 
-    // Split logoPosition and titlePosition independently
-    fixture.componentRef.setInput('logoPosition', 'toolbar-left');
-    fixture.componentRef.setInput('titlePosition', 'beside-content-container');
+    // cross-content-container places logo beside content container and title at content-container-left
+    // Contained grid stays active while nav is pinned at toolbar-right inside .topbar__actions
+    fixture.componentRef.setInput('brandPosition', 'cross-content-container');
     fixture.componentRef.setInput('mainNavPosition', 'toolbar-right');
     fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
     fixture.componentRef.setInput('showMainNavIcons', true);
     fixture.detectChanges();
-    expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
-    expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).not.toBeNull();
-    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
-    expect(el.querySelector('.topbar__nav-container--toolbar-right')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
+    expect(el.querySelector('.topbar__nav-container--has-brand')).not.toBeNull();
+    expect(el.querySelector('.topbar__actions nav.topbar__nav--toolbar-right')).not.toBeNull();
+    expect(el.querySelector('.topbar__nav-container nav.topbar__nav')).toBeNull();
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelectorAll('nav.topbar__nav mat-icon').length).toBeGreaterThan(0);
 
-    // Place title inside content container left edge (activates contained grid even when nav is toolbar-right)
-    fixture.componentRef.setInput('titlePosition', 'content-container-left');
+    // content-container-left places both logo and title inside content container left edge
+    fixture.componentRef.setInput('brandPosition', 'content-container-left');
     fixture.detectChanges();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
-    expect(el.querySelector('.topbar__nav-container--has-title')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
 
-    // Hide title via titlePosition: 'none'
+    // When brand is toolbar-left and nav is toolbar-right, contained grid turns off
+    fixture.componentRef.setInput('brandPosition', 'toolbar-left');
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
+
+    // Hide title via showTitle: false
     fixture.componentRef.setInput('titleMobileMode', 'hide');
-    fixture.componentRef.setInput('titlePosition', 'none');
-    fixture.componentRef.setInput('showMainNav', false);
+    fixture.componentRef.setInput('showTitle', false);
+    fixture.componentRef.setInput('showMainNavIn', 'none');
     fixture.componentRef.setInput('showLanguagePicker', true);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__name')).toBeNull();
@@ -225,7 +245,7 @@ describe('MasterLayoutComponent', () => {
 
     // Hide more menu and switch to fluid container across topbar, main, and footer
     // In fluid mode (useContentContainer = false), brand and main nav lock to toolbar-left
-    fixture.componentRef.setInput('showMainNav', true);
+    fixture.componentRef.setInput('showMainNavIn', 'topToolbar');
     fixture.componentRef.setInput('showMoreMenu', false);
     fixture.componentRef.setInput('useContentContainer', false);
     fixture.detectChanges();
@@ -373,5 +393,160 @@ describe('MasterLayoutComponent', () => {
     layoutConfig.reset();
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();
+  });
+
+  it('renders tab-styled secondary toolbar automatically when showMainNavIn is secondaryToolbar', () => {
+    TestBed.configureTestingModule({
+      imports: [MasterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          layout: {
+            ...createTestSiteConfig().layout,
+            useContentContainer: true,
+            showMainNavIn: 'secondaryToolbar',
+            mainNavPosition: 'content-container-left',
+            showMainNavIcons: false,
+            secondaryToolbar: {
+              sticky: true
+            }
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav.topbar__nav')).toBeNull();
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-secondary')).toBe(true);
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(false);
+    const stickySecondary = el.querySelector('header.layout-header mat-toolbar.secondary-toolbar');
+    expect(stickySecondary).not.toBeNull();
+    expect(stickySecondary?.querySelector('.secondary-toolbar__inner--contained')).not.toBeNull();
+    expect(stickySecondary?.querySelector('.secondary-toolbar__inner--content-container-left')).not.toBeNull();
+    expect(stickySecondary?.querySelector('nav.secondary-toolbar__nav')?.getAttribute('aria-label')).toBe(
+      'Primary nav'
+    );
+    expect(stickySecondary?.querySelectorAll('a.secondary-toolbar__tab').length).toBe(3);
+    expect(stickySecondary?.querySelector('nav.secondary-toolbar__nav mat-icon')).toBeNull();
+
+    // Switch sticky to false, align center, and enable icons
+    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+    layoutConfig.patch({
+      secondaryToolbarSticky: false,
+      mainNavPosition: 'center',
+      showMainNavIcons: true
+    });
+    fixture.detectChanges();
+
+    expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(true);
+    const nonStickySecondary = el.querySelector('mat-toolbar.secondary-toolbar');
+    expect(nonStickySecondary).not.toBeNull();
+    expect(nonStickySecondary?.querySelector('.secondary-toolbar__inner--center')).not.toBeNull();
+    expect(nonStickySecondary?.querySelectorAll('a.secondary-toolbar__tab mat-icon').length).toBe(3);
+
+    // Fluid container mode maps content-container-right -> toolbar-right and removes --contained
+    layoutConfig.patch({
+      useContentContainer: false,
+      mainNavPosition: 'content-container-right'
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.secondary-toolbar__inner--contained')).toBeNull();
+    expect(el.querySelector('.secondary-toolbar__inner--toolbar-right')).not.toBeNull();
+
+    // Move main nav to topToolbar -> secondary toolbar hides automatically
+    layoutConfig.patch({ showMainNavIn: 'topToolbar' });
+    fixture.detectChanges();
+    expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el.querySelector('nav.topbar__nav')).not.toBeNull();
+
+    // Hide main nav completely -> neither toolbar shows nav
+    layoutConfig.patch({ showMainNavIn: 'none' });
+    fixture.detectChanges();
+    expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el.querySelector('nav.topbar__nav')).toBeNull();
+
+    layoutConfig.reset();
+    fixture.detectChanges();
+    expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).not.toBeNull();
+  });
+
+  it('falls back beside-content-container and cross-content-container brand to content-container-left when gutter space is insufficient', () => {
+    TestBed.configureTestingModule({
+      imports: [MasterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const topbarEl = el.querySelector<HTMLElement>('mat-toolbar.topbar');
+    const titleEl = el.querySelector<HTMLElement>('.brand-link__name');
+    expect(topbarEl).not.toBeNull();
+    expect(titleEl).not.toBeNull();
+
+    // At 1440px, gutter is (1440 - 1200) / 2 - 24 = 96px.
+    // beside-content-container needs logo (32) + gap (8) + title (140) = 180px -> falls back to content-container-left.
+    if (topbarEl && titleEl) {
+      Object.defineProperty(topbarEl, 'clientWidth', { value: 1440, configurable: true });
+      Object.defineProperty(titleEl, 'scrollWidth', { value: 140, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+    }
+
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
+
+    // cross-content-container with 32px logo fits inside 96px gutter -> stays cross-content-container.
+    fixture.componentRef.setInput('brandPosition', 'cross-content-container');
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+
+    // Switching to 128px wordmark logo exceeds 96px gutter -> falls back to content-container-left.
+    fixture.componentRef.setInput('useWordMarkLogo', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
   });
 });

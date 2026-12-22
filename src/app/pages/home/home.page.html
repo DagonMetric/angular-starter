@@ -233,45 +233,87 @@
     <div class="preference-group">
       <h3 class="preference-group__title">
         <mat-icon aria-hidden="true">settings</mat-icon>
-        <span>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.heading') }}</span>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.heading') }}</span>
       </h3>
 
       <div class="layout-selects">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.logoPosition') }}</mat-label>
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.showMainNavIn') }}</mat-label>
           <mat-select
-            [disabled]="!layoutConfig.effective().useContentContainer"
-            [value]="
-              layoutConfig.effective().useContentContainer
-                ? layoutConfig.effective().logoPosition
-                : layoutConfig.effective().logoPosition === 'none'
-                  ? 'none'
-                  : 'toolbar-left'
-            "
-            (selectionChange)="updateLayout({ logoPosition: $event.value })"
+            [value]="layoutConfig.effective().showMainNavIn"
+            (selectionChange)="updateLayout({ showMainNavIn: $event.value })"
           >
-            @for (pos of itemPositions; track pos) {
-              <mat-option [value]="pos">{{ pos }}</mat-option>
+            @for (loc of mainNavLocations; track loc) {
+              <mat-option [value]="loc">{{ loc }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.mainNavPosition') }}</mat-label>
+          <mat-select
+            [disabled]="
+              layoutConfig.effective().showMainNavIn === 'none' ||
+              (!layoutConfig.effective().useContentContainer && layoutConfig.effective().showMainNavIn === 'topToolbar')
+            "
+            [value]="
+              layoutConfig.effective().useContentContainer
+                ? layoutConfig.effective().mainNavPosition
+                : layoutConfig.effective().showMainNavIn === 'topToolbar'
+                  ? 'toolbar-left'
+                  : layoutConfig.effective().mainNavPosition === 'content-container-left'
+                    ? 'toolbar-left'
+                    : layoutConfig.effective().mainNavPosition === 'content-container-right'
+                      ? 'toolbar-right'
+                      : layoutConfig.effective().mainNavPosition
+            "
+            (selectionChange)="updateLayout({ mainNavPosition: $event.value })"
+          >
+            @for (pos of mainNavPositions; track pos) {
+              <mat-option
+                [value]="pos"
+                [disabled]="
+                  !layoutConfig.effective().useContentContainer &&
+                  (pos === 'content-container-left' || pos === 'content-container-right')
+                "
+              >
+                {{ pos }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="layout-toggles">
+        <mat-slide-toggle
+          [disabled]="layoutConfig.effective().showMainNavIn === 'none'"
+          [checked]="layoutConfig.effective().showMainNavIcons"
+          (change)="updateLayout({ showMainNavIcons: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.mainNav.showMainNavIcons') }}
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.heading') }}</span>
+      </h3>
+
+      <div class="layout-selects">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{
-            languageService.translate('pages.home.layoutAdjustments.topToolbar.titlePosition')
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.brandPosition')
           }}</mat-label>
           <mat-select
             [disabled]="!layoutConfig.effective().useContentContainer"
             [value]="
-              layoutConfig.effective().useContentContainer
-                ? layoutConfig.effective().titlePosition
-                : layoutConfig.effective().titlePosition === 'none'
-                  ? 'none'
-                  : 'toolbar-left'
+              layoutConfig.effective().useContentContainer ? layoutConfig.effective().brandPosition : 'toolbar-left'
             "
-            (selectionChange)="updateLayout({ titlePosition: $event.value })"
+            (selectionChange)="updateLayout({ brandPosition: $event.value })"
           >
-            @for (pos of titlePositions; track pos) {
+            @for (pos of brandPositions; track pos) {
               <mat-option [value]="pos">{{ pos }}</mat-option>
             }
           </mat-select>
@@ -282,6 +324,7 @@
             languageService.translate('pages.home.layoutAdjustments.topToolbar.titleMobileMode')
           }}</mat-label>
           <mat-select
+            [disabled]="!layoutConfig.effective().showTitle"
             [value]="layoutConfig.effective().titleMobileMode"
             (selectionChange)="updateLayout({ titleMobileMode: $event.value })"
           >
@@ -290,43 +333,27 @@
             }
           </mat-select>
         </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{
-            languageService.translate('pages.home.layoutAdjustments.topToolbar.mainNavPosition')
-          }}</mat-label>
-          <mat-select
-            [disabled]="!layoutConfig.effective().useContentContainer"
-            [value]="
-              layoutConfig.effective().useContentContainer ? layoutConfig.effective().mainNavPosition : 'toolbar-left'
-            "
-            (selectionChange)="updateLayout({ mainNavPosition: $event.value })"
-          >
-            @for (pos of mainNavPositions; track pos) {
-              <mat-option [value]="pos">{{ pos }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
       </div>
 
       <div class="layout-toggles">
         <mat-slide-toggle
+          [checked]="layoutConfig.effective().showLogo"
+          (change)="updateLayout({ showLogo: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showLogo') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showLogo"
           [checked]="layoutConfig.effective().useWordMarkLogo"
           (change)="updateLayout({ useWordMarkLogo: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useWordMarkLogo') }}
         </mat-slide-toggle>
         <mat-slide-toggle
-          [checked]="layoutConfig.effective().showMainNav"
-          (change)="updateLayout({ showMainNav: $event.checked })"
+          [checked]="layoutConfig.effective().showTitle"
+          (change)="updateLayout({ showTitle: $event.checked })"
         >
-          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMainNav') }}
-        </mat-slide-toggle>
-        <mat-slide-toggle
-          [checked]="layoutConfig.effective().showMainNavIcons"
-          (change)="updateLayout({ showMainNavIcons: $event.checked })"
-        >
-          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMainNavIcons') }}
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showTitle') }}
         </mat-slide-toggle>
         <mat-slide-toggle
           [checked]="layoutConfig.effective().showLanguagePicker"
@@ -351,6 +378,23 @@
           (change)="updateLayout({ showMoreMenu: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showMoreMenu') }}
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.heading') }}</span>
+      </h3>
+
+      <div class="layout-toggles">
+        <mat-slide-toggle
+          [disabled]="layoutConfig.effective().showMainNavIn !== 'secondaryToolbar'"
+          [checked]="layoutConfig.effective().secondaryToolbarSticky"
+          (change)="updateLayout({ secondaryToolbarSticky: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.sticky') }}
         </mat-slide-toggle>
       </div>
     </div>

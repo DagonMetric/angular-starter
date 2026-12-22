@@ -18,6 +18,9 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   allowSearchIndexing: environment.allowSearchIndexing,
   layout: {
     useContentContainer: true,
+    showMainNavIn: 'topToolbar',
+    mainNavPosition: 'content-container-left',
+    showMainNavIcons: false,
     logo: {
       path: '/images/logo-32h.svg',
       altKey: 'site.logoAlt',
@@ -31,17 +34,18 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       height: 22
     },
     topToolbar: {
+      brandPosition: 'cross-content-container',
+      showLogo: true,
       useWordMarkLogo: false,
-      logoPosition: 'beside-content-container',
-      titlePosition: 'beside-content-container',
+      showTitle: true,
       titleMobileMode: 'marquee',
-      showMainNav: true,
-      mainNavPosition: 'content-container-left',
-      showMainNavIcons: false,
       showLanguagePicker: false,
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    secondaryToolbar: {
+      sticky: true
     },
     footer: {
       showFooter: true,

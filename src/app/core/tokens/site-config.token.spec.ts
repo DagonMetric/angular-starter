@@ -10,6 +10,9 @@ const createValidSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
+    showMainNavIn: 'topToolbar',
+    mainNavPosition: 'content-container-left',
+    showMainNavIcons: false,
     logo: {
       path: '/icons/logo.svg',
       altKey: 'site.logoAlt',
@@ -23,17 +26,18 @@ const createValidSiteConfig = (): SiteConfig => ({
       height: 22
     },
     topToolbar: {
+      brandPosition: 'beside-content-container',
+      showLogo: true,
       useWordMarkLogo: false,
-      logoPosition: 'beside-content-container',
-      titlePosition: 'beside-content-container',
+      showTitle: true,
       titleMobileMode: 'marquee',
-      showMainNav: true,
-      mainNavPosition: 'content-container-left',
-      showMainNavIcons: false,
       showLanguagePicker: false,
       showColorModePicker: false,
       showTextSizePicker: false,
       showMoreMenu: true
+    },
+    secondaryToolbar: {
+      sticky: true
     },
     footer: {
       showFooter: true,
@@ -287,5 +291,28 @@ describe('site-config.token', () => {
         defaultLanguage: 'pt-BR'
       })
     ).toThrow(/unique/);
+  });
+
+  it('validates layout main nav placement and secondaryToolbar config', () => {
+    const parsed = validateSiteConfig({
+      ...createValidSiteConfig(),
+      layout: {
+        ...createValidSiteConfig().layout,
+        useContentContainer: true,
+        showMainNavIn: 'secondaryToolbar',
+        mainNavPosition: 'center',
+        showMainNavIcons: true,
+        secondaryToolbar: {
+          sticky: false
+        }
+      }
+    });
+
+    expect(parsed.layout?.showMainNavIn).toBe('secondaryToolbar');
+    expect(parsed.layout?.mainNavPosition).toBe('center');
+    expect(parsed.layout?.showMainNavIcons).toBe(true);
+    expect(parsed.layout?.secondaryToolbar).toEqual({
+      sticky: false
+    });
   });
 });

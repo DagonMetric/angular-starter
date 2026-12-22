@@ -1,4 +1,4 @@
-import { DOCUMENT, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage, NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -26,19 +26,22 @@ import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe
 import { WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_FOOTER_CONFIG,
+  DEFAULT_LAYOUT_NAV_CONFIG,
+  DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksPosition,
   type FooterLogoColorMode,
+  type MainNavLocation,
+  type MainNavPosition,
   SITE_CONFIG,
+  type SecondaryToolbarConfig,
   type SiteFooterConfig,
   type SiteFooterLink,
   type SiteLogo,
   type SiteNavItem,
+  type TopToolbarBrandPosition,
   type TopToolbarConfig,
-  type TopToolbarItemPosition,
-  type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode,
-  type TopToolbarTitlePosition
+  type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
@@ -50,11 +53,15 @@ import { environment } from '../../../environments/environment';
 import { MasterLayoutConfigService } from './master-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
+const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
+const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
+const BRAND_GAP_PX = 8;
 
 @Component({
   selector: 'app-master-layout',
   imports: [
     NgOptimizedImage,
+    NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -89,11 +96,21 @@ export class MasterLayoutComponent {
   private readonly layoutConfigService = inject(MasterLayoutConfigService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
+  private readonly defaultShowMainNavIn =
+    this.siteConfig.layout?.showMainNavIn ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIn;
+  private readonly defaultMainNavPosition =
+    this.siteConfig.layout?.mainNavPosition ?? DEFAULT_LAYOUT_NAV_CONFIG.mainNavPosition;
+  private readonly defaultShowMainNavIcons =
+    this.siteConfig.layout?.showMainNavIcons ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIcons;
   private readonly defaultLogo = this.siteConfig.layout?.logo;
   private readonly defaultWordMarkLogo = this.siteConfig.layout?.wordMarkLogo;
   private readonly topToolbarConfig: TopToolbarConfig = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
+  };
+  private readonly secondaryToolbarConfig: SecondaryToolbarConfig = {
+    ...DEFAULT_SECONDARY_TOOLBAR_CONFIG,
+    ...this.siteConfig.layout?.secondaryToolbar
   };
   private readonly footerConfig: SiteFooterConfig = {
     ...DEFAULT_FOOTER_CONFIG,
@@ -107,41 +124,42 @@ export class MasterLayoutComponent {
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
   });
+  readonly showMainNavIn = input<MainNavLocation, MainNavLocation | undefined>(this.defaultShowMainNavIn, {
+    transform: (v) => v ?? this.defaultShowMainNavIn
+  });
+  readonly mainNavItems = input<readonly SiteNavItem[], readonly SiteNavItem[] | undefined>(
+    this.siteConfig.mainNavLinks,
+    { transform: (v) => v ?? this.siteConfig.mainNavLinks }
+  );
+  readonly mainNavPosition = input<MainNavPosition, MainNavPosition | undefined>(this.defaultMainNavPosition, {
+    transform: (v) => v ?? this.defaultMainNavPosition
+  });
+  readonly showMainNavIcons = input<boolean, boolean | undefined>(this.defaultShowMainNavIcons, {
+    transform: (v) => v ?? this.defaultShowMainNavIcons
+  });
   readonly logo = input<SiteLogo | undefined, SiteLogo | undefined>(this.defaultLogo, {
     transform: (v) => v ?? this.defaultLogo
   });
   readonly wordMarkLogo = input<SiteLogo | undefined, SiteLogo | undefined>(this.defaultWordMarkLogo, {
     transform: (v) => v ?? this.defaultWordMarkLogo
   });
+  readonly brandPosition = input<TopToolbarBrandPosition, TopToolbarBrandPosition | undefined>(
+    this.topToolbarConfig.brandPosition,
+    { transform: (v) => v ?? this.topToolbarConfig.brandPosition }
+  );
+  readonly showLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.showLogo, {
+    transform: (v) => v ?? this.topToolbarConfig.showLogo
+  });
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
     transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
-  readonly logoPosition = input<TopToolbarItemPosition, TopToolbarItemPosition | undefined>(
-    this.topToolbarConfig.logoPosition,
-    { transform: (v) => v ?? this.topToolbarConfig.logoPosition }
-  );
-  readonly titlePosition = input<TopToolbarTitlePosition, TopToolbarTitlePosition | undefined>(
-    this.topToolbarConfig.titlePosition,
-    { transform: (v) => v ?? this.topToolbarConfig.titlePosition }
-  );
+  readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
+    transform: (v) => v ?? this.topToolbarConfig.showTitle
+  });
   readonly titleMobileMode = input<TopToolbarTitleMobileMode, TopToolbarTitleMobileMode | undefined>(
     this.topToolbarConfig.titleMobileMode,
     { transform: (v) => v ?? this.topToolbarConfig.titleMobileMode }
   );
-  readonly showMainNav = input<boolean, boolean | undefined>(this.topToolbarConfig.showMainNav, {
-    transform: (v) => v ?? this.topToolbarConfig.showMainNav
-  });
-  readonly mainNavItems = input<readonly SiteNavItem[], readonly SiteNavItem[] | undefined>(
-    this.topToolbarConfig.mainNavItems ?? this.siteConfig.mainNavLinks,
-    { transform: (v) => v ?? this.topToolbarConfig.mainNavItems ?? this.siteConfig.mainNavLinks }
-  );
-  readonly mainNavPosition = input<TopToolbarNavPosition, TopToolbarNavPosition | undefined>(
-    this.topToolbarConfig.mainNavPosition,
-    { transform: (v) => v ?? this.topToolbarConfig.mainNavPosition }
-  );
-  readonly showMainNavIcons = input<boolean, boolean | undefined>(this.topToolbarConfig.showMainNavIcons, {
-    transform: (v) => v ?? this.topToolbarConfig.showMainNavIcons
-  });
   readonly showLanguagePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showLanguagePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showLanguagePicker
   });
@@ -153,6 +171,9 @@ export class MasterLayoutComponent {
   });
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
+  });
+  readonly secondaryToolbarSticky = input<boolean, boolean | undefined>(this.secondaryToolbarConfig.sticky, {
+    transform: (v) => v ?? this.secondaryToolbarConfig.sticky
   });
   readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
     transform: (v) => v ?? this.footerConfig.showFooter
@@ -190,37 +211,52 @@ export class MasterLayoutComponent {
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
 
+  private readonly besideBrandFits = signal(true);
+  private lastMeasuredTitleWidth = 0;
+
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
+  );
+  protected readonly configuredBrandPosition = computed<TopToolbarBrandPosition>(() => {
+    if (!this.effectiveUseContentContainer()) {
+      return 'toolbar-left';
+    }
+    return this.layoutConfigService.overrides().brandPosition ?? this.brandPosition();
+  });
+  protected readonly effectiveBrandPosition = computed<TopToolbarBrandPosition>(() => {
+    const configured = this.configuredBrandPosition();
+    if (
+      (configured === 'beside-content-container' || configured === 'cross-content-container') &&
+      !this.besideBrandFits() &&
+      (!this.hasTopToolbarMainNav() || this.effectiveTopMainNavPosition() !== 'toolbar-left')
+    ) {
+      return 'content-container-left';
+    }
+    return configured;
+  });
+  protected readonly effectiveShowLogo = computed(
+    () => this.layoutConfigService.overrides().showLogo ?? this.showLogo()
   );
   protected readonly effectiveUseWordMarkLogo = computed(
     () => this.layoutConfigService.overrides().useWordMarkLogo ?? this.useWordMarkLogo()
   );
-  protected readonly effectiveLogoPosition = computed<TopToolbarItemPosition>(() => {
-    const pos = this.layoutConfigService.overrides().logoPosition ?? this.logoPosition();
-    if (!this.effectiveUseContentContainer()) {
-      return pos === 'none' ? 'none' : 'toolbar-left';
-    }
-    return pos;
-  });
-  protected readonly effectiveTitlePosition = computed<TopToolbarTitlePosition>(() => {
-    const pos = this.layoutConfigService.overrides().titlePosition ?? this.titlePosition();
-    if (!this.effectiveUseContentContainer()) {
-      return pos === 'none' ? 'none' : 'toolbar-left';
-    }
-    return pos;
-  });
+  protected readonly effectiveShowTitle = computed(
+    () => this.layoutConfigService.overrides().showTitle ?? this.showTitle()
+  );
   protected readonly effectiveTitleMobileMode = computed(
     () => this.layoutConfigService.overrides().titleMobileMode ?? this.titleMobileMode()
   );
-  protected readonly effectiveShowMainNav = computed(
-    () => this.layoutConfigService.overrides().showMainNav ?? this.showMainNav()
+  protected readonly effectiveShowMainNavIn = computed(
+    () => this.layoutConfigService.overrides().showMainNavIn ?? this.showMainNavIn()
   );
-  protected readonly effectiveMainNavPosition = computed<TopToolbarNavPosition>(() => {
+  protected readonly effectiveMainNavPosition = computed<MainNavPosition>(
+    () => this.layoutConfigService.overrides().mainNavPosition ?? this.mainNavPosition()
+  );
+  protected readonly effectiveTopMainNavPosition = computed<MainNavPosition>(() => {
     if (!this.effectiveUseContentContainer()) {
       return 'toolbar-left';
     }
-    return this.layoutConfigService.overrides().mainNavPosition ?? this.mainNavPosition();
+    return this.effectiveMainNavPosition();
   });
   protected readonly effectiveShowMainNavIcons = computed(
     () => this.layoutConfigService.overrides().showMainNavIcons ?? this.showMainNavIcons()
@@ -237,6 +273,34 @@ export class MasterLayoutComponent {
   protected readonly effectiveShowMoreMenu = computed(
     () => this.layoutConfigService.overrides().showMoreMenu ?? this.showMoreMenu()
   );
+  protected readonly effectiveSecondaryToolbarSticky = computed(
+    () => this.layoutConfigService.overrides().secondaryToolbarSticky ?? this.secondaryToolbarSticky()
+  );
+  protected readonly effectiveSecondaryNavPosition = computed<MainNavPosition>(() => {
+    const pos = this.effectiveMainNavPosition();
+    if (!this.effectiveUseContentContainer()) {
+      if (pos === 'content-container-left') {
+        return 'toolbar-left';
+      }
+      if (pos === 'content-container-right') {
+        return 'toolbar-right';
+      }
+    }
+    return pos;
+  });
+  protected readonly hasTopToolbarMainNav = computed(
+    () => this.effectiveShowMainNavIn() === 'topToolbar' && this.mainNavItems().length > 0
+  );
+  protected readonly hasSecondaryToolbar = computed(
+    () => this.effectiveShowMainNavIn() === 'secondaryToolbar' && this.mainNavItems().length > 0
+  );
+  protected readonly secondaryToolbarUseContainer = computed(() => {
+    if (!this.effectiveUseContentContainer()) {
+      return false;
+    }
+    const pos = this.effectiveSecondaryNavPosition();
+    return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
+  });
   protected readonly effectiveShowFooter = computed(
     () => this.layoutConfigService.overrides().showFooter ?? this.showFooter()
   );
@@ -269,24 +333,45 @@ export class MasterLayoutComponent {
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
   );
 
-  protected readonly showLogo = computed(
-    () => Boolean(this.activeTopToolbarLogo()) && this.effectiveLogoPosition() !== 'none'
+  protected readonly hasVisibleLogo = computed(() => Boolean(this.activeTopToolbarLogo()) && this.effectiveShowLogo());
+  protected readonly hasVisibleTitle = computed(() => this.effectiveShowTitle());
+  protected readonly showLogoInToolbarLeft = computed(
+    () => this.hasVisibleLogo() && this.effectiveBrandPosition() === 'toolbar-left'
   );
-  protected readonly showTitle = computed(() => this.effectiveTitlePosition() !== 'none');
+  protected readonly showTitleInToolbarLeft = computed(
+    () => this.hasVisibleTitle() && this.effectiveBrandPosition() === 'toolbar-left'
+  );
   protected readonly hasToolbarLeftBrand = computed(
+    () => this.showLogoInToolbarLeft() || this.showTitleInToolbarLeft()
+  );
+  protected readonly showLogoInBesideContent = computed(
     () =>
-      (this.showLogo() && this.effectiveLogoPosition() === 'toolbar-left') ||
-      (this.showTitle() && this.effectiveTitlePosition() === 'toolbar-left')
+      this.hasVisibleLogo() &&
+      (this.effectiveBrandPosition() === 'beside-content-container' ||
+        this.effectiveBrandPosition() === 'cross-content-container')
+  );
+  protected readonly showTitleInBesideContent = computed(
+    () => this.hasVisibleTitle() && this.effectiveBrandPosition() === 'beside-content-container'
   );
   protected readonly hasBesideContentBrand = computed(
+    () => this.showLogoInBesideContent() || this.showTitleInBesideContent()
+  );
+  protected readonly showLogoInContentContainerLeft = computed(
+    () => this.hasVisibleLogo() && this.effectiveBrandPosition() === 'content-container-left'
+  );
+  protected readonly showTitleInContentContainerLeft = computed(
     () =>
-      (this.showLogo() && this.effectiveLogoPosition() === 'beside-content-container') ||
-      (this.showTitle() && this.effectiveTitlePosition() === 'beside-content-container')
+      this.hasVisibleTitle() &&
+      (this.effectiveBrandPosition() === 'content-container-left' ||
+        this.effectiveBrandPosition() === 'cross-content-container')
+  );
+  protected readonly hasContentContainerLeftBrand = computed(
+    () => this.showLogoInContentContainerLeft() || this.showTitleInContentContainerLeft()
   );
 
   protected readonly brandTitleOverflowPx = signal(0);
   protected readonly isBrandTitleMarqueeActive = computed(
-    () => this.showTitle() && this.effectiveTitleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
+    () => this.hasVisibleTitle() && this.effectiveTitleMobileMode() === 'marquee' && this.brandTitleOverflowPx() > 0
   );
 
   protected readonly useContainedGrid = computed(() => {
@@ -294,11 +379,11 @@ export class MasterLayoutComponent {
       return false;
     }
 
-    if (this.effectiveTitlePosition() === 'content-container-left') {
+    if (this.hasBesideContentBrand() || this.hasContentContainerLeftBrand()) {
       return true;
     }
 
-    const pos = this.effectiveMainNavPosition();
+    const pos = this.effectiveTopMainNavPosition();
     return pos === 'content-container-left' || pos === 'center' || pos === 'content-container-right';
   });
 
@@ -313,6 +398,7 @@ export class MasterLayoutComponent {
         return;
       }
 
+      this.measureBesideBrandFit();
       this.measureBrandTitleOverflow();
 
       if (this.win && typeof this.win.requestAnimationFrame === 'function') {
@@ -321,6 +407,7 @@ export class MasterLayoutComponent {
         }
         rafId = this.win.requestAnimationFrame(() => {
           rafId = null;
+          this.measureBesideBrandFit();
           this.measureBrandTitleOverflow();
         });
       }
@@ -333,6 +420,7 @@ export class MasterLayoutComponent {
 
       if (typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver(() => {
+          this.measureBesideBrandFit();
           this.measureBrandTitleOverflow();
         });
         this.observeBrandTitle(resizeObserver);
@@ -366,11 +454,12 @@ export class MasterLayoutComponent {
       // Re-measure whenever language, layout inputs, or title elements change
       this.languageService.language();
       this.activeTopToolbarLogo();
-      this.effectiveLogoPosition();
-      this.effectiveTitlePosition();
+      this.configuredBrandPosition();
+      this.effectiveShowLogo();
+      this.effectiveShowTitle();
       this.effectiveTitleMobileMode();
       this.effectiveUseContentContainer();
-      this.effectiveShowMainNav();
+      this.effectiveShowMainNavIn();
       this.mainNavItems();
       this.effectiveMainNavPosition();
       this.effectiveShowLanguagePicker();
@@ -425,11 +514,53 @@ export class MasterLayoutComponent {
     }
   }
 
+  private measureBesideBrandFit(): void {
+    const configured = this.configuredBrandPosition();
+    if (
+      !this.effectiveUseContentContainer() ||
+      (configured !== 'beside-content-container' && configured !== 'cross-content-container')
+    ) {
+      this.besideBrandFits.set(true);
+      return;
+    }
+
+    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
+    const topbarWidth = topbarEl ? Math.floor(topbarEl.getBoundingClientRect().width || topbarEl.clientWidth) : 0;
+    if (topbarWidth <= 0) {
+      this.besideBrandFits.set(true);
+      return;
+    }
+
+    const rootStyle = this.win?.getComputedStyle(this.document.documentElement);
+    const parsedMaxWidth = rootStyle ? Number.parseFloat(rootStyle.getPropertyValue('--app-content-max-width')) : NaN;
+    const contentMaxWidth =
+      Number.isFinite(parsedMaxWidth) && parsedMaxWidth > 0 ? parsedMaxWidth : DEFAULT_CONTENT_MAX_WIDTH_PX;
+    const availableGutter = (topbarWidth - contentMaxWidth) / 2 - BESIDE_BRAND_GUTTER_BUFFER_PX;
+
+    const logoWidth = this.hasVisibleLogo() ? (this.activeTopToolbarLogo()?.width ?? 0) : 0;
+    let requiredWidth = logoWidth;
+
+    if (configured === 'beside-content-container') {
+      const textEl = this.brandTitleText()?.nativeElement;
+      const measuredTitleWidth = this.hasVisibleTitle()
+        ? Math.ceil(Math.max(textEl?.scrollWidth ?? 0, textEl?.getBoundingClientRect().width ?? 0))
+        : 0;
+      if (measuredTitleWidth > 0) {
+        this.lastMeasuredTitleWidth = measuredTitleWidth;
+      }
+      const titleWidth = this.hasVisibleTitle() ? measuredTitleWidth || this.lastMeasuredTitleWidth : 0;
+      const gap = logoWidth > 0 && titleWidth > 0 ? BRAND_GAP_PX : 0;
+      requiredWidth = logoWidth + gap + titleWidth;
+    }
+
+    this.besideBrandFits.set(requiredWidth === 0 || availableGutter >= requiredWidth);
+  }
+
   private measureBrandTitleOverflow(): void {
     const wrapEl = this.brandTitleWrap()?.nativeElement;
     const textEl = this.brandTitleText()?.nativeElement;
 
-    if (!this.showTitle() || this.effectiveTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
+    if (!this.hasVisibleTitle() || this.effectiveTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
       this.brandTitleOverflowPx.set(0);
       wrapEl?.style.removeProperty('--app-brand-marquee-offset');
       wrapEl?.style.removeProperty('--app-brand-marquee-duration');

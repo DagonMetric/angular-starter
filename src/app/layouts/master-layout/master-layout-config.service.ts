@@ -2,29 +2,33 @@ import { Service, computed, inject, signal } from '@angular/core';
 
 import {
   DEFAULT_FOOTER_CONFIG,
+  DEFAULT_LAYOUT_NAV_CONFIG,
+  DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksPosition,
   type FooterLogoColorMode,
+  type MainNavLocation,
+  type MainNavPosition,
   SITE_CONFIG,
-  type TopToolbarItemPosition,
-  type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode,
-  type TopToolbarTitlePosition
+  type TopToolbarBrandPosition,
+  type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 
 export interface MasterLayoutOverrides {
   readonly useContentContainer?: boolean;
-  readonly useWordMarkLogo?: boolean;
-  readonly logoPosition?: TopToolbarItemPosition;
-  readonly titlePosition?: TopToolbarTitlePosition;
-  readonly titleMobileMode?: TopToolbarTitleMobileMode;
-  readonly showMainNav?: boolean;
-  readonly mainNavPosition?: TopToolbarNavPosition;
+  readonly showMainNavIn?: MainNavLocation;
+  readonly mainNavPosition?: MainNavPosition;
   readonly showMainNavIcons?: boolean;
+  readonly brandPosition?: TopToolbarBrandPosition;
+  readonly showLogo?: boolean;
+  readonly useWordMarkLogo?: boolean;
+  readonly showTitle?: boolean;
+  readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
   readonly showColorModePicker?: boolean;
   readonly showTextSizePicker?: boolean;
   readonly showMoreMenu?: boolean;
+  readonly secondaryToolbarSticky?: boolean;
   readonly showFooter?: boolean;
   readonly showFooterLogo?: boolean;
   readonly footerUseWordMarkLogo?: boolean;
@@ -47,14 +51,14 @@ export class MasterLayoutConfigService {
 
   readonly defaults: ResolvedMasterLayoutSettings = {
     useContentContainer: this.siteConfig.layout?.useContentContainer ?? true,
+    showMainNavIn: this.siteConfig.layout?.showMainNavIn ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIn,
+    mainNavPosition: this.siteConfig.layout?.mainNavPosition ?? DEFAULT_LAYOUT_NAV_CONFIG.mainNavPosition,
+    showMainNavIcons: this.siteConfig.layout?.showMainNavIcons ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIcons,
+    brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
+    showLogo: this.siteConfig.layout?.topToolbar?.showLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLogo,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
-    logoPosition: this.siteConfig.layout?.topToolbar?.logoPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoPosition,
-    titlePosition: this.siteConfig.layout?.topToolbar?.titlePosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.titlePosition,
+    showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
-    showMainNav: this.siteConfig.layout?.topToolbar?.showMainNav ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMainNav,
-    mainNavPosition: this.siteConfig.layout?.topToolbar?.mainNavPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.mainNavPosition,
-    showMainNavIcons:
-      this.siteConfig.layout?.topToolbar?.showMainNavIcons ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMainNavIcons,
     showLanguagePicker:
       this.siteConfig.layout?.topToolbar?.showLanguagePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLanguagePicker,
     showColorModePicker:
@@ -62,6 +66,7 @@ export class MasterLayoutConfigService {
     showTextSizePicker:
       this.siteConfig.layout?.topToolbar?.showTextSizePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTextSizePicker,
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
+    secondaryToolbarSticky: this.siteConfig.layout?.secondaryToolbar?.sticky ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.sticky,
     showFooter: this.siteConfig.layout?.footer?.showFooter ?? DEFAULT_FOOTER_CONFIG.showFooter,
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,
     footerUseWordMarkLogo: this.siteConfig.layout?.footer?.useWordMarkLogo ?? DEFAULT_FOOTER_CONFIG.useWordMarkLogo,

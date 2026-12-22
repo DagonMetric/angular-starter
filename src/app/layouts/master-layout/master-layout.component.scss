@@ -32,6 +32,22 @@
     height var(--app-transition-normal),
     background-color var(--app-transition-normal),
     border-color var(--app-transition-normal);
+
+  &--with-secondary {
+    border-bottom: none;
+  }
+
+  &--with-non-sticky-secondary {
+    border-bottom: 1px solid transparent;
+  }
+
+  &--contained-grid {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--app-content-max-width)) minmax(max-content, 1fr);
+    align-items: center;
+    gap: 0;
+    padding-inline: 0;
+  }
 }
 
 .topbar__brand {
@@ -40,6 +56,28 @@
   gap: 8px;
   flex: 0 2 auto;
   min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+
+  .topbar--contained-grid & {
+    flex: 0 1 auto;
+    width: 100%;
+
+    &:not(:empty) {
+      padding-inline-start: 16px;
+      padding-inline-end: 8px;
+    }
+
+    &:empty {
+      display: block;
+    }
+  }
+}
+
+.brand-link--beside-content-container {
+  margin-inline-start: auto;
 }
 
 .brand-link {
@@ -101,6 +139,34 @@
   justify-content: flex-start;
   gap: 8px;
   min-width: 0;
+
+  &--contained {
+    width: 100%;
+    padding-inline: var(--app-container-padding-inline);
+  }
+
+  &--center {
+    justify-content: center;
+  }
+
+  &--content-container-right,
+  &--toolbar-right {
+    justify-content: flex-end;
+  }
+
+  &--has-brand {
+    justify-content: flex-start;
+    gap: 12px;
+
+    .topbar__nav--center {
+      margin-inline: auto;
+    }
+
+    .topbar__nav--content-container-right,
+    .topbar__nav--toolbar-right {
+      margin-inline-start: auto;
+    }
+  }
 }
 
 .topbar__nav {
@@ -132,10 +198,127 @@
 .topbar__actions {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
   gap: 4px;
   margin-inline-start: auto;
   justify-self: end;
+
+  > :not(.topbar__nav) {
+    flex-shrink: 0;
+  }
+
+  .topbar--contained-grid & {
+    margin-inline-start: 0;
+    padding-inline-end: 12px;
+  }
+}
+
+.secondary-toolbar {
+  height: var(--app-secondary-toolbar-height);
+  min-height: 0;
+  padding: 0;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  transition:
+    background-color var(--app-transition-normal),
+    border-color var(--app-transition-normal);
+}
+
+.secondary-toolbar__inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 12px;
+  min-width: 0;
+
+  &--contained {
+    @include m.content-container;
+    padding-inline: var(--app-container-padding-inline);
+  }
+
+  &--center {
+    justify-content: center;
+  }
+
+  &--content-container-right,
+  &--toolbar-right {
+    justify-content: flex-end;
+  }
+}
+
+.secondary-toolbar__nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.secondary-toolbar__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 100%;
+  padding-inline: 16px;
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition:
+    color var(--app-transition-fast),
+    background-color var(--app-transition-fast);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:hover {
+    color: var(--mat-sys-on-surface);
+    background-color: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+    border-radius: var(--app-radius-sm);
+  }
+
+  &--active {
+    color: var(--mat-sys-primary);
+
+    &:hover {
+      color: var(--mat-sys-primary);
+      background-color: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 12px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background-color: var(--mat-sys-primary);
+    }
+  }
 }
 
 :host-context(.app-scrolled) {
@@ -143,8 +326,13 @@
     box-shadow: var(--app-header-scrolled-shadow);
   }
 
-  .topbar {
+  .topbar,
+  .layout-header .secondary-toolbar {
     background-color: var(--mat-sys-surface-container-high);
+  }
+
+  .topbar--with-non-sticky-secondary {
+    border-bottom-color: var(--mat-sys-outline-variant);
   }
 }
 
@@ -174,6 +362,22 @@
 }
 
 @include m.respond-above(m.$breakpoint-tablet) {
+  .topbar__nav-container--contained {
+    padding-inline: var(--app-container-padding-inline-tablet);
+  }
+
+  .topbar--contained-grid .topbar__actions {
+    padding-inline-end: 16px;
+  }
+
+  .secondary-toolbar__inner {
+    padding-inline: 16px;
+
+    &--contained {
+      padding-inline: var(--app-container-padding-inline-tablet);
+    }
+  }
+
   .layout-main {
     padding-inline: var(--app-container-padding-inline-tablet);
   }
@@ -186,56 +390,22 @@
     justify-content: space-between;
 
     &--contained-grid {
-      display: grid;
-      grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--app-content-max-width)) minmax(max-content, 1fr);
-      align-items: center;
       gap: 0;
+      padding-inline: 0;
     }
   }
 
   .topbar__brand {
     flex: 0 0 auto;
     width: auto;
-
-    .topbar--contained-grid & {
-      flex: 0 1 auto;
-      width: 100%;
-    }
-  }
-
-  .brand-link--beside-content-container {
-    margin-inline-start: auto;
   }
 
   .topbar__nav-container {
-    flex: 1 1 auto;
-    width: 100%;
+    flex: 1 1 0;
+    width: auto;
 
-    &--contained {
-      padding-inline: var(--app-container-padding-inline-tablet);
-    }
-
-    &--center {
-      justify-content: center;
-    }
-
-    &--content-container-right,
-    &--toolbar-right {
-      justify-content: flex-end;
-    }
-
-    &--has-title {
-      justify-content: flex-start;
-      gap: 12px;
-
-      .topbar__nav--center {
-        margin-inline: auto;
-      }
-
-      .topbar__nav--content-container-right,
-      .topbar__nav--toolbar-right {
-        margin-inline-start: auto;
-      }
+    .topbar--contained-grid & {
+      width: 100%;
     }
   }
 

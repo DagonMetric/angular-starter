@@ -35,10 +35,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
 4. **Keep `docs/02-services/` in sync**: Create or update `docs/02-services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/02-services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/02-services/app-state/`.
 
-## Recipe 3: Configure the Master Layout Topbar & Footer
+## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
-1. Edit `layout` (`useContentContainer`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`useWordMarkLogo`, `logoPosition`, `titlePosition`, `titleMobileMode`, `showMainNav`, `mainNavItems`, `mainNavPosition`, `showMainNavIcons`, picker visibility toggles, `showMoreMenu`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
-2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, or `SiteFooterConfig`.
+1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
+2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
 
 ## Recipe 4: Add a New Language Locale
 

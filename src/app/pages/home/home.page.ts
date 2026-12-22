@@ -30,11 +30,11 @@ import { TextSizeService } from '@core/services/text-size/text-size.service';
 import {
   type FooterLinksPosition,
   type FooterLogoColorMode,
+  type MainNavLocation,
+  type MainNavPosition,
   SITE_CONFIG,
-  type TopToolbarItemPosition,
-  type TopToolbarNavPosition,
-  type TopToolbarTitleMobileMode,
-  type TopToolbarTitlePosition
+  type TopToolbarBrandPosition,
+  type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import {
   MasterLayoutConfigService,
@@ -109,19 +109,15 @@ export class HomePage {
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
   protected readonly textSizes = TEXT_SIZES;
 
-  protected readonly itemPositions: readonly TopToolbarItemPosition[] = [
-    'toolbar-left',
-    'beside-content-container',
-    'none'
-  ];
-  protected readonly titlePositions: readonly TopToolbarTitlePosition[] = [
+  protected readonly brandPositions: readonly TopToolbarBrandPosition[] = [
     'toolbar-left',
     'beside-content-container',
     'content-container-left',
-    'none'
+    'cross-content-container'
   ];
   protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis', 'hide'];
-  protected readonly mainNavPositions: readonly TopToolbarNavPosition[] = [
+  protected readonly mainNavLocations: readonly MainNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
+  protected readonly mainNavPositions: readonly MainNavPosition[] = [
     'toolbar-left',
     'content-container-left',
     'center',
