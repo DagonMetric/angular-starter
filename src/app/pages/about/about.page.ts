@@ -69,7 +69,11 @@ export class AboutPage {
         descriptionKey: 'pages.about.description',
         path: '/about',
         jsonLd: {
-          webPageType: 'AboutPage'
+          webPageType: 'AboutPage',
+          breadcrumbs: [
+            { labelKey: 'nav.home', path: '/' },
+            { labelKey: 'nav.about', path: '/about' }
+          ]
         }
       });
     });

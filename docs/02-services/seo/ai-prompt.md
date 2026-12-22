@@ -56,6 +56,15 @@ export type SeoBreadcrumbItem =
       path?: string;
     };
 
+export interface SeoJsonLdIds {
+  publisherId: string;
+  logoId: string;
+  webSiteId: string;
+  webPageId: string;
+  primaryImageId: string;
+  breadcrumbId: string;
+}
+
 export interface SeoJsonLdOptions {
   includePublisher?: boolean;
   includeWebSite?: boolean;
@@ -86,14 +95,15 @@ export interface SeoPageOptions {
    - `meta = inject(Meta)`
    - `siteConfig = inject(SITE_CONFIG)`
    - `languageService = inject(LanguageService)`
-3. Public method `updatePageMeta(options: SeoPageOptions): void`:
+3. Public method `getJsonLdIds(path: string): SeoJsonLdIds` returning `{ publisherId, logoId, webSiteId, webPageId, primaryImageId, breadcrumbId }` for the localized canonical URL of `path`.
+4. Public method `updatePageMeta(options: SeoPageOptions): void`:
    - Translate `brandName`, `pageTitle`, and `description` via `this.languageService.translate(...)`.
    - Compute `titleSeparator = this.siteConfig.titleSeparator?.trim() || '|'`, `fullTitle` (`${pageTitle} ${titleSeparator} ${brandName}` when `pageTitle && pageTitle !== brandName`, else `brandName`), `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
    - Compute `isNoIndex = this.siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
    - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `isNoIndex`, else remove).
    - When `options.openGraph === false`, remove all `og:*` tags and `twitter:card`; otherwise compute `allowDefaultOgFallback = this.siteConfig.useDefaultOpenGraphFallback !== false`, `customOgImagePath = options.openGraph?.imagePath?.trim()`, `usesSiteDefaultOgImage = allowDefaultOgFallback && !customOgImagePath && Boolean(this.siteConfig.ogImagePath?.trim())`, `ogImageUrl` (from `customOgImagePath || (allowDefaultOgFallback ? siteConfig.ogImagePath : undefined)`), positive-integer `ogImageWidth` / `ogImageHeight` (from `options.openGraph?.imageWidth` / `options.openGraph?.imageHeight`, falling back to `siteConfig.ogImageWidth` / `siteConfig.ogImageHeight` only when `usesSiteDefaultOgImage`), and update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`, optional `og:image:width` and `og:image:height`) and minimal Twitter Card (`twitter:card` set to `'summary_large_image'` only when an OG image URL is resolved) meta tags, removing `twitter:card`, `og:image`, `og:image:width`, and `og:image:height` when omitted.
    - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !isNoIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.
-   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `.replace(/</g, '\\u003c')` containing an `@id`-linked Schema.org `@graph`: optional `publisher` (`#organization`/`#person` with optional `logo`/`image`, `sameAs`, and `contactPoint`/`email`; omitted when `options.jsonLd?.includePublisher === false`), optional `WebSite` (`#website` linked to `publisher`; omitted when `options.jsonLd?.includeWebSite === false`), `WebPage` (`#webpage` using `options.jsonLd?.webPageType ?? 'WebPage'`, `isPartOf`, optional `primaryImageOfPage` `ImageObject` when an OG image is resolved, optional `breadcrumb` link, and optional `datePublished`/`dateModified`), optional `BreadcrumbList` (`#breadcrumb` from `options.jsonLd?.breadcrumbs` with translated `labelKey` or literal `label` and localized `item` URLs), and any `options.jsonLd?.extraNodes` (single object or array), or remove the script when `options.jsonLd === false`.
+   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped containing an `@id`-linked Schema.org `@graph` using `getJsonLdIds(options.path)`: optional `publisher` (`#organization`/`#person` with optional `ImageObject` `logo` + `image` ref for `'Organization'` or `ImageObject` `image` for `'Person'`, `sameAs`, and `contactPoint`/`email`; omitted when `options.jsonLd?.includePublisher === false`), optional `WebSite` (`#website` with optional localized `description` from `siteConfig.descriptionKey` and linked `publisher`; omitted when `options.jsonLd?.includeWebSite === false`), `WebPage` (`#webpage` using `options.jsonLd?.webPageType ?? 'WebPage'`, `isPartOf` when `WebSite` is included or fallback `publisher` when `WebSite` is omitted, optional `primaryImageOfPage` `ImageObject` with `@id` & `contentUrl` + `image` ref when an OG image is resolved, optional `breadcrumb` link, and optional trimmed `datePublished`/`dateModified`), optional `BreadcrumbList` (`#breadcrumb` from `options.jsonLd?.breadcrumbs` with translated `labelKey` or literal `label`, dropping blank labels before 1-based `position`, and localized `item` URLs), and any `options.jsonLd?.extraNodes` (single object or array), or remove the script when `options.jsonLd === false`.
 
 ### File 3: `src/app/core/services/seo/seo.service.spec.ts`
 

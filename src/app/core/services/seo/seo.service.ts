@@ -8,6 +8,7 @@ import {
   type JsonLdNode,
   SEO_JSON_LD_SCRIPT_ID,
   type SeoBreadcrumbItem,
+  type SeoJsonLdIds,
   type SeoPageOptions,
   type SeoWebPageSchemaType
 } from './seo.models';
@@ -19,6 +20,22 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly siteConfig = inject(SITE_CONFIG);
   private readonly languageService = inject(LanguageService);
+
+  getJsonLdIds(path: string): SeoJsonLdIds {
+    const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
+    const activeLocalizedPath = this.languageService.localizePath(path);
+    const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const publisherType = this.siteConfig.organizationType ?? 'Organization';
+
+    return {
+      publisherId: `${origin}/#${publisherType.toLowerCase()}`,
+      logoId: `${origin}/#logo`,
+      webSiteId: `${origin}/#website`,
+      webPageId: `${canonicalHref}#webpage`,
+      primaryImageId: `${canonicalHref}#primaryimage`,
+      breadcrumbId: `${canonicalHref}#breadcrumb`
+    };
+  }
 
   updatePageMeta(options: SeoPageOptions): void {
     const brandName = this.languageService.translate(this.siteConfig.titleKey);
@@ -93,6 +110,7 @@ export class SeoService {
         fullTitle,
         description,
         inLanguage: activeLang.code,
+        ids: this.getJsonLdIds(options.path),
         includePublisher: options.jsonLd?.includePublisher,
         includeWebSite: options.jsonLd?.includeWebSite,
         datePublished: options.jsonLd?.datePublished,
@@ -216,6 +234,7 @@ export class SeoService {
     fullTitle: string;
     description: string;
     inLanguage: string;
+    ids: SeoJsonLdIds;
     includePublisher?: boolean;
     includeWebSite?: boolean;
     datePublished?: string;
@@ -239,8 +258,7 @@ export class SeoService {
     const includePublisher = params.includePublisher !== false;
     const includeWebSite = params.includeWebSite !== false;
     const publisherType = this.siteConfig.organizationType ?? 'Organization';
-    const publisherId = `${params.origin}/#${publisherType.toLowerCase()}`;
-    const webSiteId = `${params.origin}/#website`;
+    const { publisherId, logoId, webSiteId, webPageId, primaryImageId, breadcrumbId } = params.ids;
 
     if (includePublisher) {
       const publisher: JsonLdNode = {
@@ -252,7 +270,18 @@ export class SeoService {
 
       const logoUrl = this.resolveAbsoluteUrl(params.origin, this.siteConfig.organizationLogoPath);
       if (logoUrl) {
-        publisher[publisherType === 'Person' ? 'image' : 'logo'] = logoUrl;
+        const logoObject: JsonLdNode = {
+          '@type': 'ImageObject',
+          '@id': logoId,
+          url: logoUrl,
+          contentUrl: logoUrl
+        };
+        if (publisherType === 'Person') {
+          publisher['image'] = logoObject;
+        } else {
+          publisher['logo'] = logoObject;
+          publisher['image'] = { '@id': logoId };
+        }
       }
 
       if (this.siteConfig.organizationSameAs?.length) {
@@ -275,6 +304,7 @@ export class SeoService {
     }
 
     if (includeWebSite) {
+      const siteDescription = this.languageService.translate(this.siteConfig.descriptionKey).trim();
       const webSite: JsonLdNode = {
         '@type': 'WebSite',
         '@id': webSiteId,
@@ -282,6 +312,10 @@ export class SeoService {
         name: params.brandName,
         inLanguage: params.inLanguage
       };
+
+      if (siteDescription && siteDescription !== this.siteConfig.descriptionKey) {
+        webSite['description'] = siteDescription;
+      }
 
       if (includePublisher) {
         webSite['publisher'] = { '@id': publisherId };
@@ -292,21 +326,29 @@ export class SeoService {
 
     const webPage: JsonLdNode = {
       '@type': params.webPageType ?? 'WebPage',
-      '@id': `${params.canonicalHref}#webpage`,
+      '@id': webPageId,
       name: params.fullTitle,
-      description: params.description,
       url: params.canonicalHref,
       inLanguage: params.inLanguage
     };
 
+    const trimmedDescription = params.description.trim();
+    if (trimmedDescription) {
+      webPage['description'] = trimmedDescription;
+    }
+
     if (includeWebSite) {
       webPage['isPartOf'] = { '@id': webSiteId };
+    } else if (includePublisher) {
+      webPage['publisher'] = { '@id': publisherId };
     }
 
     if (params.primaryImageUrl) {
       const imageObject: JsonLdNode = {
         '@type': 'ImageObject',
-        url: params.primaryImageUrl
+        '@id': primaryImageId,
+        url: params.primaryImageUrl,
+        contentUrl: params.primaryImageUrl
       };
       if (params.primaryImageWidth !== null) {
         imageObject['width'] = params.primaryImageWidth;
@@ -315,48 +357,31 @@ export class SeoService {
         imageObject['height'] = params.primaryImageHeight;
       }
       webPage['primaryImageOfPage'] = imageObject;
+      webPage['image'] = { '@id': primaryImageId };
     }
 
-    if (params.datePublished) {
-      webPage['datePublished'] = params.datePublished;
+    const datePublished = params.datePublished?.trim();
+    if (datePublished) {
+      webPage['datePublished'] = datePublished;
     }
 
-    if (params.dateModified) {
-      webPage['dateModified'] = params.dateModified;
+    const dateModified = params.dateModified?.trim();
+    if (dateModified) {
+      webPage['dateModified'] = dateModified;
     }
 
-    const breadcrumbId = `${params.canonicalHref}#breadcrumb`;
-    const hasBreadcrumbs = Boolean(params.breadcrumbs?.length);
-
-    if (hasBreadcrumbs) {
+    const breadcrumbItems = this.buildBreadcrumbItems(params.origin, params.breadcrumbs);
+    if (breadcrumbItems.length > 0) {
       webPage['breadcrumb'] = { '@id': breadcrumbId };
     }
 
     graph.push(webPage);
 
-    if (params.breadcrumbs?.length) {
+    if (breadcrumbItems.length > 0) {
       graph.push({
         '@type': 'BreadcrumbList',
         '@id': breadcrumbId,
-        itemListElement: params.breadcrumbs.map((crumb, index) => {
-          const item: JsonLdNode = {
-            '@type': 'ListItem',
-            position: index + 1,
-            name: crumb.labelKey ? this.languageService.translate(crumb.labelKey) : crumb.label
-          };
-
-          if (crumb.path) {
-            const trimmedPath = crumb.path.trim();
-            if (/^https?:\/\//i.test(trimmedPath)) {
-              item['item'] = trimmedPath;
-            } else if (trimmedPath) {
-              const localizedPath = this.languageService.localizePath(trimmedPath);
-              item['item'] = `${params.origin}${localizedPath === '/' ? '/' : localizedPath}`;
-            }
-          }
-
-          return item;
-        })
+        itemListElement: breadcrumbItems
       });
     }
 
@@ -367,7 +392,47 @@ export class SeoService {
     script.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': graph
-    }).replace(/</g, '\\u003c');
+    })
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+  }
+
+  private buildBreadcrumbItems(origin: string, breadcrumbs?: readonly SeoBreadcrumbItem[]): JsonLdNode[] {
+    if (!breadcrumbs?.length) {
+      return [];
+    }
+
+    const items: JsonLdNode[] = [];
+
+    for (const crumb of breadcrumbs) {
+      const resolvedName = (
+        crumb.labelKey ? this.languageService.translate(crumb.labelKey) : (crumb.label ?? '')
+      ).trim();
+      if (!resolvedName) {
+        continue;
+      }
+
+      const item: JsonLdNode = {
+        '@type': 'ListItem',
+        position: items.length + 1,
+        name: resolvedName
+      };
+
+      if (crumb.path) {
+        const trimmedPath = crumb.path.trim();
+        if (/^https?:\/\//i.test(trimmedPath)) {
+          item['item'] = trimmedPath;
+        } else if (trimmedPath) {
+          const localizedPath = this.languageService.localizePath(trimmedPath);
+          item['item'] = `${origin}${localizedPath === '/' ? '/' : localizedPath}`;
+        }
+      }
+
+      items.push(item);
+    }
+
+    return items;
   }
 
   private normalizeExtraJsonLdNodes(nodes: JsonLdNode | readonly JsonLdNode[]): readonly JsonLdNode[] {

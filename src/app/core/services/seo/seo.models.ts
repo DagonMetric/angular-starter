@@ -34,6 +34,15 @@ export type SeoBreadcrumbItem =
       path?: string;
     };
 
+export interface SeoJsonLdIds {
+  publisherId: string;
+  logoId: string;
+  webSiteId: string;
+  webPageId: string;
+  primaryImageId: string;
+  breadcrumbId: string;
+}
+
 export interface SeoJsonLdOptions {
   includePublisher?: boolean;
   includeWebSite?: boolean;

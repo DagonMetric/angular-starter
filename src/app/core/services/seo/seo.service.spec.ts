@@ -209,6 +209,7 @@ describe('SeoService', () => {
         provideTranslations({
           en: {
             'site.title': 'Starter App',
+            'site.description': 'Starter App Description',
             'site.organizationName': 'Example Org',
             'pages.about.title': 'About',
             'pages.about.description': 'About page'
@@ -244,7 +245,13 @@ describe('SeoService', () => {
       '@id': 'https://example.test/#organization',
       name: 'Example Org',
       url: 'https://example.test',
-      logo: 'https://example.test/icons/icon-512.png',
+      logo: {
+        '@type': 'ImageObject',
+        '@id': 'https://example.test/#logo',
+        url: 'https://example.test/icons/icon-512.png',
+        contentUrl: 'https://example.test/icons/icon-512.png'
+      },
+      image: { '@id': 'https://example.test/#logo' },
       sameAs: ['https://github.com/example'],
       contactPoint: {
         '@type': 'ContactPoint',
@@ -257,6 +264,7 @@ describe('SeoService', () => {
       '@id': 'https://example.test/#website',
       url: 'https://example.test/',
       name: 'Starter App',
+      description: 'Starter App Description',
       inLanguage: 'en',
       publisher: { '@id': 'https://example.test/#organization' }
     });
@@ -270,10 +278,13 @@ describe('SeoService', () => {
       isPartOf: { '@id': 'https://example.test/#website' },
       primaryImageOfPage: {
         '@type': 'ImageObject',
+        '@id': 'https://example.test/about#primaryimage',
         url: 'https://example.test/images/og-default.png',
+        contentUrl: 'https://example.test/images/og-default.png',
         width: 1200,
         height: 630
       },
+      image: { '@id': 'https://example.test/about#primaryimage' },
       datePublished: '2026-01-01',
       dateModified: '2026-06-15'
     });
@@ -536,6 +547,16 @@ describe('SeoService', () => {
 
     const seo = TestBed.inject(SeoService);
     const doc = TestBed.inject(DOCUMENT);
+    const ids = seo.getJsonLdIds('/blog/post');
+
+    expect(ids).toEqual({
+      publisherId: 'https://example.test/#person',
+      logoId: 'https://example.test/#logo',
+      webSiteId: 'https://example.test/#website',
+      webPageId: 'https://example.test/blog/post#webpage',
+      primaryImageId: 'https://example.test/blog/post#primaryimage',
+      breadcrumbId: 'https://example.test/blog/post#breadcrumb'
+    });
 
     seo.updatePageMeta({
       titleKey: 'pages.blog.title',
@@ -543,8 +564,15 @@ describe('SeoService', () => {
       path: '/blog/post',
       jsonLd: {
         webPageType: 'ItemPage',
-        breadcrumbs: [{ labelKey: 'nav.home', path: '/' }, { label: 'Blog Post' }],
-        extraNodes: [{ '@type': 'BlogPosting', headline: 'Blog Post' }]
+        breadcrumbs: [{ labelKey: 'nav.home', path: '/' }, { label: '   ' }, { label: 'Blog Post' }],
+        extraNodes: [
+          {
+            '@type': 'BlogPosting',
+            headline: 'Blog Post',
+            mainEntityOfPage: { '@id': ids.webPageId },
+            publisher: { '@id': ids.publisherId }
+          }
+        ]
       }
     });
 
@@ -563,7 +591,12 @@ describe('SeoService', () => {
       '@id': 'https://example.test/#person',
       name: 'Jane Doe',
       url: 'https://example.test',
-      image: 'https://example.test/images/avatar.png',
+      image: {
+        '@type': 'ImageObject',
+        '@id': 'https://example.test/#logo',
+        url: 'https://example.test/images/avatar.png',
+        contentUrl: 'https://example.test/images/avatar.png'
+      },
       email: 'author@example.test'
     });
     expect(parsed['@graph'][1]['@type']).toBe('WebSite');
@@ -578,7 +611,29 @@ describe('SeoService', () => {
         { '@type': 'ListItem', position: 2, name: 'Blog Post' }
       ]
     });
-    expect(parsed['@graph'][4]).toEqual({ '@type': 'BlogPosting', headline: 'Blog Post' });
+    expect(parsed['@graph'][4]).toEqual({
+      '@type': 'BlogPosting',
+      headline: 'Blog Post',
+      mainEntityOfPage: { '@id': 'https://example.test/blog/post#webpage' },
+      publisher: { '@id': 'https://example.test/#person' }
+    });
+
+    seo.updatePageMeta({
+      titleKey: 'pages.blog.title',
+      descriptionKey: 'pages.blog.description',
+      path: '/blog/no-website',
+      jsonLd: {
+        includeWebSite: false
+      }
+    });
+
+    const noWebsiteParsed = JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+      '@graph': Record<string, unknown>[];
+    };
+    expect(noWebsiteParsed['@graph']).toHaveLength(2);
+    expect(noWebsiteParsed['@graph'][0]['@type']).toBe('Person');
+    expect(noWebsiteParsed['@graph'][1]['isPartOf']).toBeUndefined();
+    expect(noWebsiteParsed['@graph'][1]['publisher']).toEqual({ '@id': 'https://example.test/#person' });
 
     seo.updatePageMeta({
       titleKey: 'pages.blog.title',
@@ -597,6 +652,7 @@ describe('SeoService', () => {
     expect(singleParsed['@graph']).toHaveLength(2);
     expect(singleParsed['@graph'][0]['@type']).toBe('WebPage');
     expect(singleParsed['@graph'][0]['isPartOf']).toBeUndefined();
+    expect(singleParsed['@graph'][0]['publisher']).toBeUndefined();
     expect(singleParsed['@graph'][1]).toEqual({ '@type': 'Article', headline: 'Single Node' });
   });
 });
