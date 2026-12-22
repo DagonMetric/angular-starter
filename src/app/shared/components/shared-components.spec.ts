@@ -178,6 +178,36 @@ describe('Shared UI Components', () => {
     expect(el.querySelector('mat-select')).not.toBeNull();
   });
 
+  it('hides language picker and settings language group when only a single language is configured', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }]
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const switcherFixture = TestBed.createComponent(LanguageSwitcherComponent);
+    switcherFixture.detectChanges();
+    expect((switcherFixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
+
+    const dialogFixture = TestBed.createComponent(SettingsDialogComponent);
+    dialogFixture.detectChanges();
+    expect((dialogFixture.nativeElement as HTMLElement).querySelector('#settings-dialog-language-heading')).toBeNull();
+  });
+
   it('renders CookieConsentComponent after hydration, persists acceptance, hides banner, and tracks accept_cookies', async () => {
     const fixture = TestBed.createComponent(CookieConsentComponent);
     fixture.detectChanges();

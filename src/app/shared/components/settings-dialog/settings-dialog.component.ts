@@ -140,52 +140,54 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
           </div>
         </div>
 
-        <div class="settings-dialog__group">
-          <h4 id="settings-dialog-language-heading" class="settings-dialog__heading">
-            <mat-icon aria-hidden="true">language</mat-icon>
-            <span>{{ languageService.translate('appearance.language') }}</span>
-          </h4>
-          <p id="settings-dialog-language-desc" class="settings-dialog__description">
-            {{ languageService.translate('appearance.language.description') }}
-          </p>
+        @if (languageService.isMultiLanguage) {
+          <div class="settings-dialog__group">
+            <h4 id="settings-dialog-language-heading" class="settings-dialog__heading">
+              <mat-icon aria-hidden="true">language</mat-icon>
+              <span>{{ languageService.translate('appearance.language') }}</span>
+            </h4>
+            <p id="settings-dialog-language-desc" class="settings-dialog__description">
+              {{ languageService.translate('appearance.language.description') }}
+            </p>
 
-          @if (useLanguageSelect) {
-            <mat-form-field class="settings-dialog__select-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-select
-                [value]="languageService.language()"
-                [attr.aria-labelledby]="'settings-dialog-language-heading'"
-                [attr.aria-describedby]="'settings-dialog-language-desc'"
-                (selectionChange)="selectLanguage($event.value)"
+            @if (useLanguageSelect) {
+              <mat-form-field class="settings-dialog__select-field" appearance="outline" subscriptSizing="dynamic">
+                <mat-select
+                  [value]="languageService.language()"
+                  [attr.aria-labelledby]="'settings-dialog-language-heading'"
+                  [attr.aria-describedby]="'settings-dialog-language-desc'"
+                  (selectionChange)="selectLanguage($event.value)"
+                >
+                  @for (lang of languageService.supportedLanguages; track lang.code) {
+                    <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            } @else {
+              <div
+                class="settings-dialog__button-group"
+                role="group"
+                aria-labelledby="settings-dialog-language-heading"
+                aria-describedby="settings-dialog-language-desc"
               >
                 @for (lang of languageService.supportedLanguages; track lang.code) {
-                  <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                  <button
+                    type="button"
+                    class="settings-dialog__toggle-btn"
+                    [class.settings-dialog__toggle-btn--selected]="languageService.language() === lang.code"
+                    [attr.aria-pressed]="languageService.language() === lang.code"
+                    (click)="selectLanguage(lang.code)"
+                  >
+                    @if (languageService.language() === lang.code) {
+                      <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
+                    }
+                    <span>{{ lang.nativeLabel }}</span>
+                  </button>
                 }
-              </mat-select>
-            </mat-form-field>
-          } @else {
-            <div
-              class="settings-dialog__button-group"
-              role="group"
-              aria-labelledby="settings-dialog-language-heading"
-              aria-describedby="settings-dialog-language-desc"
-            >
-              @for (lang of languageService.supportedLanguages; track lang.code) {
-                <button
-                  type="button"
-                  class="settings-dialog__toggle-btn"
-                  [class.settings-dialog__toggle-btn--selected]="languageService.language() === lang.code"
-                  [attr.aria-pressed]="languageService.language() === lang.code"
-                  (click)="selectLanguage(lang.code)"
-                >
-                  @if (languageService.language() === lang.code) {
-                    <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                  }
-                  <span>{{ lang.nativeLabel }}</span>
-                </button>
-              }
-            </div>
-          }
-        </div>
+              </div>
+            }
+          </div>
+        }
       </section>
 
       @if (cookieConsentService.enabled) {

@@ -45,12 +45,19 @@ export const siteLanguageOptionSchema = z.object({
   code: z
     .string()
     .min(2)
-    .max(10)
-    .regex(/^[a-z]{2}(-[A-Z]{2})?$/),
+    .max(15)
+    .regex(/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}|\d{3}|[a-z0-9]{2,8}))*$/),
   nativeLabel: z.string().min(1),
   englishLabel: z.string().min(1),
   dir: z.enum(['ltr', 'rtl']).default('ltr'),
-  intlLocale: z.string().min(2).max(20).optional()
+  hreflang: z
+    .string()
+    .trim()
+    .min(2)
+    .max(20)
+    .regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)
+    .optional(),
+  intlLocale: z.string().trim().min(2).max(20).optional()
 });
 
 export const siteNavItemSchema = z.object({
@@ -166,7 +173,7 @@ export const siteConfigSchema = z
   })
   .refine(
     (cfg) => {
-      const codes = cfg.supportedLanguages.map((lang) => lang.code);
+      const codes = cfg.supportedLanguages.map((lang) => lang.code.toLowerCase());
       return new Set(codes).size === codes.length;
     },
     {

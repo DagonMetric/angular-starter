@@ -10,31 +10,33 @@ import { LanguageService } from '@core/services/language/language.service';
   selector: 'app-language-switcher',
   imports: [MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip],
   template: `
-    <button
-      type="button"
-      mat-icon-button
-      [matMenuTriggerFor]="langMenu"
-      [matTooltip]="languageService.translate('appearance.language')"
-      [attr.aria-label]="languageService.translate('appearance.language')"
-    >
-      <mat-icon aria-hidden="true">language</mat-icon>
-    </button>
+    @if (languageService.isMultiLanguage) {
+      <button
+        type="button"
+        mat-icon-button
+        [matMenuTriggerFor]="langMenu"
+        [matTooltip]="languageService.translate('appearance.language')"
+        [attr.aria-label]="languageService.translate('appearance.language')"
+      >
+        <mat-icon aria-hidden="true">language</mat-icon>
+      </button>
 
-    <mat-menu #langMenu="matMenu">
-      @for (lang of languageService.supportedLanguages; track lang.code) {
-        <button
-          type="button"
-          mat-menu-item
-          [attr.aria-current]="languageService.language() === lang.code ? 'true' : null"
-          (click)="languageService.setLanguage(lang.code)"
-        >
-          @if (languageService.language() === lang.code) {
-            <mat-icon aria-hidden="true">check</mat-icon>
-          }
-          <span>{{ lang.nativeLabel }}</span>
-        </button>
-      }
-    </mat-menu>
+      <mat-menu #langMenu="matMenu">
+        @for (lang of languageService.supportedLanguages; track lang.code) {
+          <button
+            type="button"
+            mat-menu-item
+            [attr.aria-current]="languageService.language() === lang.code ? 'true' : null"
+            (click)="languageService.setLanguage(lang.code)"
+          >
+            @if (languageService.language() === lang.code) {
+              <mat-icon aria-hidden="true">check</mat-icon>
+            }
+            <span>{{ lang.nativeLabel }}</span>
+          </button>
+        }
+      </mat-menu>
+    }
   `
 })
 export class LanguageSwitcherComponent {

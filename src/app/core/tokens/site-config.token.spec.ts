@@ -256,4 +256,36 @@ describe('site-config.token', () => {
       })
     ).toThrow();
   });
+
+  it('supports ISO 639-3, BCP-47 script/region language codes, optional hreflang, and case-insensitive uniqueness', () => {
+    const multilingualConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      supportedLanguages: [
+        { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+        { code: 'shn', nativeLabel: 'တႆး', englishLabel: 'Shan', dir: 'ltr', intlLocale: 'shn-MM' },
+        {
+          code: 'zh-hans',
+          nativeLabel: '简体中文',
+          englishLabel: 'Chinese (Simplified)',
+          dir: 'ltr',
+          hreflang: 'zh-Hans',
+          intlLocale: 'zh-CN'
+        },
+        { code: 'es-419', nativeLabel: 'Español', englishLabel: 'Spanish (LatAm)', dir: 'ltr' }
+      ]
+    });
+
+    expect(multilingualConfig.supportedLanguages.map((l) => l.code)).toEqual(['en', 'shn', 'zh-hans', 'es-419']);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        supportedLanguages: [
+          { code: 'pt-BR', nativeLabel: 'Português', englishLabel: 'Portuguese', dir: 'ltr' },
+          { code: 'pt-br', nativeLabel: 'Português 2', englishLabel: 'Portuguese 2', dir: 'ltr' }
+        ],
+        defaultLanguage: 'pt-BR'
+      })
+    ).toThrow(/unique/);
+  });
 });

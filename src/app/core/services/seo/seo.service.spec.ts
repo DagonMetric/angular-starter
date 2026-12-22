@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { provideTranslations } from '@core/services/language/language.models';
+import { provideLanguageConfig, provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
@@ -913,5 +913,91 @@ describe('SeoService', () => {
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
     expect(doc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(0);
     expect(meta.getTag('name="twitter:creator"')).toBeNull();
+  });
+
+  it('supports BCP-47 hreflang overrides, query-param SEO URLs, and omits redundant hreflang on single-language or none-strategy sites', () => {
+    // 1. Custom hreflang + query-param routing strategy
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            supportedLanguages: [
+              { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+              {
+                code: 'zh',
+                nativeLabel: '简体中文',
+                englishLabel: 'Chinese (Simplified)',
+                dir: 'ltr',
+                hreflang: 'zh-Hans',
+                intlLocale: 'zh-CN'
+              }
+            ]
+          })
+        ),
+        provideLanguageConfig({ routingStrategy: 'query-param' }),
+        provideTranslations({
+          en: { 'site.title': 'Global Store' },
+          zh: { 'site.title': '全球商店' }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const lang = TestBed.inject(LanguageService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    lang.setLanguage('zh', { navigate: false });
+    seo.updatePageMeta({
+      title: 'Products',
+      description: 'Browse catalog',
+      path: '/products',
+      canonicalPath: '/products?page=2'
+    });
+
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://example.test/products?page=2&lang=zh'
+    );
+
+    const queryAlternates = Array.from(
+      doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]')
+    ).map((el) => [el.getAttribute('hreflang'), el.getAttribute('href')]);
+    expect(queryAlternates).toEqual([
+      ['en', 'https://example.test/products?page=2'],
+      ['zh-Hans', 'https://example.test/products?page=2&lang=zh'],
+      ['x-default', 'https://example.test/products?page=2']
+    ]);
+
+    const jsonLd = JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+      '@graph': Record<string, unknown>[];
+    };
+    expect(jsonLd['@graph'][1]['inLanguage']).toBe('zh-Hans');
+
+    // 2. Single-language site omits redundant hreflang & og:locale:alternate automatically
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }]
+          })
+        ),
+        provideTranslations({ en: { 'site.title': 'Mono Site' } }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const singleLangSeo = TestBed.inject(SeoService);
+    const singleLangDoc = TestBed.inject(DOCUMENT);
+    singleLangSeo.updatePageMeta({
+      title: 'About',
+      description: 'English-only site',
+      path: '/about'
+    });
+
+    expect(singleLangDoc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
+    expect(singleLangDoc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(0);
   });
 });

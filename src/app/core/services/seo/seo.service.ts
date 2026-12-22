@@ -36,8 +36,8 @@ export class SeoService {
   getJsonLdIds(path: string, canonicalPath?: string): SeoJsonLdIds {
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const normalizedPath = this.normalizeRoutePath(path);
-    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
-    const defaultSelfCanonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const activeLocalizedUrl = this.languageService.localizeUrl(normalizedPath);
+    const defaultSelfCanonicalHref = `${origin}${activeLocalizedUrl}`;
     const resolvedCanonical = this.resolveCanonicalTarget(
       origin,
       canonicalPath,
@@ -65,16 +65,15 @@ export class SeoService {
         : pageTitle || brandName;
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const normalizedPath = this.normalizeRoutePath(options.path);
-    const activeLocalizedPath = this.languageService.localizePath(normalizedPath);
-    const defaultSelfCanonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
+    const activeLocalizedUrl = this.languageService.localizeUrl(normalizedPath);
+    const defaultSelfCanonicalHref = `${origin}${activeLocalizedUrl}`;
     const { canonicalHref, canonicalQuery, isSelfCanonical } = this.resolveCanonicalTarget(
       origin,
       options.canonicalPath,
       normalizedPath,
       defaultSelfCanonicalHref
     );
-    const activeLang = this.languageService.activeLanguageOption();
-    const ogLocale = (activeLang.intlLocale ?? activeLang.code).replace('-', '_');
+    const ogLocale = this.languageService.intlLocale().replace(/-/g, '_');
 
     this.title.setTitle(fullTitle);
     if (description) {
@@ -95,7 +94,10 @@ export class SeoService {
 
     this.meta.updateTag({ name: 'robots', content: robotsContent });
 
-    const includeHreflang = options.includeHreflang ?? (!isNoIndex && isSelfCanonical);
+    const hasDistinctAlternateLanguageUrls =
+      this.siteConfig.supportedLanguages.length > 1 && this.languageService.routingStrategy !== 'none';
+    const includeHreflang =
+      options.includeHreflang ?? (!isNoIndex && isSelfCanonical && hasDistinctAlternateLanguageUrls);
     const includeCanonical = !isPageNoIndex || Boolean(options.canonicalPath?.trim());
 
     let ogImageUrl: string | null = null;
@@ -152,7 +154,7 @@ export class SeoService {
         ? Array.from(
             new Set(
               this.siteConfig.supportedLanguages
-                .map((lang) => (lang.intlLocale ?? lang.code).replace('-', '_'))
+                .map((lang) => (lang.intlLocale?.trim() || lang.hreflang?.trim() || lang.code).replace(/-/g, '_'))
                 .filter((locale) => locale !== ogLocale)
             )
           )
@@ -196,7 +198,7 @@ export class SeoService {
         canonicalHref,
         fullTitle,
         description,
-        inLanguage: activeLang.code,
+        inLanguage: this.languageService.hreflang(),
         ids: this.buildJsonLdIds(origin, canonicalHref),
         includePublisher: options.jsonLd?.includePublisher,
         includeWebSite: options.jsonLd?.includeWebSite,
@@ -267,8 +269,8 @@ export class SeoService {
     const rawPath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
     const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
     const normalizedCanonicalPath = this.normalizeRoutePath(rawPath);
-    const localizedCanonical = this.languageService.localizePath(normalizedCanonicalPath);
-    const canonicalHref = `${origin}${localizedCanonical === '/' ? '/' : localizedCanonical}${query}`;
+    const localizedCanonical = this.languageService.localizeUrl(`${normalizedCanonicalPath}${query}`);
+    const canonicalHref = `${origin}${localizedCanonical}`;
 
     return {
       canonicalHref,
@@ -287,9 +289,9 @@ export class SeoService {
     const rawPath = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
     const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
     const normalizedPath = this.normalizeRoutePath(rawPath);
-    const localizedPath = this.languageService.localizePath(normalizedPath);
+    const localizedUrl = this.languageService.localizeUrl(`${normalizedPath}${query}`);
 
-    return `${origin}${localizedPath === '/' ? '/' : localizedPath}${query}`;
+    return `${origin}${localizedUrl}`;
   }
 
   private resolveAbsoluteUrl(origin: string, pathOrUrl?: string): string | null {
@@ -342,9 +344,11 @@ export class SeoService {
     }
 
     if (params.usesSiteDefaultOgImage && this.siteConfig.ogImageAltKey) {
-      const translated = this.languageService.translate(this.siteConfig.ogImageAltKey).trim();
-      if (translated && translated !== this.siteConfig.ogImageAltKey) {
-        return translated;
+      if (this.languageService.hasTranslation(this.siteConfig.ogImageAltKey)) {
+        const translated = this.languageService.translate(this.siteConfig.ogImageAltKey).trim();
+        if (translated) {
+          return translated;
+        }
       }
     }
 
@@ -549,13 +553,16 @@ export class SeoService {
     }
 
     for (const lang of this.siteConfig.supportedLanguages) {
-      const langPath = this.languageService.localizePath(basePath, lang.code);
-      const href = `${origin}${langPath === '/' ? '/' : langPath}${canonicalQuery}`;
-      this.appendAlternateLink(lang.code, href);
+      const localizedUrl = this.languageService.localizeUrl(`${basePath}${canonicalQuery}`, lang.code);
+      const href = `${origin}${localizedUrl}`;
+      this.appendAlternateLink(lang.hreflang?.trim() || lang.code, href);
     }
 
-    const defaultPath = this.languageService.localizePath(basePath, this.siteConfig.defaultLanguage);
-    const defaultHref = `${origin}${defaultPath === '/' ? '/' : defaultPath}${canonicalQuery}`;
+    const defaultLocalizedUrl = this.languageService.localizeUrl(
+      `${basePath}${canonicalQuery}`,
+      this.siteConfig.defaultLanguage
+    );
+    const defaultHref = `${origin}${defaultLocalizedUrl}`;
     this.appendAlternateLink('x-default', defaultHref);
   }
 
@@ -656,7 +663,6 @@ export class SeoService {
     }
 
     if (includeWebSite) {
-      const siteDescription = this.languageService.translate(this.siteConfig.descriptionKey).trim();
       const webSite: JsonLdNode = {
         '@type': 'WebSite',
         '@id': webSiteId,
@@ -665,8 +671,11 @@ export class SeoService {
         inLanguage: params.inLanguage
       };
 
-      if (siteDescription && siteDescription !== this.siteConfig.descriptionKey) {
-        webSite['description'] = siteDescription;
+      if (this.languageService.hasTranslation(this.siteConfig.descriptionKey)) {
+        const siteDescription = this.languageService.translate(this.siteConfig.descriptionKey).trim();
+        if (siteDescription) {
+          webSite['description'] = siteDescription;
+        }
       }
 
       if (includePublisher) {
@@ -781,8 +790,8 @@ export class SeoService {
         if (/^https?:\/\//i.test(trimmedPath)) {
           item['item'] = trimmedPath;
         } else if (trimmedPath) {
-          const localizedPath = this.languageService.localizePath(trimmedPath);
-          item['item'] = `${origin}${localizedPath === '/' ? '/' : localizedPath}`;
+          const localizedUrl = this.languageService.localizeUrl(this.normalizeRoutePath(trimmedPath));
+          item['item'] = `${origin}${localizedUrl}`;
         }
       }
 

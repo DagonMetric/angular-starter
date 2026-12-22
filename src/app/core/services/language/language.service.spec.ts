@@ -1,29 +1,35 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { PlatformLocation } from '@angular/common';
-import { Component, DOCUMENT, PLATFORM_ID } from '@angular/core';
+import { Component, DOCUMENT, PLATFORM_ID, REQUEST, computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type ActivatedRouteSnapshot, Router, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, NAVIGATOR } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import {
+  type TranslationDictionary,
   buildLocalizedPath,
+  buildLocalizedUrl,
   extractLanguageFromUrl,
   extractLanguagePrefixFromUrl,
   interpolateTranslation,
+  matchSupportedLanguage,
+  parseAcceptLanguageHeader,
   provideLanguageConfig,
   provideTranslations,
   stripLanguagePrefix
 } from './language.models';
-import { LanguageService } from './language.service';
+import { LanguageService, provideTranslationLoader } from './language.service';
 import { LocalizedRoutePipe } from './localized-route.pipe';
 import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -36,7 +42,8 @@ const createTestSiteConfig = (): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  mainNavLinks: []
+  mainNavLinks: [],
+  ...overrides
 });
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {
@@ -62,11 +69,12 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
 describe('language.models helpers', () => {
   const supported = ['en', 'my'];
 
-  it('extracts language prefix or null when absent', () => {
+  it('extracts language prefix case-insensitively and ignores external URLs', () => {
     expect(extractLanguagePrefixFromUrl('/', supported)).toBeNull();
     expect(extractLanguagePrefixFromUrl('/about', supported)).toBeNull();
     expect(extractLanguagePrefixFromUrl('/my', supported)).toBe('my');
-    expect(extractLanguagePrefixFromUrl('/my/about', supported)).toBe('my');
+    expect(extractLanguagePrefixFromUrl('/MY/about/', supported)).toBe('my');
+    expect(extractLanguagePrefixFromUrl('https://external.test/my/about', supported)).toBeNull();
   });
 
   it('extracts language from optional URL prefix', () => {
@@ -76,21 +84,67 @@ describe('language.models helpers', () => {
     expect(extractLanguageFromUrl('/my/about#team', supported, 'en')).toBe('my');
   });
 
-  it('strips language prefix cleanly', () => {
+  it('strips language prefix cleanly while normalizing slashes and preserving external schemes', () => {
     expect(stripLanguagePrefix('/my/about?x=1', supported)).toBe('/about?x=1');
-    expect(stripLanguagePrefix('/my', supported)).toBe('/');
-    expect(stripLanguagePrefix('/about', supported)).toBe('/about');
+    expect(stripLanguagePrefix('/MY/', supported)).toBe('/');
+    expect(stripLanguagePrefix('//about/', supported)).toBe('/about');
+    expect(stripLanguagePrefix('mailto:info@example.test', supported)).toBe('mailto:info@example.test');
   });
 
-  it('builds localized paths preserving query and hash', () => {
+  it('builds localized paths across all routing strategies while preserving query, hash, and external URLs', () => {
     expect(buildLocalizedPath('/', 'en', 'en', supported)).toBe('/');
     expect(buildLocalizedPath('/', 'my', 'en', supported)).toBe('/my');
     expect(buildLocalizedPath('/about?a=1#top', 'my', 'en', supported)).toBe('/my/about?a=1#top');
     expect(buildLocalizedPath('/my/about?a=1#top', 'en', 'en', supported)).toBe('/about?a=1#top');
+    expect(buildLocalizedPath('/about', 'en', 'en', supported, 'prefix-always')).toBe('/en/about');
+    expect(buildLocalizedPath('/my/about', 'my', 'en', supported, 'query-param')).toBe('/about');
+    expect(buildLocalizedPath('/my/about', 'my', 'en', supported, 'none')).toBe('/about');
+    expect(buildLocalizedPath('https://docs.example.test', 'my', 'en', supported)).toBe('https://docs.example.test');
   });
 
-  it('interpolates {{param}} placeholders', () => {
+  it('builds localized URLs including query-param strategy without corrupting hashes', () => {
+    expect(buildLocalizedUrl('/jobs?page=2#results', 'my', 'en', supported, { routingStrategy: 'query-param' })).toBe(
+      '/jobs?page=2&lang=my#results'
+    );
+    expect(
+      buildLocalizedUrl('/jobs?page=2&lang=my#results', 'en', 'en', supported, { routingStrategy: 'query-param' })
+    ).toBe('/jobs?page=2#results');
+    expect(buildLocalizedUrl('/about', 'en', 'en', supported, { routingStrategy: 'prefix-always' })).toBe('/en/about');
+  });
+
+  it('interpolates {{param}} placeholders including dot/hyphen keys and booleans', () => {
     expect(interpolateTranslation('© {{year}} {{org}}', { year: 2026, org: 'Acme' })).toBe('© 2026 Acme');
+    expect(
+      interpolateTranslation('Hi {{user.name}} ({{is_active}}) {{unknown}}', {
+        'user.name': 'Aye',
+        is_active: true
+      })
+    ).toBe('Hi Aye (true) {{unknown}}');
+  });
+
+  it('parses RFC 9110 Accept-Language headers sorted by quality weight', () => {
+    expect(parseAcceptLanguageHeader('fr-CH, fr;q=0.9, my-MM;q=0.95, en;q=0.8, *;q=0.5, de;q=0')).toEqual([
+      'fr-CH',
+      'my-MM',
+      'fr',
+      'en'
+    ]);
+    expect(parseAcceptLanguageHeader('')).toEqual([]);
+    expect(parseAcceptLanguageHeader(null)).toEqual([]);
+  });
+
+  it('matches supported languages by exact tag, Intl.Locale script inference, and primary subtag', () => {
+    const candidates = [
+      { code: 'en', hreflang: 'en-US', intlLocale: 'en-US' },
+      { code: 'zh-hans', hreflang: 'zh-Hans', intlLocale: 'zh-CN' },
+      { code: 'zh-hant', hreflang: 'zh-Hant', intlLocale: 'zh-TW' },
+      { code: 'my', intlLocale: 'my-MM' }
+    ];
+
+    expect(matchSupportedLanguage(['zh-HK', 'en-US'], candidates)).toBe('zh-hant');
+    expect(matchSupportedLanguage(['zh-SG'], candidates)).toBe('zh-hans');
+    expect(matchSupportedLanguage(['my_MM'], candidates)).toBe('my');
+    expect(matchSupportedLanguage(['fr-FR'], candidates)).toBeNull();
   });
 });
 
@@ -102,7 +156,7 @@ describe('LanguageService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('translates keys with fallback to default language and raw key', () => {
+  it('translates keys with fallback chain, hasTranslation checks, and custom fallback text', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -125,30 +179,80 @@ describe('LanguageService', () => {
     const doc = TestBed.inject(DOCUMENT);
 
     expect(service.language()).toBe('en');
+    expect(service.isMultiLanguage).toBe(true);
     expect(doc.documentElement.lang).toBe('en');
     expect(service.translate('nav.home')).toBe('Home');
     expect(service.translate('common.greet', { name: 'World' })).toBe('Hello World');
+    expect(service.hasTranslation('nav.home')).toBe(true);
 
     service.setLanguage('my', { navigate: false });
     expect(service.language()).toBe('my');
     expect(doc.documentElement.lang).toBe('my');
     expect(service.translate('nav.home')).toBe('ပင်မစာမျက်နှာ');
     expect(service.translate('only.en')).toBe('English only');
+    expect(service.hasTranslation('only.en')).toBe(true);
+    expect(service.hasTranslation('only.en', { includeFallback: false })).toBe(false);
+    expect(service.hasTranslation('missing.key')).toBe(false);
     expect(service.translate('missing.key')).toBe('missing.key');
+    expect(service.translate('missing.key', { name: 'Guest' }, 'Welcome {{name}}')).toBe('Welcome Guest');
   });
 
-  it('restores persisted language from localStorage when URL has no query param or prefix', () => {
+  it('keeps unprefixed routes deterministic in prefix-except-default mode for zero-flicker SSR hydration while exposing resolvePreferredLanguage', () => {
     const storage = createMemoryStorage({ 'test:language': 'my' });
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
         provideSiteConfig(createTestSiteConfig()),
-        { provide: LOCAL_STORAGE, useValue: storage }
+        { provide: LOCAL_STORAGE, useValue: storage },
+        {
+          provide: PlatformLocation,
+          useValue: {
+            pathname: '/about',
+            search: '',
+            hash: '',
+            getBaseHrefFromDOM: () => '/',
+            onPopState: () => () => undefined,
+            onHashChange: () => () => undefined
+          }
+        }
       ]
     });
 
     const service = TestBed.inject(LanguageService);
-    expect(service.language()).toBe('my');
+    expect(service.language()).toBe('en');
+    expect(service.resolvePreferredLanguage()).toBe('my');
+    expect(storage.getItem('test:language')).toBe('my');
+  });
+
+  it('restores persisted language in standalone mode (without Router) and routingStrategy: none without resetting on route changes', async () => {
+    const standaloneStorage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [provideSiteConfig(createTestSiteConfig()), { provide: LOCAL_STORAGE, useValue: standaloneStorage }]
+    });
+
+    const standaloneService = TestBed.inject(LanguageService);
+    expect(standaloneService.language()).toBe('my');
+    standaloneService.setLanguage('en');
+    expect(standaloneService.language()).toBe('en');
+
+    TestBed.resetTestingModule();
+    const routedStorage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ routingStrategy: 'none' }),
+        { provide: LOCAL_STORAGE, useValue: routedStorage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const noneService = TestBed.inject(LanguageService);
+    expect(noneService.language()).toBe('my');
+
+    await router.navigateByUrl('/dashboard');
+    expect(noneService.language()).toBe('my');
+    expect(noneService.localizePath('/settings')).toBe('/settings');
   });
 
   it('prioritizes ?lang query param over storage (including SSR)', () => {
@@ -164,6 +268,7 @@ describe('LanguageService', () => {
           useValue: {
             pathname: '/',
             search: '?lang=my',
+            hash: '',
             getBaseHrefFromDOM: () => '/',
             onPopState: () => () => undefined,
             onHashChange: () => () => undefined
@@ -202,7 +307,7 @@ describe('LanguageService', () => {
     expect(router.url).toBe('/about?color-mode=dark');
   });
 
-  it('matches language query param keys and values case-insensitively', async () => {
+  it('matches language query param keys, values, and setLanguage codes case-insensitively', async () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
       providers: [
@@ -219,8 +324,9 @@ describe('LanguageService', () => {
     expect(service.language()).toBe('my');
     expect(storage.getItem('test:language')).toBe('my');
 
-    service.setLanguage('en', { syncQueryParam: true });
+    service.setLanguage('EN', { syncQueryParam: true });
     await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(service.language()).toBe('en');
     expect(router.url).toBe('/about?lang=en');
   });
 
@@ -230,7 +336,7 @@ describe('LanguageService', () => {
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
         provideSiteConfig(createTestSiteConfig()),
-        provideLanguageConfig({ storageKey: 'custom.lang', queryParam: 'locale' }),
+        provideLanguageConfig({ storageKey: 'custom.lang', queryParam: 'locale', routingStrategy: 'none' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -251,12 +357,13 @@ describe('LanguageService', () => {
     expect(router.url).toBe('/about?locale=my');
   });
 
-  it('supports syncQueryParam: true to update ?lang query param without changing path prefix', async () => {
+  it('supports syncQueryParam: true and cleanupQueryParam: true URL normalization', async () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
         provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ cleanupQueryParam: true }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -264,15 +371,111 @@ describe('LanguageService', () => {
     const router = TestBed.inject(Router);
     const service = TestBed.inject(LanguageService);
 
-    await router.navigateByUrl('/about');
-    service.setLanguage('my', { syncQueryParam: true });
+    await router.navigateByUrl('/about?lang=my&tab=overview');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(service.language()).toBe('my');
-    expect(router.url).toBe('/about?lang=my');
+    expect(router.url).toBe('/my/about?tab=overview');
+
+    service.setLanguage('en', { syncQueryParam: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(service.language()).toBe('en');
   });
 
-  it('ignores unsupported language codes', () => {
+  it('supports prefix-always routing strategy with bare root auto-redirect', async () => {
+    const storage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ routingStrategy: 'prefix-always', autoRedirect: 'root' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    expect(service.localizePath('/about', 'en')).toBe('/en/about');
+    expect(service.localizePath('/about', 'my')).toBe('/my/about');
+
+    await router.navigateByUrl('/');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/my');
+
+    service.setLanguage('en');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/en');
+  });
+
+  it('supports query-param routing strategy preserving active language across route navigations', async () => {
+    const storage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ routingStrategy: 'query-param' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    expect(service.language()).toBe('my');
+    expect(service.localizePath('/about')).toBe('/about');
+    expect(service.localizeUrl('/about')).toBe('/about?lang=my');
+
+    await router.navigateByUrl('/about');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(service.language()).toBe('my');
+    expect(router.url).toBe('/about?lang=my');
+
+    service.setLanguage('en');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.url).toBe('/about');
+  });
+
+  it('supports opt-in autoRedirect: root in prefix-except-default mode without hijacking deep links', async () => {
+    const storage = createMemoryStorage({ 'test:language': 'my' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ autoRedirect: 'root' }),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    const service = TestBed.inject(LanguageService);
+
+    // Deep link /about stays in English
+    await router.navigateByUrl('/about');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(service.language()).toBe('en');
+    expect(router.url).toBe('/about');
+
+    // Fresh boot on root / redirects to /my
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ autoRedirect: 'root' }),
+        { provide: LOCAL_STORAGE, useValue: createMemoryStorage({ 'test:language': 'my' }) }
+      ]
+    });
+
+    const rootRouter = TestBed.inject(Router);
+    const rootService = TestBed.inject(LanguageService);
+    await rootRouter.navigateByUrl('/');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(rootService.language()).toBe('my');
+    expect(rootRouter.url).toBe('/my');
+  });
+
+  it('ignores unsupported language codes and cycles through supported languages via cycleLanguage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -283,16 +486,20 @@ describe('LanguageService', () => {
 
     const service = TestBed.inject(LanguageService);
     service.setLanguage('fr', { navigate: false });
+    expect(service.language()).toBe('en');
 
+    service.cycleLanguage({ navigate: false });
+    expect(service.language()).toBe('my');
+
+    service.cycleLanguage({ navigate: false });
     expect(service.language()).toBe('en');
   });
 
-  it('detects browser language from NAVIGATOR when detectBrowserLanguage is enabled', () => {
+  it('detects language from browser NAVIGATOR and SSR REQUEST Accept-Language when detectBrowserLanguage is enabled', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
         provideSiteConfig(createTestSiteConfig()),
-        provideLanguageConfig({ detectBrowserLanguage: true }),
+        provideLanguageConfig({ routingStrategy: 'none', detectBrowserLanguage: true }),
         { provide: LOCAL_STORAGE, useValue: null },
         {
           provide: NAVIGATOR,
@@ -301,11 +508,107 @@ describe('LanguageService', () => {
       ]
     });
 
-    const service = TestBed.inject(LanguageService);
-    expect(service.language()).toBe('my');
+    expect(TestBed.inject(LanguageService).language()).toBe('my');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        provideSiteConfig(createTestSiteConfig()),
+        provideLanguageConfig({ routingStrategy: 'none', detectBrowserLanguage: true }),
+        { provide: LOCAL_STORAGE, useValue: null },
+        { provide: NAVIGATOR, useValue: null },
+        {
+          provide: REQUEST,
+          useValue: new Request('https://example.test/dashboard', {
+            headers: { 'accept-language': 'th-TH, my-MM;q=0.9, en;q=0.8' }
+          })
+        }
+      ]
+    });
+
+    expect(TestBed.inject(LanguageService).language()).toBe('my');
   });
 
-  it('formats dates and numbers using active language intlLocale and returns raw input for invalid dates', () => {
+  it('syncs <html lang>, <html dir>, RTL signals, and Angular CDK Directionality in real time', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            supportedLanguages: [
+              { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+              {
+                code: 'ar',
+                nativeLabel: 'العربية',
+                englishLabel: 'Arabic',
+                dir: 'rtl',
+                hreflang: 'ar-SA',
+                intlLocale: 'ar-SA'
+              }
+            ]
+          })
+        ),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    const doc = TestBed.inject(DOCUMENT);
+    const directionality = TestBed.inject(Directionality);
+    const emittedDirs: string[] = [];
+    directionality.change.subscribe((dir) => emittedDirs.push(dir));
+
+    expect(service.direction()).toBe('ltr');
+    expect(service.isRtl()).toBe(false);
+
+    service.setLanguage('ar', { navigate: false });
+    expect(service.direction()).toBe('rtl');
+    expect(service.isRtl()).toBe(true);
+    expect(service.hreflang()).toBe('ar-SA');
+    expect(doc.documentElement.lang).toBe('ar-SA');
+    expect(doc.documentElement.dir).toBe('rtl');
+    expect(directionality.value).toBe('rtl');
+    expect(emittedDirs).toEqual(['rtl']);
+  });
+
+  it('formats plural translations via translatePlural with .zero override and default-language plural fallback', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'jobs.count.zero': 'No open positions',
+            'jobs.count.one': '{{formattedCount}} open position',
+            'jobs.count.other': '{{formattedCount}} open positions',
+            'alerts.count.one': '1 alert',
+            'alerts.count.other': '{{count}} alerts'
+          },
+          my: {
+            'jobs.count.zero': 'အလုပ်နေရာ မရှိသေးပါ',
+            'jobs.count.other': 'အလုပ်နေရာ {{formattedCount}} ခု'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+
+    expect(service.translatePlural('jobs.count', 0)).toBe('No open positions');
+    expect(service.translatePlural('jobs.count', 1)).toBe('1 open position');
+    expect(service.translatePlural('jobs.count', 1250)).toBe('1,250 open positions');
+
+    service.setLanguage('my', { navigate: false });
+    expect(service.translatePlural('jobs.count', 0)).toBe('အလုပ်နေရာ မရှိသေးပါ');
+    expect(service.translatePlural('jobs.count', 1)).toBe(`အလုပ်နေရာ ${service.formatNumber(1)} ခု`);
+    // Missing in Myanmar -> falls back to English using English PluralRules ('one' for 1)
+    expect(service.translatePlural('alerts.count', 1)).toBe('1 alert');
+    expect(service.translatePlural('alerts.count', 3)).toBe('3 alerts');
+  });
+
+  it('formats dates, numbers, currency, relative times, and lists using cached Intl formatters', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -321,6 +624,19 @@ describe('LanguageService', () => {
     );
     expect(service.formatDate('not-a-date')).toBe('not-a-date');
     expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('en-US').format(1234.5));
+    expect(service.formatCurrency(49.99, 'usd')).toBe(
+      new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(49.99)
+    );
+    expect(
+      service.formatRelativeTime('2026-06-14T00:00:00Z', {
+        now: '2026-06-15T00:00:00Z'
+      })
+    ).toBe(new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' }).format(-1, 'day'));
+    expect(service.formatRelativeTime('invalid-date')).toBe('invalid-date');
+    expect(service.formatList(['Angular', 'SSR', 'Material'])).toBe(
+      new Intl.ListFormat('en-US').format(['Angular', 'SSR', 'Material'])
+    );
+    expect(service.formatList([])).toBe('');
 
     service.setLanguage('my', { navigate: false });
     expect(service.formatDate('2026-06-15')).toBe(
@@ -329,8 +645,98 @@ describe('LanguageService', () => {
     expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('my-MM').format(1234.5));
   });
 
+  it('registers feature translations dynamically via registerTranslations and triggers reactive signals', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({ en: { 'common.ok': 'OK' } }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    const checkoutHeading = computed(() => service.translate('checkout.heading'));
+
+    expect(checkoutHeading()).toBe('checkout.heading');
+
+    service.registerTranslations(
+      'en',
+      { 'checkout.heading': 'Checkout', 'common.ok': 'Confirm' },
+      { overwrite: false }
+    );
+    expect(checkoutHeading()).toBe('Checkout');
+    expect(service.translate('common.ok')).toBe('OK');
+
+    service.registerTranslations('en', { 'common.ok': 'Confirm' }, { merge: false });
+    expect(service.translate('common.ok')).toBe('Confirm');
+    expect(service.hasTranslation('checkout.heading')).toBe(false);
+  });
+
+  it('lazy-loads dictionaries via provideTranslationLoader with deduplication, Observable support, and error resilience', async () => {
+    let myLoadCalls = 0;
+    let resolveMy!: (dict: TranslationDictionary) => void;
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            supportedLanguages: [
+              { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
+              { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' },
+              { code: 'th', nativeLabel: 'ไทย', englishLabel: 'Thai', dir: 'ltr' },
+              { code: 'ja', nativeLabel: '日本語', englishLabel: 'Japanese', dir: 'ltr' }
+            ]
+          })
+        ),
+        provideTranslations({ en: { 'nav.home': 'Home' } }),
+        provideTranslationLoader(
+          (lang) => {
+            if (lang === 'my') {
+              myLoadCalls += 1;
+              return new Promise<TranslationDictionary>((resolve) => {
+                resolveMy = resolve;
+              });
+            }
+            if (lang === 'th') {
+              return of({ 'nav.home': 'หน้าแรก' });
+            }
+            return Promise.reject(new Error('Chunk 404'));
+          },
+          { preloadInitialLanguage: false }
+        ),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    expect(service.loadedLanguages()).toEqual(['en']);
+
+    // Concurrent calls deduplicate to a single loader invocation
+    const p1 = service.loadLanguage('my');
+    const p2 = service.loadLanguage('my');
+    expect(service.isLoading()).toBe(true);
+    expect(myLoadCalls).toBe(1);
+
+    // Trigger setLanguage('my') then immediately supersede with setLanguage('th') (latest-wins guard)
+    service.setLanguage('my', { navigate: false });
+    service.setLanguage('th', { navigate: false });
+
+    resolveMy({ 'nav.home': 'ပင်မစာမျက်နှာ' });
+    expect(await Promise.all([p1, p2])).toEqual([true, true]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(service.isLoading()).toBe(false);
+    expect(service.language()).toBe('th');
+    expect(service.translate('nav.home')).toBe('หน้าแรก');
+    expect(service.loadedLanguages()).toEqual(['en', 'th', 'my']);
+
+    // Failed chunk load logs warning and returns false without crashing
+    expect(await service.loadLanguage('ja')).toBe(false);
+  });
+
   it('tracks language changes only when trackEvent is true and supports custom eventName', () => {
-    // Default: trackEvent is disabled
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -344,7 +750,6 @@ describe('LanguageService', () => {
     defaultService.setLanguage('my', { navigate: false, persist: false });
     expect(defaultLogger.events()).toEqual([]);
 
-    // Enabled with custom eventName
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -360,13 +765,13 @@ describe('LanguageService', () => {
     expect(trackedService.eventName).toBe('locale_changed');
 
     trackedService.setLanguage('my', { navigate: false, persist: false });
-    trackedService.setLanguage('my', { navigate: false, persist: false }); // unchanged: should not track again
+    trackedService.setLanguage('my', { navigate: false, persist: false });
     expect(trackedLogger.events().length).toBe(1);
     expect(trackedLogger.events()[0]?.name).toBe('locale_changed');
     expect(trackedLogger.events()[0]?.params).toMatchObject({ language: 'my' });
   });
 
-  it('preserves scroll position via scroll: manual when navigating on language change', () => {
+  it('preserves scroll position via scroll: manual and supports replaceUrl when navigating on language change', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
@@ -382,24 +787,36 @@ describe('LanguageService', () => {
     service.setLanguage('my');
     expect(navigateSpy).toHaveBeenCalledWith('/my', { scroll: 'manual' });
 
+    service.setLanguage('en', { replaceUrl: true });
+    expect(navigateSpy).not.toHaveBeenCalledWith('/', { replaceUrl: true, scroll: 'manual' }); // router.url mock stayed '/'
+
+    service.setLanguage('my', { replaceUrl: true });
+    expect(navigateSpy).toHaveBeenCalledWith('/my', { replaceUrl: true, scroll: 'manual' });
+
     service.setLanguage('en', { syncQueryParam: true });
     expect(navigateSpy).toHaveBeenCalledWith(expect.anything(), { replaceUrl: true, scroll: 'manual' });
   });
 
-  it('reuses localized parent routes that share the same layout component and children', () => {
+  it('reuses localized parent routes sharing eager component/children or lazy loadComponent/loadChildren', () => {
     const strategy = new LocalizedRouteReuseStrategy();
     const sharedChildren = [{ path: '', component: TestDummyComponent }];
+    const sharedLoadComponent = () => Promise.resolve(TestDummyComponent);
+    const sharedLoadChildren = () => Promise.resolve(sharedChildren);
+
     const defaultParent = { path: '', component: TestDummyComponent, children: sharedChildren };
     const myParent = { path: 'my', component: TestDummyComponent, children: sharedChildren };
+    const lazyEnParent = { path: 'en', loadComponent: sharedLoadComponent, loadChildren: sharedLoadChildren };
+    const lazyMyParent = { path: 'my', loadComponent: sharedLoadComponent, loadChildren: sharedLoadChildren };
     const otherRoute = { path: 'other', component: TestDummyComponent };
     const createSnapshot = (routeConfig: ActivatedRouteSnapshot['routeConfig']): ActivatedRouteSnapshot =>
       ({ routeConfig }) as unknown as ActivatedRouteSnapshot;
 
     expect(strategy.shouldReuseRoute(createSnapshot(myParent), createSnapshot(defaultParent))).toBe(true);
+    expect(strategy.shouldReuseRoute(createSnapshot(lazyMyParent), createSnapshot(lazyEnParent))).toBe(true);
     expect(strategy.shouldReuseRoute(createSnapshot(otherRoute), createSnapshot(defaultParent))).toBe(false);
   });
 
-  it('transforms paths via LocalizedRoutePipe using active or explicit language', () => {
+  it('transforms paths via LocalizedRoutePipe using active or explicit language and active routingStrategy', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -408,9 +825,13 @@ describe('LanguageService', () => {
       ]
     });
 
+    const service = TestBed.inject(LanguageService);
     const pipe = TestBed.runInInjectionContext(() => new LocalizedRoutePipe());
     expect(pipe.transform('/about', 'en')).toBe('/about');
     expect(pipe.transform('/about', 'my')).toBe('/my/about');
     expect(pipe.transform('/', 'my')).toBe('/my');
+
+    service.setLanguage('my', { navigate: false });
+    expect(pipe.transform('/about')).toBe('/my/about');
   });
 });

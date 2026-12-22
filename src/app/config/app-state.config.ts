@@ -1,3 +1,4 @@
+import type { Direction } from '@angular/cdk/bidi';
 import { type Provider, computed, inject } from '@angular/core';
 
 import { type AppStateUpdateOptions, provideAppStateSlice } from '@core/services/app-state/app-state.models';
@@ -10,6 +11,7 @@ import { SITE_CONFIG, type SiteLanguageOption } from '@core/tokens/site-config.t
 
 export interface LanguageSliceState {
   readonly code: string;
+  readonly direction: Direction;
   readonly activeOption: SiteLanguageOption;
   readonly supportedLanguages: readonly SiteLanguageOption[];
 }
@@ -24,12 +26,12 @@ export function provideAppStateSlices(): Provider[] {
     provideAppStateSlice<LanguageSliceState, string>(() => {
       const languageService = inject(LanguageService);
       const siteConfig = inject(SITE_CONFIG);
-      const supportedCodes = siteConfig.supportedLanguages.map((lang) => lang.code);
 
       return {
         key: 'language',
         value: computed<LanguageSliceState>(() => ({
           code: languageService.language(),
+          direction: languageService.direction(),
           activeOption: languageService.activeLanguageOption(),
           supportedLanguages: languageService.supportedLanguages
         })),
@@ -51,7 +53,7 @@ export function provideAppStateSlices(): Provider[] {
           [languageService.queryParam]: languageService.language()
         }),
         syncFromStorage: (key: string, newValue: string): void => {
-          if (key === languageService.storageKey && supportedCodes.includes(newValue)) {
+          if (key === languageService.storageKey) {
             languageService.setLanguage(newValue, {
               persist: false,
               navigate: false,
