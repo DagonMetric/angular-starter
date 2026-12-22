@@ -161,6 +161,9 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('.site-footer__inner--contained')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).not.toBeNull();
+    expect(el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('alt')).toBe(
+      ''
+    );
     expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
@@ -198,6 +201,8 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('tabindex')).toBe('-1');
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
@@ -230,6 +235,7 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__name')).toBeNull();
     expect(el.querySelector('a.brand-link--toolbar-left')?.getAttribute('aria-label')).toBe('Starter App');
+    expect(el.querySelector<HTMLImageElement>('a.brand-link--toolbar-left img')?.getAttribute('alt')).toBe('Logo');
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('app-language-switcher')).not.toBeNull();
 

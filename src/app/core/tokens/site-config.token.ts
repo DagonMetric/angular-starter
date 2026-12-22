@@ -60,10 +60,18 @@ export const siteLanguageOptionSchema = z.object({
   intlLocale: z.string().trim().min(2).max(20).optional()
 });
 
+const safeUrlPathSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((val) => val.startsWith('/') || /^https?:\/\//i.test(val), {
+    error: 'path must be an app-relative path starting with "/" or an http(s) URL'
+  });
+
 export const siteNavItemSchema = z.object({
   id: z.string().min(1),
   labelKey: z.string().min(1),
-  path: z.string().min(1),
+  path: safeUrlPathSchema,
   icon: z.string().min(1).optional(),
   exact: z.boolean().optional(),
   external: z.boolean().optional()
@@ -71,12 +79,12 @@ export const siteNavItemSchema = z.object({
 
 export const siteFooterLinkSchema = z.object({
   labelKey: z.string().min(1),
-  path: z.string().min(1),
+  path: safeUrlPathSchema,
   external: z.boolean().optional()
 });
 
 export const siteLogoSchema = z.object({
-  path: z.string().min(1),
+  path: safeUrlPathSchema,
   altKey: z.string().min(1),
   width: z.number().int().positive(),
   height: z.number().int().positive()

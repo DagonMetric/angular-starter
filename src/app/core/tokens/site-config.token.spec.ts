@@ -316,4 +316,27 @@ describe('site-config.token', () => {
       sticky: false
     });
   });
+
+  it('rejects unsafe javascript: or data: URL schemes in nav, footer, and logo paths', () => {
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        mainNavLinks: [{ id: 'bad', labelKey: 'nav.home', path: 'javascript:alert(1)', external: true }]
+      })
+    ).toThrow(/path/);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          showMainNavIn: 'topToolbar',
+          mainNavPosition: 'content-container-left',
+          showMainNavIcons: false,
+          logo: { path: 'data:image/svg+xml,<svg/>', altKey: 'site.logoAlt', width: 32, height: 32 }
+        }
+      })
+    ).toThrow(/path/);
+  });
 });

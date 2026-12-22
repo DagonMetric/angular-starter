@@ -216,6 +216,7 @@ export class MasterLayoutComponent {
 
   private readonly besideBrandFits = signal(true);
   private lastMeasuredTitleWidth = 0;
+  private lastMeasuredTitleLang = '';
 
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
@@ -380,6 +381,13 @@ export class MasterLayoutComponent {
   );
   protected readonly hasContentContainerLeftBrand = computed(
     () => this.showLogoInContentContainerLeft() || this.showTitleInContentContainerLeft()
+  );
+  protected readonly isBesideBrandDecorative = computed(
+    () =>
+      this.effectiveBrandPosition() === 'cross-content-container' &&
+      this.showLogoInBesideContent() &&
+      this.showTitleInContentContainerLeft() &&
+      this.effectiveTitleMobileMode() !== 'hide'
   );
 
   protected readonly brandTitleOverflowPx = signal(0);
@@ -554,6 +562,12 @@ export class MasterLayoutComponent {
     let requiredWidth = logoWidth;
 
     if (configured === 'beside-content-container') {
+      const currentLang = this.languageService.language();
+      if (this.lastMeasuredTitleLang !== currentLang) {
+        this.lastMeasuredTitleLang = currentLang;
+        this.lastMeasuredTitleWidth = 0;
+      }
+
       const textEl = this.brandTitleText()?.nativeElement;
       const measuredTitleWidth = this.hasVisibleTitle()
         ? Math.ceil(Math.max(textEl?.scrollWidth ?? 0, textEl?.getBoundingClientRect().width ?? 0))
@@ -592,7 +606,8 @@ export class MasterLayoutComponent {
 
     if (overflow > 0) {
       const durationSeconds = Math.max(4, Math.min(12, Math.round(overflow / 18) + 3));
-      wrapEl.style.setProperty('--app-brand-marquee-offset', `-${String(overflow)}px`);
+      const directionSign = this.languageService.direction() === 'rtl' ? '' : '-';
+      wrapEl.style.setProperty('--app-brand-marquee-offset', `${directionSign}${String(overflow)}px`);
       wrapEl.style.setProperty('--app-brand-marquee-duration', `${String(durationSeconds)}s`);
     } else {
       wrapEl.style.removeProperty('--app-brand-marquee-offset');

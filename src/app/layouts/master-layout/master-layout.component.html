@@ -27,7 +27,12 @@
             "
           >
             @if (showLogoInToolbarLeft()) {
-              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
+              <ng-container
+                [ngTemplateOutlet]="topToolbarLogoTpl"
+                [ngTemplateOutletContext]="{
+                  hasAdjacentTitle: showTitleInToolbarLeft() && effectiveTitleMobileMode() !== 'hide'
+                }"
+              />
             }
             @if (showTitleInToolbarLeft()) {
               <span
@@ -53,14 +58,21 @@
           <a
             class="brand-link brand-link--beside-content-container"
             [routerLink]="'/' | localizedRoute: languageService.language()"
+            [attr.aria-hidden]="isBesideBrandDecorative() ? 'true' : null"
+            [attr.tabindex]="isBesideBrandDecorative() ? -1 : null"
             [attr.aria-label]="
-              !showTitleInBesideContent() || effectiveTitleMobileMode() === 'hide'
+              !isBesideBrandDecorative() && (!showTitleInBesideContent() || effectiveTitleMobileMode() === 'hide')
                 ? languageService.translate(siteConfig.titleKey)
                 : null
             "
           >
             @if (showLogoInBesideContent()) {
-              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
+              <ng-container
+                [ngTemplateOutlet]="topToolbarLogoTpl"
+                [ngTemplateOutletContext]="{
+                  hasAdjacentTitle: showTitleInBesideContent() && effectiveTitleMobileMode() !== 'hide'
+                }"
+              />
             }
             @if (showTitleInBesideContent()) {
               <span
@@ -108,7 +120,12 @@
             "
           >
             @if (showLogoInContentContainerLeft()) {
-              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
+              <ng-container
+                [ngTemplateOutlet]="topToolbarLogoTpl"
+                [ngTemplateOutletContext]="{
+                  hasAdjacentTitle: showTitleInContentContainerLeft() && effectiveTitleMobileMode() !== 'hide'
+                }"
+              />
             }
             @if (showTitleInContentContainerLeft()) {
               <span
@@ -179,7 +196,7 @@
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
 
-  <ng-template #topToolbarLogoTpl>
+  <ng-template #topToolbarLogoTpl let-hasAdjacentTitle="hasAdjacentTitle">
     @if (activeTopToolbarLogo(); as brandLogo) {
       @if (showCompactMobileLogo() && logo(); as compactLogo) {
         <picture class="brand-link__picture">
@@ -194,7 +211,7 @@
             [ngSrc]="brandLogo.path"
             [width]="brandLogo.width"
             [height]="brandLogo.height"
-            [alt]="languageService.translate(brandLogo.altKey)"
+            [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
             priority
           />
         </picture>
@@ -204,7 +221,7 @@
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"
-          [alt]="languageService.translate(brandLogo.altKey)"
+          [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
           priority
         />
       } @else {
@@ -213,7 +230,7 @@
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"
-          [alt]="languageService.translate(brandLogo.altKey)"
+          [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
           priority
         />
       }

@@ -28,6 +28,15 @@ test.describe('Real-Browser Accessibility (Axe WCAG AA)', () => {
 
       await expectNoWcagAAViolations(page);
     });
+
+    test(`Secondary toolbar tab navigation passes WCAG AA in ${mode} mode`, async ({ page }) => {
+      await page.goto(`/?color-mode=${mode}`, { waitUntil: 'networkidle' });
+      await page.getByRole('combobox', { name: 'Show main nav in' }).click();
+      await page.getByRole('option', { name: 'secondaryToolbar' }).click();
+      await expect(page.locator('mat-toolbar.secondary-toolbar')).toBeVisible();
+
+      await expectNoWcagAAViolations(page);
+    });
   }
 
   test('404 Not Found page passes WCAG AA', async ({ page }) => {

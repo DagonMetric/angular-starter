@@ -42,11 +42,7 @@
   }
 
   &--contained-grid {
-    display: grid;
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--app-content-max-width)) minmax(max-content, 1fr);
-    align-items: center;
-    gap: 0;
-    padding-inline: 0;
+    padding-inline: var(--app-container-padding-inline);
   }
 }
 
@@ -59,20 +55,6 @@
 
   &:empty {
     display: none;
-  }
-
-  .topbar--contained-grid & {
-    flex: 0 1 auto;
-    width: 100%;
-
-    &:not(:empty) {
-      padding-inline-start: 16px;
-      padding-inline-end: 8px;
-    }
-
-    &:empty {
-      display: block;
-    }
   }
 }
 
@@ -89,6 +71,7 @@
   font-weight: 600;
   min-width: 0;
   max-width: 100%;
+  border-radius: var(--app-radius-sm);
 }
 
 .brand-link__picture {
@@ -146,11 +129,6 @@
   justify-content: flex-start;
   gap: 8px;
   min-width: 0;
-
-  &--contained {
-    width: 100%;
-    padding-inline: var(--app-container-padding-inline);
-  }
 
   &--center {
     justify-content: center;
@@ -213,11 +191,6 @@
 
   > :not(.topbar__nav) {
     flex-shrink: 0;
-  }
-
-  .topbar--contained-grid & {
-    margin-inline-start: 0;
-    padding-inline-end: 12px;
   }
 }
 
@@ -374,12 +347,12 @@
 }
 
 @include m.respond-above(m.$breakpoint-tablet) {
-  .topbar__nav-container--contained {
+  .topbar--contained-grid {
     padding-inline: var(--app-container-padding-inline-tablet);
   }
 
-  .topbar--contained-grid .topbar__actions {
-    padding-inline-end: 16px;
+  .topbar__nav-container--contained {
+    flex: 1 1 0;
   }
 
   .secondary-toolbar__inner {
@@ -392,6 +365,40 @@
 
   .layout-main {
     padding-inline: var(--app-container-padding-inline-tablet);
+  }
+}
+
+@media (min-width: 1200px) {
+  .topbar--contained-grid {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--app-content-max-width)) minmax(max-content, 1fr);
+    align-items: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .topbar--contained-grid .topbar__brand {
+    flex: 0 1 auto;
+    width: 100%;
+
+    &:not(:empty) {
+      padding-inline-start: 16px;
+      padding-inline-end: 8px;
+    }
+
+    &:empty {
+      display: block;
+    }
+  }
+
+  .topbar__nav-container--contained {
+    width: 100%;
+    padding-inline: var(--app-container-padding-inline-tablet);
+  }
+
+  .topbar--contained-grid .topbar__actions {
+    margin-inline-start: 0;
+    padding-inline-end: 16px;
   }
 }
 
