@@ -43,6 +43,34 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   });
 
+  test('persists cookie consent decision across reloads and reflects it on /privacy', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const banner = page.getByRole('region', { name: 'Cookie preferences' });
+    await expect(banner).toBeVisible();
+
+    await banner.getByRole('button', { name: 'Accept' }).click();
+    await expect(banner).toBeHidden();
+
+    // Reload and verify consent stays persisted
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(banner).toBeHidden();
+
+    // Navigate to /privacy and verify accepted status is displayed
+    await page.goto('/privacy', { waitUntil: 'networkidle' });
+    await expect(page.getByText('Current preference: Analytics cookies accepted.')).toBeVisible();
+  });
+
+  test('transfers keyboard focus to main content via skip link', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await skipLink.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('#main-content')).toBeFocused();
+  });
+
   test('has no horizontal page overflow across desktop and mobile viewports', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 

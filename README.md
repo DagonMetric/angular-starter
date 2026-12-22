@@ -123,6 +123,7 @@ npm install
 | `npm run watch`                | Build in development watch mode                                                                                |
 | `npm run serve:ssr:app`        | Run the built Express SSR server (`dist/app/server/server.mjs`)                                                |
 | `npm run test`                 | Run unit tests with Vitest                                                                                     |
+| `npm run test:scripts`         | Run Node unit tests for automation scripts (`scripts/*.test.mjs`)                                              |
 | `npm run e2e`                  | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server                             |
 | `npm run e2e:ui`               | Open the Playwright interactive UI test runner                                                                 |
 | `npm run lint`                 | Run ESLint across TypeScript and HTML templates                                                                |

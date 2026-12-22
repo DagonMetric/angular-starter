@@ -39,8 +39,12 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
   for (const route of [
     { path: '/', lang: 'en', titlePart: 'Home' },
     { path: '/about', lang: 'en', titlePart: 'About' },
+    { path: '/privacy', lang: 'en', titlePart: 'Privacy & Cookie Policy' },
+    { path: '/terms', lang: 'en', titlePart: 'Terms of Service' },
     { path: '/my', lang: 'my', titlePart: 'ပင်မစာမျက်နှာ' },
-    { path: '/my/about', lang: 'my', titlePart: 'အကြောင်းအရာ' }
+    { path: '/my/about', lang: 'my', titlePart: 'အကြောင်းအရာ' },
+    { path: '/my/privacy', lang: 'my', titlePart: 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ' },
+    { path: '/my/terms', lang: 'my', titlePart: 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ' }
   ]) {
     test(`renders ${route.path} with HTTP 200, SEO metadata, CSP nonce, and zero console errors`, async ({ page }) => {
       const consoleErrors: string[] = [];

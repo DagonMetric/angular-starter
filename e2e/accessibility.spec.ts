@@ -12,7 +12,7 @@ async function expectNoWcagAAViolations(page: Page): Promise<void> {
 
 test.describe('Real-Browser Accessibility (Axe WCAG AA)', () => {
   for (const mode of ['light', 'dark'] as const) {
-    for (const path of ['/', '/about', '/my']) {
+    for (const path of ['/', '/about', '/privacy', '/terms', '/my']) {
       test(`${path} passes WCAG AA (including color contrast) in ${mode} mode`, async ({ page }) => {
         await page.goto(`${path}?color-mode=${mode}`, { waitUntil: 'networkidle' });
         await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
