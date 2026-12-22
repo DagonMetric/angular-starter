@@ -146,4 +146,68 @@ describe('site-config.token', () => {
 
     expect(blockedConfig.allowSearchIndexing).toBe(false);
   });
+
+  it('validates optional titleSeparator and rejects whitespace-only values', () => {
+    const customConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      titleSeparator: ' - '
+    });
+
+    expect(customConfig.titleSeparator).toBe('-');
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        titleSeparator: '   '
+      })
+    ).toThrow();
+  });
+
+  it('validates optional useDefaultOpenGraphFallback, ogImageWidth, and ogImageHeight', () => {
+    const validConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      useDefaultOpenGraphFallback: false,
+      ogImagePath: '/images/og-default.png',
+      ogImageWidth: 1200,
+      ogImageHeight: 630
+    });
+
+    expect(validConfig.useDefaultOpenGraphFallback).toBe(false);
+    expect(validConfig.ogImageWidth).toBe(1200);
+    expect(validConfig.ogImageHeight).toBe(630);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        ogImageWidth: 0
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        ogImageHeight: 630.5
+      })
+    ).toThrow();
+  });
+
+  it('validates optional organizationType, organizationLogoPath, and organizationSameAs', () => {
+    const personConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      organizationType: 'Person',
+      organizationLogoPath: '/icons/icon-512.png',
+      organizationSameAs: ['https://github.com/example']
+    });
+
+    expect(personConfig.organizationType).toBe('Person');
+    expect(personConfig.organizationLogoPath).toBe('/icons/icon-512.png');
+    expect(personConfig.organizationSameAs).toEqual(['https://github.com/example']);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        organizationSameAs: ['not-a-url']
+      })
+    ).toThrow();
+  });
 });

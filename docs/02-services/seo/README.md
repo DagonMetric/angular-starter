@@ -1,26 +1,32 @@
 # SeoService
 
-Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta name="description">`, Open Graph (`og:*`), Twitter Cards (`twitter:*`), JSON-LD (`Organization` + `WebPage`), `<meta name="robots">`, `<link rel="canonical">`, and `<link rel="alternate" hreflang="...">` head tags per route.
+Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta name="description">`, Open Graph (`og:*`), Twitter Card (`twitter:card`), connected JSON-LD (`Organization`/`Person`, `WebSite`, `WebPage`, optional `BreadcrumbList` & custom nodes), `<meta name="robots">`, `<link rel="canonical">`, and `<link rel="alternate" hreflang="...">` head tags per route.
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `organizationNameKey`, `contactEmail`, `ogImagePath`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
+1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
 2. **Localized Metadata**:
    - Translates `siteConfig.titleKey`, `options.titleKey`, and `options.descriptionKey` via `LanguageService.translate()`.
-   - Formats `<title>` as `${pageTitle} | ${brandName}` when `pageTitle` is non-empty and differs from `brandName`; otherwise sets `<title>` to `brandName`.
+   - Formats `<title>` as `${pageTitle} ${titleSeparator} ${brandName}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`) when `pageTitle` is non-empty and differs from `brandName`; otherwise sets `<title>` to `brandName`.
    - Updates `<meta name="description">`.
 3. **Open Graph & Twitter Cards**:
-   - Sets `og:site_name`, `og:type` (default `'website'`), `og:title`, `og:description`, `og:url`, and `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`).
-   - Sets `twitter:card` (`'summary_large_image'` when an OG image URL is resolved, else `'summary'`), `twitter:title`, and `twitter:description`.
-   - Resolves `options.ogImagePath ?? siteConfig.ogImagePath` against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image` and `twitter:image`, or removes them when absent.
+   - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image`, `og:image:width`, `og:image:height`) and `twitter:card`.
+   - Otherwise, sets `og:site_name`, `og:type` (`options.openGraph?.type ?? 'website'`), `og:title`, `og:description`, `og:url`, and `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`).
+   - Resolves `options.openGraph?.imagePath` (falling back to `siteConfig.ogImagePath` only when `siteConfig.useDefaultOpenGraphFallback !== false`) against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image` and `twitter:card` (`'summary_large_image'`), or removes them (along with `og:image:width` and `og:image:height`) when absent; relies on `og:title`, `og:description`, and `og:image` fallback instead of emitting redundant `twitter:title`, `twitter:description`, or `twitter:image` tags.
+   - Optionally sets `og:image:width` and `og:image:height` when positive integer dimensions are available (`options.openGraph?.imageWidth` / `options.openGraph?.imageHeight`, falling back to `siteConfig.ogImageWidth` / `siteConfig.ogImageHeight` only when `siteConfig.useDefaultOpenGraphFallback !== false` and using the default site OG image so custom page `openGraph.imagePath` overrides never inherit mismatched default dimensions); removes the dimension tags otherwise.
 4. **Indexing Control & Hreflang Guard**:
    - Computes `isNoIndex = siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
    - When `isNoIndex` is true, sets `<meta name="robots" content="noindex, nofollow">`. Otherwise removes any existing `<meta name="robots">` tag.
    - Upserts `<link rel="canonical" href="...">` using `siteConfig.siteUrl` (trailing slashes stripped) + `languageService.localizePath(options.path)`.
    - Removes previously generated `<link rel="alternate" data-app-hreflang="true">` tags. When `options.includeHreflang ?? !isNoIndex` is true, appends one per `supportedLanguages` entry plus an `x-default` entry pointing to `defaultLanguage`.
 5. **JSON-LD Structured Data**:
-   - Unless `options.includeJsonLd === false`, upserts `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) containing a Schema.org `@graph` with `Organization` (including optional `contactPoint` when `siteConfig.contactEmail` is set) and `WebPage` (including optional `datePublished` and `dateModified`).
-   - Removes the JSON-LD script element when `options.includeJsonLd === false`.
+   - Unless `options.jsonLd === false`, upserts `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<` escaped as `\u003c` (SSR XSS-safe) containing a connected Schema.org `@graph` linked via `@id`:
+     - Site publisher node (`@id: "${origin}/#${type}"`, `siteConfig.organizationType ?? 'Organization'`, supporting `'Organization'` with optional `logo` & `contactPoint`, or `'Person'` with optional `image` & direct `email`, plus optional `sameAs`), omitted when `options.jsonLd?.includePublisher === false`,
+     - `WebSite` node (`@id: "${origin}/#website"`, `name`, `url`, `inLanguage`, linked `publisher`), omitted when `options.jsonLd?.includeWebSite === false`,
+     - Page node (`@id: "${canonicalHref}#webpage"`, `options.jsonLd?.webPageType ?? 'WebPage'`, linked `isPartOf`, optional `primaryImageOfPage` `ImageObject` when an OG image is resolved, optional `breadcrumb` link, and optional `datePublished` / `dateModified`),
+     - Optional `BreadcrumbList` node (`@id: "${canonicalHref}#breadcrumb"`) generated from `options.jsonLd?.breadcrumbs` with translated `labelKey` or literal `label` and localized absolute `item` URLs, and
+     - Any page-specific extra Schema.org node(s) provided via `options.jsonLd?.extraNodes` (single `JsonLdNode` or `readonly JsonLdNode[]`, e.g., `BlogPosting`, `Article`, `Product`, `FAQPage`).
+   - Removes the JSON-LD script element when `options.jsonLd === false`.
 6. **SSR Safety**: Uses Angular's `DOCUMENT`, `Title`, and `Meta` services so all tags and JSON-LD render cleanly during SSR, Prerendering, and CSR.
 
 ## 2. Architecture & File Layout
@@ -34,13 +40,13 @@ src/app/core/services/seo/
 
 ### Dependencies
 
-| Token / Service   | Source                                     | Purpose                                                                                                                                     |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DOCUMENT`        | `@angular/core`                            | Manipulate `<head>` `<link>` and JSON-LD `<script>` elements                                                                                |
-| `Title`           | `@angular/platform-browser`                | Set document `<title>`                                                                                                                      |
-| `Meta`            | `@angular/platform-browser`                | Upsert/remove `<meta>` tags (description, robots, Open Graph, Twitter Cards)                                                                |
-| `SITE_CONFIG`     | `@core/tokens/site-config.token`           | `siteUrl`, `titleKey`, `organizationNameKey`, `contactEmail`, `ogImagePath`, `allowSearchIndexing`, `supportedLanguages`, `defaultLanguage` |
-| `LanguageService` | `@core/services/language/language.service` | Translate keys, read `activeLanguageOption()`, and build localized paths                                                                    |
+| Token / Service   | Source                                     | Purpose                                                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DOCUMENT`        | `@angular/core`                            | Manipulate `<head>` `<link>` and JSON-LD `<script>` elements                                                                                                                                                                                                                                    |
+| `Title`           | `@angular/platform-browser`                | Set document `<title>`                                                                                                                                                                                                                                                                          |
+| `Meta`            | `@angular/platform-browser`                | Upsert/remove `<meta>` tags (description, robots, Open Graph, Twitter Cards)                                                                                                                                                                                                                    |
+| `SITE_CONFIG`     | `@core/tokens/site-config.token`           | `siteUrl`, `titleKey`, `titleSeparator`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `allowSearchIndexing`, `supportedLanguages`, `defaultLanguage` |
+| `LanguageService` | `@core/services/language/language.service` | Translate keys, read `activeLanguageOption()`, and build localized paths                                                                                                                                                                                                                        |
 
 ## 3. Public API
 
@@ -49,17 +55,58 @@ src/app/core/services/seo/
 ```ts
 export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
 
+export type JsonLdNode = Record<string, unknown>;
+
+export type SeoWebPageSchemaType =
+  | 'WebPage'
+  | 'AboutPage'
+  | 'CheckoutPage'
+  | 'CollectionPage'
+  | 'ContactPage'
+  | 'FAQPage'
+  | 'ItemPage'
+  | 'ProfilePage'
+  | 'QAPage'
+  | 'SearchResultsPage'
+  | (string & {});
+
+export interface SeoOpenGraphOptions {
+  type?: 'website' | 'article';
+  imagePath?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+}
+
+export type SeoBreadcrumbItem =
+  | {
+      labelKey: string;
+      label?: never;
+      path?: string;
+    }
+  | {
+      label: string;
+      labelKey?: never;
+      path?: string;
+    };
+
+export interface SeoJsonLdOptions {
+  includePublisher?: boolean;
+  includeWebSite?: boolean;
+  webPageType?: SeoWebPageSchemaType;
+  datePublished?: string;
+  dateModified?: string;
+  breadcrumbs?: readonly SeoBreadcrumbItem[];
+  extraNodes?: JsonLdNode | readonly JsonLdNode[];
+}
+
 export interface SeoPageOptions {
   titleKey: string;
   descriptionKey: string;
   path: string;
   noIndex?: boolean;
-  ogType?: 'website' | 'article';
-  ogImagePath?: string;
-  datePublished?: string;
-  dateModified?: string;
   includeHreflang?: boolean;
-  includeJsonLd?: boolean;
+  openGraph?: SeoOpenGraphOptions | false;
+  jsonLd?: SeoJsonLdOptions | false;
 }
 ```
 

@@ -174,7 +174,9 @@ describe('SeoService', () => {
       titleKey: 'pages.home.title',
       descriptionKey: 'pages.home.description',
       path: '/',
-      ogType: 'article'
+      openGraph: {
+        type: 'article'
+      }
     });
 
     expect(meta.getTag('property="og:site_name"')?.content).toBe('Starter App');
@@ -185,18 +187,23 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:locale"')?.content).toBe('en_US');
     expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/og-default.png');
     expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
-    expect(meta.getTag('name="twitter:title"')?.content).toBe('Home | Starter App');
-    expect(meta.getTag('name="twitter:description"')?.content).toBe('Welcome home');
-    expect(meta.getTag('name="twitter:image"')?.content).toBe('https://example.test/images/og-default.png');
+    expect(meta.getTag('name="twitter:title"')).toBeNull();
+    expect(meta.getTag('name="twitter:description"')).toBeNull();
+    expect(meta.getTag('name="twitter:image"')).toBeNull();
   });
 
-  it('emits JSON-LD Organization and WebPage structured data and removes it when includeJsonLd is false', () => {
+  it('emits connected JSON-LD Organization, WebSite, and WebPage structured data and removes it when jsonLd is false', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideSiteConfig(
           createTestSiteConfig({
-            contactEmail: 'support@example.test'
+            contactEmail: 'support@example.test',
+            organizationLogoPath: '/icons/icon-512.png',
+            organizationSameAs: ['https://github.com/example'],
+            ogImagePath: '/images/og-default.png',
+            ogImageWidth: 1200,
+            ogImageHeight: 630
           })
         ),
         provideTranslations({
@@ -218,8 +225,10 @@ describe('SeoService', () => {
       titleKey: 'pages.about.title',
       descriptionKey: 'pages.about.description',
       path: '/about',
-      datePublished: '2026-01-01',
-      dateModified: '2026-06-15'
+      jsonLd: {
+        datePublished: '2026-01-01',
+        dateModified: '2026-06-15'
+      }
     });
 
     const script = doc.getElementById(SEO_JSON_LD_SCRIPT_ID);
@@ -230,19 +239,41 @@ describe('SeoService', () => {
       '@graph': Record<string, unknown>[];
     };
     expect(parsed['@context']).toBe('https://schema.org');
-    expect(parsed['@graph'][0]['@type']).toBe('Organization');
-    expect(parsed['@graph'][0]['name']).toBe('Example Org');
-    expect(parsed['@graph'][0]['contactPoint']).toEqual({
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      email: 'support@example.test'
+    expect(parsed['@graph'][0]).toEqual({
+      '@type': 'Organization',
+      '@id': 'https://example.test/#organization',
+      name: 'Example Org',
+      url: 'https://example.test',
+      logo: 'https://example.test/icons/icon-512.png',
+      sameAs: ['https://github.com/example'],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'support@example.test'
+      }
     });
     expect(parsed['@graph'][1]).toEqual({
+      '@type': 'WebSite',
+      '@id': 'https://example.test/#website',
+      url: 'https://example.test/',
+      name: 'Starter App',
+      inLanguage: 'en',
+      publisher: { '@id': 'https://example.test/#organization' }
+    });
+    expect(parsed['@graph'][2]).toEqual({
       '@type': 'WebPage',
+      '@id': 'https://example.test/about#webpage',
       name: 'About | Starter App',
       description: 'About page',
       url: 'https://example.test/about',
       inLanguage: 'en',
+      isPartOf: { '@id': 'https://example.test/#website' },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: 'https://example.test/images/og-default.png',
+        width: 1200,
+        height: 630
+      },
       datePublished: '2026-01-01',
       dateModified: '2026-06-15'
     });
@@ -251,8 +282,321 @@ describe('SeoService', () => {
       titleKey: 'pages.about.title',
       descriptionKey: 'pages.about.description',
       path: '/about',
-      includeJsonLd: false
+      jsonLd: false
     });
     expect(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)).toBeNull();
+  });
+
+  it('uses custom titleSeparator from SITE_CONFIG for fullTitle across title, meta, and JSON-LD', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig({ titleSeparator: '-' })),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.organizationName': 'Example Org',
+            'pages.about.title': 'About',
+            'pages.about.description': 'About Starter App'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const title = TestBed.inject(Title);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.about.title',
+      descriptionKey: 'pages.about.description',
+      path: '/about'
+    });
+
+    expect(title.getTitle()).toBe('About - Starter App');
+    expect(meta.getTag('property="og:title"')?.content).toBe('About - Starter App');
+
+    const script = doc.getElementById(SEO_JSON_LD_SCRIPT_ID);
+    const parsed = JSON.parse(script?.textContent ?? '{}') as {
+      '@graph': Record<string, unknown>[];
+    };
+    expect(parsed['@graph'][2]['name']).toBe('About - Starter App');
+  });
+
+  it('emits optional og:image:width and og:image:height and clears stale dimensions on custom image override', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            ogImagePath: '/images/og-default.png',
+            ogImageWidth: 1200,
+            ogImageHeight: 630
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'pages.home.title': 'Home',
+            'pages.home.description': 'Welcome home'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/'
+    });
+
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/og-default.png');
+    expect(meta.getTag('property="og:image:width"')?.content).toBe('1200');
+    expect(meta.getTag('property="og:image:height"')?.content).toBe('630');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/post',
+      openGraph: {
+        imagePath: 'https://cdn.example.test/square.png',
+        imageWidth: 800,
+        imageHeight: 800
+      }
+    });
+
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://cdn.example.test/square.png');
+    expect(meta.getTag('property="og:image:width"')?.content).toBe('800');
+    expect(meta.getTag('property="og:image:height"')?.content).toBe('800');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/post-no-dims',
+      openGraph: {
+        imagePath: 'https://cdn.example.test/dynamic.png'
+      }
+    });
+
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://cdn.example.test/dynamic.png');
+    expect(meta.getTag('property="og:image:width"')).toBeNull();
+    expect(meta.getTag('property="og:image:height"')).toBeNull();
+  });
+
+  it('omits site-config default OG image tags when useDefaultOpenGraphFallback is false and uses only page-specific OG tags', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            useDefaultOpenGraphFallback: false,
+            ogImagePath: '/images/og-default.png',
+            ogImageWidth: 1200,
+            ogImageHeight: 630
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'pages.home.title': 'Home',
+            'pages.home.description': 'Welcome home'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/'
+    });
+
+    expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('property="og:image:width"')).toBeNull();
+    expect(meta.getTag('property="og:image:height"')).toBeNull();
+    expect(meta.getTag('name="twitter:card"')).toBeNull();
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/post',
+      openGraph: {
+        imagePath: '/images/post-cover.png',
+        imageWidth: 1000,
+        imageHeight: 500
+      }
+    });
+
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/post-cover.png');
+    expect(meta.getTag('property="og:image:width"')?.content).toBe('1000');
+    expect(meta.getTag('property="og:image:height"')?.content).toBe('500');
+    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/plain'
+    });
+
+    expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('property="og:image:width"')).toBeNull();
+    expect(meta.getTag('property="og:image:height"')).toBeNull();
+    expect(meta.getTag('name="twitter:card"')).toBeNull();
+  });
+
+  it('removes all Open Graph and Twitter Card tags when openGraph is false', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            ogImagePath: '/images/og-default.png',
+            ogImageWidth: 1200,
+            ogImageHeight: 630
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'pages.home.title': 'Home',
+            'pages.home.description': 'Welcome home',
+            'pages.private.title': 'Private',
+            'pages.private.description': 'Private page'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.home.title',
+      descriptionKey: 'pages.home.description',
+      path: '/'
+    });
+
+    expect(meta.getTag('property="og:title"')?.content).toBe('Home | Starter App');
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/og-default.png');
+    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.private.title',
+      descriptionKey: 'pages.private.description',
+      path: '/private',
+      openGraph: false
+    });
+
+    expect(meta.getTag('property="og:site_name"')).toBeNull();
+    expect(meta.getTag('property="og:type"')).toBeNull();
+    expect(meta.getTag('property="og:title"')).toBeNull();
+    expect(meta.getTag('property="og:description"')).toBeNull();
+    expect(meta.getTag('property="og:url"')).toBeNull();
+    expect(meta.getTag('property="og:locale"')).toBeNull();
+    expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('property="og:image:width"')).toBeNull();
+    expect(meta.getTag('property="og:image:height"')).toBeNull();
+    expect(meta.getTag('name="twitter:card"')).toBeNull();
+  });
+
+  it('supports Person publisher, breadcrumbs, includePublisher/includeWebSite toggles, extraNodes, and XSS-safe JSON-LD serialization', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            organizationType: 'Person',
+            organizationLogoPath: '/images/avatar.png',
+            contactEmail: 'author@example.test'
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.organizationName': 'Jane Doe',
+            'nav.home': 'Home',
+            'pages.blog.title': 'Blog Post </script>',
+            'pages.blog.description': 'A blog post'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.blog.title',
+      descriptionKey: 'pages.blog.description',
+      path: '/blog/post',
+      jsonLd: {
+        webPageType: 'ItemPage',
+        breadcrumbs: [{ labelKey: 'nav.home', path: '/' }, { label: 'Blog Post' }],
+        extraNodes: [{ '@type': 'BlogPosting', headline: 'Blog Post' }]
+      }
+    });
+
+    const rawJsonLd = doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '';
+    expect(rawJsonLd).not.toContain('</script>');
+    expect(rawJsonLd).toContain('\\u003c/script>');
+
+    const parsed = JSON.parse(rawJsonLd) as {
+      '@context': string;
+      '@graph': Record<string, unknown>[];
+    };
+
+    expect(parsed['@graph']).toHaveLength(5);
+    expect(parsed['@graph'][0]).toEqual({
+      '@type': 'Person',
+      '@id': 'https://example.test/#person',
+      name: 'Jane Doe',
+      url: 'https://example.test',
+      image: 'https://example.test/images/avatar.png',
+      email: 'author@example.test'
+    });
+    expect(parsed['@graph'][1]['@type']).toBe('WebSite');
+    expect(parsed['@graph'][1]['publisher']).toEqual({ '@id': 'https://example.test/#person' });
+    expect(parsed['@graph'][2]['@type']).toBe('ItemPage');
+    expect(parsed['@graph'][2]['breadcrumb']).toEqual({ '@id': 'https://example.test/blog/post#breadcrumb' });
+    expect(parsed['@graph'][3]).toEqual({
+      '@type': 'BreadcrumbList',
+      '@id': 'https://example.test/blog/post#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://example.test/' },
+        { '@type': 'ListItem', position: 2, name: 'Blog Post' }
+      ]
+    });
+    expect(parsed['@graph'][4]).toEqual({ '@type': 'BlogPosting', headline: 'Blog Post' });
+
+    seo.updatePageMeta({
+      titleKey: 'pages.blog.title',
+      descriptionKey: 'pages.blog.description',
+      path: '/blog/single',
+      jsonLd: {
+        includePublisher: false,
+        includeWebSite: false,
+        extraNodes: { '@type': 'Article', headline: 'Single Node' }
+      }
+    });
+
+    const singleParsed = JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+      '@graph': Record<string, unknown>[];
+    };
+    expect(singleParsed['@graph']).toHaveLength(2);
+    expect(singleParsed['@graph'][0]['@type']).toBe('WebPage');
+    expect(singleParsed['@graph'][0]['isPartOf']).toBeUndefined();
+    expect(singleParsed['@graph'][1]).toEqual({ '@type': 'Article', headline: 'Single Node' });
   });
 });

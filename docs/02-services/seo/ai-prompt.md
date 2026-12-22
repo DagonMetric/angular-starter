@@ -22,17 +22,58 @@ Export exactly:
 ```ts
 export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
 
+export type JsonLdNode = Record<string, unknown>;
+
+export type SeoWebPageSchemaType =
+  | 'WebPage'
+  | 'AboutPage'
+  | 'CheckoutPage'
+  | 'CollectionPage'
+  | 'ContactPage'
+  | 'FAQPage'
+  | 'ItemPage'
+  | 'ProfilePage'
+  | 'QAPage'
+  | 'SearchResultsPage'
+  | (string & {});
+
+export interface SeoOpenGraphOptions {
+  type?: 'website' | 'article';
+  imagePath?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+}
+
+export type SeoBreadcrumbItem =
+  | {
+      labelKey: string;
+      label?: never;
+      path?: string;
+    }
+  | {
+      label: string;
+      labelKey?: never;
+      path?: string;
+    };
+
+export interface SeoJsonLdOptions {
+  includePublisher?: boolean;
+  includeWebSite?: boolean;
+  webPageType?: SeoWebPageSchemaType;
+  datePublished?: string;
+  dateModified?: string;
+  breadcrumbs?: readonly SeoBreadcrumbItem[];
+  extraNodes?: JsonLdNode | readonly JsonLdNode[];
+}
+
 export interface SeoPageOptions {
   titleKey: string;
   descriptionKey: string;
   path: string;
   noIndex?: boolean;
-  ogType?: 'website' | 'article';
-  ogImagePath?: string;
-  datePublished?: string;
-  dateModified?: string;
   includeHreflang?: boolean;
-  includeJsonLd?: boolean;
+  openGraph?: SeoOpenGraphOptions | false;
+  jsonLd?: SeoJsonLdOptions | false;
 }
 ```
 
@@ -47,16 +88,16 @@ export interface SeoPageOptions {
    - `languageService = inject(LanguageService)`
 3. Public method `updatePageMeta(options: SeoPageOptions): void`:
    - Translate `brandName`, `pageTitle`, and `description` via `this.languageService.translate(...)`.
-   - Compute `fullTitle`, `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, `ogImageUrl` (from `options.ogImagePath ?? siteConfig.ogImagePath`), and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
+   - Compute `titleSeparator = this.siteConfig.titleSeparator?.trim() || '|'`, `fullTitle` (`${pageTitle} ${titleSeparator} ${brandName}` when `pageTitle && pageTitle !== brandName`, else `brandName`), `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
    - Compute `isNoIndex = this.siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
    - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `isNoIndex`, else remove).
-   - Update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`) and Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, optional `twitter:image`) meta tags.
+   - When `options.openGraph === false`, remove all `og:*` tags and `twitter:card`; otherwise compute `allowDefaultOgFallback = this.siteConfig.useDefaultOpenGraphFallback !== false`, `customOgImagePath = options.openGraph?.imagePath?.trim()`, `usesSiteDefaultOgImage = allowDefaultOgFallback && !customOgImagePath && Boolean(this.siteConfig.ogImagePath?.trim())`, `ogImageUrl` (from `customOgImagePath || (allowDefaultOgFallback ? siteConfig.ogImagePath : undefined)`), positive-integer `ogImageWidth` / `ogImageHeight` (from `options.openGraph?.imageWidth` / `options.openGraph?.imageHeight`, falling back to `siteConfig.ogImageWidth` / `siteConfig.ogImageHeight` only when `usesSiteDefaultOgImage`), and update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`, optional `og:image:width` and `og:image:height`) and minimal Twitter Card (`twitter:card` set to `'summary_large_image'` only when an OG image URL is resolved) meta tags, removing `twitter:card`, `og:image`, `og:image:width`, and `og:image:height` when omitted.
    - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !isNoIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.
-   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) with Schema.org `@graph: [Organization, WebPage]` (including optional `contactPoint`, `datePublished`, `dateModified`), or remove it when `options.includeJsonLd === false`.
+   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `.replace(/</g, '\\u003c')` containing an `@id`-linked Schema.org `@graph`: optional `publisher` (`#organization`/`#person` with optional `logo`/`image`, `sameAs`, and `contactPoint`/`email`; omitted when `options.jsonLd?.includePublisher === false`), optional `WebSite` (`#website` linked to `publisher`; omitted when `options.jsonLd?.includeWebSite === false`), `WebPage` (`#webpage` using `options.jsonLd?.webPageType ?? 'WebPage'`, `isPartOf`, optional `primaryImageOfPage` `ImageObject` when an OG image is resolved, optional `breadcrumb` link, and optional `datePublished`/`dateModified`), optional `BreadcrumbList` (`#breadcrumb` from `options.jsonLd?.breadcrumbs` with translated `labelKey` or literal `label` and localized `item` URLs), and any `options.jsonLd?.extraNodes` (single object or array), or remove the script when `options.jsonLd === false`.
 
 ### File 3: `src/app/core/services/seo/seo.service.spec.ts`
 
-Implement all 5 test cases specified in `docs/02-services/seo/test-spec.md`.
+Implement all 10 test cases specified in `docs/02-services/seo/test-spec.md`.
 
 ### Verification
 

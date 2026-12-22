@@ -21,6 +21,7 @@ export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'h
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
 export const footerLogoColorModeSchema = z.enum(['original', 'monochrome']);
+export const siteOrganizationTypeSchema = z.enum(['Organization', 'Person']);
 
 export const siteLanguageOptionSchema = z.object({
   code: z
@@ -104,9 +105,16 @@ export const siteConfigSchema = z
     siteUrl: z.url(),
     storagePrefix: z.string().min(1),
     titleKey: z.string().min(1),
+    titleSeparator: z.string().trim().min(1).optional(),
     descriptionKey: z.string().min(1),
     organizationNameKey: z.string().min(1),
+    organizationType: siteOrganizationTypeSchema.optional(),
+    organizationLogoPath: z.string().min(1).optional(),
+    organizationSameAs: z.array(z.url()).optional(),
+    useDefaultOpenGraphFallback: z.boolean().optional(),
     ogImagePath: z.string().min(1).optional(),
+    ogImageWidth: z.number().int().positive().optional(),
+    ogImageHeight: z.number().int().positive().optional(),
     contactEmail: z.email().optional(),
     allowSearchIndexing: z.boolean().optional(),
     layout: siteLayoutConfigSchema.optional(),
@@ -142,6 +150,7 @@ export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
+export type SiteOrganizationType = z.infer<typeof siteOrganizationTypeSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;

@@ -9,6 +9,12 @@ describe('SITE_CONFIG_VALUE', () => {
     const parsed = validateSiteConfig(SITE_CONFIG_VALUE);
 
     expect(parsed.siteUrl).toBe(environment.siteUrl);
+    expect(parsed.titleSeparator).toBe('|');
+    expect(parsed.organizationType).toBe('Organization');
+    expect(parsed.organizationLogoPath).toBe('/icons/icon-512.png');
+    expect(parsed.useDefaultOpenGraphFallback).toBe(true);
+    expect(parsed.ogImageWidth).toBe(1200);
+    expect(parsed.ogImageHeight).toBe(630);
     expect(parsed.defaultLanguage).toBe('en');
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
     expect(parsed.allowSearchIndexing).toBe(environment.allowSearchIndexing);

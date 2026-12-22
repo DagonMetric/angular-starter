@@ -67,7 +67,10 @@ export class AboutPage {
       this.seoService.updatePageMeta({
         titleKey: 'pages.about.title',
         descriptionKey: 'pages.about.description',
-        path: '/about'
+        path: '/about',
+        jsonLd: {
+          webPageType: 'AboutPage'
+        }
       });
     });
   }

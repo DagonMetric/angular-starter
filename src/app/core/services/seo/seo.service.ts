@@ -4,7 +4,13 @@ import { Meta, Title } from '@angular/platform-browser';
 import { LanguageService } from '@core/services/language/language.service';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
-import { SEO_JSON_LD_SCRIPT_ID, type SeoPageOptions } from './seo.models';
+import {
+  type JsonLdNode,
+  SEO_JSON_LD_SCRIPT_ID,
+  type SeoBreadcrumbItem,
+  type SeoPageOptions,
+  type SeoWebPageSchemaType
+} from './seo.models';
 
 @Service()
 export class SeoService {
@@ -19,11 +25,11 @@ export class SeoService {
     const pageTitle = this.languageService.translate(options.titleKey);
     const description = this.languageService.translate(options.descriptionKey);
 
-    const fullTitle = pageTitle && pageTitle !== brandName ? `${pageTitle} | ${brandName}` : brandName;
+    const titleSeparator = this.siteConfig.titleSeparator?.trim() || '|';
+    const fullTitle = pageTitle && pageTitle !== brandName ? `${pageTitle} ${titleSeparator} ${brandName}` : brandName;
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const activeLocalizedPath = this.languageService.localizePath(options.path);
     const canonicalHref = `${origin}${activeLocalizedPath === '/' ? '/' : activeLocalizedPath}`;
-    const ogImageUrl = this.resolveOgImageUrl(origin, options.ogImagePath ?? this.siteConfig.ogImagePath);
     const activeLang = this.languageService.activeLanguageOption();
     const ogLocale = (activeLang.intlLocale ?? activeLang.code).replace('-', '_');
 
@@ -38,36 +44,71 @@ export class SeoService {
       this.meta.removeTag('name="robots"');
     }
 
-    this.updateOpenGraphAndTwitterTags({
-      brandName,
-      fullTitle,
-      description,
-      canonicalHref,
-      ogType: options.ogType ?? 'website',
-      ogLocale,
-      ogImageUrl
-    });
+    let ogImageUrl: string | null = null;
+    let ogImageWidth: number | null = null;
+    let ogImageHeight: number | null = null;
+
+    if (options.openGraph === false) {
+      this.removeOpenGraphAndTwitterTags();
+    } else {
+      const openGraph = options.openGraph;
+      const allowDefaultOgFallback = this.siteConfig.useDefaultOpenGraphFallback !== false;
+      const customOgImagePath = openGraph?.imagePath?.trim();
+      const usesSiteDefaultOgImage =
+        allowDefaultOgFallback && !customOgImagePath && Boolean(this.siteConfig.ogImagePath?.trim());
+      ogImageUrl = this.resolveAbsoluteUrl(
+        origin,
+        customOgImagePath || (allowDefaultOgFallback ? this.siteConfig.ogImagePath : undefined)
+      );
+      ogImageWidth = this.resolvePositiveInt(
+        usesSiteDefaultOgImage ? (openGraph?.imageWidth ?? this.siteConfig.ogImageWidth) : openGraph?.imageWidth
+      );
+      ogImageHeight = this.resolvePositiveInt(
+        usesSiteDefaultOgImage ? (openGraph?.imageHeight ?? this.siteConfig.ogImageHeight) : openGraph?.imageHeight
+      );
+
+      this.updateOpenGraphAndTwitterTags({
+        brandName,
+        fullTitle,
+        description,
+        canonicalHref,
+        ogType: openGraph?.type ?? 'website',
+        ogLocale,
+        ogImageUrl,
+        ogImageWidth,
+        ogImageHeight
+      });
+    }
 
     const includeHreflang = options.includeHreflang ?? !isNoIndex;
     this.updateCanonicalAndAlternates(origin, canonicalHref, options.path, includeHreflang);
 
-    if (options.includeJsonLd === false) {
+    if (options.jsonLd === false) {
       this.removeJsonLd();
     } else {
       this.updateJsonLd({
         origin,
+        brandName,
         canonicalHref,
         fullTitle,
         description,
         inLanguage: activeLang.code,
-        datePublished: options.datePublished,
-        dateModified: options.dateModified
+        includePublisher: options.jsonLd?.includePublisher,
+        includeWebSite: options.jsonLd?.includeWebSite,
+        datePublished: options.jsonLd?.datePublished,
+        dateModified: options.jsonLd?.dateModified,
+        webPageType: options.jsonLd?.webPageType,
+        primaryImageUrl: ogImageUrl,
+        primaryImageWidth: ogImageWidth,
+        primaryImageHeight: ogImageHeight,
+        breadcrumbs: options.jsonLd?.breadcrumbs,
+        extraNodes: options.jsonLd?.extraNodes
       });
     }
   }
 
-  private resolveOgImageUrl(origin: string, imagePath?: string): string | null {
-    const trimmed = imagePath?.trim();
+  private resolveAbsoluteUrl(origin: string, pathOrUrl?: string): string | null {
+    const trimmed = pathOrUrl?.trim();
     if (!trimmed) {
       return null;
     }
@@ -79,6 +120,10 @@ export class SeoService {
     return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
   }
 
+  private resolvePositiveInt(value?: number): number | null {
+    return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
+  }
+
   private updateOpenGraphAndTwitterTags(params: {
     brandName: string;
     fullTitle: string;
@@ -87,6 +132,8 @@ export class SeoService {
     ogType: 'website' | 'article';
     ogLocale: string;
     ogImageUrl: string | null;
+    ogImageWidth: number | null;
+    ogImageHeight: number | null;
   }): void {
     if (params.brandName) {
       this.meta.updateTag({ property: 'og:site_name', content: params.brandName });
@@ -97,20 +144,38 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:url', content: params.canonicalHref });
     this.meta.updateTag({ property: 'og:locale', content: params.ogLocale });
 
-    this.meta.updateTag({
-      name: 'twitter:card',
-      content: params.ogImageUrl ? 'summary_large_image' : 'summary'
-    });
-    this.meta.updateTag({ name: 'twitter:title', content: params.fullTitle });
-    this.meta.updateTag({ name: 'twitter:description', content: params.description });
-
     if (params.ogImageUrl) {
+      this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
       this.meta.updateTag({ property: 'og:image', content: params.ogImageUrl });
-      this.meta.updateTag({ name: 'twitter:image', content: params.ogImageUrl });
+      if (params.ogImageWidth !== null) {
+        this.meta.updateTag({ property: 'og:image:width', content: String(params.ogImageWidth) });
+      } else {
+        this.meta.removeTag('property="og:image:width"');
+      }
+      if (params.ogImageHeight !== null) {
+        this.meta.updateTag({ property: 'og:image:height', content: String(params.ogImageHeight) });
+      } else {
+        this.meta.removeTag('property="og:image:height"');
+      }
     } else {
+      this.meta.removeTag('name="twitter:card"');
       this.meta.removeTag('property="og:image"');
-      this.meta.removeTag('name="twitter:image"');
+      this.meta.removeTag('property="og:image:width"');
+      this.meta.removeTag('property="og:image:height"');
     }
+  }
+
+  private removeOpenGraphAndTwitterTags(): void {
+    this.meta.removeTag('property="og:site_name"');
+    this.meta.removeTag('property="og:type"');
+    this.meta.removeTag('property="og:title"');
+    this.meta.removeTag('property="og:description"');
+    this.meta.removeTag('property="og:url"');
+    this.meta.removeTag('property="og:locale"');
+    this.meta.removeTag('property="og:image"');
+    this.meta.removeTag('property="og:image:width"');
+    this.meta.removeTag('property="og:image:height"');
+    this.meta.removeTag('name="twitter:card"');
   }
 
   private updateCanonicalAndAlternates(
@@ -146,12 +211,21 @@ export class SeoService {
 
   private updateJsonLd(params: {
     origin: string;
+    brandName: string;
     canonicalHref: string;
     fullTitle: string;
     description: string;
     inLanguage: string;
+    includePublisher?: boolean;
+    includeWebSite?: boolean;
     datePublished?: string;
     dateModified?: string;
+    webPageType?: SeoWebPageSchemaType;
+    primaryImageUrl: string | null;
+    primaryImageWidth: number | null;
+    primaryImageHeight: number | null;
+    breadcrumbs?: readonly SeoBreadcrumbItem[];
+    extraNodes?: JsonLdNode | readonly JsonLdNode[];
   }): void {
     let script = this.document.getElementById(SEO_JSON_LD_SCRIPT_ID);
     if (!script) {
@@ -161,27 +235,87 @@ export class SeoService {
       this.document.head.appendChild(script);
     }
 
-    const organization: Record<string, unknown> = {
-      '@type': 'Organization',
-      name: this.languageService.translate(this.siteConfig.organizationNameKey),
-      url: params.origin
-    };
+    const graph: JsonLdNode[] = [];
+    const includePublisher = params.includePublisher !== false;
+    const includeWebSite = params.includeWebSite !== false;
+    const publisherType = this.siteConfig.organizationType ?? 'Organization';
+    const publisherId = `${params.origin}/#${publisherType.toLowerCase()}`;
+    const webSiteId = `${params.origin}/#website`;
 
-    if (this.siteConfig.contactEmail) {
-      organization['contactPoint'] = {
-        '@type': 'ContactPoint',
-        contactType: 'customer support',
-        email: this.siteConfig.contactEmail
+    if (includePublisher) {
+      const publisher: JsonLdNode = {
+        '@type': publisherType,
+        '@id': publisherId,
+        name: this.languageService.translate(this.siteConfig.organizationNameKey),
+        url: params.origin
       };
+
+      const logoUrl = this.resolveAbsoluteUrl(params.origin, this.siteConfig.organizationLogoPath);
+      if (logoUrl) {
+        publisher[publisherType === 'Person' ? 'image' : 'logo'] = logoUrl;
+      }
+
+      if (this.siteConfig.organizationSameAs?.length) {
+        publisher['sameAs'] = this.siteConfig.organizationSameAs;
+      }
+
+      if (this.siteConfig.contactEmail) {
+        if (publisherType === 'Person') {
+          publisher['email'] = this.siteConfig.contactEmail;
+        } else {
+          publisher['contactPoint'] = {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: this.siteConfig.contactEmail
+          };
+        }
+      }
+
+      graph.push(publisher);
     }
 
-    const webPage: Record<string, unknown> = {
-      '@type': 'WebPage',
+    if (includeWebSite) {
+      const webSite: JsonLdNode = {
+        '@type': 'WebSite',
+        '@id': webSiteId,
+        url: `${params.origin}/`,
+        name: params.brandName,
+        inLanguage: params.inLanguage
+      };
+
+      if (includePublisher) {
+        webSite['publisher'] = { '@id': publisherId };
+      }
+
+      graph.push(webSite);
+    }
+
+    const webPage: JsonLdNode = {
+      '@type': params.webPageType ?? 'WebPage',
+      '@id': `${params.canonicalHref}#webpage`,
       name: params.fullTitle,
       description: params.description,
       url: params.canonicalHref,
       inLanguage: params.inLanguage
     };
+
+    if (includeWebSite) {
+      webPage['isPartOf'] = { '@id': webSiteId };
+    }
+
+    if (params.primaryImageUrl) {
+      const imageObject: JsonLdNode = {
+        '@type': 'ImageObject',
+        url: params.primaryImageUrl
+      };
+      if (params.primaryImageWidth !== null) {
+        imageObject['width'] = params.primaryImageWidth;
+      }
+      if (params.primaryImageHeight !== null) {
+        imageObject['height'] = params.primaryImageHeight;
+      }
+      webPage['primaryImageOfPage'] = imageObject;
+    }
 
     if (params.datePublished) {
       webPage['datePublished'] = params.datePublished;
@@ -191,10 +325,53 @@ export class SeoService {
       webPage['dateModified'] = params.dateModified;
     }
 
+    const breadcrumbId = `${params.canonicalHref}#breadcrumb`;
+    const hasBreadcrumbs = Boolean(params.breadcrumbs?.length);
+
+    if (hasBreadcrumbs) {
+      webPage['breadcrumb'] = { '@id': breadcrumbId };
+    }
+
+    graph.push(webPage);
+
+    if (params.breadcrumbs?.length) {
+      graph.push({
+        '@type': 'BreadcrumbList',
+        '@id': breadcrumbId,
+        itemListElement: params.breadcrumbs.map((crumb, index) => {
+          const item: JsonLdNode = {
+            '@type': 'ListItem',
+            position: index + 1,
+            name: crumb.labelKey ? this.languageService.translate(crumb.labelKey) : crumb.label
+          };
+
+          if (crumb.path) {
+            const trimmedPath = crumb.path.trim();
+            if (/^https?:\/\//i.test(trimmedPath)) {
+              item['item'] = trimmedPath;
+            } else if (trimmedPath) {
+              const localizedPath = this.languageService.localizePath(trimmedPath);
+              item['item'] = `${params.origin}${localizedPath === '/' ? '/' : localizedPath}`;
+            }
+          }
+
+          return item;
+        })
+      });
+    }
+
+    if (params.extraNodes) {
+      graph.push(...this.normalizeExtraJsonLdNodes(params.extraNodes));
+    }
+
     script.textContent = JSON.stringify({
       '@context': 'https://schema.org',
-      '@graph': [organization, webPage]
-    });
+      '@graph': graph
+    }).replace(/</g, '\\u003c');
+  }
+
+  private normalizeExtraJsonLdNodes(nodes: JsonLdNode | readonly JsonLdNode[]): readonly JsonLdNode[] {
+    return Array.isArray(nodes) ? (nodes as readonly JsonLdNode[]) : [nodes as JsonLdNode];
   }
 
   private removeJsonLd(): void {

@@ -25,7 +25,9 @@ export class NotFoundPage {
         titleKey: 'pages.notFound.title',
         descriptionKey: 'pages.notFound.description',
         path: '/404',
-        noIndex: true
+        noIndex: true,
+        openGraph: false,
+        jsonLd: false
       });
     });
   }
