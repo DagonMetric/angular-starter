@@ -169,6 +169,7 @@ describe('SeoService', () => {
 
     const seo = TestBed.inject(SeoService);
     const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
 
     seo.updatePageMeta({
       titleKey: 'pages.home.title',
@@ -185,7 +186,14 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:description"')?.content).toBe('Welcome home');
     expect(meta.getTag('property="og:url"')?.content).toBe('https://example.test/');
     expect(meta.getTag('property="og:locale"')?.content).toBe('en_US');
+    expect(
+      Array.from(doc.head.querySelectorAll('meta[property="og:locale:alternate"]')).map((el) =>
+        el.getAttribute('content')
+      )
+    ).toEqual(['my_MM']);
     expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/og-default.png');
+    expect(meta.getTag('property="og:image:type"')?.content).toBe('image/png');
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe('Home | Starter App');
     expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
     expect(meta.getTag('name="twitter:title"')).toBeNull();
     expect(meta.getTag('name="twitter:description"')).toBeNull();
@@ -460,8 +468,10 @@ describe('SeoService', () => {
     });
 
     expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('property="og:image:type"')).toBeNull();
     expect(meta.getTag('property="og:image:width"')).toBeNull();
     expect(meta.getTag('property="og:image:height"')).toBeNull();
+    expect(meta.getTag('property="og:image:alt"')).toBeNull();
     expect(meta.getTag('name="twitter:card"')).toBeNull();
   });
 
@@ -491,6 +501,7 @@ describe('SeoService', () => {
 
     const seo = TestBed.inject(SeoService);
     const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
 
     seo.updatePageMeta({
       titleKey: 'pages.home.title',
@@ -501,6 +512,7 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:title"')?.content).toBe('Home | Starter App');
     expect(meta.getTag('property="og:image"')?.content).toBe('https://example.test/images/og-default.png');
     expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
+    expect(doc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(1);
 
     seo.updatePageMeta({
       titleKey: 'pages.private.title',
@@ -516,9 +528,12 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:url"')).toBeNull();
     expect(meta.getTag('property="og:locale"')).toBeNull();
     expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('property="og:image:type"')).toBeNull();
     expect(meta.getTag('property="og:image:width"')).toBeNull();
     expect(meta.getTag('property="og:image:height"')).toBeNull();
+    expect(meta.getTag('property="og:image:alt"')).toBeNull();
     expect(meta.getTag('name="twitter:card"')).toBeNull();
+    expect(doc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(0);
   });
 
   it('supports Person publisher, breadcrumbs, includePublisher/includeWebSite toggles, extraNodes, and XSS-safe JSON-LD serialization', () => {
@@ -654,5 +669,86 @@ describe('SeoService', () => {
     expect(singleParsed['@graph'][0]['isPartOf']).toBeUndefined();
     expect(singleParsed['@graph'][0]['publisher']).toBeUndefined();
     expect(singleParsed['@graph'][1]).toEqual({ '@type': 'Article', headline: 'Single Node' });
+  });
+
+  it('supports Open Graph title/description overrides, og:image:alt/type, and article:* metadata cleanup', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            ogImagePath: '/images/og-default.jpg',
+            ogImageAltKey: 'site.ogImageAlt'
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.ogImageAlt': 'Starter App Preview Banner',
+            'pages.blog.title': 'Angular SSR Guide',
+            'pages.blog.description': 'Complete SSR guide'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.blog.title',
+      descriptionKey: 'pages.blog.description',
+      path: '/blog/ssr',
+      openGraph: {
+        type: 'article',
+        title: 'Angular SSR in Practice',
+        description: 'Social summary for Angular SSR',
+        article: {
+          section: 'Engineering',
+          authors: ['https://example.test/authors/jane', 'https://example.test/authors/john'],
+          tags: ['Angular', 'SSR']
+        }
+      },
+      jsonLd: {
+        datePublished: '2026-01-10',
+        dateModified: '2026-02-15'
+      }
+    });
+
+    expect(meta.getTag('property="og:title"')?.content).toBe('Angular SSR in Practice');
+    expect(meta.getTag('property="og:description"')?.content).toBe('Social summary for Angular SSR');
+    expect(meta.getTag('property="og:image:type"')?.content).toBe('image/jpeg');
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe('Starter App Preview Banner');
+    expect(meta.getTag('property="article:published_time"')?.content).toBe('2026-01-10');
+    expect(meta.getTag('property="article:modified_time"')?.content).toBe('2026-02-15');
+    expect(meta.getTag('property="article:section"')?.content).toBe('Engineering');
+    expect(
+      Array.from(doc.head.querySelectorAll('meta[property="article:author"]')).map((el) => el.getAttribute('content'))
+    ).toEqual(['https://example.test/authors/jane', 'https://example.test/authors/john']);
+    expect(
+      Array.from(doc.head.querySelectorAll('meta[property="article:tag"]')).map((el) => el.getAttribute('content'))
+    ).toEqual(['Angular', 'SSR']);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.blog.title',
+      descriptionKey: 'pages.blog.description',
+      path: '/about',
+      openGraph: {
+        imagePath: 'https://cdn.example.test/api/og?id=42',
+        imageType: 'image/webp',
+        imageAlt: 'Custom Dynamic OG Card'
+      }
+    });
+
+    expect(meta.getTag('property="og:type"')?.content).toBe('website');
+    expect(meta.getTag('property="og:image:type"')?.content).toBe('image/webp');
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe('Custom Dynamic OG Card');
+    expect(meta.getTag('property="article:published_time"')).toBeNull();
+    expect(meta.getTag('property="article:modified_time"')).toBeNull();
+    expect(meta.getTag('property="article:section"')).toBeNull();
+    expect(doc.head.querySelectorAll('meta[property="article:author"]').length).toBe(0);
+    expect(doc.head.querySelectorAll('meta[property="article:tag"]').length).toBe(0);
   });
 });

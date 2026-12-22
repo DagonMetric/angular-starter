@@ -15,11 +15,29 @@ export type SeoWebPageSchemaType =
   | 'SearchResultsPage'
   | (string & {});
 
+export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});
+
+export interface SeoOpenGraphArticleOptions {
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  authors?: readonly string[];
+  tags?: readonly string[];
+}
+
 export interface SeoOpenGraphOptions {
-  type?: 'website' | 'article';
+  type?: SeoOpenGraphType;
+  title?: string;
+  titleKey?: string;
+  description?: string;
+  descriptionKey?: string;
   imagePath?: string;
   imageWidth?: number;
   imageHeight?: number;
+  imageType?: string;
+  imageAlt?: string;
+  imageAltKey?: string;
+  article?: SeoOpenGraphArticleOptions;
 }
 
 export type SeoBreadcrumbItem =

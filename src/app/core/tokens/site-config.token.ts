@@ -115,6 +115,7 @@ export const siteConfigSchema = z
     ogImagePath: z.string().min(1).optional(),
     ogImageWidth: z.number().int().positive().optional(),
     ogImageHeight: z.number().int().positive().optional(),
+    ogImageAltKey: z.string().min(1).optional(),
     contactEmail: z.email().optional(),
     allowSearchIndexing: z.boolean().optional(),
     layout: siteLayoutConfigSchema.optional(),

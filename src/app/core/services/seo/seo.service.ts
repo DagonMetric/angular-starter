@@ -9,9 +9,20 @@ import {
   SEO_JSON_LD_SCRIPT_ID,
   type SeoBreadcrumbItem,
   type SeoJsonLdIds,
+  type SeoOpenGraphArticleOptions,
+  type SeoOpenGraphType,
   type SeoPageOptions,
   type SeoWebPageSchemaType
 } from './seo.models';
+
+const OG_IMAGE_MIME_TYPES: Record<string, string> = {
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp'
+};
 
 @Service()
 export class SeoService {
@@ -61,6 +72,8 @@ export class SeoService {
       this.meta.removeTag('name="robots"');
     }
 
+    const includeHreflang = options.includeHreflang ?? !isNoIndex;
+
     let ogImageUrl: string | null = null;
     let ogImageWidth: number | null = null;
     let ogImageHeight: number | null = null;
@@ -84,20 +97,60 @@ export class SeoService {
         usesSiteDefaultOgImage ? (openGraph?.imageHeight ?? this.siteConfig.ogImageHeight) : openGraph?.imageHeight
       );
 
+      const ogTitle =
+        openGraph?.title?.trim() ||
+        (openGraph?.titleKey ? this.languageService.translate(openGraph.titleKey).trim() : '') ||
+        fullTitle;
+      const ogDescription =
+        openGraph?.description?.trim() ||
+        (openGraph?.descriptionKey ? this.languageService.translate(openGraph.descriptionKey).trim() : '') ||
+        description;
+      const ogImageType = openGraph?.imageType?.trim() || this.inferImageMimeType(ogImageUrl);
+      const ogImageAlt = this.resolveOgImageAlt({
+        explicitAlt: openGraph?.imageAlt,
+        explicitAltKey: openGraph?.imageAltKey,
+        usesSiteDefaultOgImage,
+        fallbackTitle: ogTitle
+      });
+      const ogType = openGraph?.type ?? 'website';
+      const jsonLdDates = options.jsonLd === false ? undefined : options.jsonLd;
+      const articleMeta: SeoOpenGraphArticleOptions | undefined =
+        ogType === 'article'
+          ? {
+              publishedTime: openGraph?.article?.publishedTime ?? jsonLdDates?.datePublished,
+              modifiedTime: openGraph?.article?.modifiedTime ?? jsonLdDates?.dateModified,
+              section: openGraph?.article?.section,
+              authors: openGraph?.article?.authors,
+              tags: openGraph?.article?.tags
+            }
+          : undefined;
+      const alternateLocales = includeHreflang
+        ? Array.from(
+            new Set(
+              this.siteConfig.supportedLanguages
+                .map((lang) => (lang.intlLocale ?? lang.code).replace('-', '_'))
+                .filter((locale) => locale !== ogLocale)
+            )
+          )
+        : [];
+
       this.updateOpenGraphAndTwitterTags({
         brandName,
-        fullTitle,
-        description,
+        ogTitle,
+        ogDescription,
         canonicalHref,
-        ogType: openGraph?.type ?? 'website',
+        ogType,
         ogLocale,
+        alternateLocales,
         ogImageUrl,
         ogImageWidth,
-        ogImageHeight
+        ogImageHeight,
+        ogImageType,
+        ogImageAlt,
+        article: articleMeta
       });
     }
 
-    const includeHreflang = options.includeHreflang ?? !isNoIndex;
     this.updateCanonicalAndAlternates(origin, canonicalHref, options.path, includeHreflang);
 
     if (options.jsonLd === false) {
@@ -142,29 +195,93 @@ export class SeoService {
     return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
   }
 
+  private inferImageMimeType(imageUrl: string | null): string | null {
+    if (!imageUrl) {
+      return null;
+    }
+
+    const cleanPath = imageUrl.split(/[?#]/, 1)[0].toLowerCase();
+    const dotIndex = cleanPath.lastIndexOf('.');
+    if (dotIndex < 0) {
+      return null;
+    }
+
+    return OG_IMAGE_MIME_TYPES[cleanPath.slice(dotIndex)] ?? null;
+  }
+
+  private resolveOgImageAlt(params: {
+    explicitAlt?: string;
+    explicitAltKey?: string;
+    usesSiteDefaultOgImage: boolean;
+    fallbackTitle: string;
+  }): string | null {
+    const explicit = params.explicitAlt?.trim();
+    if (explicit) {
+      return explicit;
+    }
+
+    if (params.explicitAltKey) {
+      const translated = this.languageService.translate(params.explicitAltKey).trim();
+      if (translated) {
+        return translated;
+      }
+    }
+
+    if (params.usesSiteDefaultOgImage && this.siteConfig.ogImageAltKey) {
+      const translated = this.languageService.translate(this.siteConfig.ogImageAltKey).trim();
+      if (translated && translated !== this.siteConfig.ogImageAltKey) {
+        return translated;
+      }
+    }
+
+    return params.fallbackTitle.trim() || null;
+  }
+
   private updateOpenGraphAndTwitterTags(params: {
     brandName: string;
-    fullTitle: string;
-    description: string;
+    ogTitle: string;
+    ogDescription: string;
     canonicalHref: string;
-    ogType: 'website' | 'article';
+    ogType: SeoOpenGraphType;
     ogLocale: string;
+    alternateLocales: readonly string[];
     ogImageUrl: string | null;
     ogImageWidth: number | null;
     ogImageHeight: number | null;
+    ogImageType: string | null;
+    ogImageAlt: string | null;
+    article?: SeoOpenGraphArticleOptions;
   }): void {
-    if (params.brandName) {
-      this.meta.updateTag({ property: 'og:site_name', content: params.brandName });
+    const trimmedBrandName = params.brandName.trim();
+    if (trimmedBrandName) {
+      this.meta.updateTag({ property: 'og:site_name', content: trimmedBrandName });
+    } else {
+      this.meta.removeTag('property="og:site_name"');
     }
+
     this.meta.updateTag({ property: 'og:type', content: params.ogType });
-    this.meta.updateTag({ property: 'og:title', content: params.fullTitle });
-    this.meta.updateTag({ property: 'og:description', content: params.description });
+    this.meta.updateTag({ property: 'og:title', content: params.ogTitle });
+
+    const trimmedDescription = params.ogDescription.trim();
+    if (trimmedDescription) {
+      this.meta.updateTag({ property: 'og:description', content: trimmedDescription });
+    } else {
+      this.meta.removeTag('property="og:description"');
+    }
+
     this.meta.updateTag({ property: 'og:url', content: params.canonicalHref });
     this.meta.updateTag({ property: 'og:locale', content: params.ogLocale });
+
+    this.replaceHeadMetaList('og:locale:alternate', 'data-app-og-locale-alternate', params.alternateLocales);
 
     if (params.ogImageUrl) {
       this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
       this.meta.updateTag({ property: 'og:image', content: params.ogImageUrl });
+      if (params.ogImageType) {
+        this.meta.updateTag({ property: 'og:image:type', content: params.ogImageType });
+      } else {
+        this.meta.removeTag('property="og:image:type"');
+      }
       if (params.ogImageWidth !== null) {
         this.meta.updateTag({ property: 'og:image:width', content: String(params.ogImageWidth) });
       } else {
@@ -175,12 +292,50 @@ export class SeoService {
       } else {
         this.meta.removeTag('property="og:image:height"');
       }
+      if (params.ogImageAlt) {
+        this.meta.updateTag({ property: 'og:image:alt', content: params.ogImageAlt });
+      } else {
+        this.meta.removeTag('property="og:image:alt"');
+      }
     } else {
       this.meta.removeTag('name="twitter:card"');
       this.meta.removeTag('property="og:image"');
+      this.meta.removeTag('property="og:image:type"');
       this.meta.removeTag('property="og:image:width"');
       this.meta.removeTag('property="og:image:height"');
+      this.meta.removeTag('property="og:image:alt"');
     }
+
+    this.updateOpenGraphArticleTags(params.article);
+  }
+
+  private updateOpenGraphArticleTags(article?: SeoOpenGraphArticleOptions): void {
+    const publishedTime = article?.publishedTime?.trim();
+    if (publishedTime) {
+      this.meta.updateTag({ property: 'article:published_time', content: publishedTime });
+    } else {
+      this.meta.removeTag('property="article:published_time"');
+    }
+
+    const modifiedTime = article?.modifiedTime?.trim();
+    if (modifiedTime) {
+      this.meta.updateTag({ property: 'article:modified_time', content: modifiedTime });
+    } else {
+      this.meta.removeTag('property="article:modified_time"');
+    }
+
+    const section = article?.section?.trim();
+    if (section) {
+      this.meta.updateTag({ property: 'article:section', content: section });
+    } else {
+      this.meta.removeTag('property="article:section"');
+    }
+
+    const authors = (article?.authors ?? []).map((value) => value.trim()).filter(Boolean);
+    this.replaceHeadMetaList('article:author', 'data-app-og-article-author', authors);
+
+    const tags = (article?.tags ?? []).map((value) => value.trim()).filter(Boolean);
+    this.replaceHeadMetaList('article:tag', 'data-app-og-article-tag', tags);
   }
 
   private removeOpenGraphAndTwitterTags(): void {
@@ -191,9 +346,28 @@ export class SeoService {
     this.meta.removeTag('property="og:url"');
     this.meta.removeTag('property="og:locale"');
     this.meta.removeTag('property="og:image"');
+    this.meta.removeTag('property="og:image:type"');
     this.meta.removeTag('property="og:image:width"');
     this.meta.removeTag('property="og:image:height"');
+    this.meta.removeTag('property="og:image:alt"');
     this.meta.removeTag('name="twitter:card"');
+    this.replaceHeadMetaList('og:locale:alternate', 'data-app-og-locale-alternate', []);
+    this.updateOpenGraphArticleTags(undefined);
+  }
+
+  private replaceHeadMetaList(property: string, markerAttribute: string, values: readonly string[]): void {
+    const head = this.document.head;
+    head.querySelectorAll(`meta[property="${property}"][${markerAttribute}="true"]`).forEach((node) => {
+      node.remove();
+    });
+
+    for (const value of values) {
+      const metaTag = this.document.createElement('meta');
+      metaTag.setAttribute('property', property);
+      metaTag.setAttribute('content', value);
+      metaTag.setAttribute(markerAttribute, 'true');
+      head.appendChild(metaTag);
+    }
   }
 
   private updateCanonicalAndAlternates(

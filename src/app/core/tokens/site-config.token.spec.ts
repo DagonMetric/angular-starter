@@ -163,18 +163,20 @@ describe('site-config.token', () => {
     ).toThrow();
   });
 
-  it('validates optional useDefaultOpenGraphFallback, ogImageWidth, and ogImageHeight', () => {
+  it('validates optional useDefaultOpenGraphFallback, ogImageWidth, ogImageHeight, and ogImageAltKey', () => {
     const validConfig = validateSiteConfig({
       ...createValidSiteConfig(),
       useDefaultOpenGraphFallback: false,
       ogImagePath: '/images/og-default.png',
       ogImageWidth: 1200,
-      ogImageHeight: 630
+      ogImageHeight: 630,
+      ogImageAltKey: 'site.ogImageAlt'
     });
 
     expect(validConfig.useDefaultOpenGraphFallback).toBe(false);
     expect(validConfig.ogImageWidth).toBe(1200);
     expect(validConfig.ogImageHeight).toBe(630);
+    expect(validConfig.ogImageAltKey).toBe('site.ogImageAlt');
 
     expect(() =>
       validateSiteConfig({

@@ -4,16 +4,17 @@ Reusable, SSR-safe Angular v22+ service managing localized `<title>`, `<meta nam
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
+1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
 2. **Localized Metadata**:
    - Translates `siteConfig.titleKey`, `options.titleKey`, and `options.descriptionKey` via `LanguageService.translate()`.
    - Formats `<title>` as `${pageTitle} ${titleSeparator} ${brandName}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`) when `pageTitle` is non-empty and differs from `brandName`; otherwise sets `<title>` to `brandName`.
    - Updates `<meta name="description">`.
 3. **Open Graph & Twitter Cards**:
-   - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image`, `og:image:width`, `og:image:height`) and `twitter:card`.
-   - Otherwise, sets `og:site_name`, `og:type` (`options.openGraph?.type ?? 'website'`), `og:title`, `og:description`, `og:url`, and `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`).
-   - Resolves `options.openGraph?.imagePath` (falling back to `siteConfig.ogImagePath` only when `siteConfig.useDefaultOpenGraphFallback !== false`) against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image` and `twitter:card` (`'summary_large_image'`), or removes them (along with `og:image:width` and `og:image:height`) when absent; relies on `og:title`, `og:description`, and `og:image` fallback instead of emitting redundant `twitter:title`, `twitter:description`, or `twitter:image` tags.
+   - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:locale:alternate`, `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`), `article:*` meta tags, and `twitter:card`.
+   - Otherwise, sets `og:site_name` (removed when empty), `og:type` (`options.openGraph?.type ?? 'website'`, supporting `'website' | 'article' | 'profile' | 'book' | 'product' | (string & {})`), `og:title` (with optional `openGraph.title` / `titleKey` override), `og:description` (with optional `openGraph.description` / `descriptionKey` override; removed when empty), `og:url`, `og:locale` (derived from `activeLanguageOption().intlLocale ?? activeLanguageOption().code` with `-` replaced by `_`), and `og:locale:alternate` tags for every other supported language when `includeHreflang` is enabled.
+   - Resolves `options.openGraph?.imagePath` (falling back to `siteConfig.ogImagePath` only when `siteConfig.useDefaultOpenGraphFallback !== false`) against `siteUrl` (preserving absolute `http(s)://` URLs) to set `og:image`, `og:image:type` (explicit `openGraph.imageType` or auto-inferred from `.jpg`/`.jpeg`/`.png`/`.webp`/`.gif`/`.avif`), `og:image:alt` (`openGraph.imageAlt` / `imageAltKey`, falling back to `siteConfig.ogImageAltKey` only when using the default site OG image, then `og:title`), and `twitter:card` (`'summary_large_image'`), or removes them (along with `og:image:width` and `og:image:height`) when absent; relies on `og:title`, `og:description`, and `og:image` fallback instead of emitting redundant `twitter:title`, `twitter:description`, or `twitter:image` tags.
    - Optionally sets `og:image:width` and `og:image:height` when positive integer dimensions are available (`options.openGraph?.imageWidth` / `options.openGraph?.imageHeight`, falling back to `siteConfig.ogImageWidth` / `siteConfig.ogImageHeight` only when `siteConfig.useDefaultOpenGraphFallback !== false` and using the default site OG image so custom page `openGraph.imagePath` overrides never inherit mismatched default dimensions); removes the dimension tags otherwise.
+   - When `og:type` is `'article'`, emits optional `article:published_time` / `article:modified_time` (falling back to `jsonLd.datePublished` / `dateModified` when omitted), `article:section`, `article:author`, and `article:tag` meta tags, and cleans them up on non-article routes.
 4. **Indexing Control & Hreflang Guard**:
    - Computes `isNoIndex = siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
    - When `isNoIndex` is true, sets `<meta name="robots" content="noindex, nofollow">`. Otherwise removes any existing `<meta name="robots">` tag.
@@ -41,13 +42,13 @@ src/app/core/services/seo/
 
 ### Dependencies
 
-| Token / Service   | Source                                     | Purpose                                                                                                                                                                                                                                                                                                           |
-| ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DOCUMENT`        | `@angular/core`                            | Manipulate `<head>` `<link>` and JSON-LD `<script>` elements                                                                                                                                                                                                                                                      |
-| `Title`           | `@angular/platform-browser`                | Set document `<title>`                                                                                                                                                                                                                                                                                            |
-| `Meta`            | `@angular/platform-browser`                | Upsert/remove `<meta>` tags (description, robots, Open Graph, Twitter Cards)                                                                                                                                                                                                                                      |
-| `SITE_CONFIG`     | `@core/tokens/site-config.token`           | `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `allowSearchIndexing`, `supportedLanguages`, `defaultLanguage` |
-| `LanguageService` | `@core/services/language/language.service` | Translate keys, read `activeLanguageOption()`, and build localized paths                                                                                                                                                                                                                                          |
+| Token / Service   | Source                                     | Purpose                                                                                                                                                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DOCUMENT`        | `@angular/core`                            | Manipulate `<head>` `<link>` and JSON-LD `<script>` elements                                                                                                                                                                                                                                                                       |
+| `Title`           | `@angular/platform-browser`                | Set document `<title>`                                                                                                                                                                                                                                                                                                             |
+| `Meta`            | `@angular/platform-browser`                | Upsert/remove `<meta>` tags (description, robots, Open Graph, Twitter Cards)                                                                                                                                                                                                                                                       |
+| `SITE_CONFIG`     | `@core/tokens/site-config.token`           | `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages`, `defaultLanguage` |
+| `LanguageService` | `@core/services/language/language.service` | Translate keys, read `activeLanguageOption()`, and build localized paths                                                                                                                                                                                                                                                           |
 
 ## 3. Public API
 
@@ -71,11 +72,29 @@ export type SeoWebPageSchemaType =
   | 'SearchResultsPage'
   | (string & {});
 
+export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});
+
+export interface SeoOpenGraphArticleOptions {
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  authors?: readonly string[];
+  tags?: readonly string[];
+}
+
 export interface SeoOpenGraphOptions {
-  type?: 'website' | 'article';
+  type?: SeoOpenGraphType;
+  title?: string;
+  titleKey?: string;
+  description?: string;
+  descriptionKey?: string;
   imagePath?: string;
   imageWidth?: number;
   imageHeight?: number;
+  imageType?: string;
+  imageAlt?: string;
+  imageAltKey?: string;
+  article?: SeoOpenGraphArticleOptions;
 }
 
 export type SeoBreadcrumbItem =
