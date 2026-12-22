@@ -108,6 +108,7 @@ export const siteConfigSchema = z
     organizationNameKey: z.string().min(1),
     ogImagePath: z.string().min(1).optional(),
     contactEmail: z.email().optional(),
+    allowSearchIndexing: z.boolean().optional(),
     layout: siteLayoutConfigSchema.optional(),
     cookieConsent: siteCookieConsentConfigSchema.optional(),
     defaultLanguage: z.string().min(2),

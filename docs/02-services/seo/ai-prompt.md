@@ -48,14 +48,15 @@ export interface SeoPageOptions {
 3. Public method `updatePageMeta(options: SeoPageOptions): void`:
    - Translate `brandName`, `pageTitle`, and `description` via `this.languageService.translate(...)`.
    - Compute `fullTitle`, `origin` (`siteUrl.replace(/\/+$/, '')`), `canonicalHref`, `ogImageUrl` (from `options.ogImagePath ?? siteConfig.ogImagePath`), and `ogLocale` (`(activeLang.intlLocale ?? activeLang.code).replace('-', '_')`).
-   - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `options.noIndex`, else remove).
+   - Compute `isNoIndex = this.siteConfig.allowSearchIndexing === false || Boolean(options.noIndex)`.
+   - Update `<title>`, `meta[name="description"]`, and `meta[name="robots"]` (`noindex, nofollow` when `isNoIndex`, else remove).
    - Update Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, optional `og:image`) and Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, optional `twitter:image`) meta tags.
-   - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !options.noIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.
+   - Update `<link rel="canonical">` and (when `options.includeHreflang ?? !isNoIndex` is true) `<link rel="alternate" data-app-hreflang="true">` links for every `supportedLanguages` entry plus `x-default`.
    - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) with Schema.org `@graph: [Organization, WebPage]` (including optional `contactPoint`, `datePublished`, `dateModified`), or remove it when `options.includeJsonLd === false`.
 
 ### File 3: `src/app/core/services/seo/seo.service.spec.ts`
 
-Implement all 4 test cases specified in `docs/02-services/seo/test-spec.md`.
+Implement all 5 test cases specified in `docs/02-services/seo/test-spec.md`.
 
 ### Verification
 

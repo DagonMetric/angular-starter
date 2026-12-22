@@ -154,4 +154,18 @@ describe('Express SSR middleware', () => {
     expect(policy).toContain('https://www.googletagmanager.com');
     expect(policy).toContain('https://*.google-analytics.com');
   });
+
+  it('sets X-Robots-Tag header only when allowSearchIndexing is false', () => {
+    const allowed = createMockResponse();
+    const nextAllowed = vi.fn() as unknown as NextFunction;
+    createSecurityHeadersMiddleware({ allowSearchIndexing: true })(createMockRequest({}), allowed.res, nextAllowed);
+    expect(allowed.headers.get('x-robots-tag')).toBeUndefined();
+    expect(nextAllowed).toHaveBeenCalledTimes(1);
+
+    const blocked = createMockResponse();
+    const nextBlocked = vi.fn() as unknown as NextFunction;
+    createSecurityHeadersMiddleware({ allowSearchIndexing: false })(createMockRequest({}), blocked.res, nextBlocked);
+    expect(blocked.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(nextBlocked).toHaveBeenCalledTimes(1);
+  });
 });

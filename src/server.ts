@@ -8,6 +8,7 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 
+import { SITE_CONFIG_VALUE } from './app/config/site.config';
 import { environment } from './environments/environment';
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './server/middleware/cache-control.middleware';
 import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
@@ -36,7 +37,13 @@ const analyticsCsp = buildAnalyticsCspAllowlist({
 /**
  * Reusable security headers (including per-request nonce-based CSP) for all responses
  */
-app.use(createSecurityHeadersMiddleware({ isDev: isDevMode(), csp: analyticsCsp }));
+app.use(
+  createSecurityHeadersMiddleware({
+    isDev: isDevMode(),
+    allowSearchIndexing: SITE_CONFIG_VALUE.allowSearchIndexing,
+    csp: analyticsCsp
+  })
+);
 
 /**
  * Lightweight health check endpoint for Cloud Run / Firebase App Hosting / load balancers

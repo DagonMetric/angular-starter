@@ -117,6 +117,36 @@ describe('SeoService', () => {
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
   });
 
+  it('sets noindex robots tag and omits hreflang links site-wide when allowSearchIndexing is false', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig({ allowSearchIndexing: false })),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'pages.about.title': 'About',
+            'pages.about.description': 'About Starter App'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({
+      titleKey: 'pages.about.title',
+      descriptionKey: 'pages.about.description',
+      path: '/about'
+    });
+
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
+  });
+
   it('sets Open Graph and Twitter Card meta tags including og:image when configured', () => {
     TestBed.configureTestingModule({
       providers: [

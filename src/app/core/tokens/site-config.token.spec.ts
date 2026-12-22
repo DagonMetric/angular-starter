@@ -137,4 +137,13 @@ describe('site-config.token', () => {
 
     expect(() => validateSiteConfig(invalidUrlConfig)).toThrow();
   });
+
+  it('validates optional allowSearchIndexing boolean flag', () => {
+    const blockedConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      allowSearchIndexing: false
+    });
+
+    expect(blockedConfig.allowSearchIndexing).toBe(false);
+  });
 });

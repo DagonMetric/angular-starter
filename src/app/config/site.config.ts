@@ -7,6 +7,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   descriptionKey: 'site.description',
   organizationNameKey: 'site.organizationName',
   ogImagePath: '/images/og-image-wide.jpg',
+  allowSearchIndexing: true,
   layout: {
     useContentContainer: true,
     logo: {

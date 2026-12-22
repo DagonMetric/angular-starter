@@ -16,6 +16,7 @@ export interface ContentSecurityPolicyOptions {
 
 export interface SecurityHeadersMiddlewareOptions {
   readonly isDev?: boolean;
+  readonly allowSearchIndexing?: boolean;
   readonly csp?: Omit<ContentSecurityPolicyOptions, 'nonce' | 'upgradeInsecureRequests' | 'isDev'>;
 }
 
@@ -135,6 +136,10 @@ export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewa
 
     if (isHttps) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    if (options.allowSearchIndexing === false) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     next();

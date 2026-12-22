@@ -30,7 +30,9 @@ export class SeoService {
     this.title.setTitle(fullTitle);
     this.meta.updateTag({ name: 'description', content: description });
 
-    if (options.noIndex) {
+    const isNoIndex = this.siteConfig.allowSearchIndexing === false || Boolean(options.noIndex);
+
+    if (isNoIndex) {
       this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     } else {
       this.meta.removeTag('name="robots"');
@@ -46,7 +48,7 @@ export class SeoService {
       ogImageUrl
     });
 
-    const includeHreflang = options.includeHreflang ?? !options.noIndex;
+    const includeHreflang = options.includeHreflang ?? !isNoIndex;
     this.updateCanonicalAndAlternates(origin, canonicalHref, options.path, includeHreflang);
 
     if (options.includeJsonLd === false) {
