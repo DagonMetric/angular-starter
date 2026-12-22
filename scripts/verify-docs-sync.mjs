@@ -324,26 +324,38 @@ function verifyIndexHtmlContract(queryParamConsts) {
     fail(`Anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
   }
 
-  // Verify siteUrl consistency across public/ artifacts
+  // Verify production siteUrl consistency across public/ artifacts
+  const prodEnvPath = join(ROOT, 'src', 'environments', 'environment.production.ts');
   const siteConfigPath = join(ROOT, 'src', 'app', 'config', 'site.config.ts');
-  if (existsSync(siteConfigPath)) {
+  let siteUrl;
+  if (existsSync(prodEnvPath)) {
+    const prodEnvText = readFileSync(prodEnvPath, 'utf8');
+    siteUrl = /siteUrl:\s*(?:resolveSiteUrl\()?'([^']+)'/.exec(prodEnvText)?.[1]?.replace(/\/+$/, '');
+  }
+  if (!siteUrl && existsSync(siteConfigPath)) {
     const siteConfigText = readFileSync(siteConfigPath, 'utf8');
-    const siteUrl = /siteUrl:\s*'([^']+)'/.exec(siteConfigText)?.[1]?.replace(/\/+$/, '');
+    siteUrl = /siteUrl:\s*'([^']+)'/.exec(siteConfigText)?.[1]?.replace(/\/+$/, '');
+  }
 
-    const robotsPath = join(ROOT, 'public', 'robots.txt');
-    if (siteUrl && existsSync(robotsPath)) {
-      const robotsText = readFileSync(robotsPath, 'utf8');
-      if (!robotsText.includes(`${siteUrl}/sitemap.xml`)) {
-        fail(`public/robots.txt Sitemap URL does not match SITE_CONFIG_VALUE.siteUrl ('${siteUrl}/sitemap.xml').`);
-      }
+  if (!siteUrl) {
+    fail(
+      'Could not resolve production siteUrl from src/environments/environment.production.ts or src/app/config/site.config.ts.'
+    );
+  }
+
+  const robotsPath = join(ROOT, 'public', 'robots.txt');
+  if (siteUrl && existsSync(robotsPath)) {
+    const robotsText = readFileSync(robotsPath, 'utf8');
+    if (!robotsText.includes(`${siteUrl}/sitemap.xml`)) {
+      fail(`public/robots.txt Sitemap URL does not match production siteUrl ('${siteUrl}/sitemap.xml').`);
     }
+  }
 
-    const sitemapPath = join(ROOT, 'public', 'sitemap.xml');
-    if (siteUrl && existsSync(sitemapPath)) {
-      const sitemapText = readFileSync(sitemapPath, 'utf8');
-      if (!sitemapText.includes(`<loc>${siteUrl}/</loc>`)) {
-        fail(`public/sitemap.xml <loc> URLs do not match SITE_CONFIG_VALUE.siteUrl ('${siteUrl}/').`);
-      }
+  const sitemapPath = join(ROOT, 'public', 'sitemap.xml');
+  if (siteUrl && existsSync(sitemapPath)) {
+    const sitemapText = readFileSync(sitemapPath, 'utf8');
+    if (!sitemapText.includes(`<loc>${siteUrl}/</loc>`)) {
+      fail(`public/sitemap.xml <loc> URLs do not match production siteUrl ('${siteUrl}/').`);
     }
   }
 }
@@ -613,6 +625,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     join(DOCS_DIR, '07-guides', '7.2-team-workflow-guide.md'),
     join(DOCS_DIR, '07-guides', '7.3-release-guide.md'),
     join(DOCS_DIR, '07-guides', '7.4-search-indexing-guide.md'),
+    join(DOCS_DIR, '07-guides', '7.5-site-url-guide.md'),
     join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
   ];
 

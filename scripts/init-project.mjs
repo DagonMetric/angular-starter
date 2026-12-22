@@ -116,7 +116,7 @@ export function applyRebrandToDir(rootDir, options) {
     }
   };
 
-  // 1. package.json & src/environments/environment.base.ts (appVersion)
+  // 1. package.json & src/environments/environment.{base,production}.ts
   updateFile('package.json', (content) => {
     const pkg = JSON.parse(content);
     pkg.name = options.name;
@@ -124,9 +124,23 @@ export function applyRebrandToDir(rootDir, options) {
     pkg.author = options.org;
     return `${JSON.stringify(pkg, null, 2)}\n`;
   });
-  updateFile('src/environments/environment.base.ts', (content) =>
-    content.replace(/appVersion:\s*'[^']*'/, "appVersion: '0.1.0'")
-  );
+  updateFile('src/environments/environment.base.ts', (content) => {
+    let next = content.replace(/appVersion:\s*'[^']*'/, "appVersion: '0.1.0'");
+    if (options.clearFirebase) {
+      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null');
+    }
+    return next;
+  });
+  updateFile('src/environments/environment.production.ts', (content) => {
+    let next = content.replace(
+      /siteUrl:\s*resolveSiteUrl\('[^']*'\)/,
+      `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
+    );
+    if (options.clearFirebase) {
+      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null');
+    }
+    return next;
+  });
 
   // 2. angular.json
   updateFile('angular.json', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
@@ -138,9 +152,7 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 4. src/app/config/site.config.ts
   updateFile('src/app/config/site.config.ts', (content) =>
-    content
-      .replace(/siteUrl:\s*'[^']*'/, `siteUrl: 'https://${escapeSingleQuotedTs(options.domain)}'`)
-      .replace(/storagePrefix:\s*'[^']*'/, `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
+    content.replace(/storagePrefix:\s*'[^']*'/, `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
   // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference
@@ -188,13 +200,6 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 10. README.md
   updateFile('README.md', (content) => content.replace(/^# .+$/m, `# ${options.title}`));
-
-  // 11. Optional: clear starter Firebase config
-  if (options.clearFirebase) {
-    for (const envPath of ['src/environments/environment.base.ts', 'src/environments/environment.production.ts']) {
-      updateFile(envPath, (content) => content.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null'));
-    }
-  }
 
   return { updatedFiles, skippedFiles };
 }

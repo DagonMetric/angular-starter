@@ -23,7 +23,8 @@ Single source of truth table of contents for product specifications, reusable co
 | &nbsp;&nbsp;├─ [7.1-starter-reuse-guide.md](./07-guides/7.1-starter-reuse-guide.md)     | Starter cloning/rebranding checklist, reusable file map, and Git upstream selective sync                                   |
 | &nbsp;&nbsp;├─ [7.2-team-workflow-guide.md](./07-guides/7.2-team-workflow-guide.md)     | Step-by-step developer + AI agent team workflow and ready-to-use prompts                                                   |
 | &nbsp;&nbsp;├─ [7.3-release-guide.md](./07-guides/7.3-release-guide.md)                 | Automated and manual release instructions, `appVersion`/`releaseDate` sync, and Firebase Hosting / App Hosting CI/CD       |
-| &nbsp;&nbsp;└─ [7.4-search-indexing-guide.md](./07-guides/7.4-search-indexing-guide.md) | Site-wide search engine indexing control (`allowSearchIndexing` / `ALLOW_SEARCH_INDEXING`) for CI, Firebase, and Cloud Run |
+| &nbsp;&nbsp;├─ [7.4-search-indexing-guide.md](./07-guides/7.4-search-indexing-guide.md) | Site-wide search engine indexing control (`allowSearchIndexing` / `ALLOW_SEARCH_INDEXING`) for CI, Firebase, and Cloud Run |
+| &nbsp;&nbsp;└─ [7.5-site-url-guide.md](./07-guides/7.5-site-url-guide.md)               | Canonical site origin configuration (`siteUrl` / `SITE_URL`) across local dev, staging/preview builds, and CI/Firebase     |
 
 ## Where to Start
 

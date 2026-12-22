@@ -1,10 +1,16 @@
-import { BASE_ENVIRONMENT, type EnvironmentConfig, resolveAllowSearchIndexing } from './environment.base';
+import {
+  BASE_ENVIRONMENT,
+  type EnvironmentConfig,
+  resolveAllowSearchIndexing,
+  resolveSiteUrl
+} from './environment.base';
 
 export type { EnvironmentConfig, FirebaseConfig } from './environment.base';
 
 export const environment: EnvironmentConfig = {
   ...BASE_ENVIRONMENT,
   production: true,
+  siteUrl: resolveSiteUrl('https://angular-starter.dagonmetric.dev'),
   allowSearchIndexing: resolveAllowSearchIndexing(true),
   firebaseConfig: {
     apiKey: 'AIzaSyCmdUHIbDtKAX74dWX_wt_9BxarcIPkYQg',

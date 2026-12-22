@@ -7,10 +7,16 @@ runConfig:
   minInstances: 0
   maxInstances: 2
 
-# Control search engine indexing site-wide (`'false'` for pre-launch/staging/maintenance, `'true'` for public production).
-env:
-  - variable: ALLOW_SEARCH_INDEXING
-    value: 'false'
-    availability:
-      - BUILD
-      - RUNTIME
+# Optional build/runtime environment overrides.
+# Prefer configuring per-backend overrides in Firebase Console -> App Hosting -> Settings -> Environment
+# (Console UI variables apply to both BUILD and RUNTIME automatically and take precedence over this file).
+# env:
+#   - variable: ALLOW_SEARCH_INDEXING
+#     value: 'false'
+#     availability:
+#       - BUILD
+#       - RUNTIME
+#   - variable: SITE_URL
+#     value: 'https://staging.example.com'
+#     availability:
+#       - BUILD

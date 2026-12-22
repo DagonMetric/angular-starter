@@ -3,7 +3,7 @@ import type { SiteConfig } from '@core/tokens/site-config.token';
 import { environment } from '../../environments/environment';
 
 export const SITE_CONFIG_VALUE: SiteConfig = {
-  siteUrl: 'https://angular-starter.dagonmetric.dev',
+  siteUrl: environment.siteUrl,
   storagePrefix: 'app:',
   titleKey: 'site.title',
   descriptionKey: 'site.description',

@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ALLOW_SEARCH_INDEXING_DEFINE_KEY, buildNgBuildArgs, parseBooleanEnv } from './build-app.mjs';
+import {
+  ALLOW_SEARCH_INDEXING_DEFINE_KEY,
+  SITE_URL_DEFINE_KEY,
+  buildNgBuildArgs,
+  parseBooleanEnv,
+  parseUrlEnv
+} from './build-app.mjs';
 
 describe('build-app script', () => {
   it('parses valid truthy and falsy boolean environment values', () => {
@@ -21,7 +27,20 @@ describe('build-app script', () => {
     assert.throws(() => parseBooleanEnv('maybe', 'ALLOW_SEARCH_INDEXING'), /Invalid boolean value/);
   });
 
-  it('appends --define flag when ALLOW_SEARCH_INDEXING is set', () => {
+  it('parses valid HTTP(S) URL environment values and strips trailing slashes', () => {
+    assert.equal(parseUrlEnv(undefined), undefined);
+    assert.equal(parseUrlEnv(''), undefined);
+    assert.equal(parseUrlEnv('   '), undefined);
+    assert.equal(parseUrlEnv('https://staging.example.com/'), 'https://staging.example.com');
+    assert.equal(parseUrlEnv('  http://localhost:4200///  '), 'http://localhost:4200');
+  });
+
+  it('throws on invalid or non-HTTP(S) URL environment values', () => {
+    assert.throws(() => parseUrlEnv('not-a-url', 'SITE_URL'), /Invalid URL value/);
+    assert.throws(() => parseUrlEnv('ftp://example.com', 'SITE_URL'), /Invalid URL protocol/);
+  });
+
+  it('appends --define flags when ALLOW_SEARCH_INDEXING and/or SITE_URL are set', () => {
     assert.deepEqual(buildNgBuildArgs(['--configuration', 'production,static'], {}), [
       'build',
       '--configuration',
@@ -36,15 +55,27 @@ describe('build-app script', () => {
       `${ALLOW_SEARCH_INDEXING_DEFINE_KEY}=false`
     ]);
 
-    assert.deepEqual(buildNgBuildArgs([], { ALLOW_SEARCH_INDEXING: 'true' }), [
-      'build',
-      '--define',
-      `${ALLOW_SEARCH_INDEXING_DEFINE_KEY}=true`
-    ]);
+    assert.deepEqual(
+      buildNgBuildArgs([], { ALLOW_SEARCH_INDEXING: 'true', SITE_URL: 'https://staging.example.com/' }),
+      [
+        'build',
+        '--define',
+        `${ALLOW_SEARCH_INDEXING_DEFINE_KEY}=true`,
+        '--define',
+        `${SITE_URL_DEFINE_KEY}="https://staging.example.com"`
+      ]
+    );
   });
 
-  it('preserves explicit CLI --define override without duplicating it', () => {
-    const cliArgs = ['--define', `${ALLOW_SEARCH_INDEXING_DEFINE_KEY}=true`];
-    assert.deepEqual(buildNgBuildArgs(cliArgs, { ALLOW_SEARCH_INDEXING: 'false' }), ['build', ...cliArgs]);
+  it('preserves explicit CLI --define overrides without duplicating them', () => {
+    const cliArgs = [
+      '--define',
+      `${ALLOW_SEARCH_INDEXING_DEFINE_KEY}=true`,
+      `--define=${SITE_URL_DEFINE_KEY}="https://override.example.com"`
+    ];
+    assert.deepEqual(
+      buildNgBuildArgs(cliArgs, { ALLOW_SEARCH_INDEXING: 'false', SITE_URL: 'https://staging.example.com' }),
+      ['build', ...cliArgs]
+    );
   });
 });
