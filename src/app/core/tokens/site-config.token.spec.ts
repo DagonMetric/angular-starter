@@ -29,6 +29,7 @@ const createValidSiteConfig = (): SiteConfig => ({
       brandPosition: 'beside-content-container',
       showLogo: true,
       useWordMarkLogo: false,
+      useCompactLogoOnMobile: false,
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,

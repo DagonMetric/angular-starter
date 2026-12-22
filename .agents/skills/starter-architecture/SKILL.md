@@ -37,7 +37,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
-1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
+1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
 2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
 
 ## Recipe 4: Add a New Language Locale

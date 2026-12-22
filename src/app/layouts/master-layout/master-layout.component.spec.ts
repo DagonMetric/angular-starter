@@ -38,6 +38,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       brandPosition: 'beside-content-container',
       showLogo: true,
       useWordMarkLogo: false,
+      useCompactLogoOnMobile: false,
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
@@ -112,6 +113,7 @@ describe('MasterLayoutComponent', () => {
               brandPosition: 'beside-content-container',
               showLogo: true,
               useWordMarkLogo: false,
+              useCompactLogoOnMobile: false,
               showTitle: true,
               titleMobileMode: 'marquee',
               showLanguagePicker: false,
@@ -548,5 +550,16 @@ describe('MasterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
+    expect(el.querySelector('picture.brand-link__picture')).toBeNull();
+
+    // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> for compact logo.
+    fixture.componentRef.setInput('useCompactLogoOnMobile', true);
+    fixture.detectChanges();
+    const sourceEl = el.querySelector<HTMLSourceElement>('picture.brand-link__picture source');
+    expect(sourceEl).not.toBeNull();
+    expect(sourceEl?.getAttribute('media')).toBe('(max-width: 599.98px)');
+    expect(sourceEl?.getAttribute('srcset')).toBe('/icons/favicon.svg');
+    expect(sourceEl?.getAttribute('width')).toBe('32');
+    expect(sourceEl?.getAttribute('height')).toBe('32');
   });
 });

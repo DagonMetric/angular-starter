@@ -350,6 +350,13 @@
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useWordMarkLogo') }}
         </mat-slide-toggle>
         <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showLogo || !layoutConfig.effective().useWordMarkLogo"
+          [checked]="layoutConfig.effective().useCompactLogoOnMobile"
+          (change)="updateLayout({ useCompactLogoOnMobile: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useCompactLogoOnMobile') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
           [checked]="layoutConfig.effective().showTitle"
           (change)="updateLayout({ showTitle: $event.checked })"
         >

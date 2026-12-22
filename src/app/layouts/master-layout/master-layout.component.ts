@@ -153,6 +153,9 @@ export class MasterLayoutComponent {
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
     transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
+  readonly useCompactLogoOnMobile = input<boolean, boolean | undefined>(this.topToolbarConfig.useCompactLogoOnMobile, {
+    transform: (v) => v ?? this.topToolbarConfig.useCompactLogoOnMobile
+  });
   readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
     transform: (v) => v ?? this.topToolbarConfig.showTitle
   });
@@ -239,6 +242,9 @@ export class MasterLayoutComponent {
   );
   protected readonly effectiveUseWordMarkLogo = computed(
     () => this.layoutConfigService.overrides().useWordMarkLogo ?? this.useWordMarkLogo()
+  );
+  protected readonly effectiveUseCompactLogoOnMobile = computed(
+    () => this.layoutConfigService.overrides().useCompactLogoOnMobile ?? this.useCompactLogoOnMobile()
   );
   protected readonly effectiveShowTitle = computed(
     () => this.layoutConfigService.overrides().showTitle ?? this.showTitle()
@@ -328,6 +334,13 @@ export class MasterLayoutComponent {
 
   protected readonly activeTopToolbarLogo = computed(() =>
     this.effectiveUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
+  );
+  protected readonly showCompactMobileLogo = computed(
+    () =>
+      this.effectiveUseWordMarkLogo() &&
+      this.effectiveUseCompactLogoOnMobile() &&
+      Boolean(this.wordMarkLogo()) &&
+      Boolean(this.logo())
   );
   protected readonly activeFooterLogo = computed(() =>
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()

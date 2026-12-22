@@ -22,6 +22,7 @@ export interface MasterLayoutOverrides {
   readonly brandPosition?: TopToolbarBrandPosition;
   readonly showLogo?: boolean;
   readonly useWordMarkLogo?: boolean;
+  readonly useCompactLogoOnMobile?: boolean;
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
@@ -57,6 +58,8 @@ export class MasterLayoutConfigService {
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
     showLogo: this.siteConfig.layout?.topToolbar?.showLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLogo,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
+    useCompactLogoOnMobile:
+      this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
     showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:

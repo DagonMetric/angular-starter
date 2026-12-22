@@ -37,6 +37,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       brandPosition: 'cross-content-container',
       showLogo: true,
       useWordMarkLogo: true,
+      useCompactLogoOnMobile: false,
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,

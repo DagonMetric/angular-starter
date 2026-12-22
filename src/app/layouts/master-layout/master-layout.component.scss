@@ -91,7 +91,14 @@
   max-width: 100%;
 }
 
+.brand-link__picture {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .brand-link__logo {
+  display: block;
   flex-shrink: 0;
 }
 
@@ -352,6 +359,11 @@
 }
 
 @include m.respond-below(m.$breakpoint-tablet) {
+  .brand-link__picture .brand-link__logo {
+    width: auto;
+    height: 24px;
+  }
+
   .brand-link__name-wrap--mobile-hide {
     display: none;
   }

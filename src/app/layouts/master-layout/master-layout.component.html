@@ -27,27 +27,7 @@
             "
           >
             @if (showLogoInToolbarLeft()) {
-              @if (activeTopToolbarLogo(); as brandLogo) {
-                @if (effectiveUseWordMarkLogo()) {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                } @else {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                }
-              }
+              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
             }
             @if (showTitleInToolbarLeft()) {
               <span
@@ -80,27 +60,7 @@
             "
           >
             @if (showLogoInBesideContent()) {
-              @if (activeTopToolbarLogo(); as brandLogo) {
-                @if (effectiveUseWordMarkLogo()) {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                } @else {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                }
-              }
+              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
             }
             @if (showTitleInBesideContent()) {
               <span
@@ -148,27 +108,7 @@
             "
           >
             @if (showLogoInContentContainerLeft()) {
-              @if (activeTopToolbarLogo(); as brandLogo) {
-                @if (effectiveUseWordMarkLogo()) {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                } @else {
-                  <img
-                    class="brand-link__logo"
-                    [ngSrc]="brandLogo.path"
-                    [width]="brandLogo.width"
-                    [height]="brandLogo.height"
-                    [alt]="languageService.translate(brandLogo.altKey)"
-                    priority
-                  />
-                }
-              }
+              <ng-container [ngTemplateOutlet]="topToolbarLogoTpl" />
             }
             @if (showTitleInContentContainerLeft()) {
               <span
@@ -238,6 +178,47 @@
   @if (hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()) {
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
+
+  <ng-template #topToolbarLogoTpl>
+    @if (activeTopToolbarLogo(); as brandLogo) {
+      @if (showCompactMobileLogo() && logo(); as compactLogo) {
+        <picture class="brand-link__picture">
+          <source
+            media="(max-width: 599.98px)"
+            [attr.srcset]="compactLogo.path"
+            [attr.width]="compactLogo.width"
+            [attr.height]="compactLogo.height"
+          />
+          <img
+            class="brand-link__logo"
+            [ngSrc]="brandLogo.path"
+            [width]="brandLogo.width"
+            [height]="brandLogo.height"
+            [alt]="languageService.translate(brandLogo.altKey)"
+            priority
+          />
+        </picture>
+      } @else if (effectiveUseWordMarkLogo()) {
+        <img
+          class="brand-link__logo"
+          [ngSrc]="brandLogo.path"
+          [width]="brandLogo.width"
+          [height]="brandLogo.height"
+          [alt]="languageService.translate(brandLogo.altKey)"
+          priority
+        />
+      } @else {
+        <img
+          class="brand-link__logo"
+          [ngSrc]="brandLogo.path"
+          [width]="brandLogo.width"
+          [height]="brandLogo.height"
+          [alt]="languageService.translate(brandLogo.altKey)"
+          priority
+        />
+      }
+    }
+  </ng-template>
 
   <ng-template #topToolbarNavTpl>
     <nav

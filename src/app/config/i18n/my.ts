@@ -81,6 +81,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.topToolbar.brandPosition': 'Brand နေရာ',
   'pages.home.layoutAdjustments.topToolbar.showLogo': 'လိုဂို ပြမည်',
   'pages.home.layoutAdjustments.topToolbar.useWordMarkLogo': 'Wordmark လိုဂို သုံးမည်',
+  'pages.home.layoutAdjustments.topToolbar.useCompactLogoOnMobile': 'မိုဘိုင်းတွင် compact လိုဂို သုံးမည်',
   'pages.home.layoutAdjustments.topToolbar.showTitle': 'ခေါင်းစဉ် ပြမည်',
   'pages.home.layoutAdjustments.topToolbar.titleMobileMode': 'မိုဘိုင်း ခေါင်းစဉ်ပုံစံ',
   'pages.home.layoutAdjustments.topToolbar.showLanguagePicker': 'ဘာသာစကား ရွေးချယ်မှု ပြမည်',
