@@ -36,7 +36,8 @@ export default defineConfig({
         command: 'node dist/app/server/server.mjs',
         env: {
           ...process.env,
-          PORT
+          PORT,
+          NG_ALLOWED_HOSTS: process.env['NG_ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1'
         },
         url: `${BASE_URL}/healthz`,
         reuseExistingServer: !IS_CI,

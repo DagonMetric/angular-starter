@@ -25,7 +25,7 @@
     "e2e:ui": "playwright test --ui",
     "prewatch": "npm run sync:appearance-init && npm run sync:seo-files && npm run sync:pwa",
     "watch": "ng build --watch --configuration development",
-    "serve:ssr:app": "node dist/app/server/server.mjs",
+    "serve:ssr:app": "node -e \"import('node:child_process').then(({ spawnSync }) => { const r = spawnSync(process.execPath, ['dist/app/server/server.mjs'], { stdio: 'inherit', env: { ...process.env, NG_ALLOWED_HOSTS: process.env.NG_ALLOWED_HOSTS || 'localhost,127.0.0.1' } }); process.exit(r.status ?? 0); })\"",
     "prettier:check": "npx prettier . --check",
     "prettier:write": "npx prettier . --write",
     "sync:appearance-init": "node scripts/sync-appearance-init.mjs",

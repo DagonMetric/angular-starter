@@ -132,6 +132,33 @@ export function resolveRuntimeAllowSearchIndexing(defaultValue = true, rawEnvVal
   return defaultValue;
 }
 
+export function resolveRuntimeAllowedHosts(siteUrl: string, rawEnvValue?: string): string[] {
+  const hosts = new Set<string>();
+
+  if (rawEnvValue) {
+    for (const entry of rawEnvValue.split(',')) {
+      const normalized = entry.trim();
+      if (normalized) {
+        hosts.add(normalized);
+      }
+    }
+  }
+
+  const trimmedSiteUrl = siteUrl.trim();
+  if (trimmedSiteUrl) {
+    try {
+      const parsed = new URL(trimmedSiteUrl);
+      if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname) {
+        hosts.add(parsed.hostname);
+      }
+    } catch {
+      // Ignore malformed siteUrl values
+    }
+  }
+
+  return [...hosts];
+}
+
 export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewareOptions = {}) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const isHttps = isHttpsRequest(req);

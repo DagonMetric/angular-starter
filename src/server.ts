@@ -18,14 +18,18 @@ import {
   buildContentSecurityPolicy,
   createSecurityHeadersMiddleware,
   isHttpsRequest,
-  resolveRuntimeAllowSearchIndexing
+  resolveRuntimeAllowSearchIndexing,
+  resolveRuntimeAllowedHosts
 } from './server/middleware/security-headers.middleware';
 import { createSeoFilesMiddleware, resolveRuntimeSiteUrl } from './server/middleware/seo-files.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
+const siteUrl = resolveRuntimeSiteUrl(SITE_CONFIG_VALUE.siteUrl, process.env['SITE_URL']);
+const allowedHosts = resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS']);
+
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({ allowedHosts });
 
 const analyticsCsp = buildAnalyticsCspAllowlist({
   enableGtag: Boolean(environment.gtagMeasurementId?.trim()),
@@ -40,8 +44,6 @@ const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
   SITE_CONFIG_VALUE.allowSearchIndexing,
   process.env['ALLOW_SEARCH_INDEXING']
 );
-
-const siteUrl = resolveRuntimeSiteUrl(SITE_CONFIG_VALUE.siteUrl, process.env['SITE_URL']);
 
 /**
  * Reusable security headers (including per-request nonce-based CSP) for all responses

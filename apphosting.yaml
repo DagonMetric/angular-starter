@@ -21,3 +21,7 @@ runConfig:
 #     availability:
 #       - BUILD
 #       - RUNTIME
+#   - variable: NG_ALLOWED_HOSTS
+#     value: 'my-backend--my-project.us-central1.hosted.app,staging.example.com'
+#     availability:
+#       - RUNTIME

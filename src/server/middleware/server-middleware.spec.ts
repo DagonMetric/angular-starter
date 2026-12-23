@@ -14,7 +14,8 @@ import {
   createSecurityHeadersMiddleware,
   generateCspNonce,
   isHttpsRequest,
-  resolveRuntimeAllowSearchIndexing
+  resolveRuntimeAllowSearchIndexing,
+  resolveRuntimeAllowedHosts
 } from './security-headers.middleware';
 import {
   createSeoFilesMiddleware,
@@ -226,6 +227,19 @@ describe('Express SSR middleware', () => {
     expect(resolveRuntimeAllowSearchIndexing(false, 'true')).toBe(true);
     expect(resolveRuntimeAllowSearchIndexing(false, '1')).toBe(true);
     expect(resolveRuntimeAllowSearchIndexing(true, 'invalid')).toBe(true);
+  });
+
+  it('resolves runtime allowedHosts from SITE_URL hostname and NG_ALLOWED_HOSTS env without duplicates', () => {
+    expect(resolveRuntimeAllowedHosts('https://myapp.example.com/path', undefined)).toEqual(['myapp.example.com']);
+    expect(
+      resolveRuntimeAllowedHosts(
+        'https://myapp.example.com',
+        'staging.example.com, myapp.example.com, my-app--proj.us-central1.hosted.app, '
+      )
+    ).toEqual(['staging.example.com', 'myapp.example.com', 'my-app--proj.us-central1.hosted.app']);
+    expect(resolveRuntimeAllowedHosts('http://localhost:4200', undefined)).toEqual(['localhost']);
+    expect(resolveRuntimeAllowedHosts('ftp://invalid.example.com', '127.0.0.1')).toEqual(['127.0.0.1']);
+    expect(resolveRuntimeAllowedHosts('not-a-url', '')).toEqual([]);
   });
 
   it('resolves runtime SITE_URL env override and serves rewritten robots.txt and sitemap.xml', () => {

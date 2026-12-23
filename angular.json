@@ -33,7 +33,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["angular-starter.dagonmetric.dev", "*.hosted.app", "*.run.app", "localhost", "127.0.0.1"]
+              "allowedHosts": ["angular-starter.dagonmetric.dev"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -73,6 +73,9 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
+              "security": {
+                "allowedHosts": ["angular-starter.dagonmetric.dev", "localhost", "127.0.0.1"]
+              },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
