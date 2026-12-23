@@ -8,7 +8,7 @@ The canonical site origin is controlled by `siteUrl` in environment configuratio
 
 1. **Environment Defaults**:
    - `src/environments/environment.base.ts` (used by local dev / `environment.development.ts` and unit tests): defaults to `http://localhost:4200`.
-   - `src/environments/environment.production.ts`: defaults to `https://angular-starter.dagonmetric.dev` (wrapped in `resolveSiteUrl(...)`).
+   - `src/environments/environment.production.ts`: defaults to the project's production origin (e.g., `https://example.com`, configured via `npm run init:project` and wrapped in `resolveSiteUrl(...)`).
    - `src/app/config/site.config.ts`: sets `SITE_CONFIG_VALUE.siteUrl = environment.siteUrl`.
 2. **Build-Time Override (`SITE_URL`)**:
    - `scripts/build-app.mjs` (invoked by `npm run build`, `build:ssr`, `build:static`, and `build:spa`) reads `process.env.SITE_URL`, validates that it is a valid `http://` or `https://` URL, strips trailing slashes, and forwards `--define APP_SITE_URL="<url>"` to Angular CLI without modifying tracked Git files.

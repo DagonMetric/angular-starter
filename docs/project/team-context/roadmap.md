@@ -22,7 +22,7 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 - [x] Living Project Status (`status.md`), Roadmap (`roadmap.md`), and Distilled Session Handoffs (`docs/project/handoffs/`)
 - [x] Portable `team-workflow` agent skill and GitHub PR template integrated with `verify:docs-sync`
 
-## Milestone 4: Starter Packaging, Config-Driven Sync & Release Automation — Completed (`v0.3.0`–`v0.5.1+`)
+## Milestone 4: Starter Packaging, Config-Driven Sync & Release Automation — Completed (`v0.3.0`–`v0.6.0+`)
 
 - [x] Interactive/flag-driven rebrand CLI (`npm run init:project`) with clean `README.md` & `docs/project/` template reset
 - [x] Cookie Consent (Consent Mode v2), Privacy/Terms pages, SEO/PWA/CSP automation (`sync:seo-files`, `sync:pwa`, `sync:firebase-csp`, `sync:appearance-init`)

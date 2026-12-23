@@ -681,6 +681,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     join(STARTER_DOCS_DIR, 'guides', 'starter-reuse-guide.md'),
     join(STARTER_DOCS_DIR, 'guides', 'team-workflow-guide.md'),
     join(STARTER_DOCS_DIR, 'guides', 'release-guide.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'environment-variables-guide.md'),
     join(STARTER_DOCS_DIR, 'guides', 'search-indexing-guide.md'),
     join(STARTER_DOCS_DIR, 'guides', 'site-url-guide.md'),
     join(STARTER_DOCS_DIR, 'templates', 'README.md'),

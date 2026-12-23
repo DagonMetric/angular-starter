@@ -19,7 +19,7 @@ Documentation is strictly separated into two top-level directories so derived pr
 | &nbsp;&nbsp;├─ [specs/](./starter/specs/README.md)                   | Starter-owned | Architecture, UI/UX design system, i18n, and SSR/deployment specifications                            |
 | &nbsp;&nbsp;├─ [services/](./starter/services/README.md)             | Starter-owned | Index of all 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)    |
 | &nbsp;&nbsp;├─ [master-layouts/](./starter/master-layouts/README.md) | Starter-owned | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract         |
-| &nbsp;&nbsp;├─ [guides/](./starter/guides/README.md)                 | Starter-owned | Operational guides for starter reuse/sync, team workflow, releases, search indexing, and site URLs    |
+| &nbsp;&nbsp;├─ [guides/](./starter/guides/README.md)                 | Starter-owned | Operational guides for starter reuse/sync, team workflow, releases, env vars, indexing, and site URLs |
 | &nbsp;&nbsp;└─ [templates/](./starter/templates/README.md)           | Starter-owned | Reusable PRD, ADR, and session handoff templates                                                      |
 
 ## Where to Start

@@ -1,0 +1,93 @@
+# Build, Runtime & Deployment Environment Variables (`environment-variables-guide.md`)
+
+Central reference for every environment variable, GitHub Actions repository variable, and secret used during local builds, Express SSR runtime, E2E testing, and CI/CD deployments.
+
+> For deep-dive operational instructions on specific controls, see [`site-url-guide.md`](./site-url-guide.md), [`search-indexing-guide.md`](./search-indexing-guide.md), [`release-guide.md`](./release-guide.md), and [`ssr-and-deployment.md`](../specs/ssr-and-deployment.md).
+
+---
+
+## 1. Build-Time Environment Variables (`scripts/build-app.mjs`)
+
+Forwarded to Angular CLI via `--define` without mutating tracked Git files across `npm run build`, `build:ssr`, `build:static`, and `build:spa`.
+
+| Variable                | Values / Format                                | Default                                   | Purpose                                                                                                                                     |
+| ----------------------- | ---------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`              | Valid `http://` or `https://` origin (no path) | `environment.{development,production}.ts` | Overrides `APP_SITE_URL` for canonical/OG/`hreflang` URLs and rewrites built `dist/app/browser/{robots.txt,sitemap.xml}` (`site-url-guide`) |
+| `ALLOW_SEARCH_INDEXING` | `true` / `false` / `1` / `0` / `yes` / `no`    | `false` (dev), `true` (prod)              | Overrides `APP_ALLOW_SEARCH_INDEXING` to emit `<meta name="robots" content="noindex, nofollow">` site-wide when `false`                     |
+
+---
+
+## 2. Express SSR Runtime Environment Variables (`src/server.ts`)
+
+Applied at runtime when serving `dist/app/server/server.mjs` (Firebase App Hosting, Cloud Run, or Node.js).
+
+| Variable                | Values / Format                                         | Default                                       | Purpose                                                                                                                    |
+| ----------------------- | ------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                  | TCP port number (e.g., `4000`, `8080`)                  | `4000`                                        | HTTP listen port for Express SSR server                                                                                    |
+| `SITE_URL`              | Valid `http://` or `https://` origin                    | Built `SITE_CONFIG_VALUE.siteUrl`             | Overrides runtime origin for `/robots.txt`, `/sitemap.xml`, and auto-allowlisted `Host` header validation                  |
+| `NG_ALLOWED_HOSTS`      | Comma-separated hostnames (e.g., `localhost,127.0.0.1`) | Production `siteUrl` hostname                 | Adds extra allowed `Host` headers for Angular SSR (`CommonEngine` / `AngularNodeAppEngine`) without editing `angular.json` |
+| `ALLOW_SEARCH_INDEXING` | `true` / `false` / `1` / `0` / `yes` / `no`             | Built `SITE_CONFIG_VALUE.allowSearchIndexing` | Emits HTTP header `X-Robots-Tag: noindex, nofollow` on every SSR response when `false` (no rebuild required)               |
+
+> [!NOTE]
+> `npm run serve:ssr:app` defaults `NG_ALLOWED_HOSTS` to `localhost,127.0.0.1` for local SSR smoke testing.
+
+---
+
+## 3. GitHub Actions CI/CD Variables & Secrets
+
+Configure these under **Repository Settings → Secrets and variables → Actions** (`.github/workflows/release.yml`, `deploy-firebase-hosting.yml`, `deploy-firebase-apphosting.yml`).
+
+### Repository Variables (`vars.*`)
+
+| Name                             | Values / Format                             | Default  | Workflow(s)                      | Purpose                                                                                   |
+| -------------------------------- | ------------------------------------------- | -------- | -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `DEPLOY_FIREBASE_HOSTING`        | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                    | Opt-in toggle to run `deploy-firebase-hosting.yml` on `v*` tag releases                   |
+| `FIREBASE_HOSTING_BUILD_MODE`    | `static` or `spa`                           | `static` | `release.yml`                    | Build mode passed to `deploy-firebase-hosting.yml` during tag releases                    |
+| `DEPLOY_FIREBASE_APP_HOSTING`    | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                    | Opt-in toggle to run `deploy-firebase-apphosting.yml` on `v*` tag releases                |
+| `FIREBASE_APPHOSTING_BACKEND_ID` | App Hosting backend ID (e.g., `my-backend`) | _(none)_ | `deploy-firebase-apphosting.yml` | Target Firebase App Hosting backend ID (can also be stored as a Secret or workflow input) |
+| `SITE_URL`                       | Valid `https://` origin                     | _(none)_ | `deploy-firebase-hosting.yml`    | Build-time `SITE_URL` override for Classic Firebase Hosting static/SPA deploys            |
+| `ALLOW_SEARCH_INDEXING`          | `true` / `false` / `1` / `0`                | _(none)_ | `deploy-firebase-hosting.yml`    | Build-time `ALLOW_SEARCH_INDEXING` override for Classic Firebase Hosting deploys          |
+
+### Repository Secrets (`secrets.*`)
+
+| Name                             | Workflow(s)                                                     | Purpose                                                                                               |
+| -------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `FIREBASE_SERVICE_ACCOUNT`       | `deploy-firebase-hosting.yml`, `deploy-firebase-apphosting.yml` | Raw Google Cloud Service Account JSON key (see IAM roles in [`release-guide.md`](./release-guide.md)) |
+| `FIREBASE_PROJECT_ID`            | `deploy-firebase-hosting.yml`, `deploy-firebase-apphosting.yml` | Target Firebase Project ID                                                                            |
+| `FIREBASE_APPHOSTING_BACKEND_ID` | `deploy-firebase-apphosting.yml`                                | Optional secret fallback if not configured as a repository Variable                                   |
+
+_(GitHub automatically provides `GITHUB_TOKEN`, `GITHUB_REF_NAME`, and `GITHUB_REPOSITORY` for release creation and `scripts/generate-release-notes.mjs`.)_
+
+---
+
+## 4. E2E & Testing Environment Variables (`playwright.config.ts`)
+
+| Variable             | Values / Format                               | Default                 | Purpose                                                                                           |
+| -------------------- | --------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `E2E_PORT`           | TCP port number                               | `4205`                  | Local Express SSR port started by Playwright `webServer`                                          |
+| `E2E_BASE_URL`       | Full origin URL (e.g., `https://staging.app`) | `http://127.0.0.1:4205` | Runs Playwright tests against an already-running or remote URL (skips starting local `webServer`) |
+| `PLAYWRIGHT_CHANNEL` | Browser channel (e.g., `chrome`, `msedge`)    | Auto-detected           | Overrides browser channel locally when bundled Playwright Chromium is not installed               |
+| `CI`                 | Any truthy value (set automatically in CI)    | _(unset)_               | Enables `forbidOnly`, 2 retries, 2 workers, and GitHub + HTML reporters in `playwright.config.ts` |
+
+---
+
+## 5. Quick Usage Examples
+
+### Local Shell (PowerShell)
+
+```pwsh
+$env:SITE_URL = "https://staging.example.com"
+$env:ALLOW_SEARCH_INDEXING = "false"
+npm run build:static
+```
+
+### Local Shell (Linux / macOS)
+
+```bash
+SITE_URL=https://staging.example.com ALLOW_SEARCH_INDEXING=false npm run build:static
+PORT=4000 NG_ALLOWED_HOSTS=localhost,127.0.0.1 node dist/app/server/server.mjs
+```
+
+### Firebase App Hosting (`apphosting.yaml` or Firebase Console)
+
+Configure per-backend `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` under **Firebase Console → App Hosting → Settings → Environment** (applies to both `BUILD` and `RUNTIME` automatically) or in `apphosting.yaml`.
