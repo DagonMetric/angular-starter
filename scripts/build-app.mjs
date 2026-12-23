@@ -190,5 +190,10 @@ function runCli() {
 
 const isDirectExecution = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isDirectExecution) {
-  runCli();
+  try {
+    runCli();
+  } catch (error) {
+    process.stderr.write(`[build-app] Error: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.exit(1);
+  }
 }

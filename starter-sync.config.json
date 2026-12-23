@@ -32,6 +32,7 @@
     "scripts/sync-firebase-csp.mjs",
     "scripts/sync-firebase-csp.test.mjs",
     "scripts/sync-material-icons.mjs",
+    "scripts/sync-material-icons.test.mjs",
     "scripts/sync-pwa.mjs",
     "scripts/sync-pwa.test.mjs",
     "scripts/sync-seo-files.mjs",

@@ -182,7 +182,7 @@ export function syncFirebaseCsp(options = {}) {
   if (changed && !check) {
     const currentSerialized = JSON.stringify(currentCsp);
     const updatedSerialized = JSON.stringify(updatedCsp);
-    const updatedFileContent = rawFirebaseJson.replace(currentSerialized, updatedSerialized);
+    const updatedFileContent = rawFirebaseJson.replace(currentSerialized, () => updatedSerialized);
 
     if (updatedFileContent === rawFirebaseJson) {
       throw new Error('Failed to update Content-Security-Policy value in firebase.json.');
@@ -239,5 +239,10 @@ function runCli() {
 
 const isDirectExecution = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isDirectExecution) {
-  runCli();
+  try {
+    runCli();
+  } catch (error) {
+    process.stderr.write(`[sync-firebase-csp] Error: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.exit(1);
+  }
 }

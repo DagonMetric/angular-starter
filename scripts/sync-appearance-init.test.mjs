@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
@@ -13,25 +13,63 @@ import {
 } from './sync-appearance-init.mjs';
 
 const REPO_ROOT = resolve(process.cwd());
-const SOURCE_FILES = [
-  'src/index.html',
-  'src/app/app.config.ts',
-  'src/app/config/site.config.ts',
+const CORE_APPEARANCE_FILES = [
   'src/app/core/services/color-mode/color-mode.models.ts',
   'src/app/core/services/color-mode/color-mode.service.ts',
   'src/app/core/services/text-size/text-size.models.ts',
   'src/app/core/services/text-size/text-size.service.ts'
 ];
 
+function writeFixture(rootDir, relPath, content) {
+  const absPath = join(rootDir, relPath);
+  mkdirSync(dirname(absPath), { recursive: true });
+  writeFileSync(absPath, content, 'utf8');
+}
+
 function createTempProject() {
   const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-appearance-test-'));
-  for (const relPath of SOURCE_FILES) {
+  for (const relPath of CORE_APPEARANCE_FILES) {
     cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
   }
-  const existingPublic = findAppearanceInitFiles(join(REPO_ROOT, 'public'));
-  for (const fileName of existingPublic) {
-    cpSync(join(REPO_ROOT, 'public', fileName), join(tempDir, 'public', fileName));
-  }
+  writeFixture(
+    tempDir,
+    'src/index.html',
+    [
+      '<!doctype html>',
+      '<html lang="en">',
+      '  <head>',
+      '    <meta name="color-scheme" content="light dark" />',
+      '    <meta name="theme-color" content="#005cbb" media="(prefers-color-scheme: light)" />',
+      '    <meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)" />',
+      '    <script src="/appearance-init.js" nonce="__CSP_NONCE__"></script>',
+      '  </head>',
+      '  <body></body>',
+      '</html>',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/app.config.ts',
+    ['export const appConfig = {', '  providers: [', '    provideSiteConfig(SITE_CONFIG_VALUE),', '  ]', '};', ''].join(
+      '\n'
+    )
+  );
+  writeFixture(
+    tempDir,
+    'src/app/config/site.config.ts',
+    [
+      'export const SITE_CONFIG_VALUE = {',
+      "  storagePrefix: 'app:',",
+      '  themeColors: {',
+      "    light: '#005cbb',",
+      "    dark: '#101418',",
+      "    background: '#ffffff'",
+      '  }',
+      '};',
+      ''
+    ].join('\n')
+  );
   return tempDir;
 }
 

@@ -1,19 +1,68 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { readPwaConfig, syncPwaFiles } from './sync-pwa.mjs';
 
-const REPO_ROOT = resolve(process.cwd());
-const SOURCE_FILES = ['src/index.html', 'src/app/config/site.config.ts', 'src/app/config/i18n/en.ts'];
+function writeFixture(rootDir, relPath, content) {
+  const absPath = join(rootDir, relPath);
+  mkdirSync(dirname(absPath), { recursive: true });
+  writeFileSync(absPath, content, 'utf8');
+}
 
 function createTempProject() {
   const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-pwa-test-'));
-  for (const relPath of SOURCE_FILES) {
-    cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
-  }
+  writeFixture(
+    tempDir,
+    'src/index.html',
+    [
+      '<!doctype html>',
+      '<html lang="en">',
+      '  <head>',
+      '    <meta charset="utf-8" />',
+      '    <title>Fixture Starter</title>',
+      '    <link rel="icon" href="/favicon.ico" />',
+      '    <meta name="theme-color" content="#005cbb" media="(prefers-color-scheme: light)" />',
+      '    <!-- pwa:start -->',
+      '    <!-- pwa:end -->',
+      '  </head>',
+      '  <body></body>',
+      '</html>',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/config/site.config.ts',
+    [
+      'export const SITE_CONFIG_VALUE = {',
+      "  titleKey: 'site.title',",
+      "  descriptionKey: 'site.description',",
+      "  defaultLanguage: 'en',",
+      '  pwa: false,',
+      '  themeColors: {',
+      "    light: '#005cbb',",
+      "    dark: '#101418',",
+      "    background: '#ffffff'",
+      '  }',
+      '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/config/i18n/en.ts',
+    [
+      'export const EN_TRANSLATIONS = {',
+      "  'site.title': 'Fixture Starter',",
+      "  'site.description':",
+      "    'White-label Angular Material (M3) SSR starter fixture.'",
+      '};',
+      ''
+    ].join('\n')
+  );
   return tempDir;
 }
 
@@ -24,8 +73,8 @@ describe('sync-pwa script', () => {
       const config = readPwaConfig(tempDir);
       assert.equal(config.enabled, false);
       assert.equal(config.defaultLanguage, 'en');
-      assert.equal(config.name, 'Angular Starter');
-      assert.equal(config.shortName, 'Angular Starter');
+      assert.equal(config.name, 'Fixture Starter');
+      assert.equal(config.shortName, 'Fixture Starter');
       assert.ok(config.description.includes('Angular Material (M3)'));
       assert.equal(config.themeColor, '#005cbb');
       assert.equal(config.backgroundColor, '#ffffff');
@@ -62,8 +111,8 @@ describe('sync-pwa script', () => {
       writeFileSync(
         enPath,
         readFileSync(enPath, 'utf8')
-          .replace("'site.title': 'Angular Starter',", "'site.title': 'Acme Portal',\n  'site.shortTitle': 'Acme',")
-          .replace(/'site\.description':\s*\n\s*'[^']*',/, "'site.description': 'Acme enterprise portal app.',"),
+          .replace("'site.title': 'Fixture Starter',", "'site.title': 'Acme Portal',\n  'site.shortTitle': 'Acme',")
+          .replace(/'site\.description':\s*\n\s*'[^']*'/, "'site.description': 'Acme enterprise portal app.'"),
         'utf8'
       );
 
@@ -144,14 +193,14 @@ describe('sync-pwa script', () => {
       assert.equal(existsSync(manifestPath), true);
 
       const restoredManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-      assert.equal(restoredManifest.name, 'Angular Starter');
-      assert.equal(restoredManifest.short_name, 'Angular Starter');
+      assert.equal(restoredManifest.name, 'Fixture Starter');
+      assert.equal(restoredManifest.short_name, 'Fixture Starter');
       assert.equal(restoredManifest.theme_color, '#005cbb');
       assert.equal(restoredManifest.background_color, '#ffffff');
 
       const restoredHtml = readFileSync(indexHtmlPath, 'utf8');
       assert.ok(restoredHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
-      assert.ok(restoredHtml.includes('<meta name="apple-mobile-web-app-title" content="Angular Starter" />'));
+      assert.ok(restoredHtml.includes('<meta name="apple-mobile-web-app-title" content="Fixture Starter" />'));
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

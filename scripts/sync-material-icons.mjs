@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +36,9 @@ const CHROME_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function walkAppSourceFiles(dir) {
+  if (!existsSync(dir)) {
+    return [];
+  }
   const results = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const fullPath = join(dir, entry.name);
@@ -65,6 +68,8 @@ export function scanUsedMaterialIcons(srcDir = SRC_APP_DIR) {
   const files = walkAppSourceFiles(srcDir);
 
   const matIconBlockRegex = /<mat-icon\b[^>]*>([\s\S]*?)<\/mat-icon>/g;
+  const fontIconAttrRegex = /\bfontIcon\s*=\s*["']([a-z][a-z0-9_]*)["']/g;
+  const boundFontIconAttrRegex = /\[fontIcon\]\s*=\s*"([^"]+)"|\[fontIcon\]\s*=\s*'([^']+)'/g;
   const quotedStringRegex = /'([a-z][a-z0-9_]*)'|"([a-z][a-z0-9_]*)"/g;
   const iconPropRegex = /\bicon\s*:\s*['"]([a-z][a-z0-9_]*)['"]/g;
   const iconMapBlockRegex = /\b[A-Z0-9_]*ICONS\b[^=]*=\s*\{([\s\S]*?)\}/g;
@@ -86,6 +91,17 @@ export function scanUsedMaterialIcons(srcDir = SRC_APP_DIR) {
         }
       } else {
         addValidIcon(icons, inner);
+      }
+    }
+
+    // 1b. fontIcon="settings" and [fontIcon]="isDark() ? 'dark_mode' : 'light_mode'"
+    for (const match of content.matchAll(fontIconAttrRegex)) {
+      addValidIcon(icons, match[1]);
+    }
+    for (const match of content.matchAll(boundFontIconAttrRegex)) {
+      const expr = match[1] ?? match[2] ?? '';
+      for (const strMatch of expr.matchAll(quotedStringRegex)) {
+        addValidIcon(icons, strMatch[1] ?? strMatch[2] ?? '');
       }
     }
 

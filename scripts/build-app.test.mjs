@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
@@ -103,10 +106,26 @@ describe('build-app script', () => {
     );
 
     // Falls back to configuration environment file when no override is provided
-    assert.equal(resolveEffectiveBuildSiteUrl(['--configuration', 'development'], {}), 'http://localhost:4200');
-    assert.equal(
-      resolveEffectiveBuildSiteUrl(['--configuration', 'production,static'], {}),
-      'https://angular-starter.dagonmetric.dev'
-    );
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-build-app-test-'));
+    try {
+      const envDir = join(tempDir, 'src', 'environments');
+      mkdirSync(envDir, { recursive: true });
+      writeFileSync(join(envDir, 'environment.base.ts'), "export const BASE = { siteUrl: 'http://localhost:4200' };\n");
+      writeFileSync(
+        join(envDir, 'environment.production.ts'),
+        "export const environment = { siteUrl: resolveSiteUrl('https://fixture.example.com') };\n"
+      );
+
+      assert.equal(
+        resolveEffectiveBuildSiteUrl(['--configuration', 'development'], {}, tempDir),
+        'http://localhost:4200'
+      );
+      assert.equal(
+        resolveEffectiveBuildSiteUrl(['--configuration', 'production,static'], {}, tempDir),
+        'https://fixture.example.com'
+      );
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 });

@@ -455,7 +455,7 @@ function main() {
 
   let customHighlights = null;
   if (values.highlights) {
-    customHighlights = values.highlights.trim();
+    customHighlights = values.highlights.replace(/\\n/g, '\n').trim();
   } else if (values['highlights-file']) {
     const highlightsPath = resolve(rootDir, values['highlights-file']);
     if (!existsSync(highlightsPath)) {

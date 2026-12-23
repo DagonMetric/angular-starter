@@ -194,7 +194,7 @@ export function readPwaConfig(rootDir = DEFAULT_ROOT, options = {}) {
     options.shortNameOverride?.trim() ||
     (shortTitleKey ? extractTranslationValue(dictSource, shortTitleKey) : null) ||
     resolvedName;
-  const description = extractTranslationValue(dictSource, descriptionKey);
+  const description = options.descriptionOverride?.trim() || extractTranslationValue(dictSource, descriptionKey);
   if (!description) {
     throw new Error(`Could not resolve translation key "${descriptionKey}" in ${dictPath}.`);
   }
@@ -290,12 +290,12 @@ export function buildPwaHeadBlock(config, indent = '    ') {
  * }}
  */
 export function syncPwaFiles(rootDir = DEFAULT_ROOT, options = {}) {
-  const { check = false, dryRun = false, nameOverride, shortNameOverride } = options;
+  const { check = false, dryRun = false, nameOverride, shortNameOverride, descriptionOverride } = options;
   const publicDir = join(rootDir, 'public');
   const manifestPath = join(publicDir, 'manifest.webmanifest');
   const indexHtmlPath = join(rootDir, 'src', 'index.html');
 
-  const config = readPwaConfig(rootDir, { nameOverride, shortNameOverride });
+  const config = readPwaConfig(rootDir, { nameOverride, shortNameOverride, descriptionOverride });
 
   const indexHtml = readFileSync(indexHtmlPath, 'utf8');
   const blockMatch = PWA_BLOCK_PATTERN.exec(indexHtml);

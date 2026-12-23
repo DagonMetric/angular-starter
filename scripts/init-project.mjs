@@ -90,6 +90,15 @@ function escapeSingleQuotedTs(value) {
 }
 
 /**
+ * Escapes HTML special characters for text nodes such as `<title>`.
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeHtmlText(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+/**
  * Builds a clean, project-specific README.md replacing the starter template README.
  * @param {InitProjectOptions} options
  * @returns {string}
@@ -310,10 +319,10 @@ export function applyRebrandToDir(rootDir, options) {
   updateFile('src/environments/environment.production.ts', (content) => {
     let next = content.replace(
       /siteUrl:\s*resolveSiteUrl\('[^']*'\)/,
-      `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
+      () => `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
     );
     if (options.clearFirebase) {
-      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null');
+      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, () => 'firebaseConfig: null');
     }
     return next;
   });
@@ -323,12 +332,12 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 3. src/index.html
   updateFile('src/index.html', (content) =>
-    content.replace(/<title>[^<]*<\/title>/, `<title>${options.title}</title>`)
+    content.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtmlText(options.title)}</title>`)
   );
 
   // 4. src/app/config/site.config.ts
   updateFile('src/app/config/site.config.ts', (content) =>
-    content.replace(/storagePrefix:\s*'[^']*'/, `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
+    content.replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
   // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference
@@ -349,13 +358,16 @@ export function applyRebrandToDir(rootDir, options) {
 
   updateFile('src/app/config/i18n/en.ts', (content) => {
     let next = content
-      .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.title)}'`)
-      .replace(/'site\.organizationName':\s*'[^']*'/, `'site.organizationName': '${escapeSingleQuotedTs(options.org)}'`)
-      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`);
+      .replace(/'site\.title':\s*'[^']*'/, () => `'site.title': '${escapeSingleQuotedTs(options.title)}'`)
+      .replace(
+        /'site\.organizationName':\s*'[^']*'/,
+        () => `'site.organizationName': '${escapeSingleQuotedTs(options.org)}'`
+      )
+      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`);
     if (descriptionEn) {
       next = next.replace(
         /'site\.description':\s*'(?:\\.|[^'\\])*'/,
-        `'site.description': '${escapeSingleQuotedTs(descriptionEn)}'`
+        () => `'site.description': '${escapeSingleQuotedTs(descriptionEn)}'`
       );
     }
     return next;
@@ -364,16 +376,16 @@ export function applyRebrandToDir(rootDir, options) {
   // 7. src/app/config/i18n/my.ts
   updateFile('src/app/config/i18n/my.ts', (content) => {
     let next = content
-      .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.titleMy)}'`)
+      .replace(/'site\.title':\s*'[^']*'/, () => `'site.title': '${escapeSingleQuotedTs(options.titleMy)}'`)
       .replace(
         /'site\.organizationName':\s*'[^']*'/,
-        `'site.organizationName': '${escapeSingleQuotedTs(options.orgMy)}'`
+        () => `'site.organizationName': '${escapeSingleQuotedTs(options.orgMy)}'`
       )
-      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`);
+      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`);
     if (descriptionMy) {
       next = next.replace(
         /'site\.description':\s*'(?:\\.|[^'\\])*'/,
-        `'site.description': '${escapeSingleQuotedTs(descriptionMy)}'`
+        () => `'site.description': '${escapeSingleQuotedTs(descriptionMy)}'`
       );
     }
     return next;
@@ -383,7 +395,8 @@ export function applyRebrandToDir(rootDir, options) {
   const pwaSyncResult = syncPwaFiles(rootDir, {
     dryRun: options.dryRun,
     nameOverride: options.title,
-    shortNameOverride: options.title
+    shortNameOverride: options.title,
+    descriptionOverride: descriptionEn
   });
   if (pwaSyncResult.updatedManifest || pwaSyncResult.removedManifest) {
     updatedFiles.push('public/manifest.webmanifest');

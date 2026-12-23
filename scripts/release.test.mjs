@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { applyReleaseVersionToDir, buildReleaseTagMessage, computeNextVersion } from './release.mjs';
+import { applyReleaseVersionToDir, buildReleaseTagMessage, computeNextVersion, normalizeCliNotes } from './release.mjs';
 
 describe('release script helpers', () => {
   it('computes patch, minor, major, and explicit semver versions', () => {
@@ -27,6 +27,7 @@ describe('release script helpers', () => {
       buildReleaseTagMessage('v0.7.0', '  - Added automated release notes\n- Fixed CSP hash sync  '),
       'Release v0.7.0\n\n- Added automated release notes\n- Fixed CSP hash sync'
     );
+    assert.equal(normalizeCliNotes('- Item 1\\n- Item 2'), '- Item 1\n- Item 2');
   });
 
   it('updates package.json, package-lock.json, environment.base.ts, and status.md', () => {

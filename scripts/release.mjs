@@ -50,6 +50,19 @@ export function computeNextVersion(currentVersion, bumpOrVersion) {
 }
 
 /**
+ * Normalizes escaped `\n` sequences passed via CLI flags (e.g. `--notes "- A\n- B"`).
+ *
+ * @param {string | null | undefined} raw
+ * @returns {string}
+ */
+export function normalizeCliNotes(raw) {
+  if (!raw) {
+    return '';
+  }
+  return raw.replace(/\\n/g, '\n').trim();
+}
+
+/**
  * Builds the annotated git tag message, embedding optional custom release highlights.
  *
  * @param {string} tagName
@@ -207,7 +220,7 @@ function main() {
   }
 
   const rootDir = resolve(fileURLToPath(new URL('..', import.meta.url)));
-  let releaseNotes = values.notes?.trim() ?? '';
+  let releaseNotes = normalizeCliNotes(values.notes);
   if (values['notes-file']) {
     const notesPath = resolve(rootDir, values['notes-file']);
     if (!existsSync(notesPath)) {

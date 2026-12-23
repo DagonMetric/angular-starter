@@ -1,49 +1,150 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { applyRebrandToDir, normalizeDomain, normalizeStoragePrefix, validateOptions } from './init-project.mjs';
 import { findAppearanceInitFiles } from './sync-appearance-init.mjs';
 
 const REPO_ROOT = resolve(process.cwd());
-const TARGET_FILES = [
-  'package.json',
-  'angular.json',
-  'src/index.html',
-  'src/app/config/site.config.ts',
-  'src/app/config/i18n/en.ts',
-  'src/app/config/i18n/my.ts',
-  'public/robots.txt',
-  'public/sitemap.xml',
-  'README.md',
-  'AGENTS.md',
-  'docs/project/prd.md',
-  'docs/project/team-context/status.md',
-  'docs/project/team-context/roadmap.md',
-  'docs/project/decisions/README.md',
-  'docs/project/handoffs/README.md',
-  'src/environments/environment.base.ts',
-  'src/environments/environment.production.ts'
-];
-const EXTRA_PROJECT_DOC_DIRS = ['docs/project/decisions', 'docs/project/handoffs'];
-const APPEARANCE_SOURCE_FILES = [
-  'src/app/app.config.ts',
+const CORE_APPEARANCE_FILES = [
   'src/app/core/services/color-mode/color-mode.models.ts',
   'src/app/core/services/color-mode/color-mode.service.ts',
   'src/app/core/services/text-size/text-size.models.ts',
   'src/app/core/services/text-size/text-size.service.ts'
 ];
 
+function writeFixture(rootDir, relPath, content) {
+  const absPath = join(rootDir, relPath);
+  mkdirSync(dirname(absPath), { recursive: true });
+  writeFileSync(absPath, content, 'utf8');
+}
+
 function createTempProjectCopy() {
   const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-init-test-'));
-  for (const relPath of [...TARGET_FILES, ...APPEARANCE_SOURCE_FILES, ...EXTRA_PROJECT_DOC_DIRS]) {
+  for (const relPath of CORE_APPEARANCE_FILES) {
     cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
   }
-  for (const fileName of findAppearanceInitFiles(join(REPO_ROOT, 'public'))) {
-    cpSync(join(REPO_ROOT, 'public', fileName), join(tempDir, 'public', fileName));
-  }
+
+  writeFixture(
+    tempDir,
+    'package.json',
+    '{\n  "name": "angular-starter",\n  "version": "0.6.0",\n  "author": "DagonMetric"\n}\n'
+  );
+  writeFixture(tempDir, 'angular.json', '{\n  "allowedHosts": ["angular-starter.dagonmetric.dev"]\n}\n');
+  writeFixture(
+    tempDir,
+    'src/index.html',
+    [
+      '<!doctype html>',
+      '<html lang="en">',
+      '  <head>',
+      '    <title>Angular Starter</title>',
+      '    <meta name="theme-color" content="#005cbb" media="(prefers-color-scheme: light)" />',
+      '    <meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)" />',
+      '    <script src="/appearance-init.js" nonce="__CSP_NONCE__"></script>',
+      '    <!-- pwa:start -->',
+      '    <!-- pwa:end -->',
+      '  </head>',
+      '  <body></body>',
+      '</html>',
+      ''
+    ].join('\n')
+  );
+  writeFixture(tempDir, 'src/app/app.config.ts', 'export const appConfig = { providers: [] };\n');
+  writeFixture(
+    tempDir,
+    'src/app/config/site.config.ts',
+    [
+      'export const SITE_CONFIG_VALUE = {',
+      "  storagePrefix: 'app:',",
+      "  titleKey: 'site.title',",
+      "  descriptionKey: 'site.description',",
+      "  defaultLanguage: 'en',",
+      '  pwa: false,',
+      '  themeColors: {',
+      "    light: '#005cbb',",
+      "    dark: '#101418',",
+      "    background: '#ffffff'",
+      '  }',
+      '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/config/i18n/en.ts',
+    [
+      'export const EN_TRANSLATIONS = {',
+      "  'site.title': 'Angular Starter',",
+      "  'site.description': 'Starter description.',",
+      "  'site.organizationName': 'DagonMetric',",
+      "  'site.logoAlt': 'Angular Starter logo'",
+      '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/config/i18n/my.ts',
+    [
+      'export const MY_TRANSLATIONS = {',
+      "  'site.title': 'အန်ဂူလာ စတာတာ',",
+      "  'site.description': 'စတာတာ ဖော်ပြချက်။',",
+      "  'site.organizationName': 'DagonMetric',",
+      "  'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို'",
+      '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'public/robots.txt',
+    'User-agent: *\nAllow: /\n\nSitemap: https://angular-starter.dagonmetric.dev/sitemap.xml\n'
+  );
+  writeFixture(
+    tempDir,
+    'public/sitemap.xml',
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset><url><loc>https://angular-starter.dagonmetric.dev/</loc></url></urlset>\n'
+  );
+  writeFixture(tempDir, 'README.md', '# Angular Starter\n');
+  writeFixture(tempDir, 'AGENTS.md', '# Starter AGENTS\n');
+  writeFixture(tempDir, 'docs/project/prd.md', '# Angular Starter PRD\n');
+  writeFixture(tempDir, 'docs/project/team-context/status.md', '# Status\n- Config-Driven PWA Toggle\n');
+  writeFixture(tempDir, 'docs/project/team-context/roadmap.md', '# Starter Roadmap\n');
+  writeFixture(tempDir, 'docs/project/decisions/README.md', '# Starter ADRs\n');
+  writeFixture(tempDir, 'docs/project/decisions/ADR-0001-starter-sample.md', '# ADR-0001\n');
+  writeFixture(tempDir, 'docs/project/handoffs/README.md', '# Starter Handoffs\n');
+  writeFixture(tempDir, 'docs/project/handoffs/2026-01-01-starter-handoff.md', '# Handoff\n');
+  writeFixture(
+    tempDir,
+    'src/environments/environment.base.ts',
+    [
+      'export const BASE_ENVIRONMENT = {',
+      "  appVersion: '0.6.0',",
+      "  releaseDate: '2026-12-23T00:00:00Z',",
+      '  firebaseConfig: {',
+      "    apiKey: 'starter-key'",
+      '  }',
+      '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/environments/environment.production.ts',
+    [
+      'export const environment = {',
+      "  siteUrl: resolveSiteUrl('https://angular-starter.dagonmetric.dev'),",
+      '  firebaseConfig: {',
+      "    apiKey: 'starter-key'",
+      '  }',
+      '};',
+      ''
+    ].join('\n')
+  );
+
   return tempDir;
 }
 
@@ -86,7 +187,7 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.ok(result.updatedFiles.length >= TARGET_FILES.length + 1);
+      assert.ok(result.updatedFiles.length >= 18);
       assert.equal(readFileSync(join(tempDir, 'package.json'), 'utf8'), originalPkg);
       assert.ok(
         readdirSync(join(tempDir, 'docs/project/decisions')).some((f) => f.startsWith('ADR-')),
@@ -102,9 +203,9 @@ describe('init-project CLI helpers', () => {
     try {
       const result = applyRebrandToDir(tempDir, {
         name: 'acme-portal',
-        title: 'Acme Portal',
+        title: 'Acme & Co Portal',
         titleMy: 'အက်ခ်မီ ပေါ်တယ်',
-        description: "Acme's customer self-service portal.",
+        description: "Acme's $100 customer self-service portal.",
         descriptionMy: 'အက်ခ်မီ ဝန်ဆောင်မှု ပေါ်တယ် ဖြစ်ပါသည်။',
         domain: 'portal.acme.dev',
         org: 'Acme Corp',
@@ -115,7 +216,7 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.ok(result.updatedFiles.length >= TARGET_FILES.length + 1);
+      assert.ok(result.updatedFiles.length >= 18);
 
       const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
       assert.equal(pkg.name, 'acme-portal');
@@ -136,11 +237,12 @@ describe('init-project CLI helpers', () => {
       assert.match(appearanceInit, /'acme:text-size'/);
 
       const indexHtml = readFileSync(join(tempDir, 'src/index.html'), 'utf8');
+      assert.ok(indexHtml.includes('<title>Acme &amp; Co Portal</title>'));
       assert.ok(indexHtml.includes(`<script src="/${appearanceFiles[0]}" nonce="__CSP_NONCE__"></script>`));
 
       const enI18n = readFileSync(join(tempDir, 'src/app/config/i18n/en.ts'), 'utf8');
-      assert.match(enI18n, /'site\.title': 'Acme Portal'/);
-      assert.match(enI18n, /'site\.description': 'Acme\\'s customer self-service portal\.'/);
+      assert.match(enI18n, /'site\.title': 'Acme & Co Portal'/);
+      assert.match(enI18n, /'site\.description': 'Acme\\'s \$100 customer self-service portal\.'/);
       assert.match(enI18n, /'site\.organizationName': 'Acme Corp'/);
 
       const myI18n = readFileSync(join(tempDir, 'src/app/config/i18n/my.ts'), 'utf8');
@@ -161,7 +263,7 @@ describe('init-project CLI helpers', () => {
       assert.match(envProd, /firebaseConfig: null/);
 
       const readmeMd = readFileSync(join(tempDir, 'README.md'), 'utf8');
-      assert.match(readmeMd, /^# Acme Portal\n\nAcme's customer self-service portal\./);
+      assert.match(readmeMd, /^# Acme & Co Portal\n\nAcme's \$100 customer self-service portal\./);
       assert.match(readmeMd, /https:\/\/portal\.acme\.dev/);
       assert.match(readmeMd, /Acme Corp/);
       assert.match(readmeMd, /docs\/project\/README\.md/);
@@ -170,12 +272,12 @@ describe('init-project CLI helpers', () => {
 
       const agentsMd = readFileSync(join(tempDir, 'AGENTS.md'), 'utf8');
       assert.match(agentsMd, /Upstream-First Policy/);
-      assert.match(agentsMd, /Acme Portal/);
+      assert.match(agentsMd, /Acme & Co Portal/);
       assert.match(agentsMd, /docs\/starter\/AGENTS\.starter\.md/);
 
       const prdMd = readFileSync(join(tempDir, 'docs/project/prd.md'), 'utf8');
-      assert.match(prdMd, /# Product Requirements Document \(PRD\) — Acme Portal/);
-      assert.match(prdMd, /Acme's customer self-service portal\./);
+      assert.match(prdMd, /# Product Requirements Document \(PRD\) — Acme & Co Portal/);
+      assert.match(prdMd, /Acme's \$100 customer self-service portal\./);
       assert.doesNotMatch(prdMd, /Angular Starter/);
 
       const statusMd = readFileSync(join(tempDir, 'docs/project/team-context/status.md'), 'utf8');
@@ -183,7 +285,7 @@ describe('init-project CLI helpers', () => {
       assert.doesNotMatch(statusMd, /Config-Driven PWA Toggle/);
 
       const roadmapMd = readFileSync(join(tempDir, 'docs/project/team-context/roadmap.md'), 'utf8');
-      assert.match(roadmapMd, /# Project Roadmap — Acme Portal/);
+      assert.match(roadmapMd, /# Project Roadmap — Acme & Co Portal/);
 
       const remainingDecisions = readdirSync(join(tempDir, 'docs/project/decisions'));
       assert.deepEqual(remainingDecisions, ['README.md']);
