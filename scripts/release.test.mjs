@@ -20,11 +20,11 @@ describe('release script helpers', () => {
     assert.throws(() => computeNextVersion('0.2.3', 'not-a-version'), /Invalid release target/);
   });
 
-  it('updates package.json, package-lock.json, environment.base.ts, and 5.1-status.md', () => {
+  it('updates package.json, package-lock.json, environment.base.ts, and status.md', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-release-'));
     try {
       mkdirSync(join(tempDir, 'src', 'environments'), { recursive: true });
-      mkdirSync(join(tempDir, 'docs', '05-team-context'), { recursive: true });
+      mkdirSync(join(tempDir, 'docs', 'project', 'team-context'), { recursive: true });
 
       writeFileSync(join(tempDir, 'package.json'), '{\n  "name": "angular-starter",\n  "version": "0.2.3"\n}\n');
       writeFileSync(
@@ -36,7 +36,7 @@ describe('release script helpers', () => {
         "export const BASE_ENVIRONMENT = {\n  appVersion: '0.2.3',\n  releaseDate: '2026-12-19T00:00:00Z',\n  production: false\n};\n"
       );
       writeFileSync(
-        join(tempDir, 'docs', '05-team-context', '5.1-status.md'),
+        join(tempDir, 'docs', 'project', 'team-context', 'status.md'),
         '> **Last Updated**: 2026-12-19\n> **Current Version / Baseline**: `v0.2.3` (`angular-starter`)\n'
       );
 
@@ -57,7 +57,7 @@ describe('release script helpers', () => {
         'package.json',
         'package-lock.json',
         'src/environments/environment.base.ts',
-        'docs/05-team-context/5.1-status.md'
+        'docs/project/team-context/status.md'
       ]);
 
       const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
@@ -70,7 +70,7 @@ describe('release script helpers', () => {
       const envBaseText = readFileSync(join(tempDir, 'src', 'environments', 'environment.base.ts'), 'utf8');
       assert.match(envBaseText, /appVersion: '0\.2\.4'/);
       assert.match(envBaseText, /releaseDate: '2026-12-20T09:15:00Z'/);
-      const statusMd = readFileSync(join(tempDir, 'docs', '05-team-context', '5.1-status.md'), 'utf8');
+      const statusMd = readFileSync(join(tempDir, 'docs', 'project', 'team-context', 'status.md'), 'utf8');
       assert.match(statusMd, /`v0\.2\.4`/);
       assert.match(statusMd, /2026-12-20/);
     } finally {

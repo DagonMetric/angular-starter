@@ -18,6 +18,7 @@ const TARGET_FILES = [
   'public/robots.txt',
   'public/sitemap.xml',
   'README.md',
+  'AGENTS.md',
   'src/environments/environment.base.ts',
   'src/environments/environment.production.ts'
 ];
@@ -144,6 +145,11 @@ describe('init-project CLI helpers', () => {
 
       const envProd = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
       assert.match(envProd, /firebaseConfig: null/);
+
+      const agentsMd = readFileSync(join(tempDir, 'AGENTS.md'), 'utf8');
+      assert.match(agentsMd, /Upstream-First Policy/);
+      assert.match(agentsMd, /Acme Portal/);
+      assert.match(agentsMd, /docs\/starter\/AGENTS\.starter\.md/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

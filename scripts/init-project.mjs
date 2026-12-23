@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { syncSeoFiles } from './sync-seo-files.mjs';
+import { CONFIG_FILE_NAME, LOCK_FILE_NAME, writeLockFromLocal } from './sync-starter.mjs';
 
 const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
 const PACKAGE_NAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
@@ -218,6 +219,32 @@ export function applyRebrandToDir(rootDir, options) {
   // 10. README.md
   updateFile('README.md', (content) => content.replace(/^# .+$/m, `# ${options.title}`));
 
+  // 11. AGENTS.md — configure derived-project context and Upstream-First policy
+  updateFile('AGENTS.md', () => {
+    return (
+      'You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.\n\n' +
+      '## Project Context\n\n' +
+      `<!-- Project-specific context for ${options.title}. Shared starter rules live in docs/starter/AGENTS.starter.md. -->\n\n` +
+      `- **Project**: ${options.title} (\`${options.name}\`, \`https://${options.domain}\`, owned by ${options.org}).\n` +
+      '- **Overview & Stack**: See `README.md`, `package.json`, and `angular.json` for dependencies, scripts, and SSR/prerendering setup.\n' +
+      '- **Assets**: Place source media/brand assets in `media-files/` and served static assets in `public/`.\n' +
+      '- **Documentation Split**: Put all product-specific docs under `docs/project/` (`prd.md`, `decisions/`, `team-context/`, `handoffs/`). Treat `docs/starter/` as read-only.\n' +
+      `- **Custom AI Skills**: Place project-specific skills directly under \`.agents/skills/${options.name}-<skill-name>/SKILL.md\` so AI agents auto-discover them without colliding with starter skills.\n\n` +
+      '## Upstream-First Policy (Starter-Owned Files Are Read-Only)\n\n' +
+      '- **DO NOT directly edit** files or directories listed under `include` in `starter-sync.config.json` (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`, starter skills, starter scripts).\n' +
+      '- If a bug fix or improvement is needed in any starter-owned layer, make the change and commit it in `angular-starter` first, then pull it into this repository with `npm run sync:starter`.\n' +
+      '- Verify zero local drift on starter-owned files with `npm run sync:starter -- --check`.\n\n' +
+      '## Shared Starter Engineering Rules\n\n' +
+      'Follow all reusable architecture, Angular, TypeScript, SSR, accessibility, upstream-first sync, team workflow, release, and verification rules in [docs/starter/AGENTS.starter.md](./docs/starter/AGENTS.starter.md).\n'
+    );
+  });
+
+  // 12. Write initial starter-sync.lock.json baseline when starter-sync.config.json is present
+  if (existsSync(join(rootDir, CONFIG_FILE_NAME))) {
+    writeLockFromLocal(rootDir, { dryRun: options.dryRun });
+    updatedFiles.push(LOCK_FILE_NAME);
+  }
+
   return { updatedFiles, skippedFiles };
 }
 
@@ -347,7 +374,8 @@ async function runCli() {
       '\nNext steps:\n' +
         '  1. Run `npm install` to refresh package-lock.json\n' +
         '  2. Swap brand palettes in src/app/styles/_theme.scss and icons in public/\n' +
-        '  3. Run `npm run verify:docs-sync && npm run lint && npm test`\n'
+        '  3. Reset docs/project/ (prd.md, decisions/, team-context/, handoffs/) for your product\n' +
+        '  4. Run `npm run verify:docs-sync && npm run sync:starter -- --check && npm run lint && npm test`\n'
     );
   }
 }

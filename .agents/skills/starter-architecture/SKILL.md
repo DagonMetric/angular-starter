@@ -7,9 +7,10 @@ description: Portable guide for extending and rebranding this white-label Angula
 
 Follow these patterns whenever extending this repository or any project cloned from it.
 
-## Layer Boundaries (Never Violate)
+## Layer Boundaries & Upstream-First Ownership (Never Violate)
 
-- `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/app/styles/`, `src/server/middleware/` are **100% reusable and brand-agnostic**.
+- `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked in `starter-sync.config.json`).
+- **In a derived project**: Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
 - Never import from `@config/*` or `src/app/pages/*` inside `core/`, `shared/`, or `layouts/`. Read configuration exclusively via `InjectionToken`s (`SITE_CONFIG`, `TRANSLATION_DICTIONARIES`, etc.).
 - Never hardcode brand names, domains, logos, contact emails, or `localStorage` prefixes inside reusable layers.
 
@@ -33,12 +34,12 @@ Follow these patterns whenever extending this repository or any project cloned f
    - `<service-name>.service.spec.ts` (self-contained unit tests with mock config fixtures — never import from `@config/*`)
 2. Keep it SSR-safe: inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `@core/tokens/browser-tokens` and `DOCUMENT` from `@angular/core`; guard browser listeners with `isPlatformBrowser` and clean up with `DestroyRef`.
 3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
-4. **Keep `docs/02-services/` in sync**: Create or update `docs/02-services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/02-services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/02-services/app-state/`.
+4. **Keep `docs/starter/services/` in sync**: Create or update `docs/starter/services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/starter/services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/starter/services/app-state/`.
 
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
 1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
-2. Update `docs/03-master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
+2. Update `docs/starter/master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
 
 ## Recipe 4: Add a New Language Locale
 
@@ -55,6 +56,6 @@ Follow these patterns whenever extending this repository or any project cloned f
 - **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
 - **PWA**: Controlled by `SITE_CONFIG.pwa` (`true | false`) and `npm run sync:pwa` (syncs `public/manifest.webmanifest` `name`/`short_name`/`description`/`theme_color`/`background_color` and managed PWA tags in `src/index.html`, or removes them when `pwa: false`); to add offline caching, run `ng add @angular/pwa` and guard any `SwUpdate` code with `isPlatformBrowser`.
 
-## Recipe 6: Rebrand for a New Project
+## Recipe 6: Rebrand & Sync a Derived Project
 
-See `docs/07-guides/7.1-starter-reuse-guide.md` for the full checklist: update placeholders (`package.json`, `angular.json`, `src/index.html`, `README.md`), configure `src/app/config/site.config.ts` (including `layout.topToolbar` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, and update `## Project Context` in `AGENTS.md`.
+See `docs/starter/guides/starter-reuse-guide.md` for the full checklist: run `npm run init:project`, configure `src/app/config/site.config.ts` (including `layout.topToolbar` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, keep project-specific docs under `docs/project/` and custom skills under `.agents/skills/<project-prefix>-*/SKILL.md`, and pull upstream starter updates via `npm run sync:starter`.

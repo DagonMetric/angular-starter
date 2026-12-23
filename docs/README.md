@@ -1,34 +1,30 @@
 # Project Documentation (`docs/`)
 
-Single source of truth table of contents for product specifications, reusable core services, master layouts, architectural decisions (ADRs), team context, session handoffs, and practical guides.
+Documentation is strictly separated into two top-level directories so derived projects can sync starter updates cleanly without mixing project-specific docs and starter reference docs:
+
+- **[`docs/project/`](./project/README.md)** — **Project-specific** documentation owned by this application (PRD, ADRs, live team status, roadmap, session handoffs). Never overwritten when syncing from the starter.
+- **[`docs/starter/`](./starter/README.md)** — **Starter-owned** reusable reference documentation (architecture, design system, i18n, SSR, core services, master layout, guides, templates, and `AGENTS.starter.md`). In derived projects, treat `docs/starter/` as read-only and update it via `npm run sync:starter`.
 
 ## Table of Contents
 
-| Document                                                                                | Description                                                                                                                |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [01-specs/](./01-specs/README.md)                                                       | Core product, architecture, UI/UX design system, i18n, and SSR/deployment specifications                                   |
-| &nbsp;&nbsp;├─ [1.1-prd.md](./01-specs/1.1-prd.md)                                      | Product requirements, built-in features, example pages, and non-functional requirements                                    |
-| &nbsp;&nbsp;├─ [1.2-architecture.md](./01-specs/1.2-architecture.md)                    | White-label layer separation, one-way dependency rules, config tokens, and core services overview                          |
-| &nbsp;&nbsp;├─ [1.3-ui-ux-design-system.md](./01-specs/1.3-ui-ux-design-system.md)      | Material Design 3 theming, Color Mode, Text Size, SCSS design tokens, and typography                                       |
-| &nbsp;&nbsp;├─ [1.4-i18n.md](./01-specs/1.4-i18n.md)                                    | Multi-language architecture (`en`, `my`), URL prefix routing, and `LanguageService` contract                               |
-| &nbsp;&nbsp;└─ [1.5-ssr-and-deployment.md](./01-specs/1.5-ssr-and-deployment.md)        | Hybrid SSR / Full SSR / SSG / SPA build modes, Express middleware, CSP/caching, and deployment                             |
-| [02-services/](./02-services/README.md)                                                 | Index of all 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)                         |
-| [03-master-layouts/](./03-master-layouts/README.md)                                     | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract                              |
-| [04-decisions/](./04-decisions/README.md)                                               | Index of Architecture Decision Records (ADRs) capturing the _why_ behind architecture, DB & APIs                           |
-| [05-team-context/](./05-team-context/README.md)                                         | Shared team operating loop, living project status, and milestone roadmap                                                   |
-| &nbsp;&nbsp;├─ [5.1-status.md](./05-team-context/5.1-status.md)                         | Live project status: active work, recently completed items, next queue, and blockers                                       |
-| &nbsp;&nbsp;└─ [5.2-roadmap.md](./05-team-context/5.2-roadmap.md)                       | High-level project milestones (Completed / Planned)                                                                        |
-| [06-handoffs/](./06-handoffs/README.md)                                                 | Index of distilled session handoffs for seamless cross-developer and cross-agent pickup                                    |
-| [07-guides/](./07-guides/README.md)                                                     | Reusable operational guides for starter reuse, rebranding, upstream sync, and team workflow                                |
-| &nbsp;&nbsp;├─ [7.1-starter-reuse-guide.md](./07-guides/7.1-starter-reuse-guide.md)     | Starter cloning/rebranding checklist, reusable file map, and Git upstream selective sync                                   |
-| &nbsp;&nbsp;├─ [7.2-team-workflow-guide.md](./07-guides/7.2-team-workflow-guide.md)     | Step-by-step developer + AI agent team workflow and ready-to-use prompts                                                   |
-| &nbsp;&nbsp;├─ [7.3-release-guide.md](./07-guides/7.3-release-guide.md)                 | Automated and manual release instructions, `appVersion`/`releaseDate` sync, and Firebase Hosting / App Hosting CI/CD       |
-| &nbsp;&nbsp;├─ [7.4-search-indexing-guide.md](./07-guides/7.4-search-indexing-guide.md) | Site-wide search engine indexing control (`allowSearchIndexing` / `ALLOW_SEARCH_INDEXING`) for CI, Firebase, and Cloud Run |
-| &nbsp;&nbsp;└─ [7.5-site-url-guide.md](./07-guides/7.5-site-url-guide.md)               | Canonical site origin configuration (`siteUrl` / `SITE_URL`) across local dev, staging/preview builds, and CI/Firebase     |
+| Section                                                              | Ownership     | Description                                                                                           |
+| -------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| [project/](./project/README.md)                                      | Project-owned | Product requirements (`prd.md`), ADRs (`decisions/`), team status/roadmap (`team-context/`), handoffs |
+| &nbsp;&nbsp;├─ [prd.md](./project/prd.md)                            | Project-owned | Product requirements, built-in features, pages, and non-functional requirements                       |
+| &nbsp;&nbsp;├─ [decisions/](./project/decisions/README.md)           | Project-owned | Architecture Decision Records (ADRs) capturing the _why_ behind architecture, DB, and APIs            |
+| &nbsp;&nbsp;├─ [team-context/](./project/team-context/README.md)     | Project-owned | Live project status (`status.md`) and milestone roadmap (`roadmap.md`)                                |
+| &nbsp;&nbsp;└─ [handoffs/](./project/handoffs/README.md)             | Project-owned | Distilled session handoffs for seamless cross-developer and cross-agent pickup                        |
+| [starter/](./starter/README.md)                                      | Starter-owned | Reusable white-label Angular SSR starter reference specs, services, layouts, guides, and AI rules     |
+| &nbsp;&nbsp;├─ [AGENTS.starter.md](./starter/AGENTS.starter.md)      | Starter-owned | Reusable Angular, TypeScript, SSR, accessibility, and upstream-first AI engineering rules             |
+| &nbsp;&nbsp;├─ [specs/](./starter/specs/README.md)                   | Starter-owned | Architecture, UI/UX design system, i18n, and SSR/deployment specifications                            |
+| &nbsp;&nbsp;├─ [services/](./starter/services/README.md)             | Starter-owned | Index of all 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)    |
+| &nbsp;&nbsp;├─ [master-layouts/](./starter/master-layouts/README.md) | Starter-owned | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract         |
+| &nbsp;&nbsp;├─ [guides/](./starter/guides/README.md)                 | Starter-owned | Operational guides for starter reuse/sync, team workflow, releases, search indexing, and site URLs    |
+| &nbsp;&nbsp;└─ [templates/](./starter/templates/README.md)           | Starter-owned | Reusable ADR and session handoff templates                                                            |
 
 ## Where to Start
 
-- **New Developer / First Time in Repo**: Read [README.md](../README.md), [1.2-architecture.md](./01-specs/1.2-architecture.md), and [7.2-team-workflow-guide.md](./07-guides/7.2-team-workflow-guide.md).
-- **Starting a Task (Human or AI Agent)**: Follow [AGENTS.md](../AGENTS.md) and check [5.1-status.md](./05-team-context/5.1-status.md) + [04-decisions/README.md](./04-decisions/README.md) before editing code.
-- **Cloning for a New Project**: Follow [7.1-starter-reuse-guide.md](./07-guides/7.1-starter-reuse-guide.md).
+- **New Developer / First Time in Repo**: Read [README.md](../README.md), [architecture.md](./starter/specs/architecture.md), and [team-workflow-guide.md](./starter/guides/team-workflow-guide.md).
+- **Starting a Task (Human or AI Agent)**: Follow [AGENTS.md](../AGENTS.md) and check [status.md](./project/team-context/status.md) + [decisions/README.md](./project/decisions/README.md) before editing code.
+- **Cloning or Syncing from Starter**: Follow [starter-reuse-guide.md](./starter/guides/starter-reuse-guide.md) and `starter-sync.config.json`.
 - **Verifying Docs ↔ Code Sync**: Run `npm run verify:docs-sync` and `npm run prettier:check`.

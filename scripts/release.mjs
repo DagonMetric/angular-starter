@@ -51,7 +51,7 @@ export function computeNextVersion(currentVersion, bumpOrVersion) {
 
 /**
  * Updates version strings across package.json, package-lock.json,
- * src/environments/environment.base.ts, and docs/05-team-context/5.1-status.md.
+ * src/environments/environment.base.ts, and docs/project/team-context/status.md.
  *
  * @param {string} rootDir
  * @param {string} nextVersion
@@ -111,7 +111,7 @@ export function applyReleaseVersionToDir(rootDir, nextVersion, options = {}) {
       .replace(/releaseDate:\s*'[^']+'/, `releaseDate: '${releaseDate}'`);
   });
 
-  updateFile('docs/05-team-context/5.1-status.md', (content) => {
+  updateFile('docs/project/team-context/status.md', (content) => {
     let next = content.replace(/(\*\*Current Version \/ Baseline\*\*:\s*`)v[^`]+(`)/, `$1v${nextVersion}$2`);
     next = next.replace(/(\*\*Last Updated\*\*:\s*)\d{4}-\d{2}-\d{2}/, `$1${dateStr}`);
     return next;

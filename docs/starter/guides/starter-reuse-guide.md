@@ -1,0 +1,202 @@
+# Starter Reuse, Rebranding & Upstream Sync Guide
+
+This guide explains how to clone **Angular Starter** into a new Angular SSR web application, keep project-specific and starter-owned files cleanly separated, enforce the **Upstream-First** workflow for reusable layers, and pull upstream updates using `starter-sync.config.json` and `npm run sync:starter`.
+
+## 1. Clone & Detach Template History
+
+1. Clone `angular-starter` into your new project directory.
+2. Reinitialize git (`rm -rf .git && git init`) or point `origin` to your new project repository.
+3. Add `angular-starter` as a read-only `starter` remote (optional — `npm run sync:starter` also adds it automatically from `starter-sync.config.json`):
+   ```bash
+   git remote add starter https://github.com/dagonmetric/angular-starter.git
+   ```
+4. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+## 2. Replace Template Identity & Initialize Starter Lockfile
+
+Run the built-in rebrand CLI (interactive or with flags; pass `--dry-run` to preview first):
+
+```bash
+npm run init:project
+# or non-interactive:
+npm run init:project -- --name my-app --title "My App" --domain my-app.example.com --org "My Org" --clear-firebase
+```
+
+The CLI automatically:
+
+- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml`, and `README.md`.
+- Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
+- Rewrites root `AGENTS.md` with your project context, the **Upstream-First Policy (Starter-Owned Files Are Read-Only)**, and a pointer to `docs/starter/AGENTS.starter.md`.
+- Generates the initial `starter-sync.lock.json` baseline from `starter-sync.config.json` so `npm run sync:starter -- --check` immediately guards against accidental local edits to starter-owned files.
+
+| Placeholder                       | Where to Update                                                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                        |
+| `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                |
+| `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml` |
+| `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                        |
+| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                 |
+
+## 3. Configure Brand, Navigation & Defaults
+
+Edit `src/app/config/` (the single source of truth for project-specific settings):
+
+- Update brand name, domain, logo paths, and default SEO title/description.
+- Configure layout logos (`logo`, `wordMarkLogo`), top toolbar options (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
+- Set a unique `storagePrefix` (e.g., `my-app:`), `pwa: true | false`, and brand `themeColors` (`light`, `dark`, `background`) in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
+- Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.
+- Customize primary navigation items (`mainNavLinks`) and footer settings/links (`layout.footer`).
+
+## 4. Customize Theme, Typography & Brand Assets
+
+- Edit `src/app/styles/_theme.scss` (and `_typography.scss` if custom fonts are needed) to swap Angular Material M3 primary/tertiary palettes. Never edit the reusable SCSS foundation files (`_base.scss`, `_fonts.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
+- Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
+- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/og-image-wide.jpg`) in `public/`.
+
+## 5. Keep Docs & AI Agent Files Cleanly Separated
+
+### Documentation Split (`docs/project/` vs. `docs/starter/`)
+
+```text
+docs/
+├── README.md                  # Top-level index pointing to project/ and starter/
+├── project/                   # Project-owned (edit freely; NEVER overwritten by sync)
+│   ├── README.md
+│   ├── prd.md                 # Your product requirements
+│   ├── decisions/             # Your project ADRs (copy from docs/starter/templates/adr-template.md)
+│   ├── team-context/          # status.md and roadmap.md
+│   └── handoffs/              # Distilled session handoffs
+└── starter/                   # Starter-owned (READ-ONLY; synced via npm run sync:starter)
+    ├── README.md
+    ├── AGENTS.starter.md      # Reusable always-on AI engineering rules
+    ├── specs/                 # Architecture, UI/UX, i18n, SSR specs
+    ├── services/              # Core services specs, test matrices, AI prompts
+    ├── master-layouts/        # MasterLayout specs
+    ├── guides/                # Operational guides (including this guide)
+    └── templates/             # adr-template.md, handoff-template.md
+```
+
+When starting a new project:
+
+1. Reset `docs/project/prd.md`, `docs/project/team-context/status.md`, and `docs/project/team-context/roadmap.md` for your product.
+2. Clear template handoffs in `docs/project/handoffs/` (keep `README.md`) and add product-specific ADRs in `docs/project/decisions/`.
+3. Leave `docs/starter/` untouched so relative links and upstream sync stay 100% intact.
+
+### AI Agent Config & Skills Separation
+
+- **`AGENTS.md` + `docs/starter/AGENTS.starter.md`**: Root `AGENTS.md` stays short and 100% project-specific (Project Context + Upstream-First Policy + pointer to `docs/starter/AGENTS.starter.md`). Reusable rules update automatically inside `docs/starter/AGENTS.starter.md` without manual merges.
+- **`.agents/skills/` (Flat 1-Level Discovery Rule)**: AI coding agents auto-discover skills at `.agents/skills/<skill-name>/SKILL.md` (1 level deep — do **not** nest skills into `.agents/skills/starter/...` or `.agents/skills/project/...`).
+  - Starter skills (`angular-developer`, `angular-new-app`, `doc-code-sync`, `starter-architecture`, `team-workflow`) are explicitly listed in `starter-sync.config.json`.
+  - Name your project-specific skills with your project prefix (e.g., `.agents/skills/my-app-payments/SKILL.md`). Because `starter-sync.config.json` only manages the listed starter skill folders, syncing never touches your custom skills.
+
+## 6. Upstream-First Workflow (Core Services, Shared UI & Layouts)
+
+To prevent divergence across derived projects, **both human developers and AI agents** follow the Upstream-First rule:
+
+1. **Never edit starter-owned files directly in a derived project** (anything under `include` in `starter-sync.config.json`, such as `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`, starter skills, or starter scripts).
+2. **Fix in `angular-starter` first**: Switch to the `angular-starter` repository, implement the fix/feature along with unit tests and synchronized docs under `docs/starter/`, run verification, and commit.
+3. **Sync into the derived project**: Return to your derived project and pull the committed starter update via `npm run sync:starter`:
+   ```bash
+   # Preview what will be added, updated, or deleted
+   npm run sync:starter -- --dry-run
+
+   # Sync from the configured git remote & ref in starter-sync.config.json
+   npm run sync:starter
+
+   # Or sync directly from a local angular-starter clone before pushing to GitHub
+   npm run sync:starter -- --source ../angular-starter
+
+   # Or pin/upgrade to a specific starter release tag
+   npm run sync:starter -- --ref v0.6.0
+   ```
+4. **Enforce Zero Local Drift**: Run `npm run sync:starter -- --check` (also runs automatically inside `npm run verify:docs-sync` whenever `starter-sync.lock.json` is present). If a developer or AI agent accidentally edits a starter-owned file locally, the check fails immediately and points them to the upstream-first workflow.
+
+> [!TIP]
+> **Intentional Local Override (Escape Hatch)**: If a derived project genuinely must diverge on a specific starter file, add that relative path to `"exclude"` in `starter-sync.config.json` and record the decision in an ADR under `docs/project/decisions/`.
+
+## 7. Config-Driven Sync Manifest (`starter-sync.config.json`)
+
+`starter-sync.config.json` at the repository root defines the exact contract between `angular-starter` and your derived project:
+
+```json
+{
+  "remote": "starter",
+  "repository": "https://github.com/dagonmetric/angular-starter.git",
+  "ref": "main",
+  "include": [
+    "src/app/core",
+    "src/app/shared",
+    "src/app/layouts",
+    "src/app/styles/_base.scss",
+    "src/server/middleware",
+    "docs/starter",
+    ".agents/skills/starter-architecture",
+    "scripts/sync-starter.mjs"
+  ],
+  "exclude": [],
+  "hybridReview": ["src/app/styles/_theme.scss", "src/app/app.config.ts", "package.json", "angular.json"]
+}
+```
+
+- **`ref`**: Pin to `"main"` for tracking latest commits, or pin to a release tag (e.g. `"v0.6.0"`) for controlled upgrades.
+- **`include`**: Files and directories mirrored from `angular-starter` (handles additions, updates, **and deletions** cleanly so removed/renamed starter files do not leave stale orphans behind).
+- **`exclude`**: Specific paths inside `include` directories to keep project-owned.
+- **`hybridReview`**: Shared boilerplate files that are never overwritten automatically; `npm run sync:starter` alerts you whenever any `hybridReview` file changed in `angular-starter` since your last synced commit so you can review and merge selectively.
+- **`starter-sync.lock.json`**: Auto-generated lockfile recording the synced commit SHA and SHA-256 hashes of all managed files for offline `--check` drift detection.
+
+## 8. File Ownership Map
+
+### A. 100% Starter-Owned (Managed by `starter-sync.config.json` `include`)
+
+| Path                                                                                                                                                                                            | Responsibility                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/core/`                                                                                                                                                                                 | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                                                |
+| `src/app/shared/`                                                                                                                                                                               | Pure Material M3 UI components (`color-mode-switcher`, `text-size-switcher`, `language-switcher`, `settings-dialog`, `cookie-consent`, `route-loading-bar`) |
+| `src/app/layouts/`                                                                                                                                                                              | Single configurable master layout (`master-layout`)                                                                                                         |
+| `src/app/styles/_base.scss`, `_fonts.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                    | Reusable SCSS foundation, typography scales, a11y, and print styles                                                                                         |
+| `src/server/middleware/`                                                                                                                                                                        | Reusable Express SSR middleware (`security-headers`, `cache-control`, `redirects`, `seo-files`)                                                             |
+| `docs/starter/`                                                                                                                                                                                 | `AGENTS.starter.md`, starter technical specs, core service specs, master layout specs, guides, and ADR/handoff templates                                    |
+| `.agents/skills/{angular-developer,angular-new-app,doc-code-sync,starter-architecture,team-workflow}`                                                                                           | Portable AI agent skills                                                                                                                                    |
+| `scripts/{build-app,init-project,release,sync-appearance-init,sync-firebase-csp,sync-material-icons,sync-pwa,sync-seo-files,sync-starter,verify-docs-sync}.mjs` (+ `*.test.mjs`)                | Build, sync, release, and verification CLI scripts                                                                                                          |
+| `.editorconfig`, `.gitattributes`, `.prettierignore`, `eslint.config.js`, `prettier.config.js`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.github/PULL_REQUEST_TEMPLATE.md` | Shared code quality and AI pointer configs                                                                                                                  |
+
+### B. Hybrid / Review Manually (`starter-sync.config.json` `hybridReview`)
+
+| Path                                                                                                                 | Why Merge Carefully                                                                        |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/app/styles/_theme.scss`, `_typography.scss`                                                                     | Reusable M3 theme bridge, but brand palettes and custom fonts are project-specific         |
+| `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.routes.server*.ts`, `src/server.ts`, `src/index.html` | Combines starter providers/SSR wiring with project-specific routes and providers           |
+| `package.json`, `angular.json`, `firebase.json`, `apphosting.yaml`, `.github/workflows/`                             | Combines shared scripts/dependencies with project name, `allowedHosts`, and deploy targets |
+
+### C. Project-Specific (Never Overwritten by Sync)
+
+| Path                                                 | Responsibility                                                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/config/`                                    | Brand identity (`site.config.ts`), `app-state.config.ts`, analytics adapters, `i18n/` dictionaries                           |
+| `src/app/pages/`                                     | Product feature pages (`home`, `about`, `privacy`, `terms`, `not-found`, and domain pages)                                   |
+| `src/environments/`                                  | Environment-specific Firebase/API configs, `siteUrl`, and measurement IDs                                                    |
+| `media-files/`, `public/`                            | Brand logos, favicons, PWA icons, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, generated `appearance-init-<HASH>.js` |
+| `README.md`, `AGENTS.md`                             | Product overview, project-specific context, and Upstream-First policy                                                        |
+| `docs/project/`                                      | Product PRD (`prd.md`), project ADRs (`decisions/`), live status & roadmap (`team-context/`), session handoffs (`handoffs/`) |
+| `.agents/skills/<project-prefix>-*`                  | Project-specific AI skills                                                                                                   |
+| `starter-sync.config.json`, `starter-sync.lock.json` | Project's starter sync configuration and locked commit/hash baseline                                                         |
+
+## 9. Final Verification Checklist
+
+Before making your first commit (or after running `npm run sync:starter`), verify:
+
+```bash
+npm run verify:docs-sync
+npm run sync:starter -- --check
+npm run lint
+npm run prettier:check
+npm run test:scripts
+npm test
+npm run build
+```
+
+> [!TIP]
+> When managing **3+ derived projects** across a team, you can also publish `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, and `src/app/styles/` as a versioned private Angular library package (e.g., via GitHub Packages) alongside `starter-sync.config.json` for docs/scripts/skills.

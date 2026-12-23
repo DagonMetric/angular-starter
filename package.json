@@ -33,6 +33,7 @@
     "sync:icons-font": "node scripts/sync-material-icons.mjs",
     "sync:pwa": "node scripts/sync-pwa.mjs",
     "sync:seo-files": "node scripts/sync-seo-files.mjs",
+    "sync:starter": "node scripts/sync-starter.mjs",
     "init:project": "node scripts/init-project.mjs",
     "release": "node scripts/release.mjs",
     "release:patch": "node scripts/release.mjs patch",

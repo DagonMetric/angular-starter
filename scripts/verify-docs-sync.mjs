@@ -7,11 +7,13 @@ import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { syncSeoFiles } from './sync-seo-files.mjs';
+import { CONFIG_FILE_NAME, checkStarterDrift, loadSyncConfig } from './sync-starter.mjs';
 
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
 const DOCS_DIR = join(ROOT, 'docs');
-const SERVICES_DIR_PATTERN = /^(?:\d+-)?services$/;
+const STARTER_DOCS_DIR = join(DOCS_DIR, 'starter');
+const PROJECT_DOCS_DIR = join(DOCS_DIR, 'project');
 
 /** @type {string[]} */
 const errors = [];
@@ -171,16 +173,12 @@ function countMarkdownTestRows(markdown) {
 
 /** @returns {string | null} */
 function resolveDocsServicesDir() {
-  const matches = listSubdirs(DOCS_DIR).filter((name) => SERVICES_DIR_PATTERN.test(name));
-  if (matches.length === 0) {
-    fail('Missing services docs directory under docs/ matching docs/<NN>-services/ or docs/services/.');
+  const servicesDir = join(STARTER_DOCS_DIR, 'services');
+  if (!existsSync(servicesDir)) {
+    fail('Missing services docs directory at docs/starter/services/.');
     return null;
   }
-  if (matches.length > 1) {
-    fail(`Ambiguous services docs directories under docs/: ${matches.map((m) => `docs/${m}/`).join(', ')}.`);
-    return null;
-  }
-  return join(DOCS_DIR, matches[0]);
+  return servicesDir;
 }
 
 // ============================================================================
@@ -549,15 +547,15 @@ function verifyMaterialIconsSync() {
 }
 
 // ============================================================================
-// Suite 8: Master Layouts & Team Knowledge Base (ADRs, Team Context & Handoffs)
+// Suite 8: Starter & Project Docs Structure (Master Layouts, ADRs, Team Context)
 // ============================================================================
 function verifyMasterLayoutsAndTeamKnowledgeBase() {
   const srcLayoutsDir = join(ROOT, 'src', 'app', 'layouts');
-  const docsLayoutsDir = join(DOCS_DIR, '03-master-layouts');
+  const docsLayoutsDir = join(STARTER_DOCS_DIR, 'master-layouts');
   const docsLayoutsIndexPath = join(docsLayoutsDir, 'README.md');
 
   if (!existsSync(docsLayoutsIndexPath)) {
-    fail('Missing required master layouts index: docs/03-master-layouts/README.md');
+    fail('Missing required master layouts index: docs/starter/master-layouts/README.md');
   } else if (existsSync(srcLayoutsDir)) {
     const layoutsIndex = readFileSync(docsLayoutsIndexPath, 'utf8');
     const codeLayouts = listSubdirs(srcLayoutsDir).filter((name) => name !== 'master-layout');
@@ -566,25 +564,22 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       const layoutDocPath = join(docsLayoutsDir, layoutName, 'README.md');
       if (!existsSync(layoutDocPath)) {
         fail(
-          `Missing master layout spec docs/03-master-layouts/${layoutName}/README.md for src/app/layouts/${layoutName}/.`
+          `Missing master layout spec docs/starter/master-layouts/${layoutName}/README.md for src/app/layouts/${layoutName}/.`
         );
       }
       if (!layoutsIndex.includes(`./${layoutName}/README.md`)) {
         fail(
-          `Master layout spec docs/03-master-layouts/${layoutName}/README.md is not linked in docs/03-master-layouts/README.md.`
+          `Master layout spec docs/starter/master-layouts/${layoutName}/README.md is not linked in docs/starter/master-layouts/README.md.`
         );
       }
     }
   }
 
-  const decisionsDir = join(DOCS_DIR, '04-decisions');
+  const decisionsDir = join(PROJECT_DOCS_DIR, 'decisions');
   const decisionsIndexPath = join(decisionsDir, 'README.md');
-  const decisionsTemplatePath = join(decisionsDir, '_template.md');
 
-  for (const required of [decisionsIndexPath, decisionsTemplatePath]) {
-    if (!existsSync(required)) {
-      fail(`Missing required ADR file: ${relative(ROOT, required).replaceAll('\\', '/')}`);
-    }
+  if (!existsSync(decisionsIndexPath)) {
+    fail('Missing required ADR index: docs/project/decisions/README.md');
   }
 
   if (existsSync(decisionsDir) && existsSync(decisionsIndexPath)) {
@@ -595,48 +590,94 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
 
     for (const adrFile of adrFiles) {
       if (!indexContent.includes(`./${adrFile}`)) {
-        fail(`ADR file docs/04-decisions/${adrFile} is not linked in docs/04-decisions/README.md.`);
+        fail(`ADR file docs/project/decisions/${adrFile} is not linked in docs/project/decisions/README.md.`);
       }
     }
   }
 
-  const teamContextDir = join(DOCS_DIR, '05-team-context');
-  const handoffsDir = join(DOCS_DIR, '06-handoffs');
+  const teamContextDir = join(PROJECT_DOCS_DIR, 'team-context');
+  const handoffsDir = join(PROJECT_DOCS_DIR, 'handoffs');
   const handoffsIndexPath = join(handoffsDir, 'README.md');
-  const requiredTeamFiles = [
+  const requiredDocsFiles = [
     join(DOCS_DIR, 'README.md'),
-    join(DOCS_DIR, '01-specs', 'README.md'),
+    join(PROJECT_DOCS_DIR, 'README.md'),
+    join(PROJECT_DOCS_DIR, 'prd.md'),
     join(teamContextDir, 'README.md'),
-    join(teamContextDir, '5.1-status.md'),
-    join(teamContextDir, '5.2-roadmap.md'),
+    join(teamContextDir, 'status.md'),
+    join(teamContextDir, 'roadmap.md'),
     handoffsIndexPath,
-    join(handoffsDir, '_template.md'),
-    join(DOCS_DIR, '07-guides', 'README.md'),
-    join(DOCS_DIR, '07-guides', '7.1-starter-reuse-guide.md'),
-    join(DOCS_DIR, '07-guides', '7.2-team-workflow-guide.md'),
-    join(DOCS_DIR, '07-guides', '7.3-release-guide.md'),
-    join(DOCS_DIR, '07-guides', '7.4-search-indexing-guide.md'),
-    join(DOCS_DIR, '07-guides', '7.5-site-url-guide.md'),
-    join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md')
+    join(STARTER_DOCS_DIR, 'README.md'),
+    join(STARTER_DOCS_DIR, 'AGENTS.starter.md'),
+    join(STARTER_DOCS_DIR, 'specs', 'README.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'README.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'starter-reuse-guide.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'team-workflow-guide.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'release-guide.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'search-indexing-guide.md'),
+    join(STARTER_DOCS_DIR, 'guides', 'site-url-guide.md'),
+    join(STARTER_DOCS_DIR, 'templates', 'README.md'),
+    join(STARTER_DOCS_DIR, 'templates', 'adr-template.md'),
+    join(STARTER_DOCS_DIR, 'templates', 'handoff-template.md'),
+    join(ROOT, '.agents', 'skills', 'team-workflow', 'SKILL.md'),
+    join(ROOT, CONFIG_FILE_NAME)
   ];
 
-  for (const required of requiredTeamFiles) {
+  for (const required of requiredDocsFiles) {
     if (!existsSync(required)) {
-      fail(`Missing required team workflow file: ${relative(ROOT, required).replaceAll('\\', '/')}`);
+      fail(`Missing required documentation/workflow file: ${relative(ROOT, required).replaceAll('\\', '/')}`);
     }
   }
 
   if (existsSync(handoffsDir) && existsSync(handoffsIndexPath)) {
     const handoffsIndex = readFileSync(handoffsIndexPath, 'utf8');
     const handoffFiles = readdirSync(handoffsDir)
-      .filter((name) => name.endsWith('.md') && name !== 'README.md' && name !== '_template.md')
+      .filter((name) => name.endsWith('.md') && name !== 'README.md')
       .sort();
 
     for (const handoffFile of handoffFiles) {
       if (!handoffsIndex.includes(`./${handoffFile}`)) {
-        fail(`Session handoff docs/06-handoffs/${handoffFile} is not linked in docs/06-handoffs/README.md.`);
+        fail(`Session handoff docs/project/handoffs/${handoffFile} is not linked in docs/project/handoffs/README.md.`);
       }
     }
+  }
+}
+
+// ============================================================================
+// Suite 9: Starter Sync Config Integrity & Derived-Project Drift Guard
+// ============================================================================
+function verifyStarterSyncConfigAndDrift() {
+  if (!existsSync(join(ROOT, CONFIG_FILE_NAME))) {
+    return;
+  }
+
+  try {
+    const config = loadSyncConfig(ROOT);
+    for (const includePath of config.include) {
+      if (!existsSync(join(ROOT, includePath))) {
+        fail(`${CONFIG_FILE_NAME} lists "${includePath}" in "include", but that path does not exist on disk.`);
+      }
+    }
+
+    const drift = checkStarterDrift(ROOT);
+    if (drift.hasLock && !drift.inSync) {
+      for (const f of drift.modified) {
+        fail(
+          `Starter-owned file "${f}" was modified locally. Fix upstream in angular-starter and run "npm run sync:starter".`
+        );
+      }
+      for (const f of drift.deleted) {
+        fail(
+          `Starter-owned file "${f}" was deleted locally. Run "npm run sync:starter" or add to "exclude" in ${CONFIG_FILE_NAME}.`
+        );
+      }
+      for (const f of drift.added) {
+        fail(
+          `Unexpected local file "${f}" inside a starter-owned directory. Move it to project-owned paths or add to "exclude" in ${CONFIG_FILE_NAME}.`
+        );
+      }
+    }
+  } catch (error) {
+    fail(`Starter sync verification failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -648,6 +689,7 @@ verifyScriptsAndRoutes();
 verifyArchitectureBoundaries();
 verifyMaterialIconsSync();
 verifyMasterLayoutsAndTeamKnowledgeBase();
+verifyStarterSyncConfigAndDrift();
 
 if (errors.length > 0) {
   process.stderr.write(`\n[verify:docs-sync] Found ${String(errors.length)} doc-code drift issue(s):\n\n`);
