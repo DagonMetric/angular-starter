@@ -43,7 +43,7 @@ import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
-import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { SITE_CONFIG, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
@@ -55,21 +55,28 @@ export const appConfig: ApplicationConfig = {
     provideAppErrorHandler(),
     {
       provide: LOGGER_CONFIG,
-      useFactory: () => ({
-        minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
-        providers: {
-          [GTAG_LOG_SINK_NAME]: {
-            minLevel: 'error',
-            trackEvents: true,
-            trackPageViews: true
+      useFactory: () => {
+        const siteConfig = inject(SITE_CONFIG);
+        return {
+          minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
+          defaultEventProperties: {
+            ...(siteConfig.appId ? { app_id: siteConfig.appId } : {}),
+            app_version: environment.appVersion
+          },
+          providers: {
+            [GTAG_LOG_SINK_NAME]: {
+              minLevel: 'error',
+              trackEvents: true,
+              trackPageViews: true
+            }
+            // [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
+            //   minLevel: 'error',
+            //   trackEvents: true,
+            //   trackPageViews: true
+            // }
           }
-          // [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
-          //   minLevel: 'error',
-          //   trackEvents: true,
-          //   trackPageViews: true
-          // }
-        }
-      })
+        };
+      }
     },
     {
       provide: LOG_SINK,

@@ -14,6 +14,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
   'common.title': 'အမည်',
+  'common.appId': 'App ID',
   'common.version': 'ဗားရှင်း',
   'common.releaseDate': 'ထုတ်ဝေသည့်ရက်စွဲ',
   'common.build': 'တည်ဆောက်မှု',

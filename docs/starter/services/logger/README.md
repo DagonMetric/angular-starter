@@ -8,7 +8,8 @@ Reusable, SSR-safe Angular v22+ pluggable logging and analytics telemetry servic
 2. **Zero Forced Vendor Dependencies**: Built-in `gtag` and `firebaseAnalytics` providers use typed adapters rather than bundling vendor SDKs, keeping starter bundle size minimal for projects that don't need them.
 3. **Log Levels & Per-Provider Filtering**: Supports `'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal' | 'none'` (`LOG_LEVEL_PRIORITY`), plus per-provider overrides (`providers[sink.name]`) for `minLevel`, `trackEvents` (`boolean | Record<string, boolean>`), and `trackPageViews`.
 4. **Bounded Signal Ring Buffers**: Stores recent logs (`entries()`) and tracked events (`events()`) capped at `maxEntries` (default `DEFAULT_LOG_MAX_ENTRIES = 100`).
-5. **Fault Isolation**: Wraps every sink call in `try/catch` so a failing telemetry backend never crashes the app.
+5. **Default Properties Propagation**: Merges `defaultEventProperties` (configured via `LOGGER_CONFIG.defaultEventProperties` or `setDefaultEventProperties()`, e.g., `app_id` and `app_version`) into every log entry's `context` (`trace`/`debug`/`info`/`warn`/`error`/`fatal`), `trackEvent` `params`, and `trackPageView` `params` (while letting per-call `context`/`params` override defaults), and forwards them to sinks supporting `setDefaultEventProperties`.
+6. **Fault Isolation**: Wraps every sink call in `try/catch` so a failing telemetry backend never crashes the app.
 
 ## 2. Architecture & File Layout
 
@@ -25,12 +26,12 @@ src/app/core/services/logger/
 
 ### Dependencies
 
-| Token / Service | Source                        | Optional | Purpose                                                             |
-| --------------- | ----------------------------- | -------- | ------------------------------------------------------------------- |
-| `LOGGER_CONFIG` | `./logger.models`             | Yes      | Global and per-provider `minLevel`, `trackEvents`, `trackPageViews` |
-| `LOG_SINK`      | `./logger.models`             | Yes      | Multi-provider array of `LogSink` destinations                      |
-| `PLATFORM_ID`   | `@angular/core`               | No       | Guard browser-only execution in built-in providers                  |
-| `WINDOW`        | `@core/tokens/browser-tokens` | No       | Resolve `window.gtag` safely in `provideGtagLogger`                 |
+| Token / Service | Source                        | Optional | Purpose                                                                                                         |
+| --------------- | ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `LOGGER_CONFIG` | `./logger.models`             | Yes      | Global and per-provider `minLevel`, `trackEvents`, `trackPageViews`, `maxEntries`, and `defaultEventProperties` |
+| `LOG_SINK`      | `./logger.models`             | Yes      | Multi-provider array of `LogSink` destinations                                                                  |
+| `PLATFORM_ID`   | `@angular/core`               | No       | Guard browser-only execution in built-in providers                                                              |
+| `WINDOW`        | `@core/tokens/browser-tokens` | No       | Resolve `window.gtag` safely in `provideGtagLogger`                                                             |
 
 ## 3. Public API
 
@@ -75,6 +76,10 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideLoggerConfig({
       minLevel: isDevMode() ? 'debug' : 'warn',
+      defaultEventProperties: {
+        app_id: 'angular-starter.dagonmetric.dev',
+        app_version: '0.6.0'
+      },
       providers: {
         console: { minLevel: isDevMode() ? 'debug' : 'none' },
         gtag: { minLevel: 'error', trackPageViews: true, trackEvents: true }

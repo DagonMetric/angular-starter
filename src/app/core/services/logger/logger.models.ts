@@ -55,6 +55,7 @@ export interface LogProviderFilterConfig {
 
 export interface LoggerConfig extends LogProviderFilterConfig {
   readonly maxEntries?: number;
+  readonly defaultEventProperties?: LogEventParams;
   readonly providers?: Readonly<Record<string, LogProviderFilterConfig>>;
 }
 

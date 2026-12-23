@@ -10,7 +10,7 @@
       </ng-container>
 
       <ng-container matColumnDef="value">
-        <td mat-cell *matCellDef="let row">{{ row.value }}</td>
+        <td mat-cell *matCellDef="let row" class="about-cell__value">{{ row.value }}</td>
       </ng-container>
 
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>

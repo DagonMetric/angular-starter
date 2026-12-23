@@ -24,7 +24,8 @@ Export: `LogLevel`, `ActiveLogLevel`, `LOG_LEVEL_PRIORITY`, `DEFAULT_LOG_MAX_ENT
 1. Decorate class `LoggerService` with `@Service()`.
 2. Inject `LOGGER_CONFIG` and `LOG_SINK` (`{ optional: true }`).
 3. Expose `minLevel`, `maxEntries`, `entries`, `events`, `userId`, and methods: `log`, `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `trackEvent`, `trackPageView`, `setUserId`, `setDefaultEventProperties`, `flush`, `clear`.
-4. Support per-provider filter rules under `config.providers?.[sink.name]` (`minLevel`, `trackEvents`, `trackPageViews`) and isolate sink errors via `try/catch`.
+4. Initialize `defaultEventProperties` from `LOGGER_CONFIG.defaultEventProperties` (notifying sinks on startup when non-empty) and merge them into every `log()` entry `context`, `trackEvent()` `params`, and `trackPageView()` `params` while allowing per-call overrides.
+5. Support per-provider filter rules under `config.providers?.[sink.name]` (`minLevel`, `trackEvents`, `trackPageViews`) and isolate sink errors via `try/catch`.
 
 ### File 3: `src/app/core/services/logger/providers/console-logger.sink.ts`
 
@@ -40,7 +41,7 @@ Export `FIREBASE_ANALYTICS_LOG_SINK_NAME = 'firebaseAnalytics'`, `FirebaseAnalyt
 
 ### File 6: `src/app/core/services/logger/logger.service.spec.ts`
 
-Implement all 6 test cases specified in `docs/starter/services/logger/test-spec.md`.
+Implement all 7 test cases specified in `docs/starter/services/logger/test-spec.md`.
 
 ### Verification
 

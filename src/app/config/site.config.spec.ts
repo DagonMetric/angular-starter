@@ -8,6 +8,7 @@ describe('SITE_CONFIG_VALUE', () => {
   it('passes Zod schema validation', () => {
     const parsed = validateSiteConfig(SITE_CONFIG_VALUE);
 
+    expect(parsed.appId).toBe('angular-starter.dagonmetric.dev');
     expect(parsed.siteUrl).toBe(environment.siteUrl);
     expect(parsed.titleSeparator).toBe('|');
     expect(parsed.organizationType).toBe('Organization');

@@ -58,6 +58,7 @@ function createTempProjectCopy() {
     'src/app/config/site.config.ts',
     [
       'export const SITE_CONFIG_VALUE = {',
+      "  appId: 'angular-starter.dagonmetric.dev',",
       "  storagePrefix: 'app:',",
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
@@ -224,6 +225,7 @@ describe('init-project CLI helpers', () => {
       assert.equal(pkg.author, 'Acme Corp');
 
       const siteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
+      assert.match(siteConfig, /appId: 'portal\.acme\.dev'/);
       assert.match(siteConfig, /storagePrefix: 'acme:'/);
 
       const prodEnv = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');

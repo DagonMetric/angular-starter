@@ -14,6 +14,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.reload': 'Reload',
   'common.moreOptions': 'More options',
   'common.title': 'Title',
+  'common.appId': 'App ID',
   'common.version': 'Version',
   'common.releaseDate': 'Release date',
   'common.build': 'Build',

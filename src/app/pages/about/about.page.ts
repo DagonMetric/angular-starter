@@ -39,6 +39,15 @@ export class AboutPage {
         property: this.languageService.translate('common.title'),
         value: this.languageService.translate(this.siteConfig.titleKey)
       },
+      ...(this.siteConfig.appId
+        ? [
+            {
+              id: 'appId',
+              property: this.languageService.translate('common.appId'),
+              value: this.siteConfig.appId
+            }
+          ]
+        : []),
       {
         id: 'version',
         property: this.languageService.translate('common.version'),

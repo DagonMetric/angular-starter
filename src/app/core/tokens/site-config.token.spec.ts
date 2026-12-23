@@ -143,6 +143,22 @@ describe('site-config.token', () => {
     expect(() => validateSiteConfig(invalidUrlConfig)).toThrow();
   });
 
+  it('validates optional appId and rejects whitespace-only values', () => {
+    const valid = validateSiteConfig({
+      ...createValidSiteConfig(),
+      appId: '  angular-starter.dagonmetric.dev  '
+    });
+
+    expect(valid.appId).toBe('angular-starter.dagonmetric.dev');
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        appId: '   '
+      })
+    ).toThrow();
+  });
+
   it('validates optional allowSearchIndexing boolean flag', () => {
     const blockedConfig = validateSiteConfig({
       ...createValidSiteConfig(),

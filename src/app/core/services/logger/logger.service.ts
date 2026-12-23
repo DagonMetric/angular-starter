@@ -32,19 +32,28 @@ export class LoggerService {
   private readonly entriesSignal = signal<readonly LogEntry[]>([]);
   private readonly eventsSignal = signal<readonly TrackedEventRecord[]>([]);
   private readonly userIdSignal = signal<string | null>(null);
-  private defaultEventProperties: Record<string, unknown> = {};
+  private defaultEventProperties: Record<string, unknown> = {
+    ...this.config?.defaultEventProperties
+  };
 
   readonly entries = this.entriesSignal.asReadonly();
   readonly events = this.eventsSignal.asReadonly();
   readonly userId = this.userIdSignal.asReadonly();
 
+  constructor() {
+    if (Object.keys(this.defaultEventProperties).length > 0) {
+      this.notifySinksDefaultEventProperties();
+    }
+  }
+
   log(level: ActiveLogLevel, message: string, context?: Readonly<Record<string, unknown>>, category?: string): void {
+    const mergedContext = this.mergeLogContext(context);
     const entry: LogEntry = {
       level,
       message,
       timestamp: new Date().toISOString(),
       ...(category ? { category } : {}),
-      ...(context ? { context } : {})
+      ...(mergedContext ? { context: mergedContext } : {})
     };
 
     if (LOG_LEVEL_PRIORITY[level] >= LOG_LEVEL_PRIORITY[this.minLevel] && this.maxEntries > 0) {
@@ -164,17 +173,7 @@ export class LoggerService {
       ...properties
     };
 
-    for (const sink of this.sinks) {
-      if (!sink.setDefaultEventProperties) {
-        continue;
-      }
-
-      try {
-        sink.setDefaultEventProperties({ ...this.defaultEventProperties });
-      } catch {
-        // Isolate sink failures
-      }
-    }
+    this.notifySinksDefaultEventProperties();
   }
 
   async flush(): Promise<void> {
@@ -196,6 +195,62 @@ export class LoggerService {
   clear(): void {
     this.entriesSignal.set([]);
     this.eventsSignal.set([]);
+  }
+
+  private notifySinksDefaultEventProperties(): void {
+    const snapshot: LogEventParams = { ...this.defaultEventProperties };
+
+    for (const sink of this.sinks) {
+      if (!sink.setDefaultEventProperties) {
+        continue;
+      }
+
+      try {
+        sink.setDefaultEventProperties(snapshot);
+      } catch {
+        // Isolate sink failures
+      }
+    }
+  }
+
+  private mergeLogContext(context?: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> | undefined {
+    const hasDefaults = Object.keys(this.defaultEventProperties).length > 0;
+    if (!hasDefaults && !context) {
+      return undefined;
+    }
+
+    return {
+      ...this.defaultEventProperties,
+      ...context
+    };
+  }
+
+  private notifySinksDefaultEventProperties(): void {
+    const snapshot: LogEventParams = { ...this.defaultEventProperties };
+
+    for (const sink of this.sinks) {
+      if (!sink.setDefaultEventProperties) {
+        continue;
+      }
+
+      try {
+        sink.setDefaultEventProperties(snapshot);
+      } catch {
+        // Isolate sink failures
+      }
+    }
+  }
+
+  private mergeLogContext(context?: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> | undefined {
+    const hasDefaults = Object.keys(this.defaultEventProperties).length > 0;
+    if (!hasDefaults && !context) {
+      return undefined;
+    }
+
+    return {
+      ...this.defaultEventProperties,
+      ...context
+    };
   }
 
   private mergeEventParams(params?: LogEventParams): LogEventParams {

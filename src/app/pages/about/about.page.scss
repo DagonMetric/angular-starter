@@ -23,3 +23,7 @@
   width: clamp(144px, 36%, 224px);
   font-weight: 500;
 }
+
+.about-cell__value {
+  overflow-wrap: anywhere;
+}

@@ -151,15 +151,17 @@ describe('Routed Page Components', () => {
     const headerRows = el.querySelectorAll('tr[mat-header-row]');
     expect(headerRows.length).toBe(0);
     const cells = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
-    expect(cells.slice(0, 5)).toEqual([
+    expect(cells.slice(0, 7)).toEqual([
       'Title',
       'Angular Starter',
+      'App ID',
+      'angular-starter.dagonmetric.dev',
       'Version',
       `v${environment.appVersion}`,
       'Release date'
     ]);
-    expect(cells[5]).toContain('UTC');
-    expect(cells.slice(6)).toEqual(['Build', environment.production ? 'Production' : 'Development']);
+    expect(cells[7]).toContain('UTC');
+    expect(cells.slice(8)).toEqual(['Build', environment.production ? 'Production' : 'Development']);
     expect(el.querySelector('a')).toBeNull();
   });
 

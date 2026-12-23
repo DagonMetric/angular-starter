@@ -337,7 +337,9 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 4. src/app/config/site.config.ts
   updateFile('src/app/config/site.config.ts', (content) =>
-    content.replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
+    content
+      .replace(/appId:\s*'[^']*'/, () => `appId: '${escapeSingleQuotedTs(options.domain)}'`)
+      .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
   // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference

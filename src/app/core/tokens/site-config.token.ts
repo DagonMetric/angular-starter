@@ -163,6 +163,7 @@ export const siteCookieConsentConfigSchema = z.object({
 
 export const siteConfigSchema = z
   .object({
+    appId: z.string().trim().min(1).optional(),
     siteUrl: z.url(),
     storagePrefix: z.string().min(1),
     titleKey: z.string().min(1),

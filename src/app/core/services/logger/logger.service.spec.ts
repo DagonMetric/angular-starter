@@ -109,6 +109,10 @@ describe('LoggerService', () => {
 
     expect(captured.length).toBe(1);
     expect(captured[0].level).toBe('error');
+    expect(captured[0].context).toEqual({
+      app_version: '1.0.0',
+      code: 'E_TEST'
+    });
     expect(trackedEvents.length).toBe(1);
     expect(trackedEvents[0].name).toBe('change_color_mode');
     expect(trackedEvents[0].params).toEqual({
@@ -218,6 +222,70 @@ describe('LoggerService', () => {
         firebase_screen_class: 'AboutPage',
         firebase_previous_screen: 'Home',
         firebase_previous_class: 'HomePage'
+      })
+    );
+  });
+
+  it('merges defaultEventProperties from LOGGER_CONFIG into all logs, events, page views, and sinks', () => {
+    const captured: LogEntry[] = [];
+    const trackedEvents: TrackEventInfo[] = [];
+    const trackedViews: PageViewEventParams[] = [];
+    const setDefaultSpy = vi.fn();
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideLoggerConfig({
+          minLevel: 'trace',
+          defaultEventProperties: {
+            app_id: 'angular-starter.dagonmetric.dev',
+            app_version: '0.6.0'
+          }
+        }),
+        provideLogSink({
+          name: 'capturing',
+          write: (entry) => {
+            captured.push(entry);
+          },
+          trackEvent: (event) => {
+            trackedEvents.push(event);
+          },
+          trackPageView: (params) => {
+            trackedViews.push(params);
+          },
+          setDefaultEventProperties: setDefaultSpy
+        })
+      ]
+    });
+
+    const logger = TestBed.inject(LoggerService);
+
+    expect(setDefaultSpy).toHaveBeenCalledWith({
+      app_id: 'angular-starter.dagonmetric.dev',
+      app_version: '0.6.0'
+    });
+
+    logger.debug('dbg without context');
+    logger.warn('wrn with context', { feature: 'auth' });
+    logger.error('err overriding version', { app_version: 'custom' });
+    logger.trackEvent({ name: 'cta_click', params: { label: 'hero' } });
+    logger.trackPageView({ page_path: '/about', page_title: 'About' });
+
+    expect(captured.map((e) => e.context)).toEqual([
+      { app_id: 'angular-starter.dagonmetric.dev', app_version: '0.6.0' },
+      { app_id: 'angular-starter.dagonmetric.dev', app_version: '0.6.0', feature: 'auth' },
+      { app_id: 'angular-starter.dagonmetric.dev', app_version: 'custom' }
+    ]);
+    expect(trackedEvents[0].params).toEqual({
+      app_id: 'angular-starter.dagonmetric.dev',
+      app_version: '0.6.0',
+      label: 'hero'
+    });
+    expect(trackedViews[0]).toEqual(
+      expect.objectContaining({
+        app_id: 'angular-starter.dagonmetric.dev',
+        app_version: '0.6.0',
+        page_path: '/about',
+        page_title: 'About'
       })
     );
   });
