@@ -36,4 +36,7 @@ body:
         - label: SEO / Canonical / Sitemap / Robots
         - label: Internationalization (i18n / RTL)
         - label: Accessibility (WCAG AA / Keyboard / Axe)
-        - label: Reusable Starter Layer (requires upstream fix in starter repo)
+        - label: Security / Auth / Privacy
+        - label: Performance / Core Web Vitals
+        - label: Shared Starter Layer (core/shared/layouts/SSR middleware — sync upstream if applicable)
+        - label: Other (describe in Proposed Solution)

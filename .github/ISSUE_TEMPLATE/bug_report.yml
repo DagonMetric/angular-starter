@@ -17,7 +17,7 @@ body:
       description: Provide minimal steps or a URL path to reproduce the issue.
       placeholder: |
         1. Navigate to '...'
-        2. Switch language / theme to '...'
+        2. Interact with '...' (e.g., click a button, submit a form, or change theme/language)
         3. Observe '...'
     validations:
       required: true
@@ -47,7 +47,7 @@ body:
     id: environment
     attributes:
       label: Browser, OS & App Version
-      placeholder: 'e.g., Chrome 135, Windows 11, v0.6.0, Dark mode, EN/MY'
+      placeholder: 'e.g., Chrome, Windows/macOS, v1.0.0, Dark mode'
     validations:
       required: false
 
