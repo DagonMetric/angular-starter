@@ -10,7 +10,7 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
    - `package-lock.json` (`version` and `packages[""].version`)
    - `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`, rendered on the About page)
    - `docs/project/team-context/status.md` (`Current Version / Baseline` and `Last Updated`)
-3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
+3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 4. Pushing a `v*` tag triggers `.github/workflows/release.yml`, which:
    - Re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
    - Creates the GitHub Release (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
@@ -53,13 +53,13 @@ npm run release -- 0.3.0-rc.1 --no-push
 
 ### CLI Options
 
-| Flag             | Behavior                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `--dry-run`      | Prints target version, files to update, commit, tag, and push plan without modifying disk |
-| `--no-push`      | Creates the release commit and annotated tag locally without pushing to `origin`          |
-| `--skip-verify`  | Skips local `verify:docs-sync`, `lint`, `prettier:check`, and `test` before committing    |
-| `--allow-branch` | Allows cutting a release from a branch other than `main`                                  |
-| `-h`, `--help`   | Displays CLI usage and examples                                                           |
+| Flag             | Behavior                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `--dry-run`      | Prints target version, files to update, commit, tag, and push plan without modifying disk              |
+| `--no-push`      | Creates the release commit and annotated tag locally without pushing to `origin`                       |
+| `--skip-verify`  | Skips local `verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, and `test` before committing |
+| `--allow-branch` | Allows cutting a release from a branch other than `main`                                               |
+| `-h`, `--help`   | Displays CLI usage and examples                                                                        |
 
 > [!NOTE]
 > `npm run verify:docs-sync` automatically fails if `src/environments/environment.base.ts` (`appVersion`) does not match `package.json` (`version`) or if `releaseDate` is not a valid UTC ISO-8601 timestamp.

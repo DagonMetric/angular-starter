@@ -6,7 +6,7 @@ import ts from 'typescript';
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
-import { syncSeoFiles } from './sync-seo-files.mjs';
+import { resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
 import { CONFIG_FILE_NAME, checkStarterDrift, loadSyncConfig } from './sync-starter.mjs';
 
 const ROOT = process.cwd();
@@ -334,6 +334,24 @@ function verifyIndexHtmlContract(queryParamConsts) {
     }
   } catch (error) {
     fail(`SEO files verification failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  // Verify angular.json security.allowedHosts includes the production environment siteUrl hostname
+  const angularJsonPath = join(ROOT, 'angular.json');
+  if (existsSync(angularJsonPath)) {
+    try {
+      const prodSiteUrl = resolveEnvironmentSiteUrl(ROOT, 'production');
+      const prodHost = new URL(prodSiteUrl).hostname;
+      const angularJson = JSON.parse(readFileSync(angularJsonPath, 'utf8'));
+      const allowedHosts = angularJson?.projects?.app?.architect?.build?.options?.security?.allowedHosts;
+      if (!Array.isArray(allowedHosts) || !allowedHosts.includes(prodHost)) {
+        fail(
+          `angular.json projects.app.architect.build.options.security.allowedHosts must include production siteUrl hostname "${prodHost}".`
+        );
+      }
+    } catch (error) {
+      fail(`angular.json allowedHosts verification failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   // Verify PWA manifest and index.html PWA tags match SITE_CONFIG.pwa and default i18n dictionary

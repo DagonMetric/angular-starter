@@ -154,7 +154,7 @@ Automates version bumping, appVersion sync, verification, git commit, annotated 
 Options:
   --dry-run        Preview version bump and git actions without modifying files or running git commands
   --no-push        Create the release commit and tag locally without pushing to origin
-  --skip-verify    Skip pre-commit verification (verify:docs-sync, lint, prettier:check, test)
+  --skip-verify    Skip pre-commit verification (verify:docs-sync, lint, prettier:check, test:scripts, test)
   --allow-branch   Allow releasing from a branch other than main
   -h, --help       Show this help message
 
@@ -236,6 +236,7 @@ function main() {
     runCommand('npm', ['run', 'verify:docs-sync'], { cwd: rootDir });
     runCommand('npm', ['run', 'lint'], { cwd: rootDir });
     runCommand('npm', ['run', 'prettier:check'], { cwd: rootDir });
+    runCommand('npm', ['run', 'test:scripts'], { cwd: rootDir });
     runCommand('npm', ['test'], { cwd: rootDir });
   }
 
