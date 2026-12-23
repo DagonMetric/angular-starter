@@ -225,34 +225,6 @@ export class LoggerService {
     };
   }
 
-  private notifySinksDefaultEventProperties(): void {
-    const snapshot: LogEventParams = { ...this.defaultEventProperties };
-
-    for (const sink of this.sinks) {
-      if (!sink.setDefaultEventProperties) {
-        continue;
-      }
-
-      try {
-        sink.setDefaultEventProperties(snapshot);
-      } catch {
-        // Isolate sink failures
-      }
-    }
-  }
-
-  private mergeLogContext(context?: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> | undefined {
-    const hasDefaults = Object.keys(this.defaultEventProperties).length > 0;
-    if (!hasDefaults && !context) {
-      return undefined;
-    }
-
-    return {
-      ...this.defaultEventProperties,
-      ...context
-    };
-  }
-
   private mergeEventParams(params?: LogEventParams): LogEventParams {
     const userId = this.userIdSignal();
     return {
