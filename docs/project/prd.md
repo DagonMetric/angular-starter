@@ -22,8 +22,8 @@
 
 ### 3.2 Reusable Master Layouts
 
-- Provide a clean, brand-agnostic, route-level `StarterLayoutComponent` shell with configurable logos, topbar, optional secondary toolbar, and footer options (`SITE_CONFIG.layout`, `SITE_CONFIG.layout.topToolbar`, `SITE_CONFIG.layout.secondaryToolbar`, `SITE_CONFIG.layout.footer`, and component `input()` / live `MasterLayoutConfigService` overrides), cookie consent banner (`SITE_CONFIG.cookieConsent`), settings dialog, and responsive content container.
-- **Canonical Spec**: [docs/starter/master-layouts/README.md](../starter/layouts/README.md).
+- Provide a clean, brand-agnostic, route-level `StarterLayoutComponent` shell with configurable logos, topbar, optional secondary toolbar, and footer options (`SITE_CONFIG.layout`, `SITE_CONFIG.layout.topToolbar`, `SITE_CONFIG.layout.secondaryToolbar`, `SITE_CONFIG.layout.footer`, and component `input()` / live `StarterLayoutConfigService` overrides), cookie consent banner (`SITE_CONFIG.cookieConsent`), settings dialog, and responsive content container.
+- **Canonical Spec**: [docs/starter/layouts/README.md](../starter/layouts/README.md).
 
 ### 3.3 Multi-Language Support (i18n)
 
@@ -40,7 +40,7 @@
 Include reference pages under `src/app/pages/` demonstrating layouts, i18n, legal/consent UX, and appearance controls:
 
 - **Home Page** (`/`, `/my`) — Landing showcase demonstrating layout adjustments, M3 components, language switching, color mode, and text size.
-- **About Page** (`/about`, `/my/about`) — Concise application metadata table (title, version, UTC release date, build mode).
+- **About Page** (`/about`, `/my/about`) — Concise application metadata table (title, app ID, version, UTC release date, build mode).
 - **Privacy & Cookie Policy Page** (`/privacy`, `/my/privacy`) — Localized privacy/cookie policy with interactive cookie consent controls.
 - **Terms of Service Page** (`/terms`, `/my/terms`) — Localized terms of service page.
 - **404 Not Found Page** (`/404`, `/my/404`, and wildcard fallback) — Accessible error page with navigation back to Home and proper HTTP 404 status in SSR.

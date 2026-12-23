@@ -27,27 +27,27 @@ npm run init:project -- --name my-app --title "My App" --description "Short SEO 
 
 The CLI automatically:
 
-- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/`, `src/environments/`, `public/robots.txt`, and `public/sitemap.xml`.
+- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/` (including `appId` and `storagePrefix`), `src/environments/` (including resetting `gtagMeasurementId` to `null`), `public/robots.txt`, and `public/sitemap.xml`.
 - Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
 - Resets `docs/project/` (`prd.md`, `team-context/status.md`, `team-context/roadmap.md`, `decisions/README.md`, `handoffs/README.md`) to clean, AI-ready project templates and removes starter-specific `ADR-*.md` and session handoff files so AI agents and developers start with zero starter-content confusion.
 - Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
 - Rewrites root `AGENTS.md` with your project context, the **Upstream-First Policy (Starter-Owned Files Are Read-Only)**, and a pointer to `docs/starter/AGENTS.starter.md`.
 - Generates the initial `starter-sync.lock.json` baseline from `starter-sync.config.json` so `npm run sync:starter -- --check` immediately guards against accidental local edits to starter-owned files.
 
-| Placeholder                       | Where to Update                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                                  |
-| `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                          |
-| `site.description` (EN / MY)      | `README.md`, `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`) |
-| `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml`           |
-| `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                                  |
-| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                           |
+| Placeholder                       | Where to Update                                                                                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                                                                                                                 |
+| `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                                                                                                         |
+| `site.description` (EN / MY)      | `README.md`, `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`)                                                                                |
+| `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/site.config.ts` (`appId`, overridable via `--app-id`), `src/environments/environment.production.ts` (`siteUrl`), `public/robots.txt`, `public/sitemap.xml` |
+| `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                                                                                                                 |
+| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                                                                                                          |
 
 ## 3. Configure Brand, Navigation & Defaults
 
 Edit `src/app/config/` (the single source of truth for project-specific settings):
 
-- Update brand name, domain, logo paths, and default SEO title/description.
+- Update brand name, domain, `appId` (displayed on `AboutPage` and attached with `appVersion` as `app_id` / `app_version` across all `LoggerService` logs and analytics events), logo paths, and default SEO title/description.
 - Configure layout logos (`logo`, `wordMarkLogo`), top toolbar options (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
 - Set a unique `storagePrefix` (e.g., `my-app:`), `pwa: true | false`, and brand `themeColors` (`light`, `dark`, `background`) in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
 - Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.

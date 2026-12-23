@@ -71,7 +71,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 See `docs/starter/guides/starter-reuse-guide.md` and `docs/starter/guides/release-guide.md` for full checklists:
 
-1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, storage prefix, clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json`.
+1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, `appId`, storage prefix, clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json` (and reset `gtagMeasurementId` to `null`).
 2. Customize `src/app/config/site.config.ts`, `src/app/styles/_theme.scss`, `public/`, and `media-files/`.
 3. Keep project-specific docs under `docs/project/` and custom AI skills under `.agents/skills/<project-prefix>-*/SKILL.md`.
 4. Pull upstream starter improvements via `npm run sync:starter` and review any reported `hybridReview` diffs.

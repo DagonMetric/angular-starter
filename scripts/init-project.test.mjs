@@ -138,6 +138,7 @@ function createTempProjectCopy() {
     [
       'export const environment = {',
       "  siteUrl: resolveSiteUrl('https://angular-starter.dagonmetric.dev'),",
+      "  gtagMeasurementId: 'G-STARTER123',",
       '  firebaseConfig: {',
       "    apiKey: 'starter-key'",
       '  }',
@@ -230,6 +231,7 @@ describe('init-project CLI helpers', () => {
 
       const prodEnv = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
       assert.match(prodEnv, /siteUrl: resolveSiteUrl\('https:\/\/portal\.acme\.dev'\)/);
+      assert.match(prodEnv, /gtagMeasurementId: null/);
 
       const appearanceFiles = findAppearanceInitFiles(join(tempDir, 'public'));
       assert.equal(appearanceFiles.length, 1);
@@ -298,6 +300,22 @@ describe('init-project CLI helpers', () => {
       assert.deepEqual(remainingHandoffs, ['README.md']);
       const handoffsReadme = readFileSync(join(tempDir, 'docs/project/handoffs/README.md'), 'utf8');
       assert.match(handoffsReadme, /No session handoffs yet/);
+
+      // Verify explicit appId override takes precedence over domain
+      applyRebrandToDir(tempDir, {
+        name: 'acme-portal',
+        title: 'Acme & Co Portal',
+        titleMy: 'အက်ခ်မီ ပေါ်တယ်',
+        domain: 'portal.acme.dev',
+        appId: 'com.acme.portal',
+        org: 'Acme Corp',
+        orgMy: 'အက်ခ်မီ ကော်ပိုရေးရှင်း',
+        storagePrefix: 'acme:',
+        clearFirebase: true,
+        dryRun: false
+      });
+      const overriddenSiteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
+      assert.match(overriddenSiteConfig, /appId: 'com\.acme\.portal'/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

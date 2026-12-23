@@ -94,6 +94,7 @@ export default defineConfig(
 
       // TypeScript 6.0 rules (non-default additions & preset customizations)
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/no-dupe-class-members': 'error',
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-unused-vars': [
@@ -163,7 +164,7 @@ export default defineConfig(
     }
   },
   {
-    // Enforce browser/server bundle isolation (docs/02-architecture.md)
+    // Enforce browser/server bundle isolation (docs/starter/specs/architecture.md)
     files: ['src/app/**/*.ts'],
     rules: {
       'no-restricted-imports': [

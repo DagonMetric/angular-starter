@@ -19,7 +19,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 - **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ([ssr-and-deployment.md](./docs/starter/specs/ssr-and-deployment.md)).
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([ui-ux-design-system.md](./docs/starter/specs/ui-ux-design-system.md)).
-- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `SITE_CONFIG.layout` ([master-layouts/](./docs/starter/layouts/README.md)).
+- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `SITE_CONFIG.layout` ([layouts/](./docs/starter/layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([i18n.md](./docs/starter/specs/i18n.md)).
 - **Core Services**: 12 reusable, SSR-safe core services with co-located models, unit tests, and specs ([services/](./docs/starter/services/README.md)).
 - **Example Pages**: Reference **Home**, **About**, **Privacy**, **Terms**, and **404 Not Found** pages.
@@ -94,7 +94,7 @@ Full documentation and table of contents live in **[`docs/README.md`](./docs/REA
   - [AGENTS.starter.md](./docs/starter/AGENTS.starter.md) — Reusable AI engineering rules
   - [specs/](./docs/starter/specs/README.md) — Architecture, UI/UX design system, i18n, and SSR/deployment specs
   - [services/](./docs/starter/services/README.md) — Reusable core service specs, unit test matrices, and deterministic AI prompts
-  - [master-layouts/](./docs/starter/layouts/README.md) — Configurable master layout (`StarterLayoutComponent`) specification
+  - [layouts/](./docs/starter/layouts/README.md) — Configurable master layout (`StarterLayoutComponent`) specification
   - [guides/](./docs/starter/guides/README.md) — Starter reuse/sync, team workflow, release, search indexing, and site URL guides
   - [templates/](./docs/starter/templates/README.md) — Reusable ADR and session handoff templates
 

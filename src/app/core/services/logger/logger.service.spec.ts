@@ -166,15 +166,26 @@ describe('LoggerService', () => {
 
     const logger = TestBed.inject(LoggerService);
     logger.setUserId('u-1');
-    logger.error('api failure');
+    logger.setDefaultEventProperties({ app_id: 'angular-starter.dagonmetric.dev' });
+    logger.error('api failure', undefined, 'http');
     logger.trackEvent({ name: 'change_language', params: { language: 'my' } });
     logger.trackPageView({ page_path: '/my/about', page_title: 'About' });
 
-    expect(gtagSpy).toHaveBeenCalledWith('config', 'G-TEST123', { user_id: 'u-1' });
+    expect(gtagSpy).toHaveBeenCalledWith('config', 'G-TEST123', { user_id: 'u-1', send_page_view: false });
+    expect(gtagSpy).toHaveBeenCalledWith('config', 'G-TEST123', {
+      app_id: 'angular-starter.dagonmetric.dev',
+      send_page_view: false
+    });
     expect(gtagSpy).toHaveBeenCalledWith(
       'event',
       'exception',
-      expect.objectContaining({ description: 'api failure', fatal: false, send_to: 'G-TEST123' })
+      expect.objectContaining({
+        app_id: 'angular-starter.dagonmetric.dev',
+        log_category: 'http',
+        description: 'api failure',
+        fatal: false,
+        send_to: 'G-TEST123'
+      })
     );
     expect(gtagSpy).toHaveBeenCalledWith(
       'event',

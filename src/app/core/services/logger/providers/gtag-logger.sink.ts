@@ -53,6 +53,7 @@ export function createGtagLogSink(options: GtagLogSinkOptions, getGtag?: () => G
 
       const baseParams: Record<string, unknown> = {
         ...entry.context,
+        ...(entry.category ? { log_category: entry.category } : {}),
         event_category: 'log',
         log_level: entry.level,
         description,
@@ -96,7 +97,7 @@ export function createGtagLogSink(options: GtagLogSinkOptions, getGtag?: () => G
         return;
       }
 
-      gtag('config', measurementId, { user_id: userId });
+      gtag('config', measurementId, { user_id: userId, send_page_view: false });
     },
     setDefaultEventProperties(properties: LogEventParams): void {
       const gtag = resolveGtag();
@@ -104,7 +105,7 @@ export function createGtagLogSink(options: GtagLogSinkOptions, getGtag?: () => G
         return;
       }
 
-      gtag('config', measurementId, properties);
+      gtag('config', measurementId, { ...properties, send_page_view: false });
     },
     flush(): Promise<void> {
       return Promise.resolve();

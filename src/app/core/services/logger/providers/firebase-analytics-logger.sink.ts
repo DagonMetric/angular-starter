@@ -45,6 +45,7 @@ export function createFirebaseAnalyticsLogSink(
 
       const baseParams: Record<string, unknown> = {
         ...entry.context,
+        ...(entry.category ? { log_category: entry.category } : {}),
         event_category: 'log',
         log_level: entry.level,
         description

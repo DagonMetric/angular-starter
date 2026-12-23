@@ -22,6 +22,7 @@ const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*
  * @property {string} [description]
  * @property {string} [descriptionMy]
  * @property {string} domain
+ * @property {string} [appId]
  * @property {string} org
  * @property {string} orgMy
  * @property {string} storagePrefix
@@ -317,10 +318,12 @@ export function applyRebrandToDir(rootDir, options) {
     return next;
   });
   updateFile('src/environments/environment.production.ts', (content) => {
-    let next = content.replace(
-      /siteUrl:\s*resolveSiteUrl\('[^']*'\)/,
-      () => `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
-    );
+    let next = content
+      .replace(
+        /siteUrl:\s*resolveSiteUrl\('[^']*'\)/,
+        () => `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
+      )
+      .replace(/gtagMeasurementId:\s*'[^']*'/, () => 'gtagMeasurementId: null');
     if (options.clearFirebase) {
       next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, () => 'firebaseConfig: null');
     }
@@ -336,9 +339,10 @@ export function applyRebrandToDir(rootDir, options) {
   );
 
   // 4. src/app/config/site.config.ts
+  const resolvedAppId = options.appId?.trim() || options.domain;
   updateFile('src/app/config/site.config.ts', (content) =>
     content
-      .replace(/appId:\s*'[^']*'/, () => `appId: '${escapeSingleQuotedTs(options.domain)}'`)
+      .replace(/appId:\s*'[^']*'/, () => `appId: '${escapeSingleQuotedTs(resolvedAppId)}'`)
       .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
@@ -498,6 +502,7 @@ Options:
   --description <text>       English site description for README, SEO & PWA manifest (optional)
   --description-my <text>    Myanmar site description (defaults to --description)
   --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
+  --app-id <id>              Application ID in site.config.ts (default: <domain>)
   --org <text>               English organization / author name (e.g. "Acme Corp")
   --org-my <text>            Myanmar organization name (defaults to --org)
   --storage-prefix <prefix:> LocalStorage/cookie prefix (default: "<name>:")
@@ -516,6 +521,7 @@ async function runCli() {
       description: { type: 'string' },
       'description-my': { type: 'string' },
       domain: { type: 'string' },
+      'app-id': { type: 'string' },
       org: { type: 'string' },
       'org-my': { type: 'string' },
       'storage-prefix': { type: 'string' },
@@ -542,6 +548,7 @@ async function runCli() {
     const description = (values.description ?? '').trim() || undefined;
     const descriptionMy = (values['description-my'] ?? description ?? '').trim() || undefined;
     const domain = normalizeDomain(values.domain ?? '');
+    const appId = (values['app-id'] ?? domain).trim() || domain;
     const org = (values.org ?? '').trim();
     const orgMy = (values['org-my'] ?? org).trim();
     const storagePrefix = normalizeStoragePrefix(values['storage-prefix'] ?? `${name}:`);
@@ -553,6 +560,7 @@ async function runCli() {
       description,
       descriptionMy,
       domain,
+      appId,
       org,
       orgMy,
       storagePrefix,
@@ -574,6 +582,7 @@ async function runCli() {
       const description = descriptionAnswer || undefined;
       const descriptionMy = description ? await ask('Myanmar site description', description) : undefined;
       const domain = normalizeDomain(await ask('Production domain', `${name}.example.com`));
+      const appId = await ask('App ID', domain);
       const org = await ask('Organization / author name (EN)', 'My Organization');
       const orgMy = await ask('Organization name (MY)', org);
       const storagePrefix = normalizeStoragePrefix(await ask('Storage key prefix', `${name}:`));
@@ -586,6 +595,7 @@ async function runCli() {
         description,
         descriptionMy,
         domain,
+        appId,
         org,
         orgMy,
         storagePrefix,
