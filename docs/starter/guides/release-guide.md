@@ -12,7 +12,7 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
    - `docs/project/team-context/status.md` (`Current Version / Baseline` and `Last Updated`)
 3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 4. Pushing a `v*` tag triggers `.github/workflows/release.yml`, which:
-   - Re-verifies docs-sync, lint, formatting, unit tests, and production SSR build
+   - Re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
    - Creates the GitHub Release (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
    - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: static`, `skip_checks: true`) and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) in parallel
 
@@ -88,6 +88,7 @@ If you ever need to perform a release manually without `scripts/release.mjs`:
    npm run verify:docs-sync
    npm run lint
    npm run prettier:check
+   npm run test:scripts
    npm test
    ```
 

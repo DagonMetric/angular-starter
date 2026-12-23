@@ -349,14 +349,56 @@ function verifyIndexHtmlContract(queryParamConsts) {
   }
 }
 
+/**
+ * Extracts GitHub-style heading anchor slugs from a markdown file.
+ * @param {string} filePath
+ * @param {Map<string, Set<string>>} cache
+ * @returns {Set<string>}
+ */
+function getMarkdownAnchors(filePath, cache) {
+  const cached = cache.get(filePath);
+  if (cached) {
+    return cached;
+  }
+  const stripped = readFileSync(filePath, 'utf8').replace(/```[\s\S]*?```/g, '');
+  /** @type {Set<string>} */
+  const anchors = new Set();
+  /** @type {Map<string, number>} */
+  const counts = new Map();
+
+  for (const line of stripped.split(/\r?\n/)) {
+    const headingMatch = /^#{1,6}\s+(.+)$/.exec(line);
+    if (!headingMatch) {
+      continue;
+    }
+    const base = headingMatch[1]
+      .toLowerCase()
+      .replace(/`/g, '')
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-');
+    if (!base) {
+      continue;
+    }
+    const seen = counts.get(base) ?? 0;
+    counts.set(base, seen + 1);
+    anchors.add(seen === 0 ? base : `${base}-${String(seen)}`);
+  }
+
+  cache.set(filePath, anchors);
+  return anchors;
+}
+
 // ============================================================================
-// Suite 4: Project-Wide Markdown Relative Links & Concrete File Path Checks
+// Suite 4: Project-Wide Markdown Relative Links, Anchors & File Path Checks
 // ============================================================================
 function verifyMarkdownLinksAndPaths() {
   const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
     existsSync(f)
   );
 
+  /** @type {Map<string, Set<string>>} */
+  const anchorCache = new Map();
   const linkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
   const codePathRegex = /`((?:src|docs)\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)`/g;
 
@@ -374,20 +416,28 @@ function verifyMarkdownLinksAndPaths() {
         rawTarget.startsWith('http://') ||
         rawTarget.startsWith('https://') ||
         rawTarget.startsWith('mailto:') ||
-        rawTarget.startsWith('#') ||
         rawTarget.startsWith('file://')
       ) {
         continue;
       }
 
-      const targetPathOnly = rawTarget.split('#')[0].split('?')[0];
-      if (!targetPathOnly) {
+      const [pathAndQuery, rawAnchor] = rawTarget.split('#');
+      const targetPathOnly = pathAndQuery.split('?')[0];
+      const anchor = rawAnchor?.trim().toLowerCase();
+
+      const resolved = targetPathOnly ? resolve(baseDir, targetPathOnly) : resolve(mdFile);
+      if (!existsSync(resolved)) {
+        fail(`Broken markdown link in ${relMd}: "${rawTarget}" (resolved to ${relative(ROOT, resolved)}).`);
         continue;
       }
 
-      const resolved = resolve(baseDir, targetPathOnly);
-      if (!existsSync(resolved)) {
-        fail(`Broken markdown link in ${relMd}: "${rawTarget}" (resolved to ${relative(ROOT, resolved)}).`);
+      if (anchor && statSync(resolved).isFile() && resolved.endsWith('.md')) {
+        const anchors = getMarkdownAnchors(resolved, anchorCache);
+        if (!anchors.has(anchor)) {
+          fail(
+            `Broken markdown anchor in ${relMd}: "${rawTarget}" (heading "#${anchor}" not found in ${relative(ROOT, resolved).replaceAll('\\', '/')}).`
+          );
+        }
       }
     }
 

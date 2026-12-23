@@ -7,7 +7,7 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 - [x] Angular v22.3 standalone + Signals + Material Design 3 design system (`src/app/styles/`)
 - [x] Strict reusable vs. project-specific layer separation with Zod-validated `SITE_CONFIG`
 - [x] Configurable `MasterLayoutComponent`, `SettingsDialogComponent`, and reusable appearance/i18n UI components
-- [x] 11 SSR-safe core services with co-located models, unit tests, and `docs/starter/services/` specs
+- [x] 11 SSR-safe core services with co-located models, unit tests, and `docs/starter/services/` specs _(expanded to 12 with `CookieConsentService` in Milestone 4)_
 - [x] Hybrid SSR, Full SSR, Prerendered (SSG), and Pure SPA build modes + Express 5 middleware
 
 ## Milestone 2: Hardening, Self-Hosted Assets & Doc-Code Sync — Completed (`v0.2.1`–`v0.2.3`)

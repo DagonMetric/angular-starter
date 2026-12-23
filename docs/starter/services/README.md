@@ -17,7 +17,7 @@ This directory contains the **single source of truth** documentation, architectu
 | **NotificationService**   | [notification/](../../../src/app/core/services/notification/)       | [notification/](./notification/README.md)       | SSR-safe `MatSnackBar` wrapper with localized `showKey()`, semantic kinds (`info`/`success`/`warn`/`error`), ARIA politeness defaults, and `lastNotification` signal                                                                        |
 | **ScreenTrackingService** | [screen-tracking/](../../../src/app/core/services/screen-tracking/) | [screen-tracking/](./screen-tracking/README.md) | Automatic browser route page-view tracking (`NavigationEnd`) with `screen_name`/`screen_class` resolution, path deduplication, and custom user event helper via `LoggerService`                                                             |
 | **ScrollSpyService**      | [scroll-spy/](../../../src/app/core/services/scroll-spy/)           | [scroll-spy/](./scroll-spy/README.md)           | Observes the main scroll container (auto-detected or configured), toggles document scroll & bottom CSS classes with hysteresis, overscroll guard, and rAF coalescing                                                                        |
-| **SeoService**            | [seo/](../../../src/app/core/services/seo/)                         | [seo/](./seo/README.md)                         | Localized `<title>`, `<meta name="description">`, Open Graph, Twitter Cards, JSON-LD (`Organization` + `WebPage`), `robots` (`noindex`), `<link rel="canonical">`, and `hreflang`                                                           |
+| **SeoService**            | [seo/](../../../src/app/core/services/seo/)                         | [seo/](./seo/README.md)                         | Localized `<title>`, `<meta name="description">`, Open Graph, Twitter Cards, connected JSON-LD `@graph` (`Organization`, `WebSite`, `WebPage`, `BreadcrumbList`, `SearchAction`), `robots`, `rel="canonical"`/`prev`/`next`, and `hreflang` |
 
 ## Shared Utilities & Tokens Used by Core Services
 
@@ -41,10 +41,13 @@ docs/starter/services/<service-name>/
 
 ## Code ↔ Docs Synchronization Policy (Mandatory)
 
+> [!IMPORTANT]
+> **Derived Projects (Upstream-First)**: Core services (`src/app/core/services/`) and their docs (`docs/starter/services/`) are starter-owned via `starter-sync.config.json`. Make modifications in `angular-starter` first, commit there, and sync downstream with `npm run sync:starter`.
+
 Both human developers and AI agents **must** keep `src/app/core/services/<service-name>/` and `docs/starter/services/<service-name>/` synchronized in the same change/commit:
 
 1. **Code-first change (manual or AI-assisted)**: Whenever any `.models.ts`, `.service.ts`, `.pipe.ts`, or `.spec.ts` file under `src/app/core/services/<service-name>/` is modified, update the corresponding `README.md`, `test-spec.md`, and `ai-prompt.md` under `docs/starter/services/<service-name>/`.
-2. **Spec-first change**: Whenever a developer updates requirements or contracts in `docs/starter/services/<service-name>/`, update the implementation and unit tests under `src/app/core/services/<service-name>/` to match, then run `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.
+2. **Spec-first change**: Whenever a developer updates requirements or contracts in `docs/starter/services/<service-name>/`, update the implementation and unit tests under `src/app/core/services/<service-name>/` to match, then run `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.
 3. **New core service**: Create both `src/app/core/services/<service-name>/` and `docs/starter/services/<service-name>/` (all 3 files) and add a row to the Service Index table above.
 
 ## Regenerating a Service from Scratch with an AI Agent

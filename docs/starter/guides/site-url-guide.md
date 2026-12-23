@@ -23,9 +23,10 @@ The canonical site origin is controlled by `siteUrl` in environment configuratio
 
 ### Precedence Order
 
-| Scope             | Highest Priority                                | Next Priority           | Fallback                                          |
-| ----------------- | ----------------------------------------------- | ----------------------- | ------------------------------------------------- |
-| Build-time origin | Explicit CLI `--define APP_SITE_URL="..."` flag | `SITE_URL` env variable | `environment.{development,production}.ts` default |
+| Scope                             | Highest Priority                                | Next Priority           | Fallback                                          |
+| --------------------------------- | ----------------------------------------------- | ----------------------- | ------------------------------------------------- |
+| Build-time origin (`SITE_CONFIG`) | Explicit CLI `--define APP_SITE_URL="..."` flag | `SITE_URL` env variable | `environment.{development,production}.ts` default |
+| SSR runtime (`src/server.ts`)     | Runtime `SITE_URL` env variable                 | —                       | Build-time `SITE_CONFIG_VALUE.siteUrl`            |
 
 ---
 
@@ -120,11 +121,10 @@ env:
 To permanently change the default production domain across the repository:
 
 - **Automated (recommended)**: Run `npm run init:project -- --domain app.example.com` (see [starter-reuse-guide.md](./starter-reuse-guide.md)), which updates `src/environments/environment.production.ts`, `angular.json` (`security.allowedHosts`), `public/robots.txt`, and `public/sitemap.xml` together.
-- **Manual**: Update the domain in all four places:
-  1. `src/environments/environment.production.ts` (`siteUrl: resolveSiteUrl('https://<your-domain>')`)
-  2. `angular.json` (`security.allowedHosts`)
-  3. `public/robots.txt` (`Sitemap: https://<your-domain>/sitemap.xml`)
-  4. `public/sitemap.xml` (`<loc>https://<your-domain>/...</loc>`)
+- **Manual**:
+  1. Update `src/environments/environment.production.ts` (`siteUrl: resolveSiteUrl('https://<your-domain>')`).
+  2. Update `angular.json` (`security.allowedHosts`).
+  3. Run `npm run sync:seo-files` to automatically synchronize `public/robots.txt` and `public/sitemap.xml`.
 
 Then run `npm run verify:docs-sync` to confirm all domain references match.
 

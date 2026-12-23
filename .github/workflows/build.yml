@@ -7,6 +7,9 @@ on:
       - docs/**
       - scripts/**
       - public/**
+      - .agents/**
+      - starter-sync.config.json
+      - starter-sync.lock.json
       - angular.json
       - firebase.json
       - playwright.config.ts

@@ -97,6 +97,6 @@ Each reusable core service lives in its own self-contained folder under `src/app
 ## 6. SSR & Server Architecture (`src/server/`)
 
 - `src/server.ts` serves the Angular SSR application via Express 5 (including `GET /healthz`).
-- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce), cache control, and configurable redirects.
+- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce and runtime `allowedHosts` / `X-Robots-Tag`), cache control, configurable redirects, and dynamic SEO files (`/robots.txt` & `/sitemap.xml`).
 - Prerendered static routes and server 404 routes are configured in `src/app/app.routes.server.ts`.
 - **Canonical Spec**: See [ssr-and-deployment.md](./ssr-and-deployment.md) for rendering mode presets, PWA setup, security headers, caching rules, and deployment targets.

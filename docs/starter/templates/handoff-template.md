@@ -23,8 +23,10 @@
 ## 4. Verification Status
 
 - [ ] `npm run verify:docs-sync`
+- [ ] `npm run sync:starter -- --check` _(derived projects)_
 - [ ] `npm run lint`
 - [ ] `npx prettier --check <changed-files>`
+- [ ] `npm run test:scripts` _(if scripts changed)_
 - [ ] Targeted unit tests (`npx ng test --watch=false --progress=false --include <spec>`)
 - [ ] Full `npm test` / `npm run build` _(if applicable)_
 
