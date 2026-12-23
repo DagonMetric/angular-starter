@@ -168,12 +168,12 @@ To prevent divergence across derived projects, **both human developers and AI ag
 
 ### B. Hybrid / Review Manually (`starter-sync.config.json` `hybridReview`)
 
-| Path                                                                                                                 | Why Merge Carefully                                                                                   |
-| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `src/app/styles/_theme.scss`, `_typography.scss`                                                                     | Reusable M3 theme bridge, but brand palettes and custom fonts are project-specific                    |
-| `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.routes.server*.ts`, `src/server.ts`, `src/index.html` | Combines starter providers/SSR wiring with project-specific routes and providers                      |
-| `package.json`, `angular.json`, `firebase.json`, `apphosting.yaml`                                                   | Combines shared scripts/dependencies with project name, `allowedHosts`, and deploy targets            |
-| `.github/`, `.vscode/`, `.gemini/`, `docs/README.md`                                                                 | Shared CI/CD workflows, templates, IDE/MCP configs, and top-level docs index customizable per project |
+| Path                                                                                                                 | Why Merge Carefully                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/app/styles/_theme.scss`, `_typography.scss`                                                                     | Reusable M3 theme bridge, but brand palettes and custom fonts are project-specific                       |
+| `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.routes.server*.ts`, `src/server.ts`, `src/index.html` | Combines starter providers/SSR wiring with project-specific routes and providers                         |
+| `package.json`, `angular.json`, `firebase.json`, `apphosting.yaml`, `playwright.config.ts`                           | Combines shared scripts/dependencies with project name, `allowedHosts`, E2E runner, and deploy targets   |
+| `.gitignore`, `.mcp.json`, `.github/`, `.vscode/`, `.gemini/`, `docs/README.md`                                      | Shared git ignores, CI/CD workflows, templates, IDE/MCP configs, and docs index customizable per project |
 
 ### C. Project-Specific (Never Overwritten by Sync)
 
