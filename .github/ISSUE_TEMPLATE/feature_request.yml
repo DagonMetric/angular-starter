@@ -1,0 +1,39 @@
+name: Feature Request
+description: Propose a new feature, UX enhancement, or architectural improvement
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What problem are you trying to solve or what user need does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired behavior, API, or UI changes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Briefly describe any alternative approaches or trade-offs.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: considerations
+    attributes:
+      label: Cross-Cutting Considerations
+      description: Select any areas that this feature may affect.
+      options:
+        - label: SSR / Prerendering & Hydration
+        - label: SEO / Canonical / Sitemap / Robots
+        - label: Internationalization (i18n / RTL)
+        - label: Accessibility (WCAG AA / Keyboard / Axe)
+        - label: Reusable Starter Layer (requires upstream fix in starter repo)

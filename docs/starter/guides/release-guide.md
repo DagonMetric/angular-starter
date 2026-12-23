@@ -24,6 +24,7 @@ Configure the following in GitHub **Settings → Secrets and variables → Actio
 | Name                             | Type               | Purpose                                                                                    |
 | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
 | `DEPLOY_FIREBASE_HOSTING`        | Variable           | Set to `true` or `1` to enable Firebase Hosting deploy on `v*` tag releases                |
+| `FIREBASE_HOSTING_BUILD_MODE`    | Variable           | Optional Hosting build mode on releases: `static` (default, SSG) or `spa` (Pure SPA)       |
 | `DEPLOY_FIREBASE_APP_HOSTING`    | Variable           | Set to `true` or `1` to enable Firebase App Hosting deploy on `v*` tag releases            |
 | `FIREBASE_SERVICE_ACCOUNT`       | Secret             | Google Cloud Service Account JSON key for Firebase CLI / deploy actions                    |
 | `FIREBASE_PROJECT_ID`            | Secret             | Target Firebase Project ID                                                                 |

@@ -52,7 +52,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
-          cache: 'npm'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -75,26 +75,41 @@ jobs:
       - name: Run build (Hybrid SSR)
         run: npm run build --if-present
 
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Check Playwright availability
+        id: playwright
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const hasE2eScript = Boolean(pkg.scripts && pkg.scripts.e2e);
+            const pwPkgPath = "./node_modules/@playwright/test/package.json";
+            const out = process.env.GITHUB_OUTPUT;
+            if (hasE2eScript && fs.existsSync(pwPkgPath)) {
+              const version = JSON.parse(fs.readFileSync(pwPkgPath, "utf8")).version;
+              fs.appendFileSync(out, `enabled=true\nversion=${version}\n`);
+            } else {
+              fs.appendFileSync(out, "enabled=false\n");
+            }
+          '
 
       - name: Cache Playwright browsers
         id: playwright-cache
+        if: steps.playwright.outputs.enabled == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-shell-${{ steps.playwright-version.outputs.version }}
+          key: playwright-${{ runner.os }}-chromium-shell-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright Chromium (headless shell)
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: steps.playwright.outputs.enabled == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --only-shell
 
       - name: Run E2E and real-browser Axe tests
-        run: npm run e2e --if-present
+        if: steps.playwright.outputs.enabled == 'true'
+        run: npm run e2e
 
       - name: Upload Playwright report on failure
-        if: failure()
+        if: failure() && steps.playwright.outputs.enabled == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report

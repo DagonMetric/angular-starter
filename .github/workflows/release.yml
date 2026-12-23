@@ -96,7 +96,7 @@ jobs:
     if: ${{ vars.DEPLOY_FIREBASE_HOSTING == 'true' || vars.DEPLOY_FIREBASE_HOSTING == '1' }}
     uses: ./.github/workflows/deploy-firebase-hosting.yml
     with:
-      build_mode: static
+      build_mode: ${{ vars.FIREBASE_HOSTING_BUILD_MODE || 'static' }}
       skip_checks: true
     secrets: inherit
 

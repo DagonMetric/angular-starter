@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a bug, SSR/hydration issue, or accessibility regression
+labels: ['bug']
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Provide minimal steps or a URL path to reproduce the issue.
+      placeholder: |
+        1. Navigate to '...'
+        2. Switch language / theme to '...'
+        3. Observe '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Rendering / Deployment Mode
+      options:
+        - Development (`ng serve`)
+        - Hybrid SSR / Full SSR (`npm run build` / `build:ssr`)
+        - Prerendered Static SSG (`npm run build:static`)
+        - Pure SPA (`npm run build:spa`)
+        - Unknown
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS & App Version
+      placeholder: 'e.g., Chrome 135, Windows 11, v0.6.0, Dark mode, EN/MY'
+    validations:
+      required: false
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, Console Errors or Logs
+      description: Attach screenshots, console stack traces, or SSR server logs if relevant.
+    validations:
+      required: false
