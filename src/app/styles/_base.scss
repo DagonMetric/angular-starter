@@ -48,7 +48,7 @@ a {
 .skip-link {
   position: fixed;
   top: var(--app-space-2);
-  left: var(--app-space-2);
+  inset-inline-start: var(--app-space-2);
   z-index: var(--app-z-skip-link);
   padding: var(--app-space-2) var(--app-space-4);
   border-radius: var(--app-radius-sm);

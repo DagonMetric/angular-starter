@@ -13,7 +13,6 @@
     "src/app/shared/components/starter-shared-components.spec.ts",
     "src/app/layouts/starter-layout",
     "src/app/styles/_base.scss",
-    "src/app/styles/_fonts.scss",
     "src/app/styles/_mixins.scss",
     "src/app/styles/_print.scss",
     "src/app/styles/_text-size.scss",
@@ -60,6 +59,7 @@
   ],
   "exclude": [],
   "hybridReview": [
+    "src/app/styles/_fonts.scss",
     "src/app/styles/_theme.scss",
     "src/app/styles/_typography.scss",
     "src/app/app.config.ts",

@@ -43,12 +43,12 @@ h1 {
 h2 {
   font-size: clamp(1.375rem, 1.5vw + 0.85rem, 1.875rem);
   letter-spacing: -0.01em;
-  scroll-margin-top: calc(var(--app-topbar-height) + var(--app-space-4));
+  scroll-margin-top: var(--app-scroll-margin-top);
 }
 
 h3 {
   font-size: 1.25rem;
-  scroll-margin-top: calc(var(--app-topbar-height) + var(--app-space-4));
+  scroll-margin-top: var(--app-scroll-margin-top);
 }
 
 p {

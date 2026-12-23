@@ -9,10 +9,11 @@
 
   .no-print,
   .skip-link,
-  .mat-drawer-backdrop,
-  mat-sidenav,
+  header,
   footer,
-  nav {
+  nav,
+  app-cookie-consent,
+  app-route-loading-bar {
     display: none !important;
   }
 
@@ -24,8 +25,6 @@
     color-scheme: light !important;
   }
 
-  mat-sidenav-container,
-  mat-sidenav-content,
   main {
     display: block !important;
     overflow: visible !important;
