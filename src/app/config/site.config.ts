@@ -16,6 +16,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   allowSearchIndexing: environment.allowSearchIndexing,
+  pwa: false,
   themeColors: {
     light: '#005cbb',
     dark: '#101418',

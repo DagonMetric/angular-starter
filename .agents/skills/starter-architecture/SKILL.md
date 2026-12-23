@@ -53,7 +53,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 - **Full SSR**: `npm run build:ssr` (`src/app/app.routes.server.ssr.ts`, `outputMode: "server"`).
 - **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`).
 - **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
-- **PWA**: `public/manifest.webmanifest` and `<link rel="manifest">` are pre-wired; to add offline caching, run `ng add @angular/pwa` and guard any `SwUpdate` code with `isPlatformBrowser`.
+- **PWA**: Controlled by `SITE_CONFIG.pwa` (`true | false`) and `npm run sync:pwa` (syncs `public/manifest.webmanifest` `name`/`short_name`/`description`/`theme_color`/`background_color` and managed PWA tags in `src/index.html`, or removes them when `pwa: false`); to add offline caching, run `ng add @angular/pwa` and guard any `SwUpdate` code with `isPlatformBrowser`.
 
 ## Recipe 6: Rebrand for a New Project
 

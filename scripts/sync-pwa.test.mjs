@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, it } from 'node:test';
+
+import { readPwaConfig, syncPwaFiles } from './sync-pwa.mjs';
+
+const REPO_ROOT = resolve(process.cwd());
+const SOURCE_FILES = ['src/index.html', 'src/app/config/site.config.ts', 'src/app/config/i18n/en.ts'];
+
+function createTempProject() {
+  const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-pwa-test-'));
+  for (const relPath of SOURCE_FILES) {
+    cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
+  }
+  return tempDir;
+}
+
+describe('sync-pwa script', () => {
+  it('reads pwa flag, localized name/shortName/description, and themeColors from site.config.ts', () => {
+    const tempDir = createTempProject();
+    try {
+      const config = readPwaConfig(tempDir);
+      assert.equal(config.enabled, false);
+      assert.equal(config.defaultLanguage, 'en');
+      assert.equal(config.name, 'Angular Starter');
+      assert.equal(config.shortName, 'Angular Starter');
+      assert.ok(config.description.includes('Angular Material (M3)'));
+      assert.equal(config.themeColor, '#005cbb');
+      assert.equal(config.backgroundColor, '#ffffff');
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('syncs name, short_name, description, theme_color, background_color, and index.html tags when pwa is true', () => {
+    const tempDir = createTempProject();
+    try {
+      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const enPath = join(tempDir, 'src', 'app', 'config', 'i18n', 'en.ts');
+      const manifestPath = join(tempDir, 'public', 'manifest.webmanifest');
+
+      // Enable PWA and create initial manifest
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+      syncPwaFiles(tempDir);
+
+      // Add a custom manifest field to verify preservation
+      const originalManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      originalManifest.categories = ['productivity'];
+      writeFileSync(manifestPath, `${JSON.stringify(originalManifest, null, 2)}\n`, 'utf8');
+
+      writeFileSync(
+        siteConfigPath,
+        readFileSync(siteConfigPath, 'utf8')
+          .replace("titleKey: 'site.title',", "titleKey: 'site.title',\n  shortTitleKey: 'site.shortTitle',")
+          .replace("light: '#005cbb'", "light: '#112233'")
+          .replace("background: '#ffffff'", "background: '#f5f5f5'"),
+        'utf8'
+      );
+
+      writeFileSync(
+        enPath,
+        readFileSync(enPath, 'utf8')
+          .replace("'site.title': 'Angular Starter',", "'site.title': 'Acme Portal',\n  'site.shortTitle': 'Acme',")
+          .replace(/'site\.description':\s*\n\s*'[^']*',/, "'site.description': 'Acme enterprise portal app.',"),
+        'utf8'
+      );
+
+      const checkBefore = syncPwaFiles(tempDir, { check: true });
+      assert.equal(checkBefore.inSync, false);
+      assert.ok(checkBefore.issues.length >= 2);
+
+      const synced = syncPwaFiles(tempDir);
+      assert.equal(synced.updatedManifest, true);
+      assert.equal(synced.updatedIndexHtml, true);
+      assert.equal(synced.removedManifest, false);
+
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      assert.equal(manifest.name, 'Acme Portal');
+      assert.equal(manifest.short_name, 'Acme');
+      assert.equal(manifest.description, 'Acme enterprise portal app.');
+      assert.equal(manifest.theme_color, '#112233');
+      assert.equal(manifest.background_color, '#f5f5f5');
+      assert.deepEqual(manifest.categories, ['productivity']);
+
+      const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
+      assert.ok(indexHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
+      assert.ok(
+        indexHtml.includes('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />')
+      );
+      assert.ok(indexHtml.includes('<meta name="apple-mobile-web-app-title" content="Acme" />'));
+
+      const checkAfter = syncPwaFiles(tempDir, { check: true });
+      assert.equal(checkAfter.inSync, true);
+      assert.deepEqual(checkAfter.issues, []);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('removes public/manifest.webmanifest and PWA tags from src/index.html when pwa is false, and restores them when re-enabled', () => {
+    const tempDir = createTempProject();
+    try {
+      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const manifestPath = join(tempDir, 'public', 'manifest.webmanifest');
+      const indexHtmlPath = join(tempDir, 'src', 'index.html');
+
+      // Enable PWA first so manifest.webmanifest and HTML tags exist
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+      syncPwaFiles(tempDir);
+      assert.equal(existsSync(manifestPath), true);
+
+      // Disable PWA
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: true,', 'pwa: false,'), 'utf8');
+
+      const checkDisabled = syncPwaFiles(tempDir, { check: true });
+      assert.equal(checkDisabled.inSync, false);
+      assert.ok(checkDisabled.issues.some((i) => i.includes('manifest.webmanifest')));
+      assert.ok(checkDisabled.issues.some((i) => i.includes('src/index.html')));
+
+      const disabledResult = syncPwaFiles(tempDir);
+      assert.equal(disabledResult.removedManifest, true);
+      assert.equal(disabledResult.updatedIndexHtml, true);
+      assert.equal(existsSync(manifestPath), false);
+
+      const disabledHtml = readFileSync(indexHtmlPath, 'utf8');
+      assert.equal(disabledHtml.includes('manifest.webmanifest'), false);
+      assert.equal(disabledHtml.includes('apple-touch-icon'), false);
+      assert.equal(disabledHtml.includes('apple-mobile-web-app-title'), false);
+      // Regular favicons and theme-color metas must remain intact
+      assert.ok(disabledHtml.includes('href="/favicon.ico"'));
+      assert.ok(disabledHtml.includes('name="theme-color"'));
+
+      const checkDisabledAfter = syncPwaFiles(tempDir, { check: true });
+      assert.equal(checkDisabledAfter.inSync, true);
+
+      // Re-enable PWA -> regenerates manifest.webmanifest and restores HTML tags
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+
+      const reenabledResult = syncPwaFiles(tempDir);
+      assert.equal(reenabledResult.updatedManifest, true);
+      assert.equal(reenabledResult.updatedIndexHtml, true);
+      assert.equal(existsSync(manifestPath), true);
+
+      const restoredManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      assert.equal(restoredManifest.name, 'Angular Starter');
+      assert.equal(restoredManifest.short_name, 'Angular Starter');
+      assert.equal(restoredManifest.theme_color, '#005cbb');
+      assert.equal(restoredManifest.background_color, '#ffffff');
+
+      const restoredHtml = readFileSync(indexHtmlPath, 'utf8');
+      assert.ok(restoredHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
+      assert.ok(restoredHtml.includes('<meta name="apple-mobile-web-app-title" content="Angular Starter" />'));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+});

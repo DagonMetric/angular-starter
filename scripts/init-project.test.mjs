@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
@@ -15,7 +15,6 @@ const TARGET_FILES = [
   'src/app/config/site.config.ts',
   'src/app/config/i18n/en.ts',
   'src/app/config/i18n/my.ts',
-  'public/manifest.webmanifest',
   'public/robots.txt',
   'public/sitemap.xml',
   'README.md',
@@ -134,9 +133,7 @@ describe('init-project CLI helpers', () => {
       assert.match(myI18n, /'site\.title': 'အက်ခ်မီ ပေါ်တယ်'/);
       assert.match(myI18n, /'site\.organizationName': 'အက်ခ်မီ ကော်ပိုရေးရှင်း'/);
 
-      const manifest = JSON.parse(readFileSync(join(tempDir, 'public/manifest.webmanifest'), 'utf8'));
-      assert.equal(manifest.name, 'Acme Portal');
-      assert.equal(manifest.short_name, 'Acme Portal');
+      assert.equal(existsSync(join(tempDir, 'public/manifest.webmanifest')), false);
 
       const robots = readFileSync(join(tempDir, 'public/robots.txt'), 'utf8');
       assert.match(robots, /https:\/\/portal\.acme\.dev\/sitemap\.xml/);

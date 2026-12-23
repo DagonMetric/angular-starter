@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
+import { syncPwaFiles } from './sync-pwa.mjs';
 import { syncSeoFiles } from './sync-seo-files.mjs';
 
 const ROOT = process.cwd();
@@ -335,6 +336,18 @@ function verifyIndexHtmlContract(queryParamConsts) {
     }
   } catch (error) {
     fail(`SEO files verification failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  // Verify PWA manifest and index.html PWA tags match SITE_CONFIG.pwa and default i18n dictionary
+  try {
+    const pwaSyncResult = syncPwaFiles(ROOT, { check: true });
+    if (!pwaSyncResult.inSync) {
+      for (const issue of pwaSyncResult.issues) {
+        fail(`${issue} Run "npm run sync:pwa" to synchronize.`);
+      }
+    }
+  } catch (error) {
+    fail(`PWA sync verification failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

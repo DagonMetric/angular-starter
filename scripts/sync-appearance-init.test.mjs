@@ -15,7 +15,6 @@ import {
 const REPO_ROOT = resolve(process.cwd());
 const SOURCE_FILES = [
   'src/index.html',
-  'public/manifest.webmanifest',
   'src/app/app.config.ts',
   'src/app/config/site.config.ts',
   'src/app/core/services/color-mode/color-mode.models.ts',
@@ -135,7 +134,7 @@ describe('sync-appearance-init generator', () => {
     }
   });
 
-  it('syncs themeColors changes to appearance-init, src/index.html, and public/manifest.webmanifest', () => {
+  it('syncs themeColors changes to appearance-init and src/index.html', () => {
     const tempDir = createTempProject();
     try {
       const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
@@ -152,11 +151,9 @@ describe('sync-appearance-init generator', () => {
       assert.equal(checkBefore.inSync, false);
       assert.ok(checkBefore.issues.some((i) => i.includes('light theme-color')));
       assert.ok(checkBefore.issues.some((i) => i.includes('dark theme-color')));
-      assert.ok(checkBefore.issues.some((i) => i.includes('manifest.webmanifest')));
 
       const updated = syncAppearanceInit(tempDir);
       assert.equal(updated.updatedIndexHtml, true);
-      assert.equal(updated.updatedManifest, true);
 
       const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
       assert.ok(
@@ -165,10 +162,6 @@ describe('sync-appearance-init generator', () => {
       assert.ok(
         indexHtml.includes('<meta name="theme-color" content="#0a0b0c" media="(prefers-color-scheme: dark)" />')
       );
-
-      const manifest = JSON.parse(readFileSync(join(tempDir, 'public', 'manifest.webmanifest'), 'utf8'));
-      assert.equal(manifest.theme_color, '#112233');
-      assert.equal(manifest.background_color, '#fafafa');
 
       const generatedJs = readFileSync(join(tempDir, 'public', updated.fileName), 'utf8');
       assert.ok(generatedJs.includes("colorMode === 'dark' ? '#0a0b0c' : '#112233'"));

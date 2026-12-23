@@ -152,6 +152,24 @@ describe('site-config.token', () => {
     expect(blockedConfig.allowSearchIndexing).toBe(false);
   });
 
+  it('validates optional pwa boolean flag and shortTitleKey', () => {
+    const pwaConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      pwa: true,
+      shortTitleKey: 'site.shortTitle'
+    });
+
+    expect(pwaConfig.pwa).toBe(true);
+    expect(pwaConfig.shortTitleKey).toBe('site.shortTitle');
+
+    const disabledPwaConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      pwa: false
+    });
+
+    expect(disabledPwaConfig.pwa).toBe(false);
+  });
+
   it('validates optional themeColors hex values and rejects invalid colors', () => {
     const valid = validateSiteConfig({
       ...createValidSiteConfig(),

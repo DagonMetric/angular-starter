@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
+import { syncPwaFiles } from './sync-pwa.mjs';
 import { syncSeoFiles } from './sync-seo-files.mjs';
 
 const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
@@ -187,13 +188,18 @@ export function applyRebrandToDir(rootDir, options) {
       .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`)
   );
 
-  // 8. public/manifest.webmanifest
-  updateFile('public/manifest.webmanifest', (content) => {
-    const manifest = JSON.parse(content);
-    manifest.name = options.title;
-    manifest.short_name = options.title;
-    return `${JSON.stringify(manifest, null, 2)}\n`;
+  // 8. public/manifest.webmanifest & src/index.html PWA tags
+  const pwaSyncResult = syncPwaFiles(rootDir, {
+    dryRun: options.dryRun,
+    nameOverride: options.title,
+    shortNameOverride: options.title
   });
+  if (pwaSyncResult.updatedManifest || pwaSyncResult.removedManifest) {
+    updatedFiles.push('public/manifest.webmanifest');
+  }
+  if (pwaSyncResult.updatedIndexHtml && !updatedFiles.includes('src/index.html')) {
+    updatedFiles.push('src/index.html');
+  }
 
   // 9. public/robots.txt & public/sitemap.xml
   const seoSyncResult = syncSeoFiles(rootDir, {

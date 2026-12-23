@@ -389,30 +389,6 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
   }
   const indexHtmlChanged = updatedIndexHtml !== indexHtml;
 
-  const manifestPath = join(publicDir, 'manifest.webmanifest');
-  let manifestChanged = false;
-  /** @type {string | null} */
-  let updatedManifestContent = null;
-  if (config.themeColors && existsSync(manifestPath)) {
-    const manifestRaw = readFileSync(manifestPath, 'utf8');
-    const manifest = JSON.parse(manifestRaw);
-    const targetThemeColor = config.themeColors.light;
-    const targetBgColor = config.themeColors.background;
-
-    if (manifest.theme_color !== targetThemeColor) {
-      manifest.theme_color = targetThemeColor;
-      manifestChanged = true;
-    }
-    if (targetBgColor && manifest.background_color !== targetBgColor) {
-      manifest.background_color = targetBgColor;
-      manifestChanged = true;
-    }
-    if (manifestChanged) {
-      const trailingNewline = manifestRaw.endsWith('\n') ? '\n' : '';
-      updatedManifestContent = `${JSON.stringify(manifest, null, 2)}${trailingNewline}`;
-    }
-  }
-
   const issues = [];
   if (!targetExistsWithSameContent) {
     issues.push(`Expected public/${fileName} with up-to-date generated content.`);
@@ -429,9 +405,6 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
   if (darkMetaChanged && config.themeColors) {
     issues.push(`src/index.html dark theme-color meta does not match "${config.themeColors.dark}".`);
   }
-  if (manifestChanged && config.themeColors) {
-    issues.push(`public/manifest.webmanifest theme_color/background_color does not match site.config.ts themeColors.`);
-  }
 
   const inSync = issues.length === 0;
 
@@ -446,9 +419,6 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
     if (indexHtmlChanged) {
       writeFileSync(indexHtmlPath, updatedIndexHtml, 'utf8');
     }
-    if (manifestChanged && updatedManifestContent !== null) {
-      writeFileSync(manifestPath, updatedManifestContent, 'utf8');
-    }
   }
 
   return {
@@ -461,8 +431,7 @@ export function syncAppearanceInit(rootDir = DEFAULT_ROOT, options = {}) {
     issues,
     wroteScript: !targetExistsWithSameContent,
     removedFiles: staleFiles,
-    updatedIndexHtml: indexHtmlChanged,
-    updatedManifest: manifestChanged
+    updatedIndexHtml: indexHtmlChanged
   };
 }
 
@@ -499,9 +468,6 @@ function main() {
   }
   if (result.updatedIndexHtml) {
     process.stdout.write(`${prefix} Updated src/index.html -> ${result.scriptSrc}\n`);
-  }
-  if (result.updatedManifest) {
-    process.stdout.write(`${prefix} Updated public/manifest.webmanifest theme_color/background_color\n`);
   }
 }
 
