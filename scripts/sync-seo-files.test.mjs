@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+import {
+  normalizeSiteUrl,
+  resolveEnvironmentSiteUrl,
+  rewriteRobotsTxtSiteUrl,
+  rewriteSitemapXmlSiteUrl,
+  syncSeoFiles
+} from './sync-seo-files.mjs';
+
+function createTempWorkspace(options = {}) {
+  const rootDir = mkdtempSync(join(tmpdir(), 'angular-starter-seo-sync-'));
+  const envDir = join(rootDir, 'src', 'environments');
+  const publicDir = join(rootDir, 'public');
+  mkdirSync(envDir, { recursive: true });
+  mkdirSync(publicDir, { recursive: true });
+
+  writeFileSync(
+    join(envDir, 'environment.base.ts'),
+    `export const BASE_ENVIRONMENT = {\n  siteUrl: resolveSiteUrl('${options.baseSiteUrl ?? 'http://localhost:4200'}')\n};\n`,
+    'utf8'
+  );
+  writeFileSync(
+    join(envDir, 'environment.development.ts'),
+    options.devSiteUrl
+      ? `export const environment = {\n  siteUrl: resolveSiteUrl('${options.devSiteUrl}')\n};\n`
+      : `export const environment = {\n  ...BASE_ENVIRONMENT\n};\n`,
+    'utf8'
+  );
+  writeFileSync(
+    join(envDir, 'environment.production.ts'),
+    `export const environment = {\n  ...BASE_ENVIRONMENT,\n  siteUrl: resolveSiteUrl('${options.prodSiteUrl ?? 'https://prod.example.com'}')\n};\n`,
+    'utf8'
+  );
+
+  writeFileSync(
+    join(publicDir, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${options.robotsSiteUrl ?? 'https://old.example.com'}/sitemap.xml\n`,
+    'utf8'
+  );
+
+  const sitemapOrigin = options.sitemapSiteUrl ?? 'https://old.example.com';
+  writeFileSync(
+    join(publicDir, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+      `  <url>\n` +
+      `    <loc>${sitemapOrigin}/</loc>\n` +
+      `    <xhtml:link rel="alternate" hreflang="en" href="${sitemapOrigin}/" />\n` +
+      `    <xhtml:link rel="alternate" hreflang="my" href="${sitemapOrigin}/my" />\n` +
+      `  </url>\n` +
+      `  <url>\n` +
+      `    <loc>${sitemapOrigin}/about</loc>\n` +
+      `    <xhtml:link rel="alternate" hreflang="en" href="${sitemapOrigin}/about" />\n` +
+      `    <xhtml:link rel="alternate" hreflang="my" href="${sitemapOrigin}/my/about" />\n` +
+      `  </url>\n` +
+      `</urlset>\n`,
+    'utf8'
+  );
+
+  return rootDir;
+}
+
+describe('sync-seo-files script', () => {
+  it('validates and normalizes HTTP(S) site URLs', () => {
+    assert.equal(normalizeSiteUrl('https://example.com///'), 'https://example.com');
+    assert.equal(normalizeSiteUrl('  http://localhost:4200/  '), 'http://localhost:4200');
+    assert.throws(() => normalizeSiteUrl(''), /must not be empty/);
+    assert.throws(() => normalizeSiteUrl('not-a-url'), /Invalid URL/);
+    assert.throws(() => normalizeSiteUrl('ftp://example.com'), /Invalid URL protocol/);
+  });
+
+  it('resolves environment siteUrl based on build configuration', () => {
+    const rootDir = createTempWorkspace({
+      baseSiteUrl: 'http://localhost:4200',
+      prodSiteUrl: 'https://prod.example.com'
+    });
+    try {
+      assert.equal(resolveEnvironmentSiteUrl(rootDir, 'production'), 'https://prod.example.com');
+      assert.equal(resolveEnvironmentSiteUrl(rootDir, 'production,static'), 'https://prod.example.com');
+      assert.equal(resolveEnvironmentSiteUrl(rootDir, 'development'), 'http://localhost:4200');
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('rewrites robots.txt Sitemap URLs while preserving other directives', () => {
+    const input = 'User-agent: *\nAllow: /\n\nSitemap: https://old.example.com/sitemap.xml\n';
+    const output = rewriteRobotsTxtSiteUrl(input, 'https://staging.example.com/');
+    assert.equal(output, 'User-agent: *\nAllow: /\n\nSitemap: https://staging.example.com/sitemap.xml\n');
+  });
+
+  it('rewrites all <loc> and hreflang href URLs in sitemap.xml while preserving paths', () => {
+    const input =
+      '<url><loc>https://old.example.com/</loc><xhtml:link rel="alternate" hreflang="my" href="https://old.example.com/my/about" /></url>';
+    const output = rewriteSitemapXmlSiteUrl(input, 'http://localhost:4200/');
+    assert.equal(
+      output,
+      '<url><loc>http://localhost:4200/</loc><xhtml:link rel="alternate" hreflang="my" href="http://localhost:4200/my/about" /></url>'
+    );
+  });
+
+  it('detects drift in --check mode without modifying disk and updates files when syncing', () => {
+    const rootDir = createTempWorkspace({
+      prodSiteUrl: 'https://prod.example.com',
+      robotsSiteUrl: 'https://stale.example.com',
+      sitemapSiteUrl: 'https://stale.example.com'
+    });
+    try {
+      const checkBefore = syncSeoFiles(rootDir, { check: true });
+      assert.equal(checkBefore.inSync, false);
+      assert.equal(checkBefore.issues.length, 2);
+      assert.match(readFileSync(join(rootDir, 'public', 'robots.txt'), 'utf8'), /stale\.example\.com/);
+
+      const synced = syncSeoFiles(rootDir);
+      assert.equal(synced.siteUrl, 'https://prod.example.com');
+      assert.deepEqual(synced.updatedFiles, ['public/robots.txt', 'public/sitemap.xml']);
+
+      const robotsAfter = readFileSync(join(rootDir, 'public', 'robots.txt'), 'utf8');
+      const sitemapAfter = readFileSync(join(rootDir, 'public', 'sitemap.xml'), 'utf8');
+      assert.match(robotsAfter, /Sitemap: https:\/\/prod\.example\.com\/sitemap\.xml/);
+      assert.ok(!robotsAfter.includes('stale.example.com'));
+      assert.ok(sitemapAfter.includes('<loc>https://prod.example.com/</loc>'));
+      assert.ok(sitemapAfter.includes('href="https://prod.example.com/my/about"'));
+      assert.ok(!sitemapAfter.includes('stale.example.com'));
+
+      const checkAfter = syncSeoFiles(rootDir, { check: true });
+      assert.equal(checkAfter.inSync, true);
+      assert.equal(checkAfter.issues.length, 0);
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('supports syncing a custom target directory with an explicit siteUrl override', () => {
+    const rootDir = createTempWorkspace({
+      prodSiteUrl: 'https://prod.example.com',
+      robotsSiteUrl: 'https://prod.example.com',
+      sitemapSiteUrl: 'https://prod.example.com'
+    });
+    try {
+      const distDir = join(rootDir, 'dist', 'app', 'browser');
+      mkdirSync(distDir, { recursive: true });
+      writeFileSync(join(distDir, 'robots.txt'), readFileSync(join(rootDir, 'public', 'robots.txt'), 'utf8'), 'utf8');
+      writeFileSync(join(distDir, 'sitemap.xml'), readFileSync(join(rootDir, 'public', 'sitemap.xml'), 'utf8'), 'utf8');
+
+      const result = syncSeoFiles(rootDir, {
+        targetDir: distDir,
+        siteUrl: 'https://staging.example.com/'
+      });
+
+      assert.equal(result.siteUrl, 'https://staging.example.com');
+      assert.match(readFileSync(join(distDir, 'robots.txt'), 'utf8'), /https:\/\/staging\.example\.com\/sitemap\.xml/);
+      assert.ok(readFileSync(join(distDir, 'sitemap.xml'), 'utf8').includes('<loc>https://staging.example.com/</loc>'));
+      // Tracked public/ files remain untouched
+      assert.match(
+        readFileSync(join(rootDir, 'public', 'robots.txt'), 'utf8'),
+        /https:\/\/prod\.example\.com\/sitemap\.xml/
+      );
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+});

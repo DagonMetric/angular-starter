@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
+import { syncSeoFiles } from './sync-seo-files.mjs';
 
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
@@ -324,39 +325,16 @@ function verifyIndexHtmlContract(queryParamConsts) {
     fail(`Anti-FOUC script does not reference TEXT_SIZE_QUERY_PARAM ('${textSizeParam}').`);
   }
 
-  // Verify production siteUrl consistency across public/ artifacts
-  const prodEnvPath = join(ROOT, 'src', 'environments', 'environment.production.ts');
-  const siteConfigPath = join(ROOT, 'src', 'app', 'config', 'site.config.ts');
-  let siteUrl;
-  if (existsSync(prodEnvPath)) {
-    const prodEnvText = readFileSync(prodEnvPath, 'utf8');
-    siteUrl = /siteUrl:\s*(?:resolveSiteUrl\()?'([^']+)'/.exec(prodEnvText)?.[1]?.replace(/\/+$/, '');
-  }
-  if (!siteUrl && existsSync(siteConfigPath)) {
-    const siteConfigText = readFileSync(siteConfigPath, 'utf8');
-    siteUrl = /siteUrl:\s*'([^']+)'/.exec(siteConfigText)?.[1]?.replace(/\/+$/, '');
-  }
-
-  if (!siteUrl) {
-    fail(
-      'Could not resolve production siteUrl from src/environments/environment.production.ts or src/app/config/site.config.ts.'
-    );
-  }
-
-  const robotsPath = join(ROOT, 'public', 'robots.txt');
-  if (siteUrl && existsSync(robotsPath)) {
-    const robotsText = readFileSync(robotsPath, 'utf8');
-    if (!robotsText.includes(`${siteUrl}/sitemap.xml`)) {
-      fail(`public/robots.txt Sitemap URL does not match production siteUrl ('${siteUrl}/sitemap.xml').`);
+  // Verify production siteUrl consistency across public/robots.txt and public/sitemap.xml
+  try {
+    const seoSyncResult = syncSeoFiles(ROOT, { check: true });
+    if (!seoSyncResult.inSync) {
+      for (const issue of seoSyncResult.issues) {
+        fail(`${issue} Run "npm run sync:seo-files" to synchronize.`);
+      }
     }
-  }
-
-  const sitemapPath = join(ROOT, 'public', 'sitemap.xml');
-  if (siteUrl && existsSync(sitemapPath)) {
-    const sitemapText = readFileSync(sitemapPath, 'utf8');
-    if (!sitemapText.includes(`<loc>${siteUrl}/</loc>`)) {
-      fail(`public/sitemap.xml <loc> URLs do not match production siteUrl ('${siteUrl}/').`);
-    }
+  } catch (error) {
+    fail(`SEO files verification failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

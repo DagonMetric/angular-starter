@@ -5,8 +5,10 @@ import {
   ALLOW_SEARCH_INDEXING_DEFINE_KEY,
   SITE_URL_DEFINE_KEY,
   buildNgBuildArgs,
+  extractBuildConfiguration,
   parseBooleanEnv,
-  parseUrlEnv
+  parseUrlEnv,
+  resolveEffectiveBuildSiteUrl
 } from './build-app.mjs';
 
 describe('build-app script', () => {
@@ -76,6 +78,35 @@ describe('build-app script', () => {
     assert.deepEqual(
       buildNgBuildArgs(cliArgs, { ALLOW_SEARCH_INDEXING: 'false', SITE_URL: 'https://staging.example.com' }),
       ['build', ...cliArgs]
+    );
+  });
+
+  it('extracts build configuration and resolves effective build siteUrl in precedence order', () => {
+    assert.equal(extractBuildConfiguration([]), 'production');
+    assert.equal(extractBuildConfiguration(['--configuration', 'development']), 'development');
+    assert.equal(extractBuildConfiguration(['-c=production,static']), 'production,static');
+
+    // Explicit CLI --define takes highest precedence
+    assert.equal(
+      resolveEffectiveBuildSiteUrl([`--define=${SITE_URL_DEFINE_KEY}="https://cli-override.example.com/"`], {
+        SITE_URL: 'https://env-override.example.com'
+      }),
+      'https://cli-override.example.com'
+    );
+
+    // SITE_URL env var overrides environment file default
+    assert.equal(
+      resolveEffectiveBuildSiteUrl(['--configuration', 'production,static'], {
+        SITE_URL: 'https://staging.example.com/'
+      }),
+      'https://staging.example.com'
+    );
+
+    // Falls back to configuration environment file when no override is provided
+    assert.equal(resolveEffectiveBuildSiteUrl(['--configuration', 'development'], {}), 'http://localhost:4200');
+    assert.equal(
+      resolveEffectiveBuildSiteUrl(['--configuration', 'production,static'], {}),
+      'https://angular-starter.dagonmetric.dev'
     );
   });
 });

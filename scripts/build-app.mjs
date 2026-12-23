@@ -6,8 +6,11 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { normalizeSiteUrl, resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -69,18 +72,68 @@ export function parseUrlEnv(rawValue, varName = 'SITE_URL') {
   return normalized;
 }
 
-function hasExplicitDefine(args, key) {
+function extractExplicitDefineValue(args, key) {
   const prefix = `${key}=`;
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === '--define' && typeof args[i + 1] === 'string' && args[i + 1].startsWith(prefix)) {
-      return true;
+      return args[i + 1].slice(prefix.length);
     }
     if (arg.startsWith(`--define=${prefix}`)) {
-      return true;
+      return arg.slice(`--define=${prefix}`.length);
     }
   }
-  return false;
+  return undefined;
+}
+
+function hasExplicitDefine(args, key) {
+  return extractExplicitDefineValue(args, key) !== undefined;
+}
+
+/**
+ * Extracts the Angular CLI build configuration (`--configuration` / `-c`),
+ * defaulting to `'production'`.
+ */
+export function extractBuildConfiguration(cliArgs = []) {
+  for (let i = 0; i < cliArgs.length; i += 1) {
+    const arg = cliArgs[i];
+    if ((arg === '--configuration' || arg === '-c') && typeof cliArgs[i + 1] === 'string') {
+      return cliArgs[i + 1];
+    }
+    if (arg.startsWith('--configuration=')) {
+      return arg.slice('--configuration='.length);
+    }
+    if (arg.startsWith('-c=')) {
+      return arg.slice('-c='.length);
+    }
+  }
+  return 'production';
+}
+
+/**
+ * Resolves the effective `siteUrl` for a build from explicit CLI `--define`,
+ * `SITE_URL` env var, or the active Angular build configuration's environment file.
+ */
+export function resolveEffectiveBuildSiteUrl(cliArgs = [], env = process.env, rootDir = ROOT) {
+  const explicitDefine = extractExplicitDefineValue(cliArgs, SITE_URL_DEFINE_KEY);
+  if (typeof explicitDefine === 'string') {
+    let rawUrl = explicitDefine.trim();
+    if ((rawUrl.startsWith('"') && rawUrl.endsWith('"')) || (rawUrl.startsWith("'") && rawUrl.endsWith("'"))) {
+      try {
+        rawUrl = JSON.parse(rawUrl);
+      } catch {
+        rawUrl = rawUrl.slice(1, -1);
+      }
+    }
+    return normalizeSiteUrl(rawUrl, SITE_URL_DEFINE_KEY);
+  }
+
+  const envSiteUrl = parseUrlEnv(env['SITE_URL'], 'SITE_URL');
+  if (typeof envSiteUrl === 'string') {
+    return envSiteUrl;
+  }
+
+  return resolveEnvironmentSiteUrl(rootDir, extractBuildConfiguration(cliArgs));
 }
 
 /**
@@ -103,8 +156,10 @@ export function buildNgBuildArgs(cliArgs = [], env = process.env) {
 }
 
 function runCli() {
+  const cliArgs = process.argv.slice(2);
   const ngBin = join(ROOT, 'node_modules', '@angular', 'cli', 'bin', 'ng.js');
-  const args = buildNgBuildArgs(process.argv.slice(2), process.env);
+  const args = buildNgBuildArgs(cliArgs, process.env);
+  const effectiveSiteUrl = resolveEffectiveBuildSiteUrl(cliArgs, process.env, ROOT);
   const result = spawnSync(process.execPath, [ngBin, ...args], {
     cwd: ROOT,
     stdio: 'inherit'
@@ -114,7 +169,23 @@ function runCli() {
     throw result.error;
   }
 
-  process.exit(result.status ?? 1);
+  const exitStatus = result.status ?? 1;
+  if (exitStatus === 0) {
+    const distBrowserDir = join(ROOT, 'dist', 'app', 'browser');
+    if (existsSync(distBrowserDir)) {
+      const seoSyncResult = syncSeoFiles(ROOT, {
+        targetDir: distBrowserDir,
+        siteUrl: effectiveSiteUrl
+      });
+      if (seoSyncResult.updatedFiles.length > 0) {
+        process.stdout.write(
+          `[build-app] Synced ${seoSyncResult.updatedFiles.join(', ')} with siteUrl ${seoSyncResult.siteUrl}.\n`
+        );
+      }
+    }
+  }
+
+  process.exit(exitStatus);
 }
 
 const isDirectExecution = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;

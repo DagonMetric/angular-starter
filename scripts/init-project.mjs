@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
+import { syncSeoFiles } from './sync-seo-files.mjs';
 
 const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
 const PACKAGE_NAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
@@ -195,8 +196,18 @@ export function applyRebrandToDir(rootDir, options) {
   });
 
   // 9. public/robots.txt & public/sitemap.xml
-  updateFile('public/robots.txt', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
-  updateFile('public/sitemap.xml', (content) => content.replaceAll(DEFAULT_SOURCE_DOMAIN, options.domain));
+  const seoSyncResult = syncSeoFiles(rootDir, {
+    siteUrl: `https://${options.domain}`,
+    dryRun: options.dryRun
+  });
+  for (const relPath of seoSyncResult.updatedFiles) {
+    updatedFiles.push(relPath);
+  }
+  for (const seoFile of ['public/robots.txt', 'public/sitemap.xml']) {
+    if (!existsSync(join(rootDir, seoFile))) {
+      skippedFiles.push(seoFile);
+    }
+  }
 
   // 10. README.md
   updateFile('README.md', (content) => content.replace(/^# .+$/m, `# ${options.title}`));

@@ -20,3 +20,4 @@ runConfig:
 #     value: 'https://staging.example.com'
 #     availability:
 #       - BUILD
+#       - RUNTIME

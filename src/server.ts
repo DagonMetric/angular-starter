@@ -20,6 +20,7 @@ import {
   isHttpsRequest,
   resolveRuntimeAllowSearchIndexing
 } from './server/middleware/security-headers.middleware';
+import { createSeoFilesMiddleware, resolveRuntimeSiteUrl } from './server/middleware/seo-files.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -39,6 +40,8 @@ const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
   SITE_CONFIG_VALUE.allowSearchIndexing,
   process.env['ALLOW_SEARCH_INDEXING']
 );
+
+const siteUrl = resolveRuntimeSiteUrl(SITE_CONFIG_VALUE.siteUrl, process.env['SITE_URL']);
 
 /**
  * Reusable security headers (including per-request nonce-based CSP) for all responses
@@ -63,6 +66,11 @@ app.get('/healthz', (_req, res) => {
  * Optional 301/302 URL alias redirects (configure project-specific rules as needed)
  */
 app.use(createRedirectsMiddleware([]));
+
+/**
+ * Serve /robots.txt and /sitemap.xml with URLs synced to the active siteUrl
+ */
+app.use(createSeoFilesMiddleware({ browserDistFolder, siteUrl }));
 
 /**
  * Serve static files from /browser (skip .html files so all HTML responses pass through nonce CSP injection)

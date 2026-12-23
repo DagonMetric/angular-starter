@@ -16,14 +16,23 @@ import {
   isHttpsRequest,
   resolveRuntimeAllowSearchIndexing
 } from './security-headers.middleware';
+import {
+  createSeoFilesMiddleware,
+  resolveRuntimeSiteUrl,
+  rewriteRobotsTxtSiteUrl,
+  rewriteSitemapXmlSiteUrl
+} from './seo-files.middleware';
 
 function createMockResponse(): {
   res: Response;
   headers: Map<string, string>;
   redirectCalls: { status: number; url: string }[];
+  sent: { status: number; body: string } | null;
 } {
   const headers = new Map<string, string>();
   const redirectCalls: { status: number; url: string }[] = [];
+  let statusCode = 200;
+  let sent: { status: number; body: string } | null = null;
 
   const res = {
     locals: {},
@@ -33,10 +42,25 @@ function createMockResponse(): {
     },
     redirect: (status: number, url: string) => {
       redirectCalls.push({ status, url });
+    },
+    status: (code: number) => {
+      statusCode = code;
+      return res;
+    },
+    send: (body: string) => {
+      sent = { status: statusCode, body };
+      return res;
     }
   } as unknown as Response;
 
-  return { res, headers, redirectCalls };
+  return {
+    res,
+    headers,
+    redirectCalls,
+    get sent() {
+      return sent;
+    }
+  };
 }
 
 function createMockRequest(options: {
@@ -196,5 +220,80 @@ describe('Express SSR middleware', () => {
     expect(resolveRuntimeAllowSearchIndexing(false, 'true')).toBe(true);
     expect(resolveRuntimeAllowSearchIndexing(false, '1')).toBe(true);
     expect(resolveRuntimeAllowSearchIndexing(true, 'invalid')).toBe(true);
+  });
+
+  it('resolves runtime SITE_URL env override and serves rewritten robots.txt and sitemap.xml', () => {
+    expect(resolveRuntimeSiteUrl('https://default.example.com/', undefined)).toBe('https://default.example.com');
+    expect(resolveRuntimeSiteUrl('https://default.example.com', 'https://staging.example.com///')).toBe(
+      'https://staging.example.com'
+    );
+    expect(resolveRuntimeSiteUrl('https://default.example.com', 'ftp://invalid.example.com')).toBe(
+      'https://default.example.com'
+    );
+    expect(resolveRuntimeSiteUrl('https://default.example.com', 'not-a-url')).toBe('https://default.example.com');
+
+    expect(
+      rewriteRobotsTxtSiteUrl(
+        'User-agent: *\nSitemap: https://old.example.com/sitemap.xml\n',
+        'https://new.example.com/'
+      )
+    ).toBe('User-agent: *\nSitemap: https://new.example.com/sitemap.xml\n');
+
+    expect(
+      rewriteSitemapXmlSiteUrl(
+        '<url><loc>https://old.example.com/about</loc><xhtml:link href="https://old.example.com/my/about" /></url>',
+        'http://localhost:4200'
+      )
+    ).toBe('<url><loc>http://localhost:4200/about</loc><xhtml:link href="http://localhost:4200/my/about" /></url>');
+
+    const files = new Map<string, string>([
+      ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://old.example.com/sitemap.xml\n'],
+      [
+        'sitemap.xml',
+        '<urlset><url><loc>https://old.example.com/</loc><xhtml:link href="https://old.example.com/my" /></url></urlset>'
+      ]
+    ]);
+
+    const middleware = createSeoFilesMiddleware({
+      browserDistFolder: '/dist/app/browser',
+      siteUrl: 'https://staging.example.com/',
+      readFile: (filePath) => {
+        if (filePath.endsWith('robots.txt')) {
+          return files.get('robots.txt') ?? null;
+        }
+        if (filePath.endsWith('sitemap.xml')) {
+          return files.get('sitemap.xml') ?? null;
+        }
+        return null;
+      }
+    });
+
+    const robotsRes = createMockResponse();
+    const robotsNext = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/robots.txt' }), robotsRes.res, robotsNext);
+    expect(robotsNext).not.toHaveBeenCalled();
+    expect(robotsRes.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(robotsRes.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(robotsRes.sent).toEqual({
+      status: 200,
+      body: 'User-agent: *\nAllow: /\n\nSitemap: https://staging.example.com/sitemap.xml\n'
+    });
+
+    const sitemapRes = createMockResponse();
+    const sitemapNext = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/sitemap.xml' }), sitemapRes.res, sitemapNext);
+    expect(sitemapNext).not.toHaveBeenCalled();
+    expect(sitemapRes.headers.get('content-type')).toBe('application/xml; charset=utf-8');
+    expect(sitemapRes.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(sitemapRes.sent).toEqual({
+      status: 200,
+      body: '<urlset><url><loc>https://staging.example.com/</loc><xhtml:link href="https://staging.example.com/my" /></url></urlset>'
+    });
+
+    const otherRes = createMockResponse();
+    const otherNext = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ path: '/about' }), otherRes.res, otherNext);
+    expect(otherNext).toHaveBeenCalledTimes(1);
+    expect(otherRes.sent).toBeNull();
   });
 });
