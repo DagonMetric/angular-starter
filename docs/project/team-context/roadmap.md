@@ -22,7 +22,14 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 - [x] Living Project Status (`status.md`), Roadmap (`roadmap.md`), and Distilled Session Handoffs (`docs/project/handoffs/`)
 - [x] Portable `team-workflow` agent skill and GitHub PR template integrated with `verify:docs-sync`
 
-## Milestone 4: Product Feature Delivery — Planned _(Customize per cloned project)_
+## Milestone 4: Starter Packaging, Config-Driven Sync & Release Automation — Completed (`v0.3.0`–`v0.5.1+`)
+
+- [x] Interactive/flag-driven rebrand CLI (`npm run init:project`) with clean `README.md` & `docs/project/` template reset
+- [x] Cookie Consent (Consent Mode v2), Privacy/Terms pages, SEO/PWA/CSP automation (`sync:seo-files`, `sync:pwa`, `sync:firebase-csp`, `sync:appearance-init`)
+- [x] Playwright E2E + real-browser Axe WCAG AA test suite and automated release pipeline (`npm run release*`)
+- [x] `docs/project/` vs. `docs/starter/` split, modular `AGENTS.starter.md`, and config-driven upstream sync (`starter-sync.config.json` + `npm run sync:starter`)
+
+## Milestone 5: Product Feature Delivery — Planned _(Customize per cloned project)_
 
 - [ ] Define product-specific domain requirements in `docs/project/prd.md`
 - [ ] Record Database / Backend / Auth ADRs in `docs/project/decisions/`

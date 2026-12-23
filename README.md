@@ -38,11 +38,15 @@ The project is structured so that cloning the template for a new application pri
 
 ```text
 .
-├── .agents/skills/          # Portable AI agent skills
+├── .agents/skills/          # Portable AI agent skills (1-level flat for auto-discovery)
 ├── .github/workflows/       # Reusable CI/CD workflows
 ├── .vscode/                 # Shared editor settings, tasks, and extensions
+├── docs/
+│   ├── project/             # Project-specific PRD, ADRs, team status/roadmap, and handoffs
+│   └── starter/             # Starter-owned reference specs, services, layouts, guides & AGENTS.starter.md
 ├── media-files/             # Source brand and media assets
 ├── public/                  # Static served assets (favicons, icons, etc.)
+├── scripts/                 # Build, sync, rebrand, release, and doc-sync automation scripts
 ├── src/
 │   ├── app/
 │   │   ├── config/          # Project-specific brand, site metadata, nav & validated config tokens
@@ -57,10 +61,11 @@ The project is structured so that cloning the template for a new application pri
 │   ├── environments/        # Environment-specific configuration
 │   └── server/
 │       └── middleware/      # Reusable Express SSR middleware (security headers, caching, redirects)
-├── AGENTS.md                # AI coding guidelines and architectural conventions
+├── AGENTS.md                # Project-specific AI context & pointer to docs/starter/AGENTS.starter.md
 ├── angular.json             # Angular CLI & SSR build configuration
 ├── eslint.config.js         # ESLint & Angular ESLint rules
 ├── prettier.config.js       # Prettier formatting configuration
+├── starter-sync.config.json # Config-driven manifest for syncing starter-owned files
 └── tsconfig.json            # Strict TypeScript configuration
 ```
 
@@ -135,6 +140,7 @@ npm install
 | `npm run prettier:check`       | Check formatting with Prettier                                                                                  |
 | `npm run prettier:write`       | Format all files with Prettier                                                                                  |
 | `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html`              |
+| `npm run sync:firebase-csp`    | Sync SHA-256 hashes of prerendered Hydration Event Replay inline scripts into `firebase.json` CSP               |
 | `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                             |
 | `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`              |
 | `npm run sync:seo-files`       | Sync `public/robots.txt` and `public/sitemap.xml` URLs with `environment.siteUrl`                               |
