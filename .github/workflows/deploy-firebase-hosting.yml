@@ -40,6 +40,7 @@ jobs:
   deploy:
     name: Build and deploy to Firebase Hosting
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -50,6 +51,39 @@ jobs:
           node-version: 'lts/*'
           cache: npm
 
+      - name: Validate credentials and inputs
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || 'static' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          case "$BUILD_MODE" in
+            static|spa) ;;
+            *)
+              echo "::error::Invalid build_mode \"$BUILD_MODE\". Expected \"static\" or \"spa\"."
+              exit 1
+              ;;
+          esac
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing required secret FIREBASE_SERVICE_ACCOUNT."
+            exit 1
+          fi
+          if [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::error::Missing required secret FIREBASE_PROJECT_ID."
+            exit 1
+          fi
+          node -e '
+            try {
+              const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                throw new Error("invalid");
+              }
+            } catch {
+              console.error("::error::FIREBASE_SERVICE_ACCOUNT is not valid JSON. Provide the raw GCP service account JSON key.");
+              process.exit(1);
+            }
+          '
+
       - name: Install dependencies
         run: npm ci
 
@@ -59,13 +93,15 @@ jobs:
           npm run verify:docs-sync
           npm run lint
           npm run prettier:check
+          npm run test:scripts
           npm test
 
       - name: Build static output
         env:
+          BUILD_MODE: ${{ inputs.build_mode || 'static' }}
           ALLOW_SEARCH_INDEXING: ${{ vars.ALLOW_SEARCH_INDEXING }}
           SITE_URL: ${{ vars.SITE_URL }}
-        run: npm run build:${{ inputs.build_mode || 'static' }}
+        run: npm run "build:${BUILD_MODE}"
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
