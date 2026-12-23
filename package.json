@@ -36,6 +36,7 @@
     "sync:starter": "node scripts/sync-starter.mjs",
     "init:project": "node scripts/init-project.mjs",
     "release": "node scripts/release.mjs",
+    "release:notes": "node scripts/generate-release-notes.mjs",
     "release:patch": "node scripts/release.mjs patch",
     "release:minor": "node scripts/release.mjs minor",
     "release:major": "node scripts/release.mjs major",

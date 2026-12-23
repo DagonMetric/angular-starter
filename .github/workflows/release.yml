@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -43,6 +45,9 @@ jobs:
       - name: Run production build
         run: npm run build
 
+      - name: Generate release notes
+        run: node scripts/generate-release-notes.mjs --tag "$GITHUB_REF_NAME" --output release-notes.md
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,11 +56,12 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE_FLAG
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md $PRERELEASE_FLAG
 
   deploy-firebase-hosting:
     name: Deploy to Firebase Hosting
     needs: release
+    if: ${{ vars.DEPLOY_FIREBASE_HOSTING == 'true' || vars.DEPLOY_FIREBASE_HOSTING == '1' }}
     uses: ./.github/workflows/deploy-firebase-hosting.yml
     with:
       build_mode: static
@@ -65,6 +71,7 @@ jobs:
   deploy-firebase-apphosting:
     name: Deploy to Firebase App Hosting
     needs: release
+    if: ${{ vars.DEPLOY_FIREBASE_APP_HOSTING == 'true' || vars.DEPLOY_FIREBASE_APP_HOSTING == '1' }}
     uses: ./.github/workflows/deploy-firebase-apphosting.yml
     with:
       skip_checks: true

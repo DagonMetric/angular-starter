@@ -12,9 +12,10 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
    - `docs/project/team-context/status.md` (`Current Version / Baseline` and `Last Updated`)
 3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 4. Pushing a `v*` tag triggers `.github/workflows/release.yml`, which:
-   - Re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
-   - Creates the GitHub Release (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
-   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: static`, `skip_checks: true`) and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) in parallel
+   - Checks out full git history (`fetch-depth: 0`) and re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
+   - Generates structured release notes via `scripts/generate-release-notes.mjs` (custom highlights from the annotated tag message or an automatic summary, breaking changes, categorized Conventional Commits since the previous tag, and the `Full Changelog` compare link)
+   - Creates the GitHub Release from the generated `release-notes.md` (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
+   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: static`, `skip_checks: true`) when Actions variable `DEPLOY_FIREBASE_HOSTING` is `true` or `1`, and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) when `DEPLOY_FIREBASE_APP_HOSTING` is `true` or `1` (in parallel)
 
 ## 2. Prerequisites (One-Time CI/CD Setup)
 
@@ -22,6 +23,8 @@ Configure the following in GitHub **Settings → Secrets and variables → Actio
 
 | Name                             | Type               | Purpose                                                                                    |
 | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| `DEPLOY_FIREBASE_HOSTING`        | Variable           | Set to `true` or `1` to enable Firebase Hosting deploy on `v*` tag releases                |
+| `DEPLOY_FIREBASE_APP_HOSTING`    | Variable           | Set to `true` or `1` to enable Firebase App Hosting deploy on `v*` tag releases            |
 | `FIREBASE_SERVICE_ACCOUNT`       | Secret             | Google Cloud Service Account JSON key for Firebase CLI / deploy actions                    |
 | `FIREBASE_PROJECT_ID`            | Secret             | Target Firebase Project ID                                                                 |
 | `FIREBASE_APPHOSTING_BACKEND_ID` | Variable or Secret | Pre-created Firebase App Hosting backend ID (e.g., `angular-starter` in `asia-southeast1`) |
@@ -47,19 +50,28 @@ npm run release:patch
 npm run release:minor
 npm run release:major
 
-# 3. Cut an explicit version or prerelease locally without pushing yet
+# 3. Cut a release with custom highlights embedded in the annotated tag
+npm run release:minor -- --notes "- Added automated release notes\n- Hardened SSR allowedHosts"
+npm run release -- 0.3.0 --notes-file release-highlights.md --dry-run
+
+# 4. Preview generated release notes locally for any tag or HEAD
+npm run release:notes -- --tag v0.6.0
+
+# 5. Cut an explicit version or prerelease locally without pushing yet
 npm run release -- 0.3.0-rc.1 --no-push
 ```
 
 ### CLI Options
 
-| Flag             | Behavior                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `--dry-run`      | Prints target version, files to update, commit, tag, and push plan without modifying disk              |
-| `--no-push`      | Creates the release commit and annotated tag locally without pushing to `origin`                       |
-| `--skip-verify`  | Skips local `verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, and `test` before committing |
-| `--allow-branch` | Allows cutting a release from a branch other than `main`                                               |
-| `-h`, `--help`   | Displays CLI usage and examples                                                                        |
+| Flag                  | Behavior                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--notes <text>`      | Embeds custom release highlights in the annotated tag message (rendered under `## Highlights` in CI)   |
+| `--notes-file <path>` | Reads custom release highlights markdown from a file and embeds it in the annotated tag message        |
+| `--dry-run`           | Prints target version, files to update, commit, tag, and push plan without modifying disk              |
+| `--no-push`           | Creates the release commit and annotated tag locally without pushing to `origin`                       |
+| `--skip-verify`       | Skips local `verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, and `test` before committing |
+| `--allow-branch`      | Allows cutting a release from a branch other than `main`                                               |
+| `-h`, `--help`        | Displays CLI usage and examples                                                                        |
 
 > [!NOTE]
 > `npm run verify:docs-sync` automatically fails if `src/environments/environment.base.ts` (`appVersion`) does not match `package.json` (`version`) or if `releaseDate` is not a valid UTC ISO-8601 timestamp.

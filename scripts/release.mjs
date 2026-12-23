@@ -50,6 +50,21 @@ export function computeNextVersion(currentVersion, bumpOrVersion) {
 }
 
 /**
+ * Builds the annotated git tag message, embedding optional custom release highlights.
+ *
+ * @param {string} tagName
+ * @param {string | null | undefined} notes
+ * @returns {string}
+ */
+export function buildReleaseTagMessage(tagName, notes) {
+  const trimmedNotes = notes?.trim() ?? '';
+  if (!trimmedNotes) {
+    return `Release ${tagName}`;
+  }
+  return `Release ${tagName}\n\n${trimmedNotes}`;
+}
+
+/**
  * Updates version strings across package.json, package-lock.json,
  * src/environments/environment.base.ts, and docs/project/team-context/status.md.
  *
@@ -152,16 +167,18 @@ function printHelp() {
 Automates version bumping, appVersion sync, verification, git commit, annotated v<version> tag, and push.
 
 Options:
-  --dry-run        Preview version bump and git actions without modifying files or running git commands
-  --no-push        Create the release commit and tag locally without pushing to origin
-  --skip-verify    Skip pre-commit verification (verify:docs-sync, lint, prettier:check, test:scripts, test)
-  --allow-branch   Allow releasing from a branch other than main
-  -h, --help       Show this help message
+  --notes <text>      Optional custom release highlights embedded in the annotated tag message
+  --notes-file <path> Read custom release highlights markdown from a file
+  --dry-run           Preview version bump and git actions without modifying files or running git commands
+  --no-push           Create the release commit and tag locally without pushing to origin
+  --skip-verify       Skip pre-commit verification (verify:docs-sync, lint, prettier:check, test:scripts, test)
+  --allow-branch      Allow releasing from a branch other than main
+  -h, --help          Show this help message
 
 Examples:
   npm run release:patch
-  npm run release:minor
-  npm run release -- 0.3.0 --dry-run
+  npm run release:minor -- --notes "- Added automated release notes"
+  npm run release -- 0.3.0 --notes-file release-highlights.md --dry-run
   npm run release -- 0.3.0-rc.1 --no-push
 `);
 }
@@ -170,6 +187,8 @@ function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      notes: { type: 'string' },
+      'notes-file': { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
       'no-push': { type: 'boolean', default: false },
       'skip-verify': { type: 'boolean', default: false },
@@ -183,12 +202,26 @@ function main() {
     process.exit(values.help ? 0 : 1);
   }
 
+  if (values.notes && values['notes-file']) {
+    throw new Error('Cannot specify both --notes and --notes-file.');
+  }
+
   const rootDir = resolve(fileURLToPath(new URL('..', import.meta.url)));
+  let releaseNotes = values.notes?.trim() ?? '';
+  if (values['notes-file']) {
+    const notesPath = resolve(rootDir, values['notes-file']);
+    if (!existsSync(notesPath)) {
+      throw new Error(`Release notes file not found: ${values['notes-file']}`);
+    }
+    releaseNotes = readFileSync(notesPath, 'utf8').trim();
+  }
+
   const pkgPath = join(rootDir, 'package.json');
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
   const currentVersion = String(pkg.version);
   const nextVersion = computeNextVersion(currentVersion, positionals[0]);
   const tagName = `v${nextVersion}`;
+  const tagMessage = buildReleaseTagMessage(tagName, releaseNotes);
   const dryRun = values['dry-run'];
   const noPush = values['no-push'];
   const skipVerify = values['skip-verify'];
@@ -225,6 +258,9 @@ function main() {
   if (dryRun) {
     process.stdout.write(`[release] Planned commit: chore(release): ${tagName}\n`);
     process.stdout.write(`[release] Planned tag:    ${tagName}\n`);
+    if (releaseNotes) {
+      process.stdout.write(`[release] Planned highlights:\n${releaseNotes}\n`);
+    }
     process.stdout.write(
       `[release] Planned push:   ${noPush ? '(skipped via --no-push)' : `git push origin HEAD && git push origin ${tagName}`}\n`
     );
@@ -243,7 +279,7 @@ function main() {
   process.stdout.write('\n[release] Creating release commit and tag...\n');
   runCommand('git', ['add', ...updatedFiles], { cwd: rootDir });
   runCommand('git', ['commit', '-m', `chore(release): ${tagName}`], { cwd: rootDir });
-  runCommand('git', ['tag', '-a', tagName, '-m', `Release ${tagName}`], { cwd: rootDir });
+  runCommand('git', ['tag', '-a', tagName, '-m', tagMessage], { cwd: rootDir });
 
   if (!noPush) {
     process.stdout.write('\n[release] Pushing branch and tag to origin...\n');

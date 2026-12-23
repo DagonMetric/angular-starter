@@ -21,6 +21,8 @@
     ".agents/skills/team-workflow",
     "scripts/build-app.mjs",
     "scripts/build-app.test.mjs",
+    "scripts/generate-release-notes.mjs",
+    "scripts/generate-release-notes.test.mjs",
     "scripts/init-project.mjs",
     "scripts/init-project.test.mjs",
     "scripts/release.mjs",
