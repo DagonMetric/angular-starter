@@ -3,7 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   type ApplicationConfig,
   PLATFORM_ID,
-  effect,
+  // effect,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners
@@ -23,22 +23,22 @@ import {
 } from '@angular/router';
 
 import { provideAppStateSlices } from '@config/app-state.config';
-import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
+// import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
 import { provideGtagAnalytics } from '@config/gtag.adapter';
 import { APP_TRANSLATIONS } from '@config/i18n';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { AppStateService } from '@core/services/app-state/app-state.service';
-import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
+// import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LocalizedRouteReuseStrategy } from '@core/services/language/localized-route-reuse.strategy';
 import { LOGGER_CONFIG, LOG_SINK } from '@core/services/logger/logger.models';
 import { createConsoleLogSink } from '@core/services/logger/providers/console-logger.sink';
-import {
-  FIREBASE_ANALYTICS_LOG_SINK_NAME,
-  provideFirebaseAnalyticsLogger
-} from '@core/services/logger/providers/firebase-analytics-logger.sink';
+// import {
+//   FIREBASE_ANALYTICS_LOG_SINK_NAME,
+//   provideFirebaseAnalyticsLogger
+// } from '@core/services/logger/providers/firebase-analytics-logger.sink';
 import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
@@ -62,12 +62,12 @@ export const appConfig: ApplicationConfig = {
             minLevel: 'error',
             trackEvents: true,
             trackPageViews: true
-          },
-          [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
-            minLevel: 'error',
-            trackEvents: true,
-            trackPageViews: true
           }
+          // [FIREBASE_ANALYTICS_LOG_SINK_NAME]: {
+          //   minLevel: 'error',
+          //   trackEvents: true,
+          //   trackPageViews: true
+          // }
         }
       })
     },
@@ -80,21 +80,22 @@ export const appConfig: ApplicationConfig = {
         })
     },
     provideGtagAnalytics(environment.gtagMeasurementId),
-    provideFirebaseAnalyticsLogger(() => {
-      const cookieConsent = inject(CookieConsentService);
-      const adapter = createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
-        debugMode: inject(APP_DEBUG_MODE),
-        initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed()
-      });
-
-      if (adapter && cookieConsent.enabled) {
-        effect(() => {
-          adapter.setAnalyticsConsent(cookieConsent.isAnalyticsAllowed());
-        });
-      }
-
-      return adapter;
-    }),
+    // Uncomment to switch back to Firebase Analytics (and disable/remove provideGtagAnalytics or set gtagMeasurementId: null):
+    // provideFirebaseAnalyticsLogger(() => {
+    //   const cookieConsent = inject(CookieConsentService);
+    //   const adapter = createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
+    //     debugMode: inject(APP_DEBUG_MODE),
+    //     initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed()
+    //   });
+    //
+    //   if (adapter && cookieConsent.enabled) {
+    //     effect(() => {
+    //       adapter.setAnalyticsConsent(cookieConsent.isAnalyticsAllowed());
+    //     });
+    //   }
+    //
+    //   return adapter;
+    // }),
     provideSiteConfig(SITE_CONFIG_VALUE),
     provideTranslations(APP_TRANSLATIONS),
     ...provideAppStateSlices(),
