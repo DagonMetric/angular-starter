@@ -9,10 +9,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Layer Boundaries & Upstream-First Ownership (Never Violate)
 
-- `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
+- `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/master-layout/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
 - **In a derived project**:
   - Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply reusable fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
-  - Place product-specific domain services, models, and components in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`) outside starter-owned directories so `npm run sync:starter` never flags them as drift.
+  - Place product-specific domain services, models, components, pipes/directives, and custom layouts in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`, `src/app/layouts/<custom-layout>/`, `src/app/shared/components/<custom>/`, `src/app/shared/pipes/`) outside starter-owned paths so `npm run sync:starter` never flags them as drift.
   - Customize `hybridReview` files (`package.json`, `angular.json`, `.github/`, `firebase.json`, `apphosting.yaml`, `src/server.ts`, `src/app/app.{config,routes*}.ts`, `_theme.scss`, `_typography.scss`) freely locally; upstream changes to them are reported on sync for manual review.
 - Never import from `@config/*` or `src/app/pages/*` inside `core/`, `shared/`, or `layouts/`. Read configuration exclusively via `InjectionToken`s (`SITE_CONFIG`, `TRANSLATION_DICTIONARIES`, etc.).
 - Never hardcode brand names, domains, logos, contact emails, or `localStorage` prefixes inside reusable layers.

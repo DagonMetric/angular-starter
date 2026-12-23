@@ -7,7 +7,7 @@ import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
-import { CONFIG_FILE_NAME, checkStarterDrift, loadSyncConfig } from './sync-starter.mjs';
+import { CONFIG_FILE_NAME, LOCK_FILE_NAME, checkStarterDrift, loadSyncConfig } from './sync-starter.mjs';
 
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
@@ -550,10 +550,19 @@ function verifyScriptsAndRoutes() {
 // Suite 6: White-Label Architecture Layer Boundary Enforcement
 // ============================================================================
 function verifyArchitectureBoundaries() {
+  const isDerivedProject = existsSync(join(ROOT, LOCK_FILE_NAME));
+  const sharedBoundaryDirs =
+    isDerivedProject && existsSync(join(ROOT, CONFIG_FILE_NAME))
+      ? loadSyncConfig(ROOT)
+          .include.filter((p) => p.startsWith('src/app/shared/'))
+          .map((p) => join(ROOT, p))
+          .filter((p) => existsSync(p) && statSync(p).isDirectory())
+      : [join(ROOT, 'src', 'app', 'shared')];
+
   const layers = [
     { dir: join(ROOT, 'src', 'app', 'core'), forbidden: ['@config/', '@layouts/', '@shared/', '/pages/'] },
-    { dir: join(ROOT, 'src', 'app', 'shared'), forbidden: ['@config/', '@layouts/', '/pages/'] },
-    { dir: join(ROOT, 'src', 'app', 'layouts'), forbidden: ['@config/', '/pages/'] }
+    ...sharedBoundaryDirs.map((dir) => ({ dir, forbidden: ['@config/', '@layouts/', '/pages/'] })),
+    { dir: join(ROOT, 'src', 'app', 'layouts', 'master-layout'), forbidden: ['@config/', '/pages/'] }
   ];
 
   for (const layer of layers) {
@@ -622,9 +631,11 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
   const docsLayoutsDir = join(STARTER_DOCS_DIR, 'master-layouts');
   const docsLayoutsIndexPath = join(docsLayoutsDir, 'README.md');
 
+  const isDerivedProject = existsSync(join(ROOT, LOCK_FILE_NAME));
+
   if (!existsSync(docsLayoutsIndexPath)) {
     fail('Missing required master layouts index: docs/starter/master-layouts/README.md');
-  } else if (existsSync(srcLayoutsDir)) {
+  } else if (existsSync(srcLayoutsDir) && !isDerivedProject) {
     const layoutsIndex = readFileSync(docsLayoutsIndexPath, 'utf8');
     const codeLayouts = listSubdirs(srcLayoutsDir).filter((name) => name !== 'master-layout');
 
