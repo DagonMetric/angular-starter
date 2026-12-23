@@ -150,6 +150,14 @@ describe('init-project CLI helpers', () => {
       const envProd = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
       assert.match(envProd, /firebaseConfig: null/);
 
+      const readmeMd = readFileSync(join(tempDir, 'README.md'), 'utf8');
+      assert.match(readmeMd, /^# Acme Portal\n\nAcme's customer self-service portal\./);
+      assert.match(readmeMd, /https:\/\/portal\.acme\.dev/);
+      assert.match(readmeMd, /Acme Corp/);
+      assert.match(readmeMd, /docs\/project\/README\.md/);
+      assert.match(readmeMd, /npm run sync:starter/);
+      assert.doesNotMatch(readmeMd, /Angular Starter/);
+
       const agentsMd = readFileSync(join(tempDir, 'AGENTS.md'), 'utf8');
       assert.match(agentsMd, /Upstream-First Policy/);
       assert.match(agentsMd, /Acme Portal/);

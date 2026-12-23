@@ -90,6 +90,43 @@ function escapeSingleQuotedTs(value) {
 }
 
 /**
+ * Builds a clean, project-specific README.md replacing the starter template README.
+ * @param {InitProjectOptions} options
+ * @returns {string}
+ */
+export function buildProjectReadme(options) {
+  const description = options.description?.trim() || `${options.title} web application by ${options.org}.`;
+
+  return (
+    `# ${options.title}\n\n` +
+    `${description}\n\n` +
+    '## Overview\n\n' +
+    `- **Package**: \`${options.name}\`\n` +
+    `- **Organization**: ${options.org}\n` +
+    `- **Production URL**: \`https://${options.domain}\`\n\n` +
+    '## Documentation\n\n' +
+    'See **[`docs/README.md`](./docs/README.md)** for the full documentation index:\n\n' +
+    '- **[`docs/project/`](./docs/project/README.md)** — Product requirements (`prd.md`), project ADRs (`decisions/`), live status & roadmap (`team-context/`), and session handoffs (`handoffs/`).\n' +
+    '- **[`docs/starter/`](./docs/starter/README.md)** — Read-only starter reference specs, core services, master layout, and guides (synced from `angular-starter` via `npm run sync:starter`).\n\n' +
+    '## Getting Started\n\n' +
+    '```bash\n' +
+    'npm install\n' +
+    'npm run ng -- serve\n' +
+    '```\n\n' +
+    '## Common Commands\n\n' +
+    '| Command                    | Description                                                                   |\n' +
+    '| -------------------------- | ----------------------------------------------------------------------------- |\n' +
+    '| `npm run ng -- serve`      | Start the local Angular development server                                    |\n' +
+    '| `npm run build`            | Build in Hybrid SSR mode (default)                                            |\n' +
+    '| `npm run test`             | Run unit tests with Vitest                                                    |\n' +
+    '| `npm run lint`             | Run ESLint across TypeScript and HTML templates                               |\n' +
+    '| `npm run prettier:check`   | Check formatting with Prettier                                                |\n' +
+    '| `npm run verify:docs-sync` | Verify docs/code sync, layer boundaries, and starter-owned drift              |\n' +
+    '| `npm run sync:starter`     | Pull upstream starter-owned updates defined in `starter-sync.config.json`     |\n'
+  );
+}
+
+/**
  * @param {string} rootDir
  * @param {InitProjectOptions} options
  * @returns {{ updatedFiles: string[]; skippedFiles: string[] }}
@@ -235,8 +272,8 @@ export function applyRebrandToDir(rootDir, options) {
     }
   }
 
-  // 10. README.md
-  updateFile('README.md', (content) => content.replace(/^# .+$/m, `# ${options.title}`));
+  // 10. README.md — replace starter README with a clean project-specific README
+  updateFile('README.md', () => buildProjectReadme(options));
 
   // 11. AGENTS.md — configure derived-project context and Upstream-First policy
   updateFile('AGENTS.md', () => {
@@ -277,7 +314,7 @@ Options:
   --name <kebab-case>        Package name in package.json (e.g. my-app)
   --title <text>             English application title (e.g. "My App")
   --title-my <text>          Myanmar application title (defaults to --title)
-  --description <text>       English site description for SEO & PWA manifest (optional)
+  --description <text>       English site description for README, SEO & PWA manifest (optional)
   --description-my <text>    Myanmar site description (defaults to --description)
   --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
   --org <text>               English organization / author name (e.g. "Acme Corp")

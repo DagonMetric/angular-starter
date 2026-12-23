@@ -27,19 +27,20 @@ npm run init:project -- --name my-app --title "My App" --description "Short SEO 
 
 The CLI automatically:
 
-- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml`, and `README.md`.
+- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/`, `src/environments/`, `public/robots.txt`, and `public/sitemap.xml`.
+- Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
 - Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
 - Rewrites root `AGENTS.md` with your project context, the **Upstream-First Policy (Starter-Owned Files Are Read-Only)**, and a pointer to `docs/starter/AGENTS.starter.md`.
 - Generates the initial `starter-sync.lock.json` baseline from `starter-sync.config.json` so `npm run sync:starter -- --check` immediately guards against accidental local edits to starter-owned files.
 
-| Placeholder                       | Where to Update                                                                                                             |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                        |
-| `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                |
-| `site.description` (EN / MY)      | `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`)    |
-| `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml` |
-| `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                        |
-| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                 |
+| Placeholder                       | Where to Update                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                                  |
+| `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                          |
+| `site.description` (EN / MY)      | `README.md`, `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`) |
+| `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml`           |
+| `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                                  |
+| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                           |
 
 ## 3. Configure Brand, Navigation & Defaults
 
