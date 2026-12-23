@@ -12,6 +12,7 @@ export interface ContentSecurityPolicyOptions {
   readonly imgSrc?: readonly string[];
   readonly connectSrc?: readonly string[];
   readonly frameSrc?: readonly string[];
+  readonly workerSrc?: readonly string[];
 }
 
 export interface SecurityHeadersMiddlewareOptions {
@@ -81,6 +82,7 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
   const imgSrc = ["'self'", 'data:', ...(options.imgSrc ?? [])];
   const connectSrc = ["'self'", ...(isDev ? ['ws:', 'wss:'] : []), ...(options.connectSrc ?? [])];
   const frameSrc = options.frameSrc?.length ? options.frameSrc : ["'none'"];
+  const workerSrc = ["'self'", ...(isDev ? ['blob:'] : []), ...(options.workerSrc ?? [])];
 
   const directives = [
     "default-src 'self'",
@@ -103,7 +105,7 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
     `img-src ${imgSrc.join(' ')}`,
     `connect-src ${connectSrc.join(' ')}`,
     "manifest-src 'self'",
-    "worker-src 'self'"
+    `worker-src ${workerSrc.join(' ')}`
   );
 
   if (upgradeInsecureRequests) {

@@ -161,9 +161,15 @@ describe('Express SSR middleware', () => {
     const prodCsp = buildContentSecurityPolicy({ nonce: 'abc123', upgradeInsecureRequests: true });
     expect(prodCsp).toContain("'nonce-abc123'");
     expect(prodCsp).toContain("font-src 'self'");
+    expect(prodCsp).toContain("worker-src 'self'");
+    expect(prodCsp).not.toContain('blob:');
     expect(prodCsp).not.toContain('fonts.googleapis.com');
     expect(prodCsp).not.toContain('fonts.gstatic.com');
     expect(prodCsp).toContain('upgrade-insecure-requests');
+
+    const devCsp = buildContentSecurityPolicy({ isDev: true });
+    expect(devCsp).toContain("worker-src 'self' blob:");
+    expect(devCsp).toContain("connect-src 'self' ws: wss:");
 
     expect(isHttpsRequest(createMockRequest({ secure: true }))).toBe(true);
     expect(isHttpsRequest(createMockRequest({ forwardedProto: 'https, http' }))).toBe(true);

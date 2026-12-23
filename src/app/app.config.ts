@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   type ApplicationConfig,
@@ -107,7 +107,14 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       }),
       withViewTransitions({
+        skipInitialTransition: true,
         onViewTransitionCreated: ({ transition, to }) => {
+          const doc = inject(DOCUMENT);
+          if (doc.hidden) {
+            transition.skipTransition();
+            return;
+          }
+
           const router = inject(Router);
           const toTree = createUrlTreeFromSnapshot(to, []);
           const isSamePath = isActive(toTree, router, {
