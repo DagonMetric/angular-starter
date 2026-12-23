@@ -30,13 +30,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-firebase-apphosting
+  group: deploy-firebase-apphosting-${{ inputs.backend_id || vars.FIREBASE_APPHOSTING_BACKEND_ID || 'default' }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Verify and deploy to Firebase App Hosting
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -57,6 +58,7 @@ jobs:
           npm run verify:docs-sync
           npm run lint
           npm run prettier:check
+          npm run test:scripts
           npm test
           npm run build
 
@@ -79,9 +81,26 @@ jobs:
             exit 1
           fi
 
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "${RUNNER_TEMP}/gcp-sa.json"
           node -e '
             const fs = require("node:fs");
+            const path = require("node:path");
+
+            try {
+              const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                throw new Error("invalid");
+              }
+            } catch {
+              console.error("::error::FIREBASE_SERVICE_ACCOUNT is not valid JSON. Provide the raw GCP service account JSON key.");
+              process.exit(1);
+            }
+
+            fs.writeFileSync(
+              path.join(process.env.RUNNER_TEMP, "gcp-sa.json"),
+              process.env.FIREBASE_SERVICE_ACCOUNT,
+              { mode: 0o600 }
+            );
+
             const cfg = {
               apphosting: {
                 backendId: process.env.BACKEND_ID,
@@ -89,9 +108,36 @@ jobs:
                 ignore: [
                   "node_modules",
                   ".git",
+                  ".angular",
                   "dist",
+                  "media-files",
+                  "docs",
+                  "e2e",
                   "playwright-report",
                   "test-results",
+                  ".github",
+                  ".agents",
+                  ".cursor",
+                  ".gemini",
+                  ".vscode",
+                  ".mcp.json",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "GEMINI.md",
+                  "README.md",
+                  "skills-lock.json",
+                  "starter-sync.config.json",
+                  "starter-sync.lock.json",
+                  "playwright.config.ts",
+                  "eslint.config.js",
+                  "prettier.config.js",
+                  ".prettierignore",
+                  ".editorconfig",
+                  ".gitattributes",
+                  ".gitignore",
+                  "firebase.json",
+                  "**/*.spec.ts",
+                  "scripts/*.test.mjs",
                   "firebase.apphosting.tmp.json",
                   "firebase-debug.log",
                   "firebase-debug.*.log"
