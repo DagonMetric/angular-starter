@@ -15,8 +15,9 @@ When a mismatch (drift) is detected between a doc file and its corresponding cod
    - Inspect uncommitted working-tree edits (`git status --short`, `git diff`) — uncommitted changes in the current task are always the newest intent.
    - Otherwise compare last commit timestamps via `git log -1 --format="%ct %h %s" -- <docPath>` vs `git log -1 --format="%ct %h %s" -- <codePath>`.
 2. **Reconcile toward the newer side**:
-   - **Code is newer (or code was just edited)**: Update the corresponding documentation (`docs/starter/services/<name>/{README,test-spec,ai-prompt}.md`, `docs/starter/specs/architecture.md`, `docs/starter/specs/i18n.md`, `docs/starter/specs/ssr-and-deployment.md`, etc.) to accurately describe the implementation, exported API, DI tokens, precedence rules, and unit tests.
+   - **Code is newer (or code was just edited)**: Update the corresponding documentation (`docs/project/prd.md`, `README.md`, `AGENTS.md`, or — in the upstream starter repository — `docs/starter/services/<name>/{README,test-spec,ai-prompt}.md` and `docs/starter/specs/*.md`) to accurately describe the implementation, exported API, DI tokens, precedence rules, and unit tests.
    - **Doc is newer (or requirements/specs were just edited)**: Update the TypeScript implementation, unit tests, routes, or config files to fulfill the updated specification.
+   - **Derived-project boundary**: If `starter-sync.lock.json` exists, never edit starter-owned files (`include` in `starter-sync.config.json`, including `docs/starter/**` and `scripts/verify-docs-sync.mjs`) directly in the derived project — fix upstream in the starter repository and sync via `npm run sync:starter`.
    - **Ambiguous conflict (both edited with contradictory behavior)**: Ask the user briefly before overwriting either side.
 
 ## Two-Layer Verification Workflow
@@ -34,17 +35,22 @@ npm run verify:docs-sync
 1. **Core Services Folder & Index Completeness**: 1-to-1 mapping between `src/app/core/services/<name>/` and `docs/starter/services/<name>/{README.md, test-spec.md, ai-prompt.md}` + `docs/starter/services/README.md`.
 2. **AST Exported API & Public Member Contracts**: Every exported class, interface, type, const, function, public signal/method, and `inject(...)` dependency in `src/app/core/services/<name>/*.ts` must be documented in both `README.md` and `ai-prompt.md`.
 3. **Unit Test Matrix Count**: The number of `it(...)` tests in `<name>.service.spec.ts` must match the numbered test rows in `docs/starter/services/<name>/test-spec.md`.
-4. **Anti-FOUC & Query Param Contract**: Query param constants (`COLOR_MODE_QUERY_PARAM`, `TEXT_SIZE_QUERY_PARAM`) match `src/index.html`.
-5. **Project-Wide Links, File Paths, Scripts & Routes**:
-   - No broken relative markdown links across `docs/**/*.md`, `README.md`, and `AGENTS.md`.
+4. **Anti-FOUC, SEO, PWA, Allowed Hosts & Icon Font Sync**:
+   - Anti-FOUC script (`public/appearance-init-<HASH>.js`), `src/index.html`, and query param constants (`COLOR_MODE_QUERY_PARAM`, `TEXT_SIZE_QUERY_PARAM`) stay in sync (`npm run sync:appearance-init`).
+   - `public/robots.txt` and `public/sitemap.xml` match production `siteUrl` (`npm run sync:seo-files`), and `angular.json` `security.allowedHosts` includes the production `siteUrl` hostname.
+   - `public/manifest.webmanifest` and `src/index.html` PWA tags match `SITE_CONFIG.pwa` (`npm run sync:pwa`).
+   - Self-hosted Material Symbols icon font and manifest cover all icons used under `src/app/` (`npm run sync:icons-font`).
+5. **Project-Wide Links, Anchors, File Paths, Versions, Scripts & Routes**:
+   - No broken relative markdown links or heading `#anchor` links across `docs/**/*.md`, `README.md`, and `AGENTS.md`.
    - No stale `src/...` or `docs/...` file path references.
+   - `src/environments/environment.base.ts` (`appVersion`) matches `package.json` (`version`) and `releaseDate` is a valid UTC ISO-8601 timestamp.
    - Every documented `npm run <script>` exists in `package.json`.
    - Every non-default language in `src/app/config/site.config.ts` has routes in `src/app/app.routes.ts` and prerender entries in `src/app/app.routes.server.ts`.
 6. **White-Label Layer Boundaries**: `core/`, `shared/`, and `layouts/` never import from `@config/` or `pages/`.
 7. **Starter & Project Docs Structure Integrity**: `docs/README.md`, `docs/starter/` (`AGENTS.starter.md`, `specs/`, `services/`, `master-layouts/`, `guides/`, `templates/`), `docs/project/` (`prd.md`, `decisions/` with all `ADR-*.md` indexed, `team-context/{status,roadmap}.md`, `handoffs/` with all handoffs indexed), `starter-sync.config.json`, and `.agents/skills/team-workflow/SKILL.md` exist and stay indexed.
 8. **Upstream-First Starter Drift Guard**: When `starter-sync.lock.json` is present (in derived projects), verifies no starter-owned file listed in `starter-sync.config.json` was modified locally.
 
-> **Mandatory Verifier Maintenance**: Whenever any file name, folder name, or file/folder location under `docs/` is added, renamed, or moved, automatically update `scripts/verify-docs-sync.mjs` in the same task so its directory patterns, required file lists, and error messages match the new `docs/` structure before running `npm run verify:docs-sync`.
+> **Mandatory Verifier Maintenance (Upstream Starter Repo)**: Whenever any required file name, folder name, or location under `docs/` is added, renamed, or moved in the starter repository, update `scripts/verify-docs-sync.mjs` in the same task so its directory patterns, required file lists, and error messages stay synchronized before running `npm run verify:docs-sync`. Derived projects should keep required `docs/project/` indexes (`decisions/README.md`, `handoffs/README.md`, `team-context/{status,roadmap}.md`, `prd.md`) intact and pull verifier updates via `npm run sync:starter`.
 
 ### Layer 2: Semantic Audit Checklist (AI Agent Review)
 
@@ -57,10 +63,10 @@ After `npm run verify:docs-sync` passes, perform a targeted semantic comparison 
 
 ## Final Verification Gate
 
-Follow the **Hybrid Verification** policy in `AGENTS.md`:
+Follow the **Hybrid Verification** policy in `docs/starter/AGENTS.starter.md`:
 
 - **Always run automatically (Essential):**
   - `npm run verify:docs-sync`
   - `npx prettier --check <changed-files>`
-  - `npm run lint` and targeted spec tests (`npx ng test --watch=false --progress=false --include <spec-path>`) if TypeScript/HTML code was modified.
+  - `npm run lint` and targeted spec tests (`npx ng test --watch=false --progress=false --include <spec-path>`) if TypeScript/HTML code was modified (and `npm run test:scripts` if `scripts/` changed).
 - **Heavy checks (`npm test` full suite / `npm run build`):** Only run automatically if explicitly requested by the user; otherwise prompt the user (**Essential only** / **Full verification** / **Skip**) when changes affect routing, SSR, config, or multiple modules.

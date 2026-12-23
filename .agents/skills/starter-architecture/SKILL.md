@@ -9,8 +9,11 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Layer Boundaries & Upstream-First Ownership (Never Violate)
 
-- `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked in `starter-sync.config.json`).
-- **In a derived project**: Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
+- `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
+- **In a derived project**:
+  - Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply reusable fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
+  - Place product-specific domain services, models, and components in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`) outside starter-owned directories so `npm run sync:starter` never flags them as drift.
+  - Customize `hybridReview` files (`package.json`, `angular.json`, `.github/`, `firebase.json`, `apphosting.yaml`, `src/server.ts`, `src/app/app.{config,routes*}.ts`, `_theme.scss`, `_typography.scss`) freely locally; upstream changes to them are reported on sync for manual review.
 - Never import from `@config/*` or `src/app/pages/*` inside `core/`, `shared/`, or `layouts/`. Read configuration exclusively via `InjectionToken`s (`SITE_CONFIG`, `TRANSLATION_DICTIONARIES`, etc.).
 - Never hardcode brand names, domains, logos, contact emails, or `localStorage` prefixes inside reusable layers.
 
@@ -18,44 +21,58 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 1. Create `src/app/pages/<name>/<name>.page.{ts,html,scss}`:
    - Class name must end with `Page`; selector `app-<name>-page`.
-   - Use `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` inside an `effect()` that reads `languageService.language()`.
+   - Call `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` (or literal `title`/`description` for dynamic content) inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
    - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps) and lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables).
-2. Add translation keys in every dictionary under `src/app/config/i18n/` (`en.ts`, `my.ts`, etc.).
+2. Add translation keys in every dictionary under `src/app/config/i18n/`.
 3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
-4. Register all localized static paths (`'<name>'`, `'my/<name>'`, etc.) in `src/app/app.routes.server.ts` with `RenderMode.Prerender`.
+4. Register all localized static paths (`'<name>'` and `'<lang>/<name>'` for each non-default locale) in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts` with `RenderMode.Prerender`, and add indexable routes to `public/sitemap.xml`.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
+6. If the page uses any new Material Symbols icon (`<mat-icon>`), run `npm run sync:icons-font` so the self-hosted subsetted icon font stays in sync.
 
-## Recipe 2: Add or Modify a Reusable Core Service
+## Recipe 2: Add or Modify a Service
 
-1. Create a dedicated folder `src/app/core/services/<service-name>/` containing:
-   - `<service-name>.models.ts` (all domain types, type guards, and optional `InjectionToken` / provider helper)
-   - `<service-name>.service.ts` (decorated with `@Service()`, using `inject()` at top of class, exposing read-only signals)
-   - `<service-name>.service.spec.ts` (self-contained unit tests with mock config fixtures — never import from `@config/*`)
-2. Keep it SSR-safe: inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `@core/tokens/browser-tokens` and `DOCUMENT` from `@angular/core`; guard browser listeners with `isPlatformBrowser` and clean up with `DestroyRef`.
-3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
-4. **Keep `docs/starter/services/` in sync**: Create or update `docs/starter/services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/starter/services/README.md` whenever a core service is added or modified. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/starter/services/app-state/`.
+- **Product-specific domain services (derived projects)**: Place them under a project-owned folder (e.g., `src/app/features/<domain>/` or `src/app/services/`) rather than starter-owned `src/app/core/services/`.
+- **Reusable brand-agnostic core services (upstream starter repo)**:
+  1. Create a dedicated folder `src/app/core/services/<service-name>/` containing:
+     - `<service-name>.models.ts` (all domain types, type guards, and optional `InjectionToken` / provider helper)
+     - `<service-name>.service.ts` (decorated with `@Service()`, using `inject()` at top of class, exposing read-only signals)
+     - `<service-name>.service.spec.ts` (self-contained unit tests with mock config fixtures — never import from `@config/*`)
+  2. Keep it SSR-safe: inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `@core/tokens/browser-tokens` and `DOCUMENT` from `@angular/core`; guard browser listeners with `isPlatformBrowser` and clean up with `DestroyRef`.
+  3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
+  4. **Keep `docs/starter/services/` in sync**: Create or update `docs/starter/services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/starter/services/README.md`. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/starter/services/app-state/`.
 
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
 1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
-2. Update `docs/starter/master-layouts/README.md` if you extend `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
+2. In the upstream starter repo, update `docs/starter/master-layouts/README.md` whenever extending `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
 
-## Recipe 4: Add a New Language Locale
+## Recipe 4: Add or Remove a Language Locale
 
-1. Add the new `SiteLanguageOption` to `SITE_CONFIG_VALUE.supportedLanguages` in `src/app/config/site.config.ts`.
-2. Add `src/app/config/i18n/<code>.ts` and export it in `src/app/config/i18n/index.ts`.
-3. Add a prefixed parent route `{ path: '<code>', component: MasterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
-4. Add prerender entries for `'<code>'` and `'<code>/<subpage>'` in `src/app/app.routes.server.ts`.
+1. Update `SITE_CONFIG_VALUE.supportedLanguages` in `src/app/config/site.config.ts` (single-language projects automatically hide the language picker and suppress `hreflang` alternates).
+2. Add/remove `src/app/config/i18n/<code>.ts` and export it in `src/app/config/i18n/index.ts` (or use `provideTranslationLoader` for lazy code-split dictionaries).
+3. For prefix-based routing (`prefix-except-default` or `prefix-always`), add/update the prefixed parent route `{ path: '<code>', component: MasterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
+4. Sync prerender entries for `'<code>'` and `'<code>/<subpage>'` in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts`, and update `public/sitemap.xml` alternates.
 
-## Recipe 5: Choose Rendering Mode & Enable PWA
+## Recipe 5: Choose Rendering Mode, Environment Overrides & PWA
 
 - **Hybrid SSR (default)**: `npm run build` (`src/app/app.routes.server.ts`, `outputMode: "server"`).
 - **Full SSR**: `npm run build:ssr` (`src/app/app.routes.server.ssr.ts`, `outputMode: "server"`).
-- **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`).
+- **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`; `postbuild:static` automatically runs `npm run sync:firebase-csp`).
 - **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
-- **PWA**: Controlled by `SITE_CONFIG.pwa` (`true | false`) and `npm run sync:pwa` (syncs `public/manifest.webmanifest` `name`/`short_name`/`description`/`theme_color`/`background_color` and managed PWA tags in `src/index.html`, or removes them when `pwa: false`); to add offline caching, run `ng add @angular/pwa` and guard any `SwUpdate` code with `isPlatformBrowser`.
+- **Domain, Allowed Hosts & Search Indexing**:
+  - Set production `siteUrl` in `src/environments/environment.production.ts` (matching `angular.json` `security.allowedHosts`) and keep `public/robots.txt` + `public/sitemap.xml` synced via `npm run sync:seo-files` (auto-run on `prebuild*`).
+  - Override per-environment at build/runtime with `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` (see `docs/starter/guides/site-url-guide.md` and `docs/starter/guides/search-indexing-guide.md`).
+- **Appearance & PWA Sync**:
+  - `SITE_CONFIG.themeColors` and appearance storage/query defaults sync automatically via `npm run sync:appearance-init`.
+  - `SITE_CONFIG.pwa` (`true | false`) + `npm run sync:pwa` manages `public/manifest.webmanifest` and `<head>` PWA tags in `src/index.html`; for offline caching, add `@angular/pwa` and guard `SwUpdate` calls with `isPlatformBrowser`.
 
-## Recipe 6: Rebrand & Sync a Derived Project
+## Recipe 6: Rebrand, Sync & Release a Derived Project
 
-See `docs/starter/guides/starter-reuse-guide.md` for the full checklist: run `npm run init:project`, configure `src/app/config/site.config.ts` (including `layout.topToolbar` and `storagePrefix`), update the palette in `src/app/styles/_theme.scss`, swap assets in `public/` and `media-files/`, keep project-specific docs under `docs/project/` and custom skills under `.agents/skills/<project-prefix>-*/SKILL.md`, and pull upstream starter updates via `npm run sync:starter`.
+See `docs/starter/guides/starter-reuse-guide.md` and `docs/starter/guides/release-guide.md` for full checklists:
+
+1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, storage prefix, clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json`.
+2. Customize `src/app/config/site.config.ts`, `src/app/styles/_theme.scss`, `public/`, and `media-files/`.
+3. Keep project-specific docs under `docs/project/` and custom AI skills under `.agents/skills/<project-prefix>-*/SKILL.md`.
+4. Pull upstream starter improvements via `npm run sync:starter` and review any reported `hybridReview` diffs.
+5. Cut versioned releases via `npm run release:patch` / `release:minor` / `release:major` (with optional `--notes` / `--notes-file`), and opt in to Firebase CI/CD deploys with repository Actions variables (`DEPLOY_FIREBASE_HOSTING`, `FIREBASE_HOSTING_BUILD_MODE`, `DEPLOY_FIREBASE_APP_HOSTING`).
