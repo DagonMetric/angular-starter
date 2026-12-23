@@ -11,7 +11,7 @@ describe('SITE_CONFIG_VALUE', () => {
     expect(parsed.siteUrl).toBe(environment.siteUrl);
     expect(parsed.titleSeparator).toBe('|');
     expect(parsed.organizationType).toBe('Organization');
-    expect(parsed.organizationLogoPath).toBe('/icons/icon-512.png');
+    expect(parsed.organizationLogoPath).toBe('/images/logo-512.png');
     expect(parsed.useDefaultOpenGraphFallback).toBe(true);
     expect(parsed.ogImageWidth).toBe(1200);
     expect(parsed.ogImageHeight).toBe(630);

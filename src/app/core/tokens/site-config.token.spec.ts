@@ -248,12 +248,12 @@ describe('site-config.token', () => {
     const personConfig = validateSiteConfig({
       ...createValidSiteConfig(),
       organizationType: 'Person',
-      organizationLogoPath: '/icons/icon-512.png',
+      organizationLogoPath: '/images/logo-512.png',
       organizationSameAs: ['https://github.com/example']
     });
 
     expect(personConfig.organizationType).toBe('Person');
-    expect(personConfig.organizationLogoPath).toBe('/icons/icon-512.png');
+    expect(personConfig.organizationLogoPath).toBe('/images/logo-512.png');
     expect(personConfig.organizationSameAs).toEqual(['https://github.com/example']);
 
     const agencyConfig = validateSiteConfig({

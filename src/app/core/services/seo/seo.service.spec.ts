@@ -210,7 +210,7 @@ describe('SeoService', () => {
         provideSiteConfig(
           createTestSiteConfig({
             contactEmail: 'support@example.test',
-            organizationLogoPath: '/icons/icon-512.png',
+            organizationLogoPath: '/images/logo-512.png',
             organizationSameAs: ['https://github.com/example'],
             ogImagePath: '/images/og-default.png',
             ogImageWidth: 1200,
@@ -259,8 +259,8 @@ describe('SeoService', () => {
       logo: {
         '@type': 'ImageObject',
         '@id': 'https://example.test/#logo',
-        url: 'https://example.test/icons/icon-512.png',
-        contentUrl: 'https://example.test/icons/icon-512.png'
+        url: 'https://example.test/images/logo-512.png',
+        contentUrl: 'https://example.test/images/logo-512.png'
       },
       image: { '@id': 'https://example.test/#logo' },
       sameAs: ['https://github.com/example'],

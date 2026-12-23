@@ -57,7 +57,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 
 - Edit `src/app/styles/_theme.scss` (and `_typography.scss` if custom fonts are needed) to swap Angular Material M3 primary/tertiary palettes. Never edit the reusable SCSS foundation files (`_base.scss`, `_fonts.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
-- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/og-image-wide.jpg`) in `public/`.
+- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
 
 ## 5. Keep Docs & AI Agent Files Cleanly Separated
 

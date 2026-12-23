@@ -10,7 +10,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   descriptionKey: 'site.description',
   organizationNameKey: 'site.organizationName',
   organizationType: 'Organization',
-  organizationLogoPath: '/icons/icon-512.png',
+  organizationLogoPath: '/images/logo-512.png',
   useDefaultOpenGraphFallback: true,
   ogImagePath: '/images/og-image-wide.jpg',
   ogImageWidth: 1200,
