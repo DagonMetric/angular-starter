@@ -12,4 +12,4 @@
 | [services/](./services/README.md)             | All 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)            |
 | [master-layouts/](./master-layouts/README.md) | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract        |
 | [guides/](./guides/README.md)                 | Operational guides for starter reuse/sync, team workflow, releases, search indexing, and site URLs   |
-| [templates/](./templates/README.md)           | Reusable ADR and session handoff markdown templates                                                  |
+| [templates/](./templates/README.md)           | Reusable PRD, ADR, and session handoff markdown templates                                            |

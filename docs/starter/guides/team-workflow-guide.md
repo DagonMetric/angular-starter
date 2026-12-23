@@ -34,7 +34,7 @@ Whenever a developer opens a feature branch and starts a session with an AI agen
 Whenever a task introduces or changes database/data-model structure, authentication, state management, API contracts, or security policies:
 
 1. Ask the AI agent: _"Create a new ADR under `docs/project/decisions/` for this decision."_
-2. Copy [`docs/starter/templates/adr-template.md`](../templates/adr-template.md) to `ADR-<NNNN>-<kebab-case-slug>.md` (e.g., `ADR-0005-firestore-data-model.md`).
+2. Copy [`docs/starter/templates/adr-template.md`](../templates/adr-template.md) to `ADR-<NNNN>-<kebab-case-slug>.md` (e.g., `ADR-0001-firestore-data-model.md`).
 3. Fill in **Context**, **Considered Options**, **Decision Outcome ("Why")**, and **Schema / Data Model / Contract Impact**.
 4. Register the new ADR in [`docs/project/decisions/README.md`](../../project/decisions/README.md) (verified automatically by `npm run verify:docs-sync`).
 5. When replacing a previous decision, mark the old ADR as `Superseded by ADR-XXXX` instead of deleting it.

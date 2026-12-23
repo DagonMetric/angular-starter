@@ -65,6 +65,7 @@
     "apphosting.yaml",
     ".github",
     ".vscode",
-    ".gemini"
+    ".gemini",
+    "docs/README.md"
   ]
 }

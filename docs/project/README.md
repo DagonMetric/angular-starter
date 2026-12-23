@@ -13,7 +13,8 @@ This directory holds documentation owned exclusively by this project. When a der
 
 ## Templates
 
-Reusable ADR and handoff templates live in [`docs/starter/templates/`](../starter/templates/README.md):
+Reusable PRD, ADR, and handoff templates live in [`docs/starter/templates/`](../starter/templates/README.md):
 
+- New PRD: copy [`docs/starter/templates/prd-template.md`](../starter/templates/prd-template.md) into `docs/project/prd.md` (automated by `npm run init:project`).
 - New ADR: copy [`docs/starter/templates/adr-template.md`](../starter/templates/adr-template.md) into `docs/project/decisions/ADR-<NNNN>-<slug>.md` and register it in [`docs/project/decisions/README.md`](./decisions/README.md).
 - New Handoff: copy [`docs/starter/templates/handoff-template.md`](../starter/templates/handoff-template.md) into `docs/project/handoffs/YYYY-MM-DD-<topic>.md` and register it in [`docs/project/handoffs/README.md`](./handoffs/README.md).

@@ -47,7 +47,7 @@ Before concluding a non-trivial task, switching developers, or opening a Pull Re
    - Create `docs/project/handoffs/YYYY-MM-DD-<short-topic>.md` from `docs/starter/templates/handoff-template.md` and register it in `docs/project/handoffs/README.md` whenever:
      - Work is paused mid-feature for another developer or AI agent to pick up.
      - A complex debugging/architecture discussion produced key findings not obvious from the Git diff.
-   - If you finished work from an existing `In Progress` handoff, mark it as `Completed` in both the handoff file and `docs/project/handoffs/README.md`.
+   - If you finished work from an existing `In Progress` handoff, mark it as `Closed` in both the handoff file and `docs/project/handoffs/README.md`.
    - **Rule**: Keep handoffs concise and distilled (decisions, changed files, verification status, exact next steps) — never paste raw chat transcripts.
 3. **Sync Core Docs & Verify**:
    - Follow `.agents/skills/doc-code-sync/SKILL.md` and the **Hybrid Verification** rules in `docs/starter/AGENTS.starter.md` (`npm run verify:docs-sync` — which includes `starter-sync.lock.json` drift checks in derived projects — `npm run lint`, `npx prettier --check <changed-files>`, and targeted unit/script tests).
