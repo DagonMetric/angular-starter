@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
@@ -19,9 +19,15 @@ const TARGET_FILES = [
   'public/sitemap.xml',
   'README.md',
   'AGENTS.md',
+  'docs/project/prd.md',
+  'docs/project/team-context/status.md',
+  'docs/project/team-context/roadmap.md',
+  'docs/project/decisions/README.md',
+  'docs/project/handoffs/README.md',
   'src/environments/environment.base.ts',
   'src/environments/environment.production.ts'
 ];
+const EXTRA_PROJECT_DOC_DIRS = ['docs/project/decisions', 'docs/project/handoffs'];
 const APPEARANCE_SOURCE_FILES = [
   'src/app/app.config.ts',
   'src/app/core/services/color-mode/color-mode.models.ts',
@@ -32,7 +38,7 @@ const APPEARANCE_SOURCE_FILES = [
 
 function createTempProjectCopy() {
   const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-init-test-'));
-  for (const relPath of [...TARGET_FILES, ...APPEARANCE_SOURCE_FILES]) {
+  for (const relPath of [...TARGET_FILES, ...APPEARANCE_SOURCE_FILES, ...EXTRA_PROJECT_DOC_DIRS]) {
     cpSync(join(REPO_ROOT, relPath), join(tempDir, relPath), { recursive: true });
   }
   for (const fileName of findAppearanceInitFiles(join(REPO_ROOT, 'public'))) {
@@ -80,8 +86,12 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.equal(result.updatedFiles.length, TARGET_FILES.length + 1);
+      assert.ok(result.updatedFiles.length >= TARGET_FILES.length + 1);
       assert.equal(readFileSync(join(tempDir, 'package.json'), 'utf8'), originalPkg);
+      assert.ok(
+        readdirSync(join(tempDir, 'docs/project/decisions')).some((f) => f.startsWith('ADR-')),
+        'dry-run must not delete starter ADR files'
+      );
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -105,7 +115,7 @@ describe('init-project CLI helpers', () => {
       });
 
       assert.equal(result.skippedFiles.length, 0);
-      assert.equal(result.updatedFiles.length, TARGET_FILES.length + 1);
+      assert.ok(result.updatedFiles.length >= TARGET_FILES.length + 1);
 
       const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
       assert.equal(pkg.name, 'acme-portal');
@@ -162,6 +172,28 @@ describe('init-project CLI helpers', () => {
       assert.match(agentsMd, /Upstream-First Policy/);
       assert.match(agentsMd, /Acme Portal/);
       assert.match(agentsMd, /docs\/starter\/AGENTS\.starter\.md/);
+
+      const prdMd = readFileSync(join(tempDir, 'docs/project/prd.md'), 'utf8');
+      assert.match(prdMd, /# Product Requirements Document \(PRD\) — Acme Portal/);
+      assert.match(prdMd, /Acme's customer self-service portal\./);
+      assert.doesNotMatch(prdMd, /Angular Starter/);
+
+      const statusMd = readFileSync(join(tempDir, 'docs/project/team-context/status.md'), 'utf8');
+      assert.match(statusMd, /`v0\.1\.0` \(`acme-portal`\)/);
+      assert.doesNotMatch(statusMd, /Config-Driven PWA Toggle/);
+
+      const roadmapMd = readFileSync(join(tempDir, 'docs/project/team-context/roadmap.md'), 'utf8');
+      assert.match(roadmapMd, /# Project Roadmap — Acme Portal/);
+
+      const remainingDecisions = readdirSync(join(tempDir, 'docs/project/decisions'));
+      assert.deepEqual(remainingDecisions, ['README.md']);
+      const decisionsReadme = readFileSync(join(tempDir, 'docs/project/decisions/README.md'), 'utf8');
+      assert.match(decisionsReadme, /No project ADRs recorded yet/);
+
+      const remainingHandoffs = readdirSync(join(tempDir, 'docs/project/handoffs'));
+      assert.deepEqual(remainingHandoffs, ['README.md']);
+      const handoffsReadme = readFileSync(join(tempDir, 'docs/project/handoffs/README.md'), 'utf8');
+      assert.match(handoffsReadme, /No session handoffs yet/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

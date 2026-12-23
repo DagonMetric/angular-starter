@@ -29,6 +29,7 @@ The CLI automatically:
 
 - Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/`, `src/environments/`, `public/robots.txt`, and `public/sitemap.xml`.
 - Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
+- Resets `docs/project/` (`prd.md`, `team-context/status.md`, `team-context/roadmap.md`, `decisions/README.md`, `handoffs/README.md`) to clean, AI-ready project templates and removes starter-specific `ADR-*.md` and session handoff files so AI agents and developers start with zero starter-content confusion.
 - Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
 - Rewrites root `AGENTS.md` with your project context, the **Upstream-First Policy (Starter-Owned Files Are Read-Only)**, and a pointer to `docs/starter/AGENTS.starter.md`.
 - Generates the initial `starter-sync.lock.json` baseline from `starter-sync.config.json` so `npm run sync:starter -- --check` immediately guards against accidental local edits to starter-owned files.
@@ -78,13 +79,13 @@ docs/
     ├── services/              # Core services specs, test matrices, AI prompts
     ├── master-layouts/        # MasterLayout specs
     ├── guides/                # Operational guides (including this guide)
-    └── templates/             # adr-template.md, handoff-template.md
+    └── templates/             # prd-template.md, adr-template.md, handoff-template.md
 ```
 
-When starting a new project:
+`npm run init:project` automatically resets `docs/project/` to clean templates for your new project (and removes starter-specific ADRs/handoffs). After running `init:project`:
 
-1. Reset `docs/project/prd.md`, `docs/project/team-context/status.md`, and `docs/project/team-context/roadmap.md` for your product.
-2. Clear template handoffs in `docs/project/handoffs/` (keep `README.md`) and add product-specific ADRs in `docs/project/decisions/`.
+1. Fill in your product requirements in `docs/project/prd.md`.
+2. Record product-specific ADRs in `docs/project/decisions/` starting at `ADR-0001` (copying from `docs/starter/templates/adr-template.md`).
 3. Leave `docs/starter/` untouched so relative links and upstream sync stay 100% intact.
 
 ### AI Agent Config & Skills Separation

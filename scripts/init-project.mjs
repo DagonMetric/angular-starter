@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline/promises';
@@ -123,6 +123,140 @@ export function buildProjectReadme(options) {
     '| `npm run prettier:check`   | Check formatting with Prettier                                                |\n' +
     '| `npm run verify:docs-sync` | Verify docs/code sync, layer boundaries, and starter-owned drift              |\n' +
     '| `npm run sync:starter`     | Pull upstream starter-owned updates defined in `starter-sync.config.json`     |\n'
+  );
+}
+
+/**
+ * Builds a clean, AI-ready PRD template for the new project.
+ * @param {InitProjectOptions} options
+ * @returns {string}
+ */
+export function buildProjectPrd(options) {
+  const description = options.description?.trim() || `${options.title} web application by ${options.org}.`;
+
+  return (
+    `# Product Requirements Document (PRD) — ${options.title}\n\n` +
+    `> **Product**: ${options.title} (\`https://${options.domain}\`)\n` +
+    `> **Owner / Organization**: ${options.org}\n` +
+    '> **Status**: Draft\n\n' +
+    '## 1. Overview & Vision\n\n' +
+    '<!-- Replace or expand this section with your product vision, problem statement, and goals. -->\n\n' +
+    `${description}\n\n` +
+    '## 2. Target Users & Personas\n\n' +
+    '- **Primary Users**: <!-- TODO: Define primary target users -->\n' +
+    '- **Secondary Users**: <!-- TODO: Define secondary/internal users -->\n\n' +
+    '## 3. Core Functional Requirements\n\n' +
+    '### 3.1 Core Feature Area\n\n' +
+    '- <!-- TODO: Describe user-facing workflows, acceptance criteria, and key pages -->\n\n' +
+    '## 4. Pages & Information Architecture\n\n' +
+    '| Route | Purpose | Rendering Mode (`Prerender` / `Server` / `Client`) |\n' +
+    '| ----- | ------- | -------------------------------------------------- |\n' +
+    '| `/`   | Home    | `Prerender`                                        |\n\n' +
+    '## 5. Non-Functional Requirements\n\n' +
+    '- **Architecture & Starter Sync**: Follow [architecture.md](../starter/specs/architecture.md) and keep starter-owned layers read-only (`starter-sync.config.json`).\n' +
+    '- **SSR & SEO**: Inherit starter SSR, canonical/hreflang, and structured data standards ([ssr-and-deployment.md](../starter/specs/ssr-and-deployment.md)).\n' +
+    '- **Accessibility**: Maintain WCAG AA contrast and AXE compliance across Light and Dark modes.\n' +
+    '- **Localization**: Configure supported locales and translation workflows ([i18n.md](../starter/specs/i18n.md)).\n' +
+    '- **Quality Gates**: Pass `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.\n\n' +
+    '## 6. Out of Scope / Future Milestones\n\n' +
+    '- <!-- TODO: List deferred features and future roadmap items -->\n'
+  );
+}
+
+/**
+ * Builds a clean initial team status document for the new project.
+ * @param {InitProjectOptions} options
+ * @param {string} dateStr
+ * @returns {string}
+ */
+export function buildProjectStatus(options, dateStr) {
+  return (
+    '# Project Status (`status.md`)\n\n' +
+    `> **Last Updated**: ${dateStr}\n` +
+    `> **Current Version / Baseline**: \`v0.1.0\` (\`${options.name}\`)\n` +
+    '> **Rule for AI Agents & Developers**: Read this file at the start of every session before making changes, and update it before opening a PR or ending a multi-step task.\n\n' +
+    '## 1. Active / In-Progress Work\n\n' +
+    '| Task / Feature                                                                | Owner / Agent | Branch | Status | Notes / Dependencies |\n' +
+    '| ----------------------------------------------------------------------------- | ------------- | ------ | ------ | -------------------- |\n' +
+    '| _(None currently active — add your task here when starting a feature branch)_ | —             | —      | —      | —                    |\n\n' +
+    '## 2. Recently Completed\n\n' +
+    `- **Project Initialization**: Bootstrapped \`${options.name}\` (${options.title}) from \`angular-starter\` via \`npm run init:project\`.\n\n` +
+    '## 3. Up Next (Prioritized Queue)\n\n' +
+    '1. Complete product requirements in [docs/project/prd.md](../prd.md).\n' +
+    '2. Record product-specific ADRs (database, authentication, API contracts) in [docs/project/decisions/](../decisions/README.md).\n' +
+    '3. Customize brand theme (`src/app/styles/_theme.scss`), assets (`public/`), and build domain feature pages under `src/app/pages/`.\n\n' +
+    '## 4. Known Blockers & Open Questions\n\n' +
+    '- _(No active blockers)_\n\n' +
+    '## 5. Key Entry Points\n\n' +
+    '- **Always-On AI Rules**: [AGENTS.md](../../../AGENTS.md) & [docs/starter/AGENTS.starter.md](../../starter/AGENTS.starter.md)\n' +
+    '- **Full Documentation Index**: [docs/README.md](../../README.md)\n' +
+    '- **Automated Drift Check**: `npm run verify:docs-sync` & `npm run sync:starter -- --check`\n'
+  );
+}
+
+/**
+ * Builds a clean initial milestone roadmap for the new project.
+ * @param {InitProjectOptions} options
+ * @returns {string}
+ */
+export function buildProjectRoadmap(options) {
+  return (
+    `# Project Roadmap — ${options.title} (\`roadmap.md\`)\n\n` +
+    'High-level milestone plan for this product. Track day-to-day active tasks in [status.md](./status.md).\n\n' +
+    '## Milestone 1: Foundation & Branding _(In Progress)_\n\n' +
+    '- [x] Bootstrap repository from `angular-starter` via `npm run init:project`\n' +
+    '- [ ] Finalize product requirements in [prd.md](../prd.md)\n' +
+    '- [ ] Apply brand theme (`src/app/styles/_theme.scss`), logos, and icons (`public/`)\n' +
+    '- [ ] Configure environment & deployment targets (`src/environments/`, Firebase / Cloud Run)\n\n' +
+    '## Milestone 2: Core Product Features _(Planned)_\n\n' +
+    '- [ ] Record product ADRs (database schema, auth, API contracts) in [decisions/](../decisions/README.md)\n' +
+    '- [ ] Implement primary feature pages under `src/app/pages/` and register prerendered routes\n' +
+    '- [ ] Add unit and E2E tests covering core user journeys\n\n' +
+    '## Milestone 3: Launch & Production Hardening _(Planned)_\n\n' +
+    '- [ ] Enable production SEO (`allowSearchIndexing: true`, verified `robots.txt` & `sitemap.xml`)\n' +
+    '- [ ] Verify WCAG AA accessibility, Core Web Vitals, and SSR caching headers\n' +
+    '- [ ] Tag and publish `v1.0.0` via `npm run release`\n'
+  );
+}
+
+/**
+ * Builds a clean, empty ADR index for the new project starting at ADR-0001.
+ * @param {InitProjectOptions} options
+ * @returns {string}
+ */
+export function buildEmptyDecisionsReadme(options) {
+  return (
+    '# Architecture Decision Records (`docs/project/decisions/`)\n\n' +
+    `This directory is the shared **decision log ("Why")** for **${options.title}**. Record product-specific architectural, database/schema, authentication, API contract, and security decisions here starting at \`ADR-0001\`.\n\n` +
+    '> For inherited starter architecture rules (white-label layers, signal state, hybrid SSR, master layout, and upstream sync), see [`docs/starter/specs/architecture.md`](../../starter/specs/architecture.md).\n\n' +
+    '## ADR Index\n\n' +
+    '| ID                                               | Title | Category | Status | Date |\n' +
+    '| ------------------------------------------------ | ----- | -------- | ------ | ---- |\n' +
+    '| _(No project ADRs recorded yet — add `ADR-0001`)_ | —     | —        | —      | —    |\n\n' +
+    '## How to Add a New ADR\n\n' +
+    '1. Copy [`adr-template.md`](../../starter/templates/adr-template.md) to `ADR-<NNNN>-<kebab-case-slug>.md` (e.g., `ADR-0001-database-schema.md`).\n' +
+    '2. Fill in **Context**, **Considered Options**, **Decision Outcome**, **Schema / Contract Impact**, and **Consequences**.\n' +
+    '3. Add a row to the **ADR Index** table above (verified automatically by `npm run verify:docs-sync`).\n' +
+    '4. Reference the ADR ID in your PR description and [`status.md`](../team-context/status.md) when it impacts active work.\n'
+  );
+}
+
+/**
+ * Builds a clean, empty session handoffs index for the new project.
+ * @returns {string}
+ */
+export function buildEmptyHandoffsReadme() {
+  return (
+    '# Session Handoffs (`docs/project/handoffs/`)\n\n' +
+    'Distilled, concise handoff notes created when pausing mid-feature or completing a complex debugging/architecture session so another developer or AI agent can pick up cleanly.\n\n' +
+    '## Active & Recent Handoffs\n\n' +
+    '| Date | Topic | Status | Summary |\n' +
+    '| ---- | ----- | ------ | ------- |\n' +
+    '| _(No session handoffs yet)_ | — | — | — |\n\n' +
+    '## How to Add a Handoff\n\n' +
+    '1. Copy [`handoff-template.md`](../../starter/templates/handoff-template.md) to `YYYY-MM-DD-<short-topic>.md`.\n' +
+    '2. Summarize decisions, changed files, verification status, and exact next steps (never paste raw chat logs).\n' +
+    '3. Add a row to the table above (verified automatically by `npm run verify:docs-sync`).\n'
   );
 }
 
@@ -295,7 +429,39 @@ export function applyRebrandToDir(rootDir, options) {
     );
   });
 
-  // 12. Write initial starter-sync.lock.json baseline when starter-sync.config.json is present
+  // 12. Reset docs/project/ from starter content to clean, AI-ready templates
+  const todayStr = new Date().toISOString().slice(0, 10);
+  updateFile('docs/project/prd.md', () => buildProjectPrd(options));
+  updateFile('docs/project/team-context/status.md', () => buildProjectStatus(options, todayStr));
+  updateFile('docs/project/team-context/roadmap.md', () => buildProjectRoadmap(options));
+  updateFile('docs/project/decisions/README.md', () => buildEmptyDecisionsReadme(options));
+  updateFile('docs/project/handoffs/README.md', () => buildEmptyHandoffsReadme());
+
+  const decisionsDir = join(rootDir, 'docs', 'project', 'decisions');
+  if (existsSync(decisionsDir)) {
+    for (const entry of readdirSync(decisionsDir)) {
+      if (/^ADR-\d{4}-.+\.md$/.test(entry)) {
+        if (!options.dryRun) {
+          rmSync(join(decisionsDir, entry), { force: true });
+        }
+        updatedFiles.push(`docs/project/decisions/${entry} (removed)`);
+      }
+    }
+  }
+
+  const handoffsDir = join(rootDir, 'docs', 'project', 'handoffs');
+  if (existsSync(handoffsDir)) {
+    for (const entry of readdirSync(handoffsDir)) {
+      if (entry.endsWith('.md') && entry !== 'README.md') {
+        if (!options.dryRun) {
+          rmSync(join(handoffsDir, entry), { force: true });
+        }
+        updatedFiles.push(`docs/project/handoffs/${entry} (removed)`);
+      }
+    }
+  }
+
+  // 13. Write initial starter-sync.lock.json baseline when starter-sync.config.json is present
   if (existsSync(join(rootDir, CONFIG_FILE_NAME))) {
     writeLockFromLocal(rootDir, { dryRun: options.dryRun });
     updatedFiles.push(LOCK_FILE_NAME);
@@ -443,7 +609,7 @@ async function runCli() {
       '\nNext steps:\n' +
         '  1. Run `npm install` to refresh package-lock.json\n' +
         '  2. Swap brand palettes in src/app/styles/_theme.scss and icons in public/\n' +
-        '  3. Reset docs/project/ (prd.md, decisions/, team-context/, handoffs/) for your product\n' +
+        '  3. Fill in your product requirements in docs/project/prd.md and add ADRs in docs/project/decisions/\n' +
         '  4. Run `npm run verify:docs-sync && npm run sync:starter -- --check && npm run lint && npm test`\n'
     );
   }
