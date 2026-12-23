@@ -6,11 +6,11 @@
 
 ## 2. Primary Goals
 
-- **Maximum Reusability**: Strictly separate brand-agnostic infrastructure (`core`, `shared`, `layouts`, `styles`, `server/middleware`) from project-specific configuration and pages (`config`, `pages`). See [architecture.md](../starter/specs/architecture.md).
+- **Maximum Reusability & Upstream-First Sync**: Strictly separate brand-agnostic infrastructure (`core`, `shared`, `layouts`, `styles`, `server/middleware`, `docs/starter/`) from project-specific configuration, pages, and docs (`config`, `pages`, `docs/project/`). Derived projects sync starter-owned layers via `starter-sync.config.json` and `npm run sync:starter`, fixing reusable layers upstream in `angular-starter` first. See [architecture.md](../starter/specs/architecture.md) and [ADR-0005](./decisions/ADR-0005-starter-project-docs-separation-and-upstream-sync.md).
 - **Zero Hardcoded Brand Identity**: No company names, domains, logos, OG images, contact emails, or storage key prefixes hardcoded inside reusable layers.
 - **Fast Template Adoption**: Cloning this repository for a new project should only require updating project placeholders, brand config, theme tokens, assets, and feature pages. See [starter-reuse-guide.md](../starter/guides/starter-reuse-guide.md).
 - **Modern Angular & SSR Baseline**: Follow Angular v22+ best practices (standalone, signals, Signal Forms, `OnPush` default, `@Service`, `@angular/ssr` with prerendering).
-- **AI-Agent Ready**: Maintain clean, portable rules ([AGENTS.md](../../AGENTS.md)), skills (`.agents/skills/`), ADRs ([decisions/](./decisions/README.md)), and team continuity docs ([team-context/](./team-context/README.md)).
+- **AI-Agent Ready**: Maintain clean, portable rules ([AGENTS.md](../../AGENTS.md) + [docs/starter/AGENTS.starter.md](../starter/AGENTS.starter.md)), flat 1-level skills (`.agents/skills/`), ADRs ([decisions/](./decisions/README.md)), and team continuity docs ([team-context/](./team-context/README.md)).
 
 ## 3. Built-in Functional Requirements
 
@@ -52,7 +52,7 @@ Include reference pages under `src/app/pages/` demonstrating layouts, i18n, lega
 - **SEO**: Every routed page sets an accurate `<title>`, meta description, semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), and single `<h1>` heading hierarchy.
 - **Accessibility (WCAG AA)**: Pass automated AXE checks, maintain AA color contrast across both light and dark modes, support full keyboard navigation, and provide visible focus indicators and proper ARIA attributes.
 - **Print Support**: Clean print stylesheet hiding non-essential chrome (drawers, interactive controls) and preserving readable typography.
-- **Quality Gates**: Must pass `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.
+- **Quality Gates**: Must pass `npm run verify:docs-sync` (including `starter-sync.lock.json` drift checks in derived projects), `npm run lint`, `npm run prettier:check`, `npm run test:scripts`, `npm test`, and `npm run build`.
 
 ## 5. Future Extensibility (Planned / Out of Initial Scope)
 

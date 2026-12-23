@@ -18,8 +18,17 @@ src/
 │   └── pages/               # [Project-Specific] Routed feature/example pages (Home, About, Privacy, Terms, NotFound)
 ├── environments/            # [Project-Specific] Build-time environment values
 └── server/
-    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, redirects)
+    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, redirects, SEO files)
+
+docs/
+├── project/                 # [Project-Specific] Product PRD, ADRs, team status/roadmap, session handoffs
+└── starter/                 # [Reusable / Read-Only in Derived Projects] AGENTS.starter.md, specs, services, layouts, guides, templates
 ```
+
+### Upstream-First Ownership (`starter-sync.config.json`)
+
+- Every reusable layer (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, reusable `src/app/styles/` partials, `src/server/middleware/`, `docs/starter/`, starter `.agents/skills/*`, and starter `scripts/*`) is declared under `include` in `starter-sync.config.json`.
+- In derived projects, treat all starter-owned paths as **read-only**: apply fixes or enhancements in `angular-starter` first, commit there, and sync them downstream via `npm run sync:starter` (enforced offline by `npm run sync:starter -- --check` and `npm run verify:docs-sync`). See [starter-reuse-guide.md](../guides/starter-reuse-guide.md).
 
 ## 2. Dependency Rules
 

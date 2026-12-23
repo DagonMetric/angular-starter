@@ -25,6 +25,7 @@ Whenever a developer opens a feature branch and starts a session with an AI agen
    - [`docs/project/decisions/README.md`](../../project/decisions/README.md) (to respect relevant `Accepted` ADRs)
    - [`docs/project/handoffs/README.md`](../../project/handoffs/README.md) (to inherit findings from any `In Progress` handoff)
 3. When starting a new feature branch, register your task and branch under **Active / In-Progress Work** in [`docs/project/team-context/status.md`](../../project/team-context/status.md).
+4. **In derived projects (Upstream-First Check)**: Before editing any file, verify whether it is starter-owned in `starter-sync.config.json`. Never edit starter-owned layers (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`) directly in a derived project — fix them in `angular-starter` first, commit, and sync via `npm run sync:starter`.
 
 ---
 
@@ -49,12 +50,13 @@ Whenever a task introduces or changes database/data-model structure, authenticat
    - Move finished work to **Recently Completed** in [`docs/project/team-context/status.md`](../../project/team-context/status.md).
    - Update **Up Next** and **Known Blockers & Open Questions** with any newly discovered items.
 2. **Write a Distilled Session Handoff (When Needed)**:
-   - When pausing mid-feature for another developer or AI agent to pick up, or after a complex debugging/architecture session, copy [`06-handoffs/_template.md`](../templates/handoff-template.md) to `docs/project/handoffs/YYYY-MM-DD-<topic>.md` and register it in [`docs/project/handoffs/README.md`](../../project/handoffs/README.md).
+   - When pausing mid-feature for another developer or AI agent to pick up, or after a complex debugging/architecture session, copy [`handoff-template.md`](../templates/handoff-template.md) to `docs/project/handoffs/YYYY-MM-DD-<topic>.md` and register it in [`docs/project/handoffs/README.md`](../../project/handoffs/README.md).
    - **Rule**: Never dump raw chat logs. Distill key decisions, changed files, verification status, and exact next steps so a teammate can resume in under 2 minutes.
 3. **Verify & Open Pull Request**:
    - Run verification before committing or opening a PR:
      ```bash
      npm run verify:docs-sync
+     npm run sync:starter -- --check
      npm run lint
      npm run prettier:check
      ```
@@ -64,7 +66,7 @@ Whenever a task introduces or changes database/data-model structure, authenticat
 
 ## Step 4 — Cloning This Starter for a New Project
 
-When cloning this white-label starter into a new product repository, follow [`starter-reuse-guide.md` (Step 7)](./starter-reuse-guide.md#7-update-project-context-in-docs--ai-config) to reset `status.md`, `roadmap.md`, and `docs/project/handoffs/`, and begin recording product-specific database, auth, and backend ADRs starting at `ADR-0005+`.
+When cloning this white-label starter into a new product repository, follow [`starter-reuse-guide.md`](./starter-reuse-guide.md) (run `npm run init:project` to configure project `AGENTS.md` + `starter-sync.lock.json`, reset `docs/project/` for your product, and pull upstream starter improvements with `npm run sync:starter`).
 
 ---
 
