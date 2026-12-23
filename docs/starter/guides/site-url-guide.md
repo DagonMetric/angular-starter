@@ -18,7 +18,8 @@ The canonical site origin is controlled by `siteUrl` in environment configuratio
 
 - **SEO Metadata (`SeoService`)**: builds `<link rel="canonical">`, `<link rel="prev">` / `<link rel="next">`, `<link rel="alternate" hreflang="...">`, `<meta property="og:url">`, `<meta property="og:image">`, and connected JSON-LD `@graph` URLs from `SITE_CONFIG.siteUrl`.
 - **Analytics Fallback (`ScreenTrackingService`)**: uses `SITE_CONFIG.siteUrl` as the fallback origin when constructing `page_location`.
-- **Static Crawl Files (`public/robots.txt`, `public/sitemap.xml`)**: validated by `npm run verify:docs-sync` against the default production `siteUrl` in `src/environments/environment.production.ts`.
+- **Static Crawl Files (`public/robots.txt`, `public/sitemap.xml`)**: validated by `npm run verify:docs-sync` against the default production `siteUrl` in `src/environments/environment.production.ts` and rewritten at runtime by `seo-files.middleware.ts` when `SITE_URL` is overridden on SSR deployments.
+- **SSR Host Allowlist (`src/server.ts`)**: `resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS'])` automatically extracts the hostname from the active `siteUrl` (including runtime `SITE_URL` overrides) and merges it with `NG_ALLOWED_HOSTS` and `angular.json` (`security.allowedHosts`) for `AngularNodeAppEngine`.
 
 ### Precedence Order
 
@@ -85,7 +86,10 @@ Configure per-backend overrides directly in the Firebase Console without hardcod
 3. Add a new variable:
    - **Variable**: `SITE_URL`
    - **Value**: `https://staging.example.com`
-4. Save and trigger a **new rollout** (rebuild) so the updated origin is baked into prerendered HTML and the SSR bundle.
+4. _(Optional — to also allow the backend's default `.hosted.app` URL or extra aliases alongside your custom domain)_ Add:
+   - **Variable**: `NG_ALLOWED_HOSTS`
+   - **Value**: `my-backend--my-project.us-central1.hosted.app` (comma-separated for multiple hosts)
+5. Save and trigger a **new rollout** (rebuild) so the updated origin is baked into prerendered HTML and the SSR bundle.
 
 > [!NOTE]
 > Environment variables added in the Firebase Console are automatically available at both **build time** and **run time** (there is no separate `Availability` picker in the UI) and take precedence over values in `apphosting.yaml`.
@@ -100,9 +104,14 @@ env:
     value: 'https://staging.example.com'
     availability:
       - BUILD
+      - RUNTIME
+  - variable: NG_ALLOWED_HOSTS
+    value: 'my-backend--my-project.us-central1.hosted.app'
+    availability:
+      - RUNTIME
 ```
 
-`SITE_URL` is evaluated at build time (`BUILD`) via Angular CLI `--define`, so both prerendered HTML and the SSR server bundle receive the overridden origin.
+`SITE_URL` is evaluated at build time (`BUILD`) via Angular CLI `--define` (for prerendered HTML and the SSR bundle) and at runtime (`RUNTIME`) by `src/server.ts` (for `/robots.txt`, `/sitemap.xml`, and `AngularNodeAppEngine`'s `allowedHosts`). `NG_ALLOWED_HOSTS` adds any additional exact hostnames (such as the backend's default `.hosted.app` domain) without opening shared wildcards like `*.hosted.app`.
 
 ---
 

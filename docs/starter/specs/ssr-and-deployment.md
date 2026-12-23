@@ -66,7 +66,11 @@ src/server/
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses)
 - `X-Robots-Tag: noindex, nofollow` (automatically emitted on all SSR responses when `SITE_CONFIG_VALUE.allowSearchIndexing` is `false` or overridden at runtime via `ALLOW_SEARCH_INDEXING=false`; build-time `ALLOW_SEARCH_INDEXING=false` via `scripts/build-app.mjs` also injects `noindex, nofollow` into SSR, Prerendered SSG, and SPA bundles via `--define`)
-- `angular.json` `security.allowedHosts`: keep updated with production domain(s) and `localhost` / `127.0.0.1`
+- `angular.json` `security.allowedHosts` & runtime `NG_ALLOWED_HOSTS` (SSR only — not used by Classic Firebase Hosting):
+  - `build.options.security.allowedHosts` contains only the exact production domain (no shared multi-tenant wildcards such as `*.hosted.app` / `*.run.app` and no `localhost` / `127.0.0.1`).
+  - `build.configurations.development.security.allowedHosts` adds `localhost` and `127.0.0.1` for local dev builds.
+  - At runtime, `src/server.ts` passes `resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS'])` into `AngularNodeAppEngine({ allowedHosts })`, automatically allowing the active `SITE_URL` hostname plus any comma-separated hosts in `NG_ALLOWED_HOSTS` (for example, a Firebase App Hosting backend's exact `<backend>--<project>.<region>.hosted.app` domain alongside a custom domain).
+  - Local `npm run serve:ssr:app` and Playwright `playwright.config.ts` default `NG_ALLOWED_HOSTS` to `localhost,127.0.0.1` when unset.
 
 _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, equivalent CSP/security/cache headers and the `/index.csr.html` SPA rewrite are preconfigured in `firebase.json`.)_
 
