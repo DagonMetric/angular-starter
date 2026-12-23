@@ -14,7 +14,7 @@ import {
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 
-export interface MasterLayoutOverrides {
+export interface StarterLayoutOverrides {
   readonly useContentContainer?: boolean;
   readonly showMainNavIn?: MainNavLocation;
   readonly mainNavPosition?: MainNavPosition;
@@ -40,17 +40,17 @@ export interface MasterLayoutOverrides {
   readonly footerLinksPosition?: FooterLinksPosition;
 }
 
-export type ResolvedMasterLayoutSettings = Required<MasterLayoutOverrides>;
+export type ResolvedStarterLayoutSettings = Required<StarterLayoutOverrides>;
 
 @Service()
-export class MasterLayoutConfigService {
+export class StarterLayoutConfigService {
   private readonly siteConfig = inject(SITE_CONFIG);
-  private readonly overridesSignal = signal<MasterLayoutOverrides>({});
+  private readonly overridesSignal = signal<StarterLayoutOverrides>({});
 
   readonly overrides = this.overridesSignal.asReadonly();
   readonly hasOverrides = computed(() => Object.keys(this.overridesSignal()).length > 0);
 
-  readonly defaults: ResolvedMasterLayoutSettings = {
+  readonly defaults: ResolvedStarterLayoutSettings = {
     useContentContainer: this.siteConfig.layout?.useContentContainer ?? true,
     showMainNavIn: this.siteConfig.layout?.showMainNavIn ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIn,
     mainNavPosition: this.siteConfig.layout?.mainNavPosition ?? DEFAULT_LAYOUT_NAV_CONFIG.mainNavPosition,
@@ -81,12 +81,12 @@ export class MasterLayoutConfigService {
     footerLinksPosition: this.siteConfig.layout?.footer?.linksPosition ?? DEFAULT_FOOTER_CONFIG.linksPosition
   };
 
-  readonly effective = computed<ResolvedMasterLayoutSettings>(() => ({
+  readonly effective = computed<ResolvedStarterLayoutSettings>(() => ({
     ...this.defaults,
     ...this.overridesSignal()
   }));
 
-  patch(partial: MasterLayoutOverrides): void {
+  patch(partial: StarterLayoutOverrides): void {
     this.overridesSignal.update((current) => ({ ...current, ...partial }));
   }
 

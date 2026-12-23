@@ -9,7 +9,7 @@ import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
-import { MasterLayoutComponent } from '@layouts/master-layout/master-layout.component';
+import { StarterLayoutComponent } from '@layouts/starter-layout/starter-layout.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
@@ -67,8 +67,8 @@ describe('Accessibility (Axe WCAG AA)', () => {
     }
   });
 
-  it('passes Axe checks on MasterLayoutComponent', async () => {
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
+  it('passes Axe checks on StarterLayoutComponent', async () => {
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.detectChanges();
     await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
     fixture.destroy();

@@ -562,7 +562,7 @@ function verifyArchitectureBoundaries() {
   const layers = [
     { dir: join(ROOT, 'src', 'app', 'core'), forbidden: ['@config/', '@layouts/', '@shared/', '/pages/'] },
     ...sharedBoundaryDirs.map((dir) => ({ dir, forbidden: ['@config/', '@layouts/', '/pages/'] })),
-    { dir: join(ROOT, 'src', 'app', 'layouts', 'master-layout'), forbidden: ['@config/', '/pages/'] }
+    { dir: join(ROOT, 'src', 'app', 'layouts', 'starter-layout'), forbidden: ['@config/', '/pages/'] }
   ];
 
   for (const layer of layers) {
@@ -628,27 +628,27 @@ function verifyMaterialIconsSync() {
 // ============================================================================
 function verifyMasterLayoutsAndTeamKnowledgeBase() {
   const srcLayoutsDir = join(ROOT, 'src', 'app', 'layouts');
-  const docsLayoutsDir = join(STARTER_DOCS_DIR, 'master-layouts');
+  const docsLayoutsDir = join(STARTER_DOCS_DIR, 'layouts');
   const docsLayoutsIndexPath = join(docsLayoutsDir, 'README.md');
 
   const isDerivedProject = existsSync(join(ROOT, LOCK_FILE_NAME));
 
   if (!existsSync(docsLayoutsIndexPath)) {
-    fail('Missing required master layouts index: docs/starter/master-layouts/README.md');
+    fail('Missing required starter layouts index: docs/starter/layouts/README.md');
   } else if (existsSync(srcLayoutsDir) && !isDerivedProject) {
     const layoutsIndex = readFileSync(docsLayoutsIndexPath, 'utf8');
-    const codeLayouts = listSubdirs(srcLayoutsDir).filter((name) => name !== 'master-layout');
+    const codeLayouts = listSubdirs(srcLayoutsDir).filter((name) => name !== 'starter-layout');
 
     for (const layoutName of codeLayouts) {
       const layoutDocPath = join(docsLayoutsDir, layoutName, 'README.md');
       if (!existsSync(layoutDocPath)) {
         fail(
-          `Missing master layout spec docs/starter/master-layouts/${layoutName}/README.md for src/app/layouts/${layoutName}/.`
+          `Missing starter layout spec docs/starter/layouts/${layoutName}/README.md for src/app/layouts/${layoutName}/.`
         );
       }
       if (!layoutsIndex.includes(`./${layoutName}/README.md`)) {
         fail(
-          `Master layout spec docs/starter/master-layouts/${layoutName}/README.md is not linked in docs/starter/master-layouts/README.md.`
+          `Starter layout spec docs/starter/layouts/${layoutName}/README.md is not linked in docs/starter/layouts/README.md.`
         );
       }
     }

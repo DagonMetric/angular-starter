@@ -26,7 +26,7 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - `src/app/pages/` — Project-specific routed page components.
 - `src/server/middleware/` — Reusable Express SSR middleware (security headers, caching, redirects, SEO files).
 - `docs/project/` — Project-specific documentation (`prd.md`, `decisions/`, `team-context/`, `handoffs/`).
-- `docs/starter/` — Starter-owned reference documentation (`AGENTS.starter.md`, `specs/`, `services/`, `master-layouts/`, `guides/`, `templates/`).
+- `docs/starter/` — Starter-owned reference documentation (`AGENTS.starter.md`, `specs/`, `services/`, `layouts/`, `guides/`, `templates/`).
 
 ## TypeScript Best Practices
 
@@ -95,7 +95,7 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - **Zero Hardcoded Company / Brand Values**: Never hardcode company names, logo paths/dimensions, illustration/OG image paths, external website URLs, contact emails, or company-specific `localStorage` prefixes inside reusable services, layouts, or components.
 - **Service-Owned Models**: Keep each reusable service's domain types and option interfaces co-located with that service (or in a dedicated model file per concern rather than mixing unrelated service models into a single shared file).
 - **Project-Wide Code ↔ Docs Synchronization (Mandatory)**:
-  - Treat `docs/**` (including `docs/project/prd.md`, `docs/starter/specs/`, `docs/starter/services/`, `docs/starter/master-layouts/`, and `docs/starter/guides/`), `README.md`, `AGENTS.md`, and `src/**` as a single synchronized system. Follow `.agents/skills/doc-code-sync/SKILL.md`.
+  - Treat `docs/**` (including `docs/project/prd.md`, `docs/starter/specs/`, `docs/starter/services/`, `docs/starter/layouts/`, and `docs/starter/guides/`), `README.md`, `AGENTS.md`, and `src/**` as a single synchronized system. Follow `.agents/skills/doc-code-sync/SKILL.md`.
   - Every reusable service under `src/app/core/services/<service-name>/` has a matching specification folder under `docs/starter/services/<service-name>/` containing `README.md`, `test-spec.md`, and `ai-prompt.md`.
   - Whenever code under `src/**` is modified (manually or by an AI agent), update all affected docs (including `docs/starter/services/<service-name>/{README,test-spec,ai-prompt}.md` and any impacted `docs/starter/specs/*.md`) in the same task so contracts, behavior, test specs, and deterministic AI generation prompts stay 100% in sync.
   - Conversely, whenever requirements or specs under `docs/**` are updated, sync the implementation and unit tests under `src/**` to match. When reconciling existing drift, take the **most up-to-date** side (uncommitted changes or latest `git log` timestamp) as the source of truth.

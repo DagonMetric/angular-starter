@@ -67,7 +67,7 @@ Uses **self-hosted `@fontsource` webfonts with `font-display: optional`** and a 
 ## 5. Accessibility, Layout Shells & Print Standards
 
 - **WCAG AA Contrast**: Verify foreground/background contrast ratios (≥ 4.5:1 for normal text, ≥ 3:1 for large text and UI components) in both light and dark modes.
-- **Focus Management**: Clear `:focus-visible` outlines using `--mat-sys-primary` with offset; include a "Skip to main content" link at the top of every master layout (see [docs/starter/master-layouts/README.md](../master-layouts/README.md)).
-- **Master Layout & Breakpoints**: The route-level shell structure (`MasterLayoutComponent`), responsive breakpoints, and `.app-scrolled` header elevation consume `--mat-sys-*` and `--app-*` tokens from this design system — see [docs/starter/master-layouts/README.md](../master-layouts/README.md).
+- **Focus Management**: Clear `:focus-visible` outlines using `--mat-sys-primary` with offset; include a "Skip to main content" link at the top of every master layout (see [docs/starter/master-layouts/README.md](../layouts/README.md)).
+- **Master Layout & Breakpoints**: The route-level shell structure (`StarterLayoutComponent`), responsive breakpoints, and `.app-scrolled` header elevation consume `--mat-sys-*` and `--app-*` tokens from this design system — see [docs/starter/master-layouts/README.md](../layouts/README.md).
 - **Reduced Motion**: Respect `@media (prefers-reduced-motion: reduce)` for layout transitions, animations, and CSS View Transitions (`::view-transition-*`).
 - **Print (`_print.scss`)**: Hide navigation headers/footers, theme/language switchers, optional drawers, and decorative elements (`.no-print`); render clean black-on-white typography.

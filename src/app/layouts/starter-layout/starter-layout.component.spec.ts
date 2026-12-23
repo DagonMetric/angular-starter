@@ -8,8 +8,8 @@ import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
-import { MasterLayoutConfigService } from './master-layout-config.service';
-import { MasterLayoutComponent } from './master-layout.component';
+import { StarterLayoutConfigService } from './starter-layout-config.service';
+import { StarterLayoutComponent } from './starter-layout.component';
 
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -78,16 +78,16 @@ const createTestSiteConfig = (): SiteConfig => ({
   ]
 });
 
-describe('MasterLayoutComponent', () => {
+describe('StarterLayoutComponent', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
-  it('renders MasterLayoutComponent with configurable topbar properties and settings more menu', async () => {
+  it('renders StarterLayoutComponent with configurable topbar properties and settings more menu', async () => {
     const openDialogSpy = vi.fn();
 
     TestBed.configureTestingModule({
-      imports: [MasterLayoutComponent],
+      imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
         provideSiteConfig({
@@ -144,7 +144,7 @@ describe('MasterLayoutComponent', () => {
       ]
     });
 
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -269,7 +269,7 @@ describe('MasterLayoutComponent', () => {
   it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: '', component: MasterLayoutComponent }], withComponentInputBinding()),
+        provideRouter([{ path: '', component: StarterLayoutComponent }], withComponentInputBinding()),
         provideSiteConfig(createTestSiteConfig()),
         provideTranslations({
           en: {
@@ -302,7 +302,7 @@ describe('MasterLayoutComponent', () => {
     const openDialogSpy = vi.fn();
 
     TestBed.configureTestingModule({
-      imports: [MasterLayoutComponent],
+      imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
         provideSiteConfig({
@@ -339,7 +339,7 @@ describe('MasterLayoutComponent', () => {
       ]
     });
 
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -408,7 +408,7 @@ describe('MasterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
-    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
     layoutConfig.patch({ showFooter: true, showAppVersion: true, footerLinksPosition: 'left' });
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
@@ -420,7 +420,7 @@ describe('MasterLayoutComponent', () => {
 
   it('renders tab-styled secondary toolbar automatically when showMainNavIn is secondaryToolbar', () => {
     TestBed.configureTestingModule({
-      imports: [MasterLayoutComponent],
+      imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
         provideSiteConfig({
@@ -454,7 +454,7 @@ describe('MasterLayoutComponent', () => {
       ]
     });
 
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -472,7 +472,7 @@ describe('MasterLayoutComponent', () => {
     expect(stickySecondary?.querySelector('nav.secondary-toolbar__nav mat-icon')).toBeNull();
 
     // Switch sticky to false, align center, and enable icons
-    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
     layoutConfig.patch({
       secondaryToolbarSticky: false,
       mainNavPosition: 'center',
@@ -515,7 +515,7 @@ describe('MasterLayoutComponent', () => {
 
   it('falls back beside-content-container and cross-content-container brand to content-container-left when gutter space is insufficient', () => {
     TestBed.configureTestingModule({
-      imports: [MasterLayoutComponent],
+      imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
         provideSiteConfig(createTestSiteConfig()),
@@ -537,7 +537,7 @@ describe('MasterLayoutComponent', () => {
       ]
     });
 
-    const fixture = TestBed.createComponent(MasterLayoutComponent);
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;

@@ -22,8 +22,8 @@
 
 ### 3.2 Reusable Master Layouts
 
-- Provide a clean, brand-agnostic, route-level `MasterLayoutComponent` shell with configurable logos, topbar, optional secondary toolbar, and footer options (`SITE_CONFIG.layout`, `SITE_CONFIG.layout.topToolbar`, `SITE_CONFIG.layout.secondaryToolbar`, `SITE_CONFIG.layout.footer`, and component `input()` / live `MasterLayoutConfigService` overrides), cookie consent banner (`SITE_CONFIG.cookieConsent`), settings dialog, and responsive content container.
-- **Canonical Spec**: [docs/starter/master-layouts/README.md](../starter/master-layouts/README.md).
+- Provide a clean, brand-agnostic, route-level `StarterLayoutComponent` shell with configurable logos, topbar, optional secondary toolbar, and footer options (`SITE_CONFIG.layout`, `SITE_CONFIG.layout.topToolbar`, `SITE_CONFIG.layout.secondaryToolbar`, `SITE_CONFIG.layout.footer`, and component `input()` / live `MasterLayoutConfigService` overrides), cookie consent banner (`SITE_CONFIG.cookieConsent`), settings dialog, and responsive content container.
+- **Canonical Spec**: [docs/starter/master-layouts/README.md](../starter/layouts/README.md).
 
 ### 3.3 Multi-Language Support (i18n)
 

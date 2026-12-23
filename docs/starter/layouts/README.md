@@ -1,12 +1,12 @@
-# Master Layout (`docs/starter/master-layouts/`)
+# Starter Layout (`docs/starter/layouts/`)
 
-- **Component**: `MasterLayoutComponent` (`app-master-layout`)
+- **Component**: `StarterLayoutComponent` (`app-starter-layout`)
 - **Config**: `SITE_CONFIG.layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`, `topToolbar`, `secondaryToolbar`, `footer` in [src/app/config/site.config.ts](../../../src/app/config/site.config.ts)) + component signal `input()` overrides
-- **Source**: [src/app/layouts/master-layout/](../../../src/app/layouts/master-layout/)
+- **Source**: [src/app/layouts/starter-layout/](../../../src/app/layouts/starter-layout/)
 
 ## 1. Overview
 
-This starter uses a single, clean, configurable **Master Layout** (`MasterLayoutComponent`) wrapping all localized routes via `<router-outlet>` — suitable for both websites and app-style shells, with an optional secondary toolbar beneath the topbar when you prefer to place primary or secondary navigation links in their own row.
+This starter uses a single, clean, configurable **Master Layout** (`StarterLayoutComponent`) wrapping all localized routes via `<router-outlet>` — suitable for both websites and app-style shells, with an optional secondary toolbar beneath the topbar when you prefer to place primary or secondary navigation links in their own row.
 
 ```text
 +------------------------------------------------------------------------+
@@ -31,7 +31,7 @@ This starter uses a single, clean, configurable **Master Layout** (`MasterLayout
 
 ## 3. Configurable Layout & Top Toolbar Properties (`SITE_CONFIG.layout` & Component `input()`)
 
-Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/app/config/site.config.ts`) with signal `input()` overrides on `MasterLayoutComponent`:
+Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/app/config/site.config.ts`) with signal `input()` overrides on `StarterLayoutComponent`:
 
 | Property                            | Type                                                                                                     | Default                     | Description                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,7 +60,7 @@ Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/
 - **Overflow Menu (`more_vert`) & Settings Dialog**: When `showMoreMenu` is `true`, renders a right-end `more_vert` button with a Settings menu item (`settings` icon) that lazy-loads `SettingsDialogComponent` on demand via dynamic `import()`.
 - **Client-Deferred Chrome Overlays (`@defer`)**: Defers `<app-route-loading-bar />` (30ms perceptual-delay top progress indicator for slow lazy-route navigations) and `<app-cookie-consent />` (skipped entirely once a consent decision exists) behind `@defer (when isBrowser)` so zero non-SSR overlay work runs during server rendering.
 - **Main Content**: `<main id="main-content">` constrained via `@include m.content-container` hosting `<router-outlet>`.
-- **Footer**: Built-in semantic `<footer>` controlled via `SITE_CONFIG.layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo` (default `true`), `logoColorMode` (`'original' | 'monochrome'`, styled purely via CSS `[data-color-mode]` + `prefers-color-scheme` + `forced-colors` for zero SSR dark-mode FOUC), `showCopyright` (`<small>`), `showCookieSettingsLink`, `showAppVersion`, `linksPosition` (`'left' | 'right'`, keeping logo/copyright anchored left while aligning links beside or opposite them), `links`) and matching `MasterLayoutComponent` route-level input overrides. Suppresses empty `<footer>` landmarks when all footer sections are hidden, meets WCAG 2.2 ≥ 24px minimum target sizes on logo and links/buttons, and follows WAI H30 `<a href><img alt></a>` link semantics.
+- **Footer**: Built-in semantic `<footer>` controlled via `SITE_CONFIG.layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo` (default `true`), `logoColorMode` (`'original' | 'monochrome'`, styled purely via CSS `[data-color-mode]` + `prefers-color-scheme` + `forced-colors` for zero SSR dark-mode FOUC), `showCopyright` (`<small>`), `showCookieSettingsLink`, `showAppVersion`, `linksPosition` (`'left' | 'right'`, keeping logo/copyright anchored left while aligning links beside or opposite them), `links`) and matching `StarterLayoutComponent` route-level input overrides. Suppresses empty `<footer>` landmarks when all footer sections are hidden, meets WCAG 2.2 ≥ 24px minimum target sizes on logo and links/buttons, and follows WAI H30 `<a href><img alt></a>` link semantics.
 
 ## 5. Route Wiring
 
@@ -69,12 +69,12 @@ Layout-wide and top toolbar options are validated in `SITE_CONFIG.layout` (`src/
 export const routes: Routes = [
   {
     path: 'my',
-    component: MasterLayoutComponent,
+    component: StarterLayoutComponent,
     children: localizedPageRoutes // '/my', '/my/about', '/my/privacy', '/my/terms', '/my/404'
   },
   {
     path: '',
-    component: MasterLayoutComponent,
+    component: StarterLayoutComponent,
     children: localizedPageRoutes // '/', '/about', '/privacy', '/terms', '/404'
   }
 ];

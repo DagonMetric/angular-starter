@@ -7,20 +7,20 @@ Documentation is strictly separated into two top-level directories so derived pr
 
 ## Table of Contents
 
-| Section                                                              | Ownership     | Description                                                                                           |
-| -------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
-| [project/](./project/README.md)                                      | Project-owned | Product requirements (`prd.md`), ADRs (`decisions/`), team status/roadmap (`team-context/`), handoffs |
-| &nbsp;&nbsp;├─ [prd.md](./project/prd.md)                            | Project-owned | Product requirements, built-in features, pages, and non-functional requirements                       |
-| &nbsp;&nbsp;├─ [decisions/](./project/decisions/README.md)           | Project-owned | Architecture Decision Records (ADRs) capturing the _why_ behind architecture, DB, and APIs            |
-| &nbsp;&nbsp;├─ [team-context/](./project/team-context/README.md)     | Project-owned | Live project status (`status.md`) and milestone roadmap (`roadmap.md`)                                |
-| &nbsp;&nbsp;└─ [handoffs/](./project/handoffs/README.md)             | Project-owned | Distilled session handoffs for seamless cross-developer and cross-agent pickup                        |
-| [starter/](./starter/README.md)                                      | Starter-owned | Reusable white-label Angular SSR starter reference specs, services, layouts, guides, and AI rules     |
-| &nbsp;&nbsp;├─ [AGENTS.starter.md](./starter/AGENTS.starter.md)      | Starter-owned | Reusable Angular, TypeScript, SSR, accessibility, and upstream-first AI engineering rules             |
-| &nbsp;&nbsp;├─ [specs/](./starter/specs/README.md)                   | Starter-owned | Architecture, UI/UX design system, i18n, and SSR/deployment specifications                            |
-| &nbsp;&nbsp;├─ [services/](./starter/services/README.md)             | Starter-owned | Index of all 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)    |
-| &nbsp;&nbsp;├─ [master-layouts/](./starter/master-layouts/README.md) | Starter-owned | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract         |
-| &nbsp;&nbsp;├─ [guides/](./starter/guides/README.md)                 | Starter-owned | Operational guides for starter reuse/sync, team workflow, releases, env vars, indexing, and site URLs |
-| &nbsp;&nbsp;└─ [templates/](./starter/templates/README.md)           | Starter-owned | Reusable PRD, ADR, and session handoff templates                                                      |
+| Section                                                          | Ownership     | Description                                                                                           |
+| ---------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| [project/](./project/README.md)                                  | Project-owned | Product requirements (`prd.md`), ADRs (`decisions/`), team status/roadmap (`team-context/`), handoffs |
+| &nbsp;&nbsp;├─ [prd.md](./project/prd.md)                        | Project-owned | Product requirements, built-in features, pages, and non-functional requirements                       |
+| &nbsp;&nbsp;├─ [decisions/](./project/decisions/README.md)       | Project-owned | Architecture Decision Records (ADRs) capturing the _why_ behind architecture, DB, and APIs            |
+| &nbsp;&nbsp;├─ [team-context/](./project/team-context/README.md) | Project-owned | Live project status (`status.md`) and milestone roadmap (`roadmap.md`)                                |
+| &nbsp;&nbsp;└─ [handoffs/](./project/handoffs/README.md)         | Project-owned | Distilled session handoffs for seamless cross-developer and cross-agent pickup                        |
+| [starter/](./starter/README.md)                                  | Starter-owned | Reusable white-label Angular SSR starter reference specs, services, layouts, guides, and AI rules     |
+| &nbsp;&nbsp;├─ [AGENTS.starter.md](./starter/AGENTS.starter.md)  | Starter-owned | Reusable Angular, TypeScript, SSR, accessibility, and upstream-first AI engineering rules             |
+| &nbsp;&nbsp;├─ [specs/](./starter/specs/README.md)               | Starter-owned | Architecture, UI/UX design system, i18n, and SSR/deployment specifications                            |
+| &nbsp;&nbsp;├─ [services/](./starter/services/README.md)         | Starter-owned | Index of all 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)    |
+| &nbsp;&nbsp;├─ [layouts/](./starter/layouts/README.md)           | Starter-owned | Single configurable starter layout (`StarterLayoutComponent`) and `SITE_CONFIG.layout` contract       |
+| &nbsp;&nbsp;├─ [guides/](./starter/guides/README.md)             | Starter-owned | Operational guides for starter reuse/sync, team workflow, releases, env vars, indexing, and site URLs |
+| &nbsp;&nbsp;└─ [templates/](./starter/templates/README.md)       | Starter-owned | Reusable PRD, ADR, and session handoff templates                                                      |
 
 ## Where to Start
 

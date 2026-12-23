@@ -9,7 +9,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Layer Boundaries & Upstream-First Ownership (Never Violate)
 
-- `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/master-layout/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
+- `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
 - **In a derived project**:
   - Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply reusable fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
   - Place product-specific domain services, models, components, pipes/directives, and custom layouts in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`, `src/app/layouts/<custom-layout>/`, `src/app/shared/components/<custom>/`, `src/app/shared/pipes/`) outside starter-owned paths so `npm run sync:starter` never flags them as drift.
@@ -45,13 +45,13 @@ Follow these patterns whenever extending this repository or any project cloned f
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
 1. Edit `layout` (`useContentContainer`, `showMainNavIn`, `mainNavPosition`, `showMainNavIcons`, `logo`, `wordMarkLogo`), `layout.topToolbar` (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `src/app/config/site.config.ts`.
-2. In the upstream starter repo, update `docs/starter/master-layouts/README.md` whenever extending `MasterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
+2. In the upstream starter repo, update `docs/starter/layouts/README.md` whenever extending `StarterLayoutComponent`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`.
 
 ## Recipe 4: Add or Remove a Language Locale
 
 1. Update `SITE_CONFIG_VALUE.supportedLanguages` in `src/app/config/site.config.ts` (single-language projects automatically hide the language picker and suppress `hreflang` alternates).
 2. Add/remove `src/app/config/i18n/<code>.ts` and export it in `src/app/config/i18n/index.ts` (or use `provideTranslationLoader` for lazy code-split dictionaries).
-3. For prefix-based routing (`prefix-except-default` or `prefix-always`), add/update the prefixed parent route `{ path: '<code>', component: MasterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
+3. For prefix-based routing (`prefix-except-default` or `prefix-always`), add/update the prefixed parent route `{ path: '<code>', component: StarterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
 4. Sync prerender entries for `'<code>'` and `'<code>/<subpage>'` in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts`, and update `public/sitemap.xml` alternates.
 
 ## Recipe 5: Choose Rendering Mode, Environment Overrides & PWA

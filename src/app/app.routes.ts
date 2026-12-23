@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
 
-import { MasterLayoutComponent } from '@layouts/master-layout/master-layout.component';
+import { StarterLayoutComponent } from '@layouts/starter-layout/starter-layout.component';
 
 const localizedPageRoutes: Routes = [
   {
@@ -33,12 +33,12 @@ const localizedPageRoutes: Routes = [
 export const routes: Routes = [
   {
     path: 'my',
-    component: MasterLayoutComponent,
+    component: StarterLayoutComponent,
     children: localizedPageRoutes
   },
   {
     path: '',
-    component: MasterLayoutComponent,
+    component: StarterLayoutComponent,
     children: localizedPageRoutes
   }
 ];

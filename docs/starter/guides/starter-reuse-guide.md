@@ -77,7 +77,7 @@ docs/
     ├── AGENTS.starter.md      # Reusable always-on AI engineering rules
     ├── specs/                 # Architecture, UI/UX, i18n, SSR specs
     ├── services/              # Core services specs, test matrices, AI prompts
-    ├── master-layouts/        # MasterLayout specs
+    ├── layouts/               # StarterLayout specs
     ├── guides/                # Operational guides (including this guide)
     └── templates/             # prd-template.md, adr-template.md, handoff-template.md
 ```
@@ -157,8 +157,8 @@ To prevent divergence across derived projects, **both human developers and AI ag
 | Path                                                                                                                                                                                                    | Responsibility                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/core/`                                                                                                                                                                                         | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                 |
-| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `shared-components.spec.ts`)                                 | Pure Material M3 starter UI components                                                                                       |
-| `src/app/layouts/master-layout/`                                                                                                                                                                        | Single configurable master layout (`MasterLayoutComponent`)                                                                  |
+| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `starter-shared-components.spec.ts`)                         | Pure Material M3 starter UI components                                                                                       |
+| `src/app/layouts/starter-layout/`                                                                                                                                                                       | Single configurable master layout (`StarterLayoutComponent`)                                                                 |
 | `src/app/styles/_base.scss`, `_fonts.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                            | Reusable SCSS foundation, typography scales, a11y, and print styles                                                          |
 | `src/server/middleware/`                                                                                                                                                                                | Reusable Express SSR middleware (`security-headers`, `cache-control`, `redirects`, `seo-files`)                              |
 | `docs/starter/`                                                                                                                                                                                         | `AGENTS.starter.md`, starter technical specs, core service specs, master layout specs, guides, and PRD/ADR/handoff templates |

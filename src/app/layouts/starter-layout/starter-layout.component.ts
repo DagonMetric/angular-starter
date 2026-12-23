@@ -49,7 +49,7 @@ import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/r
 import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
 
 import { environment } from '../../../environments/environment';
-import { MasterLayoutConfigService } from './master-layout-config.service';
+import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
@@ -57,7 +57,7 @@ const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
 const BRAND_GAP_PX = 8;
 
 @Component({
-  selector: 'app-master-layout',
+  selector: 'app-starter-layout',
   imports: [
     NgOptimizedImage,
     NgTemplateOutlet,
@@ -78,10 +78,10 @@ const BRAND_GAP_PX = 8;
     RouteLoadingBarComponent,
     CookieConsentComponent
   ],
-  templateUrl: './master-layout.component.html',
-  styleUrl: './master-layout.component.scss'
+  templateUrl: './starter-layout.component.html',
+  styleUrl: './starter-layout.component.scss'
 })
-export class MasterLayoutComponent {
+export class StarterLayoutComponent {
   private readonly dialog = inject(MatDialog);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
@@ -91,7 +91,7 @@ export class MasterLayoutComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
   protected readonly cookieConsentService = inject(CookieConsentService);
-  private readonly layoutConfigService = inject(MasterLayoutConfigService);
+  private readonly layoutConfigService = inject(StarterLayoutConfigService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
   private readonly defaultShowMainNavIn =

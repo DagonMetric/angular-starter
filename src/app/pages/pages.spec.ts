@@ -12,7 +12,7 @@ import { LanguageService } from '@core/services/language/language.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { provideSiteConfig } from '@core/tokens/site-config.token';
-import { MasterLayoutConfigService } from '@layouts/master-layout/master-layout-config.service';
+import { StarterLayoutConfigService } from '@layouts/starter-layout/starter-layout-config.service';
 
 import { environment } from '../../environments/environment';
 
@@ -111,7 +111,7 @@ describe('Routed Page Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const layoutConfig = TestBed.inject(MasterLayoutConfigService);
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
 
     expect(el.querySelector('section.layout-adjustments-section')).not.toBeNull();
     expect(el.textContent).toContain('Layout Adjustments');

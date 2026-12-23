@@ -5,11 +5,11 @@
 
 ## Contents
 
-| Section                                       | Description                                                                                           |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [AGENTS.starter.md](./AGENTS.starter.md)      | Reusable always-on AI engineering rules (Angular, TypeScript, SSR, A11y, white-label, upstream sync)  |
-| [specs/](./specs/README.md)                   | Architecture, UI/UX design system, i18n, and SSR/deployment technical specifications                  |
-| [services/](./services/README.md)             | All 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)             |
-| [master-layouts/](./master-layouts/README.md) | Single configurable master layout (`MasterLayoutComponent`) and `SITE_CONFIG.layout` contract         |
-| [guides/](./guides/README.md)                 | Operational guides for starter reuse/sync, team workflow, releases, env vars, indexing, and site URLs |
-| [templates/](./templates/README.md)           | Reusable PRD, ADR, and session handoff markdown templates                                             |
+| Section                                  | Description                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [AGENTS.starter.md](./AGENTS.starter.md) | Reusable always-on AI engineering rules (Angular, TypeScript, SSR, A11y, white-label, upstream sync)  |
+| [specs/](./specs/README.md)              | Architecture, UI/UX design system, i18n, and SSR/deployment technical specifications                  |
+| [services/](./services/README.md)        | All 12 reusable core services (each with `README.md`, `test-spec.md`, and `ai-prompt.md`)             |
+| [layouts/](./layouts/README.md)          | Single configurable master layout (`StarterLayoutComponent`) and `SITE_CONFIG.layout` contract        |
+| [guides/](./guides/README.md)            | Operational guides for starter reuse/sync, team workflow, releases, env vars, indexing, and site URLs |
+| [templates/](./templates/README.md)      | Reusable PRD, ADR, and session handoff markdown templates                                             |

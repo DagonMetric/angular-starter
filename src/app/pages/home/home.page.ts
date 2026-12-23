@@ -37,9 +37,9 @@ import {
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import {
-  MasterLayoutConfigService,
-  type MasterLayoutOverrides
-} from '@layouts/master-layout/master-layout-config.service';
+  StarterLayoutConfigService,
+  type StarterLayoutOverrides
+} from '@layouts/starter-layout/starter-layout-config.service';
 
 interface AppStateTableRow {
   readonly id: string;
@@ -89,7 +89,7 @@ export class HomePage {
   protected readonly languageService = inject(LanguageService);
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
-  protected readonly layoutConfig = inject(MasterLayoutConfigService);
+  protected readonly layoutConfig = inject(StarterLayoutConfigService);
 
   private readonly languageSlice = this.appState.selectSlice<LanguageSliceState>('language');
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
@@ -161,7 +161,7 @@ export class HomePage {
     this.textSizeService.setTextSize(size);
   }
 
-  protected updateLayout(partial: MasterLayoutOverrides): void {
+  protected updateLayout(partial: StarterLayoutOverrides): void {
     this.layoutConfig.patch(partial);
   }
 

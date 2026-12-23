@@ -19,7 +19,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 - **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ([ssr-and-deployment.md](./docs/starter/specs/ssr-and-deployment.md)).
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([ui-ux-design-system.md](./docs/starter/specs/ui-ux-design-system.md)).
-- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`MasterLayoutComponent`) driven by `SITE_CONFIG.layout` ([master-layouts/](./docs/starter/master-layouts/README.md)).
+- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `SITE_CONFIG.layout` ([master-layouts/](./docs/starter/layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([i18n.md](./docs/starter/specs/i18n.md)).
 - **Core Services**: 12 reusable, SSR-safe core services with co-located models, unit tests, and specs ([services/](./docs/starter/services/README.md)).
 - **Example Pages**: Reference **Home**, **About**, **Privacy**, **Terms**, and **404 Not Found** pages.
@@ -54,7 +54,7 @@ The project is structured so that cloning the template for a new application pri
 │   │   │   ├── tokens/      # SSR-safe browser tokens (WINDOW, LOCAL_STORAGE, NAVIGATOR) & config tokens
 │   │   │   ├── services/    # Reusable services (LanguageService, ColorModeService, TextSizeService, SEO, etc.)
 │   │   │   └── interceptors/# Reusable HTTP / transfer-state / error interceptors
-│   │   ├── layouts/         # Configurable single master layout (MasterLayoutComponent) using <router-outlet>
+│   │   ├── layouts/         # Configurable single master layout (StarterLayoutComponent) using <router-outlet>
 │   │   ├── shared/          # Pure reusable UI components, directives, and pipes (input()/model() driven)
 │   │   ├── styles/          # Reusable SCSS design system (tokens, Material M3 theme bridge, text scales, mixins, print)
 │   │   └── pages/           # Project-specific routed pages (Home, About, Privacy, Terms, NotFound, feature pages)
@@ -75,7 +75,7 @@ The project is structured so that cloning the template for a new application pri
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod            |
 | **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                             |
-| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`MasterLayoutComponent`) with topbar, settings dialog, and footer      | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides |
+| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`StarterLayoutComponent`) with topbar, settings dialog, and footer     | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides |
 | **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties           |
 | **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project                      |
 | **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, and redirects                        |
@@ -94,7 +94,7 @@ Full documentation and table of contents live in **[`docs/README.md`](./docs/REA
   - [AGENTS.starter.md](./docs/starter/AGENTS.starter.md) — Reusable AI engineering rules
   - [specs/](./docs/starter/specs/README.md) — Architecture, UI/UX design system, i18n, and SSR/deployment specs
   - [services/](./docs/starter/services/README.md) — Reusable core service specs, unit test matrices, and deterministic AI prompts
-  - [master-layouts/](./docs/starter/master-layouts/README.md) — Configurable master layout (`MasterLayoutComponent`) specification
+  - [master-layouts/](./docs/starter/layouts/README.md) — Configurable master layout (`StarterLayoutComponent`) specification
   - [guides/](./docs/starter/guides/README.md) — Starter reuse/sync, team workflow, release, search indexing, and site URL guides
   - [templates/](./docs/starter/templates/README.md) — Reusable ADR and session handoff templates
 
