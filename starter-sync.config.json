@@ -64,6 +64,7 @@
     "firebase.json",
     "apphosting.yaml",
     ".github",
-    ".vscode"
+    ".vscode",
+    ".gemini"
   ]
 }
