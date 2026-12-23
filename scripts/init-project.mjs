@@ -19,6 +19,8 @@ const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*
  * @property {string} name
  * @property {string} title
  * @property {string} titleMy
+ * @property {string} [description]
+ * @property {string} [descriptionMy]
  * @property {string} domain
  * @property {string} org
  * @property {string} orgMy
@@ -171,23 +173,40 @@ export function applyRebrandToDir(rootDir, options) {
   }
 
   // 6. src/app/config/i18n/en.ts
-  updateFile('src/app/config/i18n/en.ts', (content) =>
-    content
+  const descriptionEn = options.description?.trim();
+  const descriptionMy = (options.descriptionMy ?? options.description)?.trim();
+
+  updateFile('src/app/config/i18n/en.ts', (content) => {
+    let next = content
       .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.title)}'`)
       .replace(/'site\.organizationName':\s*'[^']*'/, `'site.organizationName': '${escapeSingleQuotedTs(options.org)}'`)
-      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`)
-  );
+      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`);
+    if (descriptionEn) {
+      next = next.replace(
+        /'site\.description':\s*'(?:\\.|[^'\\])*'/,
+        `'site.description': '${escapeSingleQuotedTs(descriptionEn)}'`
+      );
+    }
+    return next;
+  });
 
   // 7. src/app/config/i18n/my.ts
-  updateFile('src/app/config/i18n/my.ts', (content) =>
-    content
+  updateFile('src/app/config/i18n/my.ts', (content) => {
+    let next = content
       .replace(/'site\.title':\s*'[^']*'/, `'site.title': '${escapeSingleQuotedTs(options.titleMy)}'`)
       .replace(
         /'site\.organizationName':\s*'[^']*'/,
         `'site.organizationName': '${escapeSingleQuotedTs(options.orgMy)}'`
       )
-      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`)
-  );
+      .replace(/'site\.logoAlt':\s*'[^']*'/, `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`);
+    if (descriptionMy) {
+      next = next.replace(
+        /'site\.description':\s*'(?:\\.|[^'\\])*'/,
+        `'site.description': '${escapeSingleQuotedTs(descriptionMy)}'`
+      );
+    }
+    return next;
+  });
 
   // 8. public/manifest.webmanifest & src/index.html PWA tags
   const pwaSyncResult = syncPwaFiles(rootDir, {
@@ -258,6 +277,8 @@ Options:
   --name <kebab-case>        Package name in package.json (e.g. my-app)
   --title <text>             English application title (e.g. "My App")
   --title-my <text>          Myanmar application title (defaults to --title)
+  --description <text>       English site description for SEO & PWA manifest (optional)
+  --description-my <text>    Myanmar site description (defaults to --description)
   --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
   --org <text>               English organization / author name (e.g. "Acme Corp")
   --org-my <text>            Myanmar organization name (defaults to --org)
@@ -274,6 +295,8 @@ async function runCli() {
       name: { type: 'string' },
       title: { type: 'string' },
       'title-my': { type: 'string' },
+      description: { type: 'string' },
+      'description-my': { type: 'string' },
       domain: { type: 'string' },
       org: { type: 'string' },
       'org-my': { type: 'string' },
@@ -298,6 +321,8 @@ async function runCli() {
     const name = (values.name ?? '').trim();
     const title = (values.title ?? '').trim();
     const titleMy = (values['title-my'] ?? title).trim();
+    const description = (values.description ?? '').trim() || undefined;
+    const descriptionMy = (values['description-my'] ?? description ?? '').trim() || undefined;
     const domain = normalizeDomain(values.domain ?? '');
     const org = (values.org ?? '').trim();
     const orgMy = (values['org-my'] ?? org).trim();
@@ -307,6 +332,8 @@ async function runCli() {
       name,
       title,
       titleMy,
+      description,
+      descriptionMy,
       domain,
       org,
       orgMy,
@@ -325,6 +352,9 @@ async function runCli() {
       const name = await ask('Package name (kebab-case)', 'my-angular-app');
       const title = await ask('English app title', 'My Angular App');
       const titleMy = await ask('Myanmar app title', title);
+      const descriptionAnswer = (await rl.question('English site description (optional, enter to skip): ')).trim();
+      const description = descriptionAnswer || undefined;
+      const descriptionMy = description ? await ask('Myanmar site description', description) : undefined;
       const domain = normalizeDomain(await ask('Production domain', `${name}.example.com`));
       const org = await ask('Organization / author name (EN)', 'My Organization');
       const orgMy = await ask('Organization name (MY)', org);
@@ -335,6 +365,8 @@ async function runCli() {
         name,
         title,
         titleMy,
+        description,
+        descriptionMy,
         domain,
         org,
         orgMy,

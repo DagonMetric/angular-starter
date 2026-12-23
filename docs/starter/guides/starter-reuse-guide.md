@@ -22,7 +22,7 @@ Run the built-in rebrand CLI (interactive or with flags; pass `--dry-run` to pre
 ```bash
 npm run init:project
 # or non-interactive:
-npm run init:project -- --name my-app --title "My App" --domain my-app.example.com --org "My Org" --clear-firebase
+npm run init:project -- --name my-app --title "My App" --description "Short SEO & PWA description for My App." --domain my-app.example.com --org "My Org" --clear-firebase
 ```
 
 The CLI automatically:
@@ -36,6 +36,7 @@ The CLI automatically:
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `angular-starter`                 | `package.json` (`name`), `README.md`                                                                                        |
 | `Angular Starter`                 | `src/index.html` (`<title>`), `src/app/config/`, `README.md`                                                                |
+| `site.description` (EN / MY)      | `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`)    |
 | `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/`, `src/environments/`, `public/robots.txt`, `public/sitemap.xml` |
 | `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                        |
 | `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                 |

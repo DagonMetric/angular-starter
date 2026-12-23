@@ -94,6 +94,8 @@ describe('init-project CLI helpers', () => {
         name: 'acme-portal',
         title: 'Acme Portal',
         titleMy: 'အက်ခ်မီ ပေါ်တယ်',
+        description: "Acme's customer self-service portal.",
+        descriptionMy: 'အက်ခ်မီ ဝန်ဆောင်မှု ပေါ်တယ် ဖြစ်ပါသည်။',
         domain: 'portal.acme.dev',
         org: 'Acme Corp',
         orgMy: 'အက်ခ်မီ ကော်ပိုရေးရှင်း',
@@ -128,10 +130,12 @@ describe('init-project CLI helpers', () => {
 
       const enI18n = readFileSync(join(tempDir, 'src/app/config/i18n/en.ts'), 'utf8');
       assert.match(enI18n, /'site\.title': 'Acme Portal'/);
+      assert.match(enI18n, /'site\.description': 'Acme\\'s customer self-service portal\.'/);
       assert.match(enI18n, /'site\.organizationName': 'Acme Corp'/);
 
       const myI18n = readFileSync(join(tempDir, 'src/app/config/i18n/my.ts'), 'utf8');
       assert.match(myI18n, /'site\.title': 'အက်ခ်မီ ပေါ်တယ်'/);
+      assert.match(myI18n, /'site\.description': 'အက်ခ်မီ ဝန်ဆောင်မှု ပေါ်တယ် ဖြစ်ပါသည်။'/);
       assert.match(myI18n, /'site\.organizationName': 'အက်ခ်မီ ကော်ပိုရေးရှင်း'/);
 
       assert.equal(existsSync(join(tempDir, 'public/manifest.webmanifest')), false);
