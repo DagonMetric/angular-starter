@@ -51,7 +51,7 @@ src/server/
     ├── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
     ├── redirects.middleware.ts          # Configurable 301/302 URL alias & trailing-slash canonical redirects
     ├── seo-files.middleware.ts          # Serves /robots.txt and /sitemap.xml synced to active siteUrl / SITE_URL
-    └── server-middleware.spec.ts        # Unit tests for Express SSR middleware
+    └── starter-server-middleware.spec.ts # Unit tests for starter Express SSR middleware
 ```
 
 ### Security Headers Baseline
