@@ -63,6 +63,7 @@
     "angular.json",
     "firebase.json",
     "apphosting.yaml",
-    ".github"
+    ".github",
+    ".vscode"
   ]
 }

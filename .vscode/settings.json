@@ -1,7 +1,12 @@
 {
+  "files.eol": "\n",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "eslint.useFlatConfig": true,
   "search.exclude": {
+    "**/.angular": true,
     "**/dist": true,
-    "**/www": true,
+    "**/playwright-report": true,
+    "**/test-results": true,
     "/package-lock.json": true
   },
   "editor.formatOnSave": true,
@@ -10,8 +15,5 @@
     "editor.codeActionsOnSave": {
       "source.fixAll.eslint": "explicit"
     }
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
   }
 }

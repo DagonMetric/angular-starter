@@ -3,6 +3,9 @@
     "angular.ng-template",
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
-    "editorconfig.editorconfig"
+    "editorconfig.editorconfig",
+    "vitest.explorer",
+    "ms-playwright.playwright",
+    "redhat.vscode-yaml"
   ]
 }

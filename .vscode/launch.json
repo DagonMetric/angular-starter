@@ -1,20 +1,23 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "ng serve",
+      "name": "Launch Chrome (ng serve)",
       "type": "chrome",
       "request": "launch",
-      "preLaunchTask": "npm: start",
+      "preLaunchTask": "ng serve",
       "url": "http://localhost:4200/"
     },
     {
-      "name": "ng test",
-      "type": "chrome",
+      "name": "Debug Express SSR Server",
+      "type": "node",
       "request": "launch",
-      "preLaunchTask": "npm: test",
-      "url": "http://localhost:9876/debug.html"
+      "program": "${workspaceFolder}/dist/app/server/server.mjs",
+      "preLaunchTask": "npm: build",
+      "env": {
+        "NG_ALLOWED_HOSTS": "localhost,127.0.0.1"
+      },
+      "console": "integratedTerminal"
     }
   ]
 }
