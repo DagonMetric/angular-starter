@@ -69,7 +69,10 @@ describe('Routed Page Components', () => {
     );
     expect(subsectionHeadings).toEqual(['Buttons', 'Links']);
 
-    const linksText = Array.from(el.querySelectorAll('.query-group__links a')).map((link) => link.textContent.trim());
+    const queryLinks = Array.from(el.querySelectorAll('.query-group__links a'));
+    expect(queryLinks.length).toBeGreaterThan(0);
+    expect(queryLinks.every((link) => link.getAttribute('rel') === 'nofollow')).toBe(true);
+    const linksText = queryLinks.map((link) => link.textContent.trim());
     const darkLargeIdx = linksText.findIndex((text) => text.includes('Myanmar + Dark + Large'));
     const lightSmallIdx = linksText.findIndex((text) => text.includes('English + Light + Small'));
     expect(darkLargeIdx).toBeGreaterThan(-1);
@@ -150,18 +153,18 @@ describe('Routed Page Components', () => {
     );
     const headerRows = el.querySelectorAll('tr[mat-header-row]');
     expect(headerRows.length).toBe(0);
-    const cells = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
-    expect(cells.slice(0, 7)).toEqual([
-      'Title',
+    const rowHeaders = Array.from(el.querySelectorAll('th[scope="row"][mat-cell]')).map((cell) =>
+      cell.textContent.trim()
+    );
+    const values = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
+    expect(rowHeaders).toEqual(['Title', 'App ID', 'Version', 'Release date', 'Build']);
+    expect(values.slice(0, 3)).toEqual([
       'Angular Starter',
-      'App ID',
       'angular-starter.dagonmetric.dev',
-      'Version',
-      `v${environment.appVersion}`,
-      'Release date'
+      `v${environment.appVersion}`
     ]);
-    expect(cells[7]).toContain('UTC');
-    expect(cells.slice(8)).toEqual(['Build', environment.production ? 'Production' : 'Development']);
+    expect(values[3]).toContain('UTC');
+    expect(values[4]).toBe(environment.production ? 'Production' : 'Development');
     expect(el.querySelector('a')).toBeNull();
   });
 
@@ -191,6 +194,9 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/privacy`
     );
+    const statusEl = el.querySelector('.privacy-article__status');
+    expect(statusEl?.getAttribute('role')).toBe('status');
+    expect(statusEl?.getAttribute('aria-live')).toBe('polite');
   });
 
   it('renders TermsPage with a single h1 and /terms canonical metadata', () => {

@@ -17,7 +17,7 @@
   @if (cookieConsentService.enabled) {
     <section class="privacy-article__section privacy-article__preferences no-print">
       <h2>{{ languageService.translate('cookieConsent.title') }}</h2>
-      <p class="privacy-article__status">
+      <p class="privacy-article__status" role="status" aria-live="polite">
         {{
           languageService.translate(
             cookieConsentService.decision() === 'accepted'

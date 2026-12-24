@@ -6,7 +6,7 @@
   <div class="table-container">
     <table mat-table [dataSource]="infoRows()" aria-labelledby="about-heading">
       <ng-container matColumnDef="property">
-        <td mat-cell *matCellDef="let row" class="about-cell__label">{{ row.property }}</td>
+        <th scope="row" mat-cell *matCellDef="let row" class="about-cell__label">{{ row.property }}</th>
       </ng-container>
 
       <ng-container matColumnDef="value">

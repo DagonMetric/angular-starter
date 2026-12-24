@@ -123,6 +123,7 @@
           @for (lang of supportedLanguages(); track lang.code) {
             <a
               mat-stroked-button
+              rel="nofollow"
               [routerLink]="[]"
               [queryParams]="buildQueryParam(languageService.queryParam, lang.code)"
               queryParamsHandling="merge"
@@ -143,6 +144,7 @@
           @for (mode of colorModes; track mode) {
             <a
               mat-stroked-button
+              rel="nofollow"
               [routerLink]="[]"
               [queryParams]="buildQueryParam(colorModeService.queryParam, mode)"
               queryParamsHandling="merge"
@@ -165,6 +167,7 @@
           @for (size of textSizes; track size) {
             <a
               mat-stroked-button
+              rel="nofollow"
               [routerLink]="[]"
               [queryParams]="buildQueryParam(textSizeService.queryParam, size)"
               queryParamsHandling="merge"
@@ -184,15 +187,27 @@
       <div class="query-group">
         <h4 class="query-group__title">{{ languageService.translate('pages.home.queryLinks.presets') }}</h4>
         <div class="query-group__links">
-          <a mat-stroked-button [routerLink]="[]" [queryParams]="darkLargeMyanmarQueryParams" scroll="manual">
+          <a
+            mat-stroked-button
+            rel="nofollow"
+            [routerLink]="[]"
+            [queryParams]="darkLargeMyanmarQueryParams"
+            scroll="manual"
+          >
             <mat-icon aria-hidden="true">link</mat-icon>
             {{ languageService.translate('pages.home.queryLinks.presetDarkLargeMy') }}
           </a>
-          <a mat-stroked-button [routerLink]="[]" [queryParams]="lightSmallEnglishQueryParams" scroll="manual">
+          <a
+            mat-stroked-button
+            rel="nofollow"
+            [routerLink]="[]"
+            [queryParams]="lightSmallEnglishQueryParams"
+            scroll="manual"
+          >
             <mat-icon aria-hidden="true">link</mat-icon>
             {{ languageService.translate('pages.home.queryLinks.presetLightSmallEn') }}
           </a>
-          <a mat-stroked-button [routerLink]="[]" [queryParams]="defaultQueryParams" scroll="manual">
+          <a mat-stroked-button rel="nofollow" [routerLink]="[]" [queryParams]="defaultQueryParams" scroll="manual">
             <mat-icon aria-hidden="true">link</mat-icon>
             {{ languageService.translate('pages.home.queryLinks.presetDefaults') }}
           </a>
