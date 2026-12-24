@@ -128,6 +128,12 @@ a {
   }
 }
 
+html.app-no-view-transition::view-transition-group(*),
+html.app-no-view-transition::view-transition-old(*),
+html.app-no-view-transition::view-transition-new(*) {
+  animation: none !important;
+}
+
 html[data-color-mode='dark'] {
   .cdk-overlay-dark-backdrop {
     background: rgba(0, 0, 0, 0.72);

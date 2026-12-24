@@ -124,11 +124,6 @@ export const appConfig: ApplicationConfig = {
           }
 
           const router = inject(Router);
-          if (router.currentNavigation()?.extras.scroll === 'manual') {
-            transition.skipTransition();
-            return;
-          }
-
           const toTree = createUrlTreeFromSnapshot(to, []);
           const isSamePath = isActive(toTree, router, {
             paths: 'exact',
@@ -138,7 +133,12 @@ export const appConfig: ApplicationConfig = {
           });
 
           if (isSamePath()) {
-            transition.skipTransition();
+            doc.documentElement.classList.add('app-no-view-transition');
+            void transition.finished
+              .catch(() => undefined)
+              .finally(() => {
+                doc.documentElement.classList.remove('app-no-view-transition');
+              });
           }
         }
       })
