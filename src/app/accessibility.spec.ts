@@ -1,5 +1,5 @@
 import { Component, DOCUMENT, type Type } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
 
@@ -61,6 +61,10 @@ describe('Accessibility (Axe WCAG AA)', () => {
     const pages: readonly Type<unknown>[] = [HomePage, AboutPage, PrivacyPage, TermsPage, NotFoundPage];
     for (const PageComponent of pages) {
       const fixture = TestBed.createComponent(PageComponent);
+      fixture.detectChanges();
+      for (const block of await fixture.getDeferBlocks()) {
+        await block.render(DeferBlockState.Complete);
+      }
       fixture.detectChanges();
       await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
       fixture.destroy();

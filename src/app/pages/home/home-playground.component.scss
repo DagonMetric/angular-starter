@@ -1,0 +1,112 @@
+.preferences-section,
+.layout-adjustments-section {
+  margin-top: var(--app-space-6);
+}
+
+.section-heading {
+  margin-bottom: var(--app-space-4);
+}
+
+.preferences-subsection + .preferences-subsection {
+  margin-top: var(--app-space-6);
+}
+
+.preferences-subsection__title {
+  margin-bottom: var(--app-space-3);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.preference-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--app-space-4);
+}
+
+.preference-group {
+  padding: var(--app-space-4);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--app-radius-md);
+  background-color: var(--mat-sys-surface);
+}
+
+.preference-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin-bottom: var(--app-space-3);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.preference-group__radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+}
+
+.preference-radio__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.query-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-5);
+}
+
+.query-group__title {
+  margin-bottom: var(--app-space-3);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.query-group__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+
+  a.is-active {
+    background-color: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+    border-color: var(--mat-sys-secondary);
+  }
+}
+
+.layout-adjustments__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  margin-bottom: var(--app-space-4);
+
+  .section-heading {
+    margin-bottom: 0;
+  }
+}
+
+.layout-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--app-space-4);
+}
+
+.layout-selects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  margin-bottom: var(--app-space-4);
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.layout-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}

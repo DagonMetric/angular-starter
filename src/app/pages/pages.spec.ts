@@ -1,5 +1,5 @@
 import { Component, DOCUMENT } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
@@ -46,8 +46,12 @@ describe('Routed Page Components', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders HomePage with a single h1 and updates SEO title and canonical', () => {
+  it('renders HomePage with a single h1 and updates SEO title and canonical', async () => {
     const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -79,8 +83,12 @@ describe('Routed Page Components', () => {
     expect(lightSmallIdx).toBe(darkLargeIdx + 1);
   });
 
-  it('allows switching language, color mode, and text size via Material radio buttons on HomePage', () => {
+  it('allows switching language, color mode, and text size via Material radio buttons on HomePage', async () => {
     const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -109,8 +117,12 @@ describe('Routed Page Components', () => {
     expect(textSizeService.textSize()).toBe('large');
   });
 
-  it('renders Layout Adjustments section on HomePage and supports live overrides and reset', () => {
+  it('renders Layout Adjustments section on HomePage and supports live overrides and reset', async () => {
     const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
