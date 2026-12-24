@@ -33,8 +33,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       height: 22
     },
     topNavigation: {
-      showNavIn: 'topToolbar',
-      navPosition: 'content-container-left',
+      showNavIn: 'secondaryToolbar',
       showNavIcons: false,
       textColorMode: 'muted',
       navLinks: [
@@ -55,6 +54,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     },
     topToolbar: {
       brandPosition: 'cross-content-container',
+      navPosition: 'content-container-left',
       useWordMarkLogo: true,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
@@ -65,6 +65,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showMoreMenu: true
     },
     secondaryToolbar: {
+      navPosition: 'content-container-left',
       sticky: true
     },
     footer: {

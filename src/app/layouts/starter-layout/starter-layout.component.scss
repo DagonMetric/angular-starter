@@ -196,26 +196,13 @@
   &--has-brand {
     gap: 12px;
 
-    .topbar__nav--center {
-      margin-inline: auto;
-    }
-
-    .topbar__nav--content-container-right,
-    .topbar__nav--toolbar-right {
+    .topbar__nav--content-container-right {
       margin-inline-start: auto;
     }
   }
 }
 
-.topbar__nav-container--center,
-.secondary-toolbar__inner--center {
-  justify-content: center;
-}
-
-.topbar__nav-container--content-container-right,
-.topbar__nav-container--toolbar-right,
-.secondary-toolbar__inner--content-container-right,
-.secondary-toolbar__inner--toolbar-right {
+.topbar__nav-container--content-container-right {
   justify-content: flex-end;
 }
 

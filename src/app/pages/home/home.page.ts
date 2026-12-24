@@ -31,10 +31,11 @@ import {
   type FooterLinksPosition,
   type LogoColorMode,
   SITE_CONFIG,
+  type SecondaryToolbarNavPosition,
   type TopNavLocation,
-  type TopNavPosition,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
+  type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import {
@@ -119,12 +120,13 @@ export class HomePage {
   protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis'];
   protected readonly textColorModes: readonly TopNavigationTextColorMode[] = ['default', 'muted'];
   protected readonly navLocations: readonly TopNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
-  protected readonly navPositions: readonly TopNavPosition[] = [
-    'toolbar-left',
+  protected readonly topToolbarNavPositions: readonly TopToolbarNavPosition[] = [
     'content-container-left',
-    'center',
-    'content-container-right',
-    'toolbar-right'
+    'content-container-right'
+  ];
+  protected readonly secondaryToolbarNavPositions: readonly SecondaryToolbarNavPosition[] = [
+    'toolbar-left',
+    'content-container-left'
   ];
   protected readonly footerLinksPositions: readonly FooterLinksPosition[] = ['left', 'right'];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];

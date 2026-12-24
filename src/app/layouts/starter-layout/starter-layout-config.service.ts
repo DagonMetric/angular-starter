@@ -9,20 +9,21 @@ import {
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
+  type SecondaryToolbarNavPosition,
   type TopNavLocation,
-  type TopNavPosition,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
+  type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 
 export interface StarterLayoutOverrides {
   readonly useContentContainer?: boolean;
   readonly showNavIn?: TopNavLocation;
-  readonly navPosition?: TopNavPosition;
   readonly showNavIcons?: boolean;
   readonly textColorMode?: TopNavigationTextColorMode;
   readonly brandPosition?: TopToolbarBrandPosition;
+  readonly topToolbarNavPosition?: TopToolbarNavPosition;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: boolean;
   readonly logoColorMode?: LogoColorMode;
@@ -31,6 +32,7 @@ export interface StarterLayoutOverrides {
   readonly showColorModePicker?: boolean;
   readonly showTextSizePicker?: boolean;
   readonly showMoreMenu?: boolean;
+  readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: boolean;
   readonly showFooter?: boolean;
   readonly showFooterLogo?: boolean;
@@ -54,10 +56,10 @@ export class StarterLayoutConfigService {
   readonly defaults: ResolvedStarterLayoutSettings = {
     useContentContainer: this.siteConfig.layout?.useContentContainer ?? true,
     showNavIn: this.siteConfig.layout?.topNavigation?.showNavIn ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIn,
-    navPosition: this.siteConfig.layout?.topNavigation?.navPosition ?? DEFAULT_TOP_NAVIGATION_CONFIG.navPosition,
     showNavIcons: this.siteConfig.layout?.topNavigation?.showNavIcons ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIcons,
     textColorMode: this.siteConfig.layout?.topNavigation?.textColorMode ?? DEFAULT_TOP_NAVIGATION_CONFIG.textColorMode,
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
+    topToolbarNavPosition: this.siteConfig.layout?.topToolbar?.navPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.navPosition,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
@@ -70,6 +72,8 @@ export class StarterLayoutConfigService {
     showTextSizePicker:
       this.siteConfig.layout?.topToolbar?.showTextSizePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTextSizePicker,
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
+    secondaryToolbarNavPosition:
+      this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,
     secondaryToolbarSticky: this.siteConfig.layout?.secondaryToolbar?.sticky ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.sticky,
     showFooter: this.siteConfig.layout?.footer?.showFooter ?? DEFAULT_FOOTER_CONFIG.showFooter,
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,

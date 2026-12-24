@@ -87,11 +87,8 @@
         class="topbar__nav-container"
         [class.topbar__nav-container--contained]="useContainedGrid()"
         [class.topbar__nav-container--has-brand]="hasContentContainerLeftBrand()"
-        [class.topbar__nav-container--toolbar-left]="effectiveTopNavPosition() === 'toolbar-left'"
         [class.topbar__nav-container--content-container-left]="effectiveTopNavPosition() === 'content-container-left'"
-        [class.topbar__nav-container--center]="effectiveTopNavPosition() === 'center'"
         [class.topbar__nav-container--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
-        [class.topbar__nav-container--toolbar-right]="effectiveTopNavPosition() === 'toolbar-right'"
       >
         @if (hasContentContainerLeftBrand()) {
           <a
@@ -123,15 +120,12 @@
           </a>
         }
 
-        @if (hasTopToolbarNav() && effectiveTopNavPosition() !== 'toolbar-right') {
+        @if (hasTopToolbarNav()) {
           <ng-container [ngTemplateOutlet]="topToolbarNavTpl" />
         }
       </div>
 
       <div class="topbar__actions">
-        @if (hasTopToolbarNav() && effectiveTopNavPosition() === 'toolbar-right') {
-          <ng-container [ngTemplateOutlet]="topToolbarNavTpl" />
-        }
         @if (effectiveShowLanguagePicker() && languageService.isMultiLanguage) {
           <app-language-switcher />
         }
@@ -219,11 +213,8 @@
   <ng-template #topToolbarNavTpl>
     <nav
       class="topbar__nav"
-      [class.topbar__nav--toolbar-left]="effectiveTopNavPosition() === 'toolbar-left'"
       [class.topbar__nav--content-container-left]="effectiveTopNavPosition() === 'content-container-left'"
-      [class.topbar__nav--center]="effectiveTopNavPosition() === 'center'"
       [class.topbar__nav--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
-      [class.topbar__nav--toolbar-right]="effectiveTopNavPosition() === 'toolbar-right'"
       [attr.aria-label]="languageService.translate('nav.primary')"
     >
       @for (item of navLinks(); track item.id) {
@@ -272,11 +263,6 @@
         [class.secondary-toolbar__inner--content-container-left]="
           effectiveSecondaryNavPosition() === 'content-container-left'
         "
-        [class.secondary-toolbar__inner--center]="effectiveSecondaryNavPosition() === 'center'"
-        [class.secondary-toolbar__inner--content-container-right]="
-          effectiveSecondaryNavPosition() === 'content-container-right'
-        "
-        [class.secondary-toolbar__inner--toolbar-right]="effectiveSecondaryNavPosition() === 'toolbar-right'"
       >
         <nav class="secondary-toolbar__nav" [attr.aria-label]="languageService.translate('nav.primary')">
           @for (item of navLinks(); track item.id) {

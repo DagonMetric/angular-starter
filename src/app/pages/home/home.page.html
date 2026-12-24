@@ -266,41 +266,6 @@
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{
-            languageService.translate('pages.home.layoutAdjustments.topNavigation.navPosition')
-          }}</mat-label>
-          <mat-select
-            [disabled]="
-              layoutConfig.effective().showNavIn === 'none' ||
-              (!layoutConfig.effective().useContentContainer && layoutConfig.effective().showNavIn === 'topToolbar')
-            "
-            [value]="
-              layoutConfig.effective().useContentContainer
-                ? layoutConfig.effective().navPosition
-                : layoutConfig.effective().showNavIn === 'topToolbar'
-                  ? 'toolbar-left'
-                  : layoutConfig.effective().navPosition === 'content-container-left'
-                    ? 'toolbar-left'
-                    : layoutConfig.effective().navPosition === 'content-container-right'
-                      ? 'toolbar-right'
-                      : layoutConfig.effective().navPosition
-            "
-            (selectionChange)="updateLayout({ navPosition: $event.value })"
-          >
-            @for (pos of navPositions; track pos) {
-              <mat-option
-                [value]="pos"
-                [disabled]="
-                  !layoutConfig.effective().useContentContainer &&
-                  (pos === 'content-container-left' || pos === 'content-container-right')
-                "
-              >
-                {{ pos }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{
             languageService.translate('pages.home.layoutAdjustments.topNavigation.textColorMode')
           }}</mat-label>
           <mat-select
@@ -344,6 +309,25 @@
             (selectionChange)="updateLayout({ brandPosition: $event.value })"
           >
             @for (pos of brandPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.navPosition') }}</mat-label>
+          <mat-select
+            [disabled]="
+              layoutConfig.effective().showNavIn !== 'topToolbar' || !layoutConfig.effective().useContentContainer
+            "
+            [value]="
+              layoutConfig.effective().useContentContainer
+                ? layoutConfig.effective().topToolbarNavPosition
+                : 'content-container-left'
+            "
+            (selectionChange)="updateLayout({ topToolbarNavPosition: $event.value })"
+          >
+            @for (pos of topToolbarNavPositions; track pos) {
               <mat-option [value]="pos">{{ pos }}</mat-option>
             }
           </mat-select>
@@ -424,6 +408,29 @@
         <mat-icon aria-hidden="true">settings</mat-icon>
         <span>{{ languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.heading') }}</span>
       </h3>
+
+      <div class="layout-selects">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.navPosition')
+          }}</mat-label>
+          <mat-select
+            [disabled]="
+              layoutConfig.effective().showNavIn !== 'secondaryToolbar' || !layoutConfig.effective().useContentContainer
+            "
+            [value]="
+              layoutConfig.effective().useContentContainer
+                ? layoutConfig.effective().secondaryToolbarNavPosition
+                : 'toolbar-left'
+            "
+            (selectionChange)="updateLayout({ secondaryToolbarNavPosition: $event.value })"
+          >
+            @for (pos of secondaryToolbarNavPositions; track pos) {
+              <mat-option [value]="pos">{{ pos }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
 
       <div class="layout-toggles">
         <mat-slide-toggle

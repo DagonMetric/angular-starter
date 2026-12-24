@@ -34,7 +34,6 @@ const createTestSiteConfig = (): SiteConfig => ({
     },
     topNavigation: {
       showNavIn: 'topToolbar',
-      navPosition: 'content-container-left',
       showNavIcons: false,
       textColorMode: 'default',
       navLinks: [
@@ -45,6 +44,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     },
     topToolbar: {
       brandPosition: 'beside-content-container',
+      navPosition: 'content-container-left',
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
@@ -55,6 +55,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       showMoreMenu: true
     },
     secondaryToolbar: {
+      navPosition: 'content-container-left',
       sticky: true
     },
     footer: {
@@ -112,7 +113,6 @@ describe('StarterLayoutComponent', () => {
             },
             topNavigation: {
               showNavIn: 'topToolbar',
-              navPosition: 'content-container-right',
               showNavIcons: false,
               textColorMode: 'default',
               navLinks: [
@@ -129,6 +129,7 @@ describe('StarterLayoutComponent', () => {
             },
             topToolbar: {
               brandPosition: 'beside-content-container',
+              navPosition: 'content-container-right',
               useWordMarkLogo: false,
               useCompactLogoOnMobile: false,
               logoColorMode: 'original',
@@ -218,9 +219,9 @@ describe('StarterLayoutComponent', () => {
     }
 
     // cross-content-container places logo beside content container and title at content-container-left
-    // Contained grid stays active while nav is pinned at toolbar-right inside .topbar__actions
+    // Contained grid stays active while nav is aligned at content-container-right inside .topbar__nav-container
     fixture.componentRef.setInput('brandPosition', 'cross-content-container');
-    fixture.componentRef.setInput('navPosition', 'toolbar-right');
+    fixture.componentRef.setInput('topToolbarNavPosition', 'content-container-right');
     fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
     fixture.componentRef.setInput('showNavIcons', true);
     fixture.detectChanges();
@@ -232,8 +233,8 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el.querySelector('.topbar__nav-container--has-brand')).not.toBeNull();
-    expect(el.querySelector('.topbar__actions nav.topbar__nav--toolbar-right')).not.toBeNull();
-    expect(el.querySelector('.topbar__nav-container nav.topbar__nav')).toBeNull();
+    expect(el.querySelector('.topbar__nav-container nav.topbar__nav--content-container-right')).not.toBeNull();
+    expect(el.querySelector('.topbar__actions nav.topbar__nav')).toBeNull();
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelectorAll('nav.topbar__nav mat-icon').length).toBeGreaterThan(0);
 
@@ -245,10 +246,10 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
 
-    // When brand is toolbar-left and nav is toolbar-right, contained grid turns off
+    // When brand is toolbar-left and topbar nav is active, contained grid stays active to align nav to the content container
     fixture.componentRef.setInput('brandPosition', 'toolbar-left');
     fixture.detectChanges();
-    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
 
@@ -269,9 +270,11 @@ describe('StarterLayoutComponent', () => {
       'noopener noreferrer nofollow'
     );
 
-    // Hide primary nav and show language picker
+    // Hide primary nav and show language picker -> contained grid turns off when brand is toolbar-left
     fixture.componentRef.setInput('showNavIn', 'none');
     fixture.componentRef.setInput('showLanguagePicker', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelector('.brand-link__name')).not.toBeNull();
@@ -302,7 +305,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.site-footer__inner--contained')).toBeNull();
     expect(el.querySelector('.brand-link--toolbar-left')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
-    expect(el.querySelector('.topbar__nav--toolbar-left')).not.toBeNull();
+    expect(el.querySelector('.topbar__nav--content-container-left')).not.toBeNull();
   });
 
   it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
@@ -501,7 +504,6 @@ describe('StarterLayoutComponent', () => {
             useContentContainer: true,
             topNavigation: {
               showNavIn: 'secondaryToolbar',
-              navPosition: 'content-container-left',
               showNavIcons: false,
               textColorMode: 'default',
               navLinks: [
@@ -517,6 +519,7 @@ describe('StarterLayoutComponent', () => {
               ]
             },
             secondaryToolbar: {
+              navPosition: 'content-container-left',
               sticky: true
             }
           }
@@ -561,11 +564,11 @@ describe('StarterLayoutComponent', () => {
       stickySecondary?.querySelector('a[href="https://example.test/docs"] .visually-hidden')?.textContent
     ).toContain('opens in a new tab');
 
-    // Switch sticky to false, align center, enable icons, and apply muted text color mode
+    // Switch sticky to false, align toolbar-left, enable icons, and apply muted text color mode
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
     layoutConfig.patch({
       secondaryToolbarSticky: false,
-      navPosition: 'center',
+      secondaryToolbarNavPosition: 'toolbar-left',
       showNavIcons: true,
       textColorMode: 'muted'
     });
@@ -577,23 +580,28 @@ describe('StarterLayoutComponent', () => {
     const nonStickySecondary = el.querySelector('mat-toolbar.secondary-toolbar');
     expect(nonStickySecondary).not.toBeNull();
     expect(nonStickySecondary?.classList.contains('secondary-toolbar--text-muted')).toBe(true);
-    expect(nonStickySecondary?.querySelector('.secondary-toolbar__inner--center')).not.toBeNull();
+    expect(nonStickySecondary?.querySelector('.secondary-toolbar__inner--contained')).toBeNull();
+    expect(nonStickySecondary?.querySelector('.secondary-toolbar__inner--toolbar-left')).not.toBeNull();
     expect(nonStickySecondary?.querySelectorAll('a.secondary-toolbar__tab mat-icon').length).toBe(3);
 
-    // Fluid container mode maps content-container-right -> toolbar-right and removes --contained
+    // Fluid container mode maps content-container-left -> toolbar-left and removes --contained
     layoutConfig.patch({
       useContentContainer: false,
-      navPosition: 'content-container-right'
+      secondaryToolbarNavPosition: 'content-container-left'
     });
     fixture.detectChanges();
     expect(el.querySelector('.secondary-toolbar__inner--contained')).toBeNull();
-    expect(el.querySelector('.secondary-toolbar__inner--toolbar-right')).not.toBeNull();
+    expect(el.querySelector('.secondary-toolbar__inner--toolbar-left')).not.toBeNull();
 
-    // Move main nav to topToolbar -> secondary toolbar hides automatically
-    layoutConfig.patch({ showNavIn: 'topToolbar' });
+    // Move main nav to topToolbar -> secondary toolbar hides automatically and uses topToolbarNavPosition independently
+    layoutConfig.patch({
+      useContentContainer: true,
+      showNavIn: 'topToolbar',
+      topToolbarNavPosition: 'content-container-right'
+    });
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
-    expect(el.querySelector('nav.topbar__nav')).not.toBeNull();
+    expect(el.querySelector('.topbar__nav-container nav.topbar__nav--content-container-right')).not.toBeNull();
 
     // Hide main nav completely -> neither toolbar shows nav
     layoutConfig.patch({ showNavIn: 'none' });

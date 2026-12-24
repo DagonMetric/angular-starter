@@ -24,7 +24,6 @@ const createValidSiteConfig = (): SiteConfig => ({
     },
     topNavigation: {
       showNavIn: 'topToolbar',
-      navPosition: 'content-container-left',
       showNavIcons: false,
       textColorMode: 'default',
       navLinks: [
@@ -39,6 +38,7 @@ const createValidSiteConfig = (): SiteConfig => ({
     },
     topToolbar: {
       brandPosition: 'beside-content-container',
+      navPosition: 'content-container-left',
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
@@ -49,6 +49,7 @@ const createValidSiteConfig = (): SiteConfig => ({
       showMoreMenu: true
     },
     secondaryToolbar: {
+      navPosition: 'content-container-left',
       sticky: true
     },
     footer: {
@@ -338,7 +339,6 @@ describe('site-config.token', () => {
         useContentContainer: true,
         topNavigation: {
           showNavIn: 'secondaryToolbar',
-          navPosition: 'center',
           showNavIcons: true,
           textColorMode: 'muted',
           navLinks: [
@@ -348,6 +348,7 @@ describe('site-config.token', () => {
         },
         topToolbar: {
           brandPosition: 'cross-content-container',
+          navPosition: 'content-container-right',
           useWordMarkLogo: true,
           useCompactLogoOnMobile: false,
           logoColorMode: 'monochrome',
@@ -358,6 +359,7 @@ describe('site-config.token', () => {
           showMoreMenu: true
         },
         secondaryToolbar: {
+          navPosition: 'toolbar-left',
           sticky: false
         }
       }
@@ -365,7 +367,6 @@ describe('site-config.token', () => {
 
     expect(parsed.layout?.topNavigation).toEqual({
       showNavIn: 'secondaryToolbar',
-      navPosition: 'center',
       showNavIcons: true,
       textColorMode: 'muted',
       navLinks: [
@@ -373,9 +374,11 @@ describe('site-config.token', () => {
         { id: 'partner', labelKey: 'nav.partner', path: 'https://partner.example', external: true, rel: 'nofollow' }
       ]
     });
+    expect(parsed.layout?.topToolbar?.navPosition).toBe('content-container-right');
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');
     expect(parsed.layout?.secondaryToolbar).toEqual({
+      navPosition: 'toolbar-left',
       sticky: false
     });
   });
@@ -389,7 +392,6 @@ describe('site-config.token', () => {
           useContentContainer: true,
           topNavigation: {
             showNavIn: 'topToolbar',
-            navPosition: 'content-container-left',
             showNavIcons: false,
             textColorMode: 'default',
             navLinks: [{ id: 'bad', labelKey: 'nav.home', path: 'javascript:alert(1)', external: true }]
