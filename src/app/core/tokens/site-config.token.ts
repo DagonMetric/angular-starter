@@ -138,6 +138,7 @@ export const topNavigationConfigSchema = z.object({
 export const topToolbarConfigSchema = z.object({
   brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
   navPosition: topToolbarNavPositionSchema.default('content-container-left'),
+  sticky: z.boolean().default(true),
   useWordMarkLogo: z.boolean().default(true),
   useCompactLogoOnMobile: z.boolean().default(false),
   logoColorMode: logoColorModeSchema.default('original'),
@@ -271,6 +272,7 @@ export const DEFAULT_TOP_NAVIGATION_CONFIG: TopNavigationConfig = {
 export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   brandPosition: 'cross-content-container',
   navPosition: 'content-container-left',
+  sticky: true,
   useWordMarkLogo: true,
   useCompactLogoOnMobile: false,
   logoColorMode: 'original',

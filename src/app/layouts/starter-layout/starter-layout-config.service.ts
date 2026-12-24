@@ -24,6 +24,7 @@ export interface StarterLayoutOverrides {
   readonly textColorMode?: TopNavigationTextColorMode;
   readonly brandPosition?: TopToolbarBrandPosition;
   readonly topToolbarNavPosition?: TopToolbarNavPosition;
+  readonly topToolbarSticky?: boolean;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: boolean;
   readonly logoColorMode?: LogoColorMode;
@@ -60,6 +61,7 @@ export class StarterLayoutConfigService {
     textColorMode: this.siteConfig.layout?.topNavigation?.textColorMode ?? DEFAULT_TOP_NAVIGATION_CONFIG.textColorMode,
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
     topToolbarNavPosition: this.siteConfig.layout?.topToolbar?.navPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.navPosition,
+    topToolbarSticky: this.siteConfig.layout?.topToolbar?.sticky ?? DEFAULT_TOP_TOOLBAR_CONFIG.sticky,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,

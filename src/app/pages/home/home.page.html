@@ -364,6 +364,12 @@
 
       <div class="layout-toggles">
         <mat-slide-toggle
+          [checked]="layoutConfig.effective().topToolbarSticky"
+          (change)="updateLayout({ topToolbarSticky: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.sticky') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
           [checked]="layoutConfig.effective().useWordMarkLogo"
           (change)="updateLayout({ useWordMarkLogo: $event.checked })"
         >

@@ -39,6 +39,7 @@ const createValidSiteConfig = (): SiteConfig => ({
     topToolbar: {
       brandPosition: 'beside-content-container',
       navPosition: 'content-container-left',
+      sticky: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
@@ -349,6 +350,7 @@ describe('site-config.token', () => {
         topToolbar: {
           brandPosition: 'cross-content-container',
           navPosition: 'content-container-right',
+          sticky: false,
           useWordMarkLogo: true,
           useCompactLogoOnMobile: false,
           logoColorMode: 'monochrome',
@@ -375,6 +377,7 @@ describe('site-config.token', () => {
       ]
     });
     expect(parsed.layout?.topToolbar?.navPosition).toBe('content-container-right');
+    expect(parsed.layout?.topToolbar?.sticky).toBe(false);
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');
     expect(parsed.layout?.secondaryToolbar).toEqual({

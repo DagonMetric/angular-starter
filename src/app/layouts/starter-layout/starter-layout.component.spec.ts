@@ -45,6 +45,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     topToolbar: {
       brandPosition: 'beside-content-container',
       navPosition: 'content-container-left',
+      sticky: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
@@ -130,6 +131,7 @@ describe('StarterLayoutComponent', () => {
             topToolbar: {
               brandPosition: 'beside-content-container',
               navPosition: 'content-container-right',
+              sticky: true,
               useWordMarkLogo: false,
               useCompactLogoOnMobile: false,
               logoColorMode: 'original',
@@ -548,7 +550,8 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.layout-shell--sticky-secondary')).not.toBeNull();
+    expect(el.querySelector('.layout-shell--sticky-both')).not.toBeNull();
+    expect(el.querySelector('header.layout-header--sticky')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-secondary')).toBe(true);
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(false);
@@ -565,9 +568,27 @@ describe('StarterLayoutComponent', () => {
       stickySecondary?.querySelector('a[href="https://example.test/docs"] .visually-hidden')?.textContent
     ).toContain('opens in a new tab');
 
-    // Switch sticky to false, align toolbar-left, enable icons, and apply muted text color mode
+    // Switch topToolbar sticky to false while secondary stays sticky -> solo sticky secondary toolbar
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
+    layoutConfig.patch({ topToolbarSticky: false });
+    fixture.detectChanges();
+
+    expect(el.querySelector('header.layout-header--sticky')).toBeNull();
+    expect(el.querySelector('.layout-shell--sticky-secondary-only')).not.toBeNull();
+    expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el.querySelector('mat-toolbar.secondary-toolbar--sticky-solo')).not.toBeNull();
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(false);
+
+    // Switch secondary sticky to false too -> neither toolbar is sticky
+    layoutConfig.patch({ secondaryToolbarSticky: false });
+    fixture.detectChanges();
+
+    expect(el.querySelector('.layout-shell--no-sticky-header')).not.toBeNull();
+    expect(el.querySelector('mat-toolbar.secondary-toolbar--sticky-solo')).toBeNull();
+
+    // Restore topToolbar sticky, keep secondary non-sticky, align toolbar-left, enable icons, and apply muted text color mode
     layoutConfig.patch({
+      topToolbarSticky: true,
       secondaryToolbarSticky: false,
       secondaryToolbarNavPosition: 'toolbar-left',
       showNavIcons: true,
@@ -575,7 +596,8 @@ describe('StarterLayoutComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(el.querySelector('.layout-shell--sticky-secondary')).toBeNull();
+    expect(el.querySelector('header.layout-header--sticky')).not.toBeNull();
+    expect(el.querySelector('.layout-shell--sticky-both')).toBeNull();
     expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).toBeNull();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(true);
     const nonStickySecondary = el.querySelector('mat-toolbar.secondary-toolbar');

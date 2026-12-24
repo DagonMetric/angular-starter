@@ -175,6 +175,9 @@ export class StarterLayoutComponent {
     this.topToolbarConfig.navPosition,
     { transform: (v) => v ?? this.topToolbarConfig.navPosition }
   );
+  readonly topToolbarSticky = input<boolean, boolean | undefined>(this.topToolbarConfig.sticky, {
+    transform: (v) => v ?? this.topToolbarConfig.sticky
+  });
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
     transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
@@ -296,6 +299,9 @@ export class StarterLayoutComponent {
     }
     return this.layoutConfigService.overrides().topToolbarNavPosition ?? this.topToolbarNavPosition();
   });
+  protected readonly effectiveTopToolbarSticky = computed(
+    () => this.layoutConfigService.overrides().topToolbarSticky ?? this.topToolbarSticky()
+  );
   protected readonly effectiveShowNavIcons = computed(
     () => this.layoutConfigService.overrides().showNavIcons ?? this.showNavIcons()
   );

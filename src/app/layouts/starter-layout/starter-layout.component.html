@@ -6,8 +6,13 @@
   <app-route-loading-bar />
 }
 
-<div class="layout-shell" [class.layout-shell--sticky-secondary]="hasStickySecondaryToolbar()">
-  <header class="layout-header no-print">
+<div
+  class="layout-shell"
+  [class.layout-shell--no-sticky-header]="!effectiveTopToolbarSticky() && !hasStickySecondaryToolbar()"
+  [class.layout-shell--sticky-secondary-only]="!effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
+  [class.layout-shell--sticky-both]="effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
+>
+  <header class="layout-header no-print" [class.layout-header--sticky]="effectiveTopToolbarSticky()">
     <mat-toolbar
       #topbar
       class="topbar"
@@ -15,7 +20,9 @@
       [class.topbar--has-beside-brand]="hasBesideContentBrand()"
       [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
-      [class.topbar--with-non-sticky-secondary]="hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()"
+      [class.topbar--with-non-sticky-secondary]="
+        effectiveTopToolbarSticky() && hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()
+      "
     >
       <div
         class="topbar__brand"
@@ -160,12 +167,12 @@
       </div>
     </mat-toolbar>
 
-    @if (hasSecondaryToolbar() && effectiveSecondaryToolbarSticky()) {
+    @if (hasSecondaryToolbar() && effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()) {
       <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
     }
   </header>
 
-  @if (hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()) {
+  @if (hasSecondaryToolbar() && (!effectiveTopToolbarSticky() || !effectiveSecondaryToolbarSticky())) {
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
 
@@ -257,6 +264,7 @@
   <ng-template #secondaryToolbarTpl>
     <mat-toolbar
       class="secondary-toolbar no-print"
+      [class.secondary-toolbar--sticky-solo]="!effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()"
       [class.secondary-toolbar--text-muted]="effectiveTextColorMode() === 'muted'"
     >
       <div

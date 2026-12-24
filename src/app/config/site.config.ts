@@ -55,6 +55,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     topToolbar: {
       brandPosition: 'cross-content-container',
       navPosition: 'content-container-left',
+      sticky: true,
       useWordMarkLogo: true,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
