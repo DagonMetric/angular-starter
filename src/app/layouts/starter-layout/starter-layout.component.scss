@@ -33,7 +33,6 @@
   color: var(--mat-sys-on-surface);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
   transition:
-    height var(--app-transition-normal),
     background-color var(--app-transition-normal),
     border-color var(--app-transition-normal);
 
@@ -185,6 +184,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-padding-inline: 12px;
   scrollbar-width: none;
 
@@ -275,6 +275,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-padding-inline: 12px;
   scrollbar-width: none;
 
@@ -374,10 +375,6 @@
   .brand-link__picture .brand-link__logo {
     width: auto;
     height: 24px;
-  }
-
-  :host-context(.app-scrolled) .topbar {
-    height: var(--app-topbar-height-compact);
   }
 }
 

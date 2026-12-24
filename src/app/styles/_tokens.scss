@@ -28,7 +28,7 @@
 
   // Layout chrome dimensions (fixed px so header & container geometry stay stable across text sizes)
   --app-topbar-height: 64px;
-  --app-topbar-height-compact: 52px;
+  --app-topbar-height-mobile: 56px;
   --app-secondary-toolbar-height: 44px;
   --app-scroll-margin-top: calc(var(--app-topbar-height) + var(--app-space-4));
   --app-content-max-width: 1200px;
@@ -47,4 +47,10 @@
   // Motion
   --app-transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
   --app-transition-normal: 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 599.98px) {
+  :root {
+    --app-topbar-height: var(--app-topbar-height-mobile);
+  }
 }

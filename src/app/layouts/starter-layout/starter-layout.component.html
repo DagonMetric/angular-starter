@@ -239,7 +239,7 @@
               <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             }
             <span>{{ languageService.translate(item.labelKey) }}</span>
-            <span class="visually-hidden">({{ languageService.translate('common.opensInNewTab') }})</span>
+            <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
           </a>
         } @else {
           <a
@@ -291,7 +291,7 @@
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                 }
                 <span>{{ languageService.translate(item.labelKey) }}</span>
-                <span class="visually-hidden">({{ languageService.translate('common.opensInNewTab') }})</span>
+                <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
               </a>
             } @else {
               <a
@@ -382,7 +382,7 @@
                 >
                   <span>{{ languageService.translate(item.labelKey, footerTranslationParams()) }}</span>
                   <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
-                  <span class="visually-hidden">({{ languageService.translate('common.opensInNewTab') }})</span>
+                  <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
                 </a>
               } @else {
                 <a
