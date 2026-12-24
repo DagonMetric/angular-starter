@@ -5,6 +5,12 @@ export interface ScreenTrackingConfig {
   readonly enabled?: boolean;
   /** Skip logging consecutive page views with the exact same `page_path`. Defaults to `true`. */
   readonly deduplicateConsecutivePaths?: boolean;
+  /**
+   * Component selector prefix stripped when deriving `screen_class` from a component selector
+   * (e.g. `'app-'` converts `'app-home-page'` to `'HomePage'`). Set to `''` to keep the prefix.
+   * Defaults to `'app-'`.
+   */
+  readonly selectorPrefix?: string;
 }
 
 export const SCREEN_TRACKING_CONFIG = new InjectionToken<ScreenTrackingConfig>('SCREEN_TRACKING_CONFIG');

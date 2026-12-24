@@ -1,14 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import {
-  DOCUMENT,
-  DestroyRef,
-  PLATFORM_ID,
-  Service,
-  type Type,
-  inject,
-  reflectComponentType,
-  signal
-} from '@angular/core';
+import { DOCUMENT, DestroyRef, PLATFORM_ID, Service, inject, reflectComponentType, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { type ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
@@ -80,7 +71,7 @@ export class ScreenTrackingService {
     }
 
     const deepestSnapshot = this.getDeepestRouteSnapshot();
-    const screenClass = this.resolveScreenClass(deepestSnapshot?.component ?? null);
+    const screenClass = this.resolveScreenClass(deepestSnapshot);
     const dataScreenName: unknown = deepestSnapshot?.data['screenName'];
     const screenName =
       typeof dataScreenName === 'string' && dataScreenName.trim().length > 0
@@ -142,17 +133,60 @@ export class ScreenTrackingService {
     return current;
   }
 
-  private resolveScreenClass(component: Type<unknown> | null): string | undefined {
+  private resolveScreenClass(snapshot: ActivatedRouteSnapshot | null): string | undefined {
+    const dataScreenClass: unknown = snapshot?.data['screenClass'];
+    if (typeof dataScreenClass === 'string' && dataScreenClass.trim().length > 0) {
+      return dataScreenClass.trim();
+    }
+
+    const component = snapshot?.component ?? null;
     if (!component) {
       return undefined;
     }
 
     const meta = reflectComponentType(component);
+    const fromSelector = this.resolveScreenClassFromSelector(meta?.selector);
+    if (fromSelector) {
+      return fromSelector;
+    }
+
     const rawName = meta?.type.name ?? component.name;
-    if (!rawName) {
+    const normalizedName = rawName.startsWith('_') ? rawName.slice(1) : rawName;
+    if (/^[A-Z][a-zA-Z0-9]{2,}$/.test(normalizedName)) {
+      return normalizedName;
+    }
+
+    return undefined;
+  }
+
+  private resolveScreenClassFromSelector(selector: string | undefined): string | undefined {
+    if (!selector) {
       return undefined;
     }
 
-    return rawName.startsWith('_') ? rawName.slice(1) : rawName;
+    const firstSelector = selector.split(',')[0]?.trim() ?? '';
+    if (!firstSelector || firstSelector.toLowerCase() === 'ng-component') {
+      return undefined;
+    }
+
+    let normalized = firstSelector.replace(/^\[|\]$/g, '');
+    const rawPrefix = (this.config?.selectorPrefix ?? 'app-').trim();
+    if (rawPrefix.length > 0) {
+      const normalizedPrefix = rawPrefix.endsWith('-') ? rawPrefix : `${rawPrefix}-`;
+      if (
+        normalized.toLowerCase().startsWith(normalizedPrefix.toLowerCase()) &&
+        normalized.length > normalizedPrefix.length
+      ) {
+        normalized = normalized.slice(normalizedPrefix.length);
+      }
+    }
+
+    const pascalCase = normalized
+      .split(/[^a-zA-Z0-9]+/)
+      .filter((segment) => segment.length > 0)
+      .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+      .join('');
+
+    return pascalCase.length > 0 ? pascalCase : undefined;
   }
 }

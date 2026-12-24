@@ -17,7 +17,7 @@ Generate the reusable, SSR-safe Angular v22+ `ScreenTrackingService` under `src/
 
 ### File 1: `src/app/core/services/screen-tracking/screen-tracking.models.ts`
 
-Export `ScreenTrackingConfig`, `SCREEN_TRACKING_CONFIG`, and `provideScreenTrackingConfig`.
+Export `ScreenTrackingConfig` (`enabled`, `deduplicateConsecutivePaths`, `selectorPrefix`), `SCREEN_TRACKING_CONFIG`, and `provideScreenTrackingConfig`.
 
 ### File 2: `src/app/core/services/screen-tracking/screen-tracking.service.ts`
 
@@ -26,10 +26,11 @@ Export `ScreenTrackingConfig`, `SCREEN_TRACKING_CONFIG`, and `provideScreenTrack
 3. Readonly signals: `enabled`, `lastTrackedPageView`.
 4. Methods: `setEnabled`, `trackEvent`, `trackCurrentPage`.
 5. In browser constructor, subscribe to `Router` `NavigationEnd` events, defer `trackCurrentPage(event.urlAfterRedirects)` via `setTimeout(..., 0)` (storing the handle in `pendingTrackTimer` so subsequent navigations and `DestroyRef.onDestroy` cancel any pending timer while checking `!this.destroyed`), and flush `LoggerService` on `DestroyRef.onDestroy`.
+6. Resolve `screen_class` safely across minified production builds using priority: trimmed route `data['screenClass']` → PascalCase from `reflectComponentType(component)?.selector` (ignoring `'ng-component'`, stripping `config.selectorPrefix ?? 'app-'`) → non-mangled `component.name` (`/^[A-Z][a-zA-Z0-9]{2,}$/`), omitting mangled short names like `'e'`.
 
 ### File 3: `src/app/core/services/screen-tracking/screen-tracking.service.spec.ts`
 
-Implement all 4 test cases specified in `docs/starter/services/screen-tracking/test-spec.md`.
+Implement all 5 test cases specified in `docs/starter/services/screen-tracking/test-spec.md`.
 
 ### Verification
 

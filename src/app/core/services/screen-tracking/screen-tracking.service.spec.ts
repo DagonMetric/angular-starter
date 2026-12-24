@@ -9,11 +9,29 @@ import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.tok
 import { provideScreenTrackingConfig } from './screen-tracking.models';
 import { ScreenTrackingService } from './screen-tracking.service';
 
-@Component({ selector: 'app-home-stub', template: '' })
+@Component({ selector: 'app-home-stub-page', template: '' })
 class HomeStubPage {}
 
-@Component({ selector: 'app-about-stub', template: '' })
+@Component({ selector: 'app-about-stub-page', template: '' })
 class AboutStubPage {}
+
+@Component({ selector: 'app-minified-stub-page', template: '' })
+class MinifiedStubPage {}
+
+Object.defineProperty(MinifiedStubPage, 'name', { value: 'e' });
+
+@Component({ selector: 'app-custom-report-page', template: '' })
+class CustomReportPage {}
+
+// eslint-disable-next-line @angular-eslint/use-component-selector
+@Component({ template: '' })
+class SelectorlessStubPage {}
+
+// eslint-disable-next-line @angular-eslint/use-component-selector
+@Component({ template: '', host: { 'data-stub': 'mangled' } })
+class MangledSelectorlessStubPage {}
+
+Object.defineProperty(MangledSelectorlessStubPage, 'name', { value: 'e' });
 
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -175,5 +193,72 @@ describe('ScreenTrackingService', () => {
 
     expect(pageViews.length).toBe(0);
     expect(flushSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves minification-safe screen_class from route data, component selector, and non-mangled fallback', async () => {
+    const pageViews: PageViewEventParams[] = [];
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig()),
+        provideRouter([
+          { path: 'explicit', component: MinifiedStubPage, data: { screenClass: 'ExplicitOrderPage' } },
+          { path: 'minified', component: MinifiedStubPage },
+          { path: 'selectorless', component: SelectorlessStubPage },
+          { path: 'mangled', component: MangledSelectorlessStubPage }
+        ]),
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            pageViews.push(params);
+          }
+        })
+      ]
+    });
+
+    const router = TestBed.inject(Router);
+    TestBed.inject(ScreenTrackingService);
+
+    await router.navigateByUrl('/explicit');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(pageViews[0].screen_class).toBe('ExplicitOrderPage');
+
+    await router.navigateByUrl('/minified');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(pageViews[1].screen_class).toBe('MinifiedStubPage');
+
+    await router.navigateByUrl('/selectorless');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(pageViews[2].screen_class).toBe('SelectorlessStubPage');
+
+    await router.navigateByUrl('/mangled');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(pageViews[3].screen_class).toBeUndefined();
+
+    TestBed.resetTestingModule();
+
+    const customPrefixViews: PageViewEventParams[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(createTestSiteConfig()),
+        provideScreenTrackingConfig({ selectorPrefix: 'app-custom' }),
+        provideRouter([{ path: 'report', component: CustomReportPage }]),
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            customPrefixViews.push(params);
+          }
+        })
+      ]
+    });
+
+    const customRouter = TestBed.inject(Router);
+    TestBed.inject(ScreenTrackingService);
+
+    await customRouter.navigateByUrl('/report');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(customPrefixViews[0].screen_class).toBe('ReportPage');
   });
 });
