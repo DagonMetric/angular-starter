@@ -77,13 +77,22 @@ Export:
 
 Pure `@Pipe({ name: 'localizedRoute' })` class `LocalizedRoutePipe implements PipeTransform` injecting `LanguageService` with `transform(path: string, language?: string): string` returning `this.languageService.localizePath(path, language)`.
 
-### File 4: `src/app/core/services/language/localized-route-reuse.strategy.ts`
+### File 4: `src/app/core/services/language/localized-format.pipes.ts`
 
-`@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share `component`/`loadComponent` and `children`/`loadChildren`.
+Pure standalone pipes delegating to `LanguageService` (returning `''` for `null`/`undefined` or empty date inputs):
 
-### File 5: `src/app/core/services/language/language.service.spec.ts`
+- `LocalizedNumberPipe` (`localizedNumber`): `transform(value: number | null | undefined, options?: Intl.NumberFormatOptions, language?: string): string`
+- `LocalizedDatePipe` (`localizedDate`): `transform(value: Date | string | number | null | undefined, options?: Intl.DateTimeFormatOptions, language?: string): string`
+- `LocalizedCurrencyPipe` (`localizedCurrency`): `transform(value: number | null | undefined, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
+- `LocalizedRelativeTimePipe` (`localizedRelativeTime`): `transform(value: Date | string | number | null | undefined, options?: FormatRelativeTimeOptions, language?: string): string`
 
-Implement all 30 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
+### File 5: `src/app/core/services/language/localized-route-reuse.strategy.ts`
+
+`@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share `component`/`loadComponent` and equivalent `children`/`loadChildren`.
+
+### File 6: `src/app/core/services/language/language.service.spec.ts`
+
+Implement all 32 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
 
 ### Verification
 

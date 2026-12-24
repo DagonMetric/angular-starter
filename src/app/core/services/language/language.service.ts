@@ -415,7 +415,7 @@ export class LanguageService {
     }
   }
 
-  formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string {
+  formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions, language?: string): string {
     const isIsoDateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
     const parsed = value instanceof Date ? value : new Date(isIsoDateOnly ? `${value}T00:00:00Z` : value);
     if (Number.isNaN(parsed.getTime())) {
@@ -431,27 +431,28 @@ export class LanguageService {
           ...(isIsoDateOnly ? { timeZone: 'UTC' } : {})
         };
 
-    return this.getDateTimeFormatter(this.intlLocale(), formatOptions).format(parsed);
+    return this.getDateTimeFormatter(this.resolveIntlLocale(language), formatOptions).format(parsed);
   }
 
-  formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
-    return this.getNumberFormatter(this.intlLocale(), options).format(value);
+  formatNumber(value: number, options?: Intl.NumberFormatOptions, language?: string): string {
+    return this.getNumberFormatter(this.resolveIntlLocale(language), options).format(value);
   }
 
   formatCurrency(
     value: number,
     currency: string,
-    options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>
+    options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>,
+    language?: string
   ): string {
     const normalizedCurrency = currency.trim().toUpperCase();
-    return this.getNumberFormatter(this.intlLocale(), {
+    return this.getNumberFormatter(this.resolveIntlLocale(language), {
       ...options,
       style: 'currency',
       currency: normalizedCurrency
     }).format(value);
   }
 
-  formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions): string {
+  formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions, language?: string): string {
     const targetDate = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(targetDate.getTime())) {
       return String(value);
@@ -483,18 +484,34 @@ export class LanguageService {
       ...(options?.localeMatcher ? { localeMatcher: options.localeMatcher } : {})
     };
 
-    return this.getRelativeTimeFormatter(this.intlLocale(), rtfOptions).format(
+    return this.getRelativeTimeFormatter(this.resolveIntlLocale(language), rtfOptions).format(
       Object.is(unitValue, -0) ? 0 : unitValue,
       chosenUnit
     );
   }
 
-  formatList(items: readonly string[], options?: Intl.ListFormatOptions): string {
+  formatList(items: readonly string[], options?: Intl.ListFormatOptions, language?: string): string {
     if (items.length === 0) {
       return '';
     }
 
-    return this.getListFormatter(this.intlLocale(), options).format(items);
+    return this.getListFormatter(this.resolveIntlLocale(language), options).format(items);
+  }
+
+  private resolveIntlLocale(language?: string): string {
+    if (!language) {
+      return this.intlLocale();
+    }
+
+    const canonical = this.resolveSupportedLanguage(language);
+    if (canonical !== null) {
+      const option = this.languageOptionByCode.get(canonical);
+      if (option) {
+        return option.intlLocale?.trim() || option.hreflang?.trim() || option.code;
+      }
+    }
+
+    return language.trim() || this.intlLocale();
   }
 
   private cloneInitialDictionaries(): TranslationDictionaries {

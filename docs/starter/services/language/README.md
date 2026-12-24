@@ -42,6 +42,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
 src/app/core/services/language/
 ├── language.models.ts                # Types, tokens, provideLanguageConfig(), provideTranslations(), URL/Accept-Language/BCP-47 helpers
 ├── language.service.ts               # @Service() singleton + provideTranslationLoader()
+├── localized-format.pipes.ts         # Pure Angular pipes for localized number, date/time, currency, and relative time formatting
 ├── localized-route.pipe.ts           # Pure Angular pipe for template routerLink localization
 ├── localized-route-reuse.strategy.ts # RouteReuseStrategy preserving eager or lazy layout shells across localized prefixes
 └── language.service.spec.ts          # Self-contained Vitest unit tests
@@ -134,16 +135,19 @@ src/app/core/services/language/
   - `registerTranslations(language: string, dictionary: TranslationDictionary, options?: RegisterTranslationsOptions): void`
   - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>`
   - `ensureInitialized(): Promise<void>`
-  - `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string`
-  - `formatNumber(value: number, options?: Intl.NumberFormatOptions): string`
-  - `formatCurrency(value: number, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>): string`
-  - `formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions): string`
-  - `formatList(items: readonly string[], options?: Intl.ListFormatOptions): string`
+  - `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions, language?: string): string`
+  - `formatNumber(value: number, options?: Intl.NumberFormatOptions, language?: string): string`
+  - `formatCurrency(value: number, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
+  - `formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions, language?: string): string`
+  - `formatList(items: readonly string[], options?: Intl.ListFormatOptions, language?: string): string`
 
-### Pipe (`LocalizedRoutePipe`)
+### Pipes (`LocalizedRoutePipe` & `localized-format.pipes.ts`)
 
-- Selector: `localizedRoute`
-- `transform(path: string, language?: string): string`
+- `LocalizedRoutePipe` (`localizedRoute`): `transform(path: string, language?: string): string`
+- `LocalizedNumberPipe` (`localizedNumber`): `transform(value: number | null | undefined, options?: Intl.NumberFormatOptions, language?: string): string`
+- `LocalizedDatePipe` (`localizedDate`): `transform(value: Date | string | number | null | undefined, options?: Intl.DateTimeFormatOptions, language?: string): string`
+- `LocalizedCurrencyPipe` (`localizedCurrency`): `transform(value: number | null | undefined, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
+- `LocalizedRelativeTimePipe` (`localizedRelativeTime`): `transform(value: Date | string | number | null | undefined, options?: FormatRelativeTimeOptions, language?: string): string`
 
 ### Route Reuse Strategy (`LocalizedRouteReuseStrategy`)
 

@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { LanguageService } from '@core/services/language/language.service';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
@@ -66,8 +67,8 @@ const createTestSiteConfig = (): SiteConfig => ({
   },
   defaultLanguage: 'en',
   supportedLanguages: [
-    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
-    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' }
+    { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+    { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM' }
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
@@ -336,6 +337,17 @@ describe('StarterLayoutComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
     expect(el.textContent).toContain('Example Org');
+    const currentYear = new Date().getUTCFullYear();
+    expect(el.querySelector('small.site-footer__copyright')?.textContent).toContain(String(currentYear));
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setLanguage('my', { navigate: false });
+    fixture.detectChanges();
+    expect(el.querySelector('small.site-footer__copyright')?.textContent).toContain(
+      new Intl.NumberFormat('my-MM', { useGrouping: false }).format(currentYear)
+    );
+    languageService.setLanguage('en', { navigate: false });
+    fixture.detectChanges();
     const footerAnchors = Array.from(el.querySelectorAll('footer.site-footer nav a'));
     expect(footerAnchors.length).toBe(3);
     expect(footerAnchors[1].textContent.trim()).toBe('About Example Org');

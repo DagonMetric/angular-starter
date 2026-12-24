@@ -31,6 +31,12 @@ import {
   stripLanguagePrefix
 } from './language.models';
 import { LanguageService, provideTranslationLoader } from './language.service';
+import {
+  LocalizedCurrencyPipe,
+  LocalizedDatePipe,
+  LocalizedNumberPipe,
+  LocalizedRelativeTimePipe
+} from './localized-format.pipes';
 import { LocalizedRoutePipe } from './localized-route.pipe';
 import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 
@@ -902,5 +908,50 @@ describe('LanguageService', () => {
 
     service.setLanguage('my', { navigate: false });
     expect(pipe.transform('/about')).toBe('/my/about');
+  });
+
+  it('formats numbers, dates, currencies, and relative times via localized formatting pipes', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          supportedLanguages: [
+            { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+            { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM' }
+          ]
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    const numberPipe = TestBed.runInInjectionContext(() => new LocalizedNumberPipe());
+    const datePipe = TestBed.runInInjectionContext(() => new LocalizedDatePipe());
+    const currencyPipe = TestBed.runInInjectionContext(() => new LocalizedCurrencyPipe());
+    const relativeTimePipe = TestBed.runInInjectionContext(() => new LocalizedRelativeTimePipe());
+
+    expect(numberPipe.transform(null)).toBe('');
+    expect(datePipe.transform(undefined)).toBe('');
+    expect(currencyPipe.transform(null, 'USD')).toBe('');
+    expect(relativeTimePipe.transform('')).toBe('');
+
+    expect(numberPipe.transform(2026, { useGrouping: false }, 'en')).toBe('2026');
+    expect(numberPipe.transform(2026, { useGrouping: false }, 'my')).toBe(
+      new Intl.NumberFormat('my-MM', { useGrouping: false }).format(2026)
+    );
+    expect(datePipe.transform('2026-12-24', { dateStyle: 'medium', timeZone: 'UTC' }, 'my')).toBe(
+      new Intl.DateTimeFormat('my-MM', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date('2026-12-24T00:00:00Z')
+      )
+    );
+    expect(currencyPipe.transform(1500, 'USD', undefined, 'en')).toContain('1,500');
+    expect(
+      relativeTimePipe.transform(new Date('2026-12-22T00:00:00Z'), { now: new Date('2026-12-24T00:00:00Z') }, 'en')
+    ).toBe('2 days ago');
+
+    service.setLanguage('my', { navigate: false });
+    expect(numberPipe.transform(2026, { useGrouping: false })).toBe(
+      new Intl.NumberFormat('my-MM', { useGrouping: false }).format(2026)
+    );
   });
 });

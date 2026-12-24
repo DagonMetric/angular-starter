@@ -429,6 +429,9 @@ export class StarterLayoutComponent {
   });
 
   protected readonly settingsMenuLabel = computed(() => this.languageService.translate('settings.title'));
+  protected readonly formattedCurrentYear = computed(() =>
+    this.languageService.formatNumber(this.currentYear, { useGrouping: false })
+  );
   protected readonly footerTranslationParams = computed(() => ({
     organization: this.languageService.translate(this.siteConfig.organizationNameKey)
   }));
