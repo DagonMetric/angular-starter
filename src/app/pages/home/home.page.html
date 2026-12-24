@@ -233,43 +233,45 @@
     <div class="preference-group">
       <h3 class="preference-group__title">
         <mat-icon aria-hidden="true">settings</mat-icon>
-        <span>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.heading') }}</span>
+        <span>{{ languageService.translate('pages.home.layoutAdjustments.topNavigation.heading') }}</span>
       </h3>
 
       <div class="layout-selects">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.showMainNavIn') }}</mat-label>
+          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topNavigation.showNavIn') }}</mat-label>
           <mat-select
-            [value]="layoutConfig.effective().showMainNavIn"
-            (selectionChange)="updateLayout({ showMainNavIn: $event.value })"
+            [value]="layoutConfig.effective().showNavIn"
+            (selectionChange)="updateLayout({ showNavIn: $event.value })"
           >
-            @for (loc of mainNavLocations; track loc) {
+            @for (loc of navLocations; track loc) {
               <mat-option [value]="loc">{{ loc }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.mainNav.mainNavPosition') }}</mat-label>
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topNavigation.navPosition')
+          }}</mat-label>
           <mat-select
             [disabled]="
-              layoutConfig.effective().showMainNavIn === 'none' ||
-              (!layoutConfig.effective().useContentContainer && layoutConfig.effective().showMainNavIn === 'topToolbar')
+              layoutConfig.effective().showNavIn === 'none' ||
+              (!layoutConfig.effective().useContentContainer && layoutConfig.effective().showNavIn === 'topToolbar')
             "
             [value]="
               layoutConfig.effective().useContentContainer
-                ? layoutConfig.effective().mainNavPosition
-                : layoutConfig.effective().showMainNavIn === 'topToolbar'
+                ? layoutConfig.effective().navPosition
+                : layoutConfig.effective().showNavIn === 'topToolbar'
                   ? 'toolbar-left'
-                  : layoutConfig.effective().mainNavPosition === 'content-container-left'
+                  : layoutConfig.effective().navPosition === 'content-container-left'
                     ? 'toolbar-left'
-                    : layoutConfig.effective().mainNavPosition === 'content-container-right'
+                    : layoutConfig.effective().navPosition === 'content-container-right'
                       ? 'toolbar-right'
-                      : layoutConfig.effective().mainNavPosition
+                      : layoutConfig.effective().navPosition
             "
-            (selectionChange)="updateLayout({ mainNavPosition: $event.value })"
+            (selectionChange)="updateLayout({ navPosition: $event.value })"
           >
-            @for (pos of mainNavPositions; track pos) {
+            @for (pos of navPositions; track pos) {
               <mat-option
                 [value]="pos"
                 [disabled]="
@@ -282,15 +284,28 @@
             }
           </mat-select>
         </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topNavigation.textColorMode')
+          }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().textColorMode"
+            (selectionChange)="updateLayout({ textColorMode: $event.value })"
+          >
+            @for (mode of textColorModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
       </div>
 
       <div class="layout-toggles">
         <mat-slide-toggle
-          [disabled]="layoutConfig.effective().showMainNavIn === 'none'"
-          [checked]="layoutConfig.effective().showMainNavIcons"
-          (change)="updateLayout({ showMainNavIcons: $event.checked })"
+          [disabled]="layoutConfig.effective().showNavIn === 'none'"
+          [checked]="layoutConfig.effective().showNavIcons"
+          (change)="updateLayout({ showNavIcons: $event.checked })"
         >
-          {{ languageService.translate('pages.home.layoutAdjustments.mainNav.showMainNavIcons') }}
+          {{ languageService.translate('pages.home.layoutAdjustments.topNavigation.showNavIcons') }}
         </mat-slide-toggle>
       </div>
     </div>
@@ -324,7 +339,6 @@
             languageService.translate('pages.home.layoutAdjustments.topToolbar.logoColorMode')
           }}</mat-label>
           <mat-select
-            [disabled]="!layoutConfig.effective().showLogo"
             [value]="layoutConfig.effective().logoColorMode"
             (selectionChange)="updateLayout({ logoColorMode: $event.value })"
           >
@@ -336,24 +350,9 @@
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{
-            languageService.translate('pages.home.layoutAdjustments.topToolbar.textColorMode')
-          }}</mat-label>
-          <mat-select
-            [value]="layoutConfig.effective().textColorMode"
-            (selectionChange)="updateLayout({ textColorMode: $event.value })"
-          >
-            @for (mode of textColorModes; track mode) {
-              <mat-option [value]="mode">{{ mode }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{
             languageService.translate('pages.home.layoutAdjustments.topToolbar.titleMobileMode')
           }}</mat-label>
           <mat-select
-            [disabled]="!layoutConfig.effective().showTitle"
             [value]="layoutConfig.effective().titleMobileMode"
             (selectionChange)="updateLayout({ titleMobileMode: $event.value })"
           >
@@ -366,30 +365,17 @@
 
       <div class="layout-toggles">
         <mat-slide-toggle
-          [checked]="layoutConfig.effective().showLogo"
-          (change)="updateLayout({ showLogo: $event.checked })"
-        >
-          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showLogo') }}
-        </mat-slide-toggle>
-        <mat-slide-toggle
-          [disabled]="!layoutConfig.effective().showLogo"
           [checked]="layoutConfig.effective().useWordMarkLogo"
           (change)="updateLayout({ useWordMarkLogo: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useWordMarkLogo') }}
         </mat-slide-toggle>
         <mat-slide-toggle
-          [disabled]="!layoutConfig.effective().showLogo || !layoutConfig.effective().useWordMarkLogo"
+          [disabled]="!layoutConfig.effective().useWordMarkLogo"
           [checked]="layoutConfig.effective().useCompactLogoOnMobile"
           (change)="updateLayout({ useCompactLogoOnMobile: $event.checked })"
         >
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useCompactLogoOnMobile') }}
-        </mat-slide-toggle>
-        <mat-slide-toggle
-          [checked]="layoutConfig.effective().showTitle"
-          (change)="updateLayout({ showTitle: $event.checked })"
-        >
-          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showTitle') }}
         </mat-slide-toggle>
         <mat-slide-toggle
           [checked]="layoutConfig.effective().showLanguagePicker"
@@ -426,7 +412,7 @@
 
       <div class="layout-toggles">
         <mat-slide-toggle
-          [disabled]="layoutConfig.effective().showMainNavIn !== 'secondaryToolbar'"
+          [disabled]="layoutConfig.effective().showNavIn !== 'secondaryToolbar'"
           [checked]="layoutConfig.effective().secondaryToolbarSticky"
           (change)="updateLayout({ secondaryToolbarSticky: $event.checked })"
         >

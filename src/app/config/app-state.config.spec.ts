@@ -26,8 +26,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' }
   ],
   defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  mainNavLinks: []
+  defaultTextSize: 'default'
 });
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {

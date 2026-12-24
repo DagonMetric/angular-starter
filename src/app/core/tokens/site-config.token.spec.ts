@@ -10,9 +10,6 @@ const createValidSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
-    showMainNavIn: 'topToolbar',
-    mainNavPosition: 'content-container-left',
-    showMainNavIcons: false,
     logo: {
       path: '/icons/logo.svg',
       altKey: 'site.logoAlt',
@@ -25,14 +22,26 @@ const createValidSiteConfig = (): SiteConfig => ({
       width: 128,
       height: 22
     },
+    topNavigation: {
+      showNavIn: 'topToolbar',
+      navPosition: 'content-container-left',
+      showNavIcons: false,
+      textColorMode: 'default',
+      navLinks: [
+        {
+          id: 'home',
+          labelKey: 'nav.home',
+          path: '/',
+          icon: 'home',
+          exact: true
+        }
+      ]
+    },
     topToolbar: {
       brandPosition: 'beside-content-container',
-      showLogo: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
-      textColorMode: 'default',
-      showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
@@ -75,16 +84,7 @@ const createValidSiteConfig = (): SiteConfig => ({
     }
   ],
   defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  mainNavLinks: [
-    {
-      id: 'home',
-      labelKey: 'nav.home',
-      path: '/',
-      icon: 'home',
-      exact: true
-    }
-  ]
+  defaultTextSize: 'default'
 });
 
 describe('site-config.token', () => {
@@ -330,24 +330,25 @@ describe('site-config.token', () => {
     ).toThrow(/unique/);
   });
 
-  it('validates layout main nav placement and secondaryToolbar config', () => {
+  it('validates layout topNavigation, topToolbar, and secondaryToolbar config', () => {
     const parsed = validateSiteConfig({
       ...createValidSiteConfig(),
       layout: {
         ...createValidSiteConfig().layout,
         useContentContainer: true,
-        showMainNavIn: 'secondaryToolbar',
-        mainNavPosition: 'center',
-        showMainNavIcons: true,
+        topNavigation: {
+          showNavIn: 'secondaryToolbar',
+          navPosition: 'center',
+          showNavIcons: true,
+          textColorMode: 'muted',
+          navLinks: [{ id: 'home', labelKey: 'nav.home', path: '/' }]
+        },
         topToolbar: {
           brandPosition: 'cross-content-container',
-          showLogo: true,
           useWordMarkLogo: true,
           useCompactLogoOnMobile: false,
           logoColorMode: 'monochrome',
-          textColorMode: 'muted',
-          showTitle: true,
-          titleMobileMode: 'marquee',
+          titleMobileMode: 'normal',
           showLanguagePicker: false,
           showColorModePicker: false,
           showTextSizePicker: false,
@@ -359,11 +360,15 @@ describe('site-config.token', () => {
       }
     });
 
-    expect(parsed.layout?.showMainNavIn).toBe('secondaryToolbar');
-    expect(parsed.layout?.mainNavPosition).toBe('center');
-    expect(parsed.layout?.showMainNavIcons).toBe(true);
+    expect(parsed.layout?.topNavigation).toEqual({
+      showNavIn: 'secondaryToolbar',
+      navPosition: 'center',
+      showNavIcons: true,
+      textColorMode: 'muted',
+      navLinks: [{ id: 'home', labelKey: 'nav.home', path: '/' }]
+    });
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
-    expect(parsed.layout?.topToolbar?.textColorMode).toBe('muted');
+    expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('normal');
     expect(parsed.layout?.secondaryToolbar).toEqual({
       sticky: false
     });
@@ -373,7 +378,17 @@ describe('site-config.token', () => {
     expect(() =>
       validateSiteConfig({
         ...createValidSiteConfig(),
-        mainNavLinks: [{ id: 'bad', labelKey: 'nav.home', path: 'javascript:alert(1)', external: true }]
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          topNavigation: {
+            showNavIn: 'topToolbar',
+            navPosition: 'content-container-left',
+            showNavIcons: false,
+            textColorMode: 'default',
+            navLinks: [{ id: 'bad', labelKey: 'nav.home', path: 'javascript:alert(1)', external: true }]
+          }
+        }
       })
     ).toThrow(/path/);
 
@@ -383,9 +398,6 @@ describe('site-config.token', () => {
         layout: {
           ...createValidSiteConfig().layout,
           useContentContainer: true,
-          showMainNavIn: 'topToolbar',
-          mainNavPosition: 'content-container-left',
-          showMainNavIcons: false,
           footer: {
             showFooter: true,
             showLogo: false,
@@ -407,9 +419,6 @@ describe('site-config.token', () => {
         layout: {
           ...createValidSiteConfig().layout,
           useContentContainer: true,
-          showMainNavIn: 'topToolbar',
-          mainNavPosition: 'content-container-left',
-          showMainNavIcons: false,
           footer: {
             showFooter: true,
             showLogo: false,
@@ -431,9 +440,6 @@ describe('site-config.token', () => {
         layout: {
           ...createValidSiteConfig().layout,
           useContentContainer: true,
-          showMainNavIn: 'topToolbar',
-          mainNavPosition: 'content-container-left',
-          showMainNavIcons: false,
           logo: { path: 'data:image/svg+xml,<svg/>', altKey: 'site.logoAlt', width: 32, height: 32 }
         }
       })
@@ -445,9 +451,6 @@ describe('site-config.token', () => {
         layout: {
           ...createValidSiteConfig().layout,
           useContentContainer: true,
-          showMainNavIn: 'topToolbar',
-          mainNavPosition: 'content-container-left',
-          showMainNavIcons: false,
           footer: {
             showFooter: true,
             showLogo: false,
@@ -468,9 +471,6 @@ describe('site-config.token', () => {
       layout: {
         ...createValidSiteConfig().layout,
         useContentContainer: true,
-        showMainNavIn: 'topToolbar',
-        mainNavPosition: 'content-container-left',
-        showMainNavIcons: false,
         footer: {
           showFooter: true,
           showLogo: false,

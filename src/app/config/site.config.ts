@@ -20,9 +20,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   pwa: false,
   layout: {
     useContentContainer: true,
-    showMainNavIn: 'topToolbar',
-    mainNavPosition: 'content-container-left',
-    showMainNavIcons: false,
     logo: {
       path: '/images/logo-32h.svg',
       altKey: 'site.logoAlt',
@@ -35,14 +32,32 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       width: 128,
       height: 22
     },
+    topNavigation: {
+      showNavIn: 'topToolbar',
+      navPosition: 'content-container-left',
+      showNavIcons: false,
+      textColorMode: 'muted',
+      navLinks: [
+        {
+          id: 'home',
+          labelKey: 'nav.home',
+          path: '/',
+          icon: 'home',
+          exact: true
+        },
+        {
+          id: 'about',
+          labelKey: 'nav.about',
+          path: '/about',
+          icon: 'info'
+        }
+      ]
+    },
     topToolbar: {
       brandPosition: 'cross-content-container',
-      showLogo: true,
       useWordMarkLogo: true,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
-      textColorMode: 'muted',
-      showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
@@ -102,20 +117,5 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     }
   ],
   defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  mainNavLinks: [
-    {
-      id: 'home',
-      labelKey: 'nav.home',
-      path: '/',
-      icon: 'home',
-      exact: true
-    },
-    {
-      id: 'about',
-      labelKey: 'nav.about',
-      path: '/about',
-      icon: 'info'
-    }
-  ]
+  defaultTextSize: 'default'
 };

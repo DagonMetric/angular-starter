@@ -10,6 +10,10 @@
   flex-direction: column;
   min-height: 100dvh;
   background-color: var(--mat-sys-surface);
+
+  &--sticky-secondary {
+    --app-scroll-margin-top: calc(var(--app-topbar-height) + var(--app-secondary-toolbar-height) + var(--app-space-4));
+  }
 }
 
 .layout-header {
@@ -111,6 +115,17 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 
+  &--mobile-normal {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.35;
+
+    .brand-link__name {
+      white-space: normal;
+    }
+  }
+
   &--mobile-marquee,
   &--marquee-active {
     text-overflow: clip;
@@ -179,6 +194,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  scroll-padding-inline: 12px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -222,6 +238,18 @@
   transition:
     background-color var(--app-transition-normal),
     border-color var(--app-transition-normal);
+
+  &--text-muted {
+    --app-topbar-muted-text-color: var(--mat-sys-on-surface-variant);
+
+    .secondary-toolbar__tab:not(.secondary-toolbar__tab--active) {
+      color: var(--app-topbar-muted-text-color);
+
+      &:hover {
+        color: var(--mat-sys-on-surface);
+      }
+    }
+  }
 }
 
 .secondary-toolbar__inner {
@@ -256,6 +284,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  scroll-padding-inline: 12px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -339,6 +368,7 @@
   width: 100%;
   padding-inline: var(--app-container-padding-inline);
   padding-block: var(--app-space-6);
+  scroll-margin-top: var(--app-scroll-margin-top);
 
   &--contained {
     @include m.content-container;
@@ -353,10 +383,6 @@
   .brand-link__picture .brand-link__logo {
     width: auto;
     height: 24px;
-  }
-
-  .brand-link__name-wrap--mobile-hide {
-    display: none;
   }
 
   :host-context(.app-scrolled) .topbar {
@@ -552,7 +578,8 @@
   }
 }
 
-:host-context([data-color-mode='dark']) .topbar--text-muted {
+:host-context([data-color-mode='dark']) .topbar--text-muted,
+:host-context([data-color-mode='dark']) .secondary-toolbar--text-muted {
   --app-topbar-muted-text-color: color-mix(in srgb, var(--mat-sys-on-surface-variant) 74%, var(--mat-sys-surface));
 }
 
@@ -565,7 +592,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :host-context([data-color-mode='system']) .topbar--text-muted {
+  :host-context([data-color-mode='system']) .topbar--text-muted,
+  :host-context([data-color-mode='system']) .secondary-toolbar--text-muted {
     --app-topbar-muted-text-color: color-mix(in srgb, var(--mat-sys-on-surface-variant) 74%, var(--mat-sys-surface));
   }
 

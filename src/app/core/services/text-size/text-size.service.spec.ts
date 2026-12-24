@@ -22,8 +22,7 @@ const createTestSiteConfig = (defaultTextSize: SiteConfig['defaultTextSize'] = '
   defaultLanguage: 'en',
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
-  defaultTextSize,
-  mainNavLinks: []
+  defaultTextSize
 });
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {

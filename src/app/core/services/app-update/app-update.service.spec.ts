@@ -28,8 +28,7 @@ const createTestSiteConfig = (): SiteConfig => ({
   defaultLanguage: 'en',
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  mainNavLinks: []
+  defaultTextSize: 'default'
 });
 
 describe('AppUpdateService', () => {

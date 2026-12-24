@@ -3,8 +3,8 @@ import { z } from 'zod';
 
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
-export const mainNavLocationSchema = z.enum(['topToolbar', 'secondaryToolbar', 'none']);
-export const mainNavPositionSchema = z.enum([
+export const topNavLocationSchema = z.enum(['topToolbar', 'secondaryToolbar', 'none']);
+export const topNavPositionSchema = z.enum([
   'toolbar-left',
   'content-container-left',
   'center',
@@ -17,8 +17,8 @@ export const topToolbarBrandPositionSchema = z.enum([
   'content-container-left',
   'cross-content-container'
 ]);
-export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
-export const topToolbarTextColorModeSchema = z.enum(['default', 'muted']);
+export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'normal']);
+export const topNavigationTextColorModeSchema = z.enum(['default', 'muted']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
 export const logoColorModeSchema = z.enum(['original', 'monochrome']);
@@ -132,14 +132,19 @@ export const sitePostalAddressSchema = z.object({
   addressCountry: z.string().trim().min(1).optional()
 });
 
+export const topNavigationConfigSchema = z.object({
+  showNavIn: topNavLocationSchema.default('topToolbar'),
+  navPosition: topNavPositionSchema.default('content-container-left'),
+  showNavIcons: z.boolean().default(false),
+  textColorMode: topNavigationTextColorModeSchema.default('default'),
+  navLinks: z.array(siteNavItemSchema).default([])
+});
+
 export const topToolbarConfigSchema = z.object({
   brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
-  showLogo: z.boolean().default(true),
   useWordMarkLogo: z.boolean().default(true),
   useCompactLogoOnMobile: z.boolean().default(false),
   logoColorMode: logoColorModeSchema.default('original'),
-  textColorMode: topToolbarTextColorModeSchema.default('default'),
-  showTitle: z.boolean().default(true),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
   showLanguagePicker: z.boolean().default(false),
   showColorModePicker: z.boolean().default(false),
@@ -165,11 +170,9 @@ export const siteFooterConfigSchema = z.object({
 
 export const siteLayoutConfigSchema = z.object({
   useContentContainer: z.boolean().default(true),
-  showMainNavIn: mainNavLocationSchema.default('topToolbar'),
-  mainNavPosition: mainNavPositionSchema.default('content-container-left'),
-  showMainNavIcons: z.boolean().default(false),
   logo: siteLogoSchema.optional(),
   wordMarkLogo: siteLogoSchema.optional(),
+  topNavigation: topNavigationConfigSchema.optional(),
   topToolbar: topToolbarConfigSchema.optional(),
   secondaryToolbar: secondaryToolbarConfigSchema.optional(),
   footer: siteFooterConfigSchema.optional()
@@ -217,8 +220,7 @@ export const siteConfigSchema = z
     defaultLanguage: z.string().min(2),
     supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
     defaultColorMode: colorModePreferenceSchema,
-    defaultTextSize: textSizePreferenceSchema,
-    mainNavLinks: z.array(siteNavItemSchema)
+    defaultTextSize: textSizePreferenceSchema
   })
   .refine((cfg) => cfg.supportedLanguages.some((lang) => lang.code === cfg.defaultLanguage), {
     error: 'defaultLanguage must match one of the supportedLanguages codes',
@@ -237,11 +239,12 @@ export const siteConfigSchema = z
 
 export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
-export type MainNavLocation = z.infer<typeof mainNavLocationSchema>;
-export type MainNavPosition = z.infer<typeof mainNavPositionSchema>;
+export type TopNavLocation = z.infer<typeof topNavLocationSchema>;
+export type TopNavPosition = z.infer<typeof topNavPositionSchema>;
 export type TopToolbarBrandPosition = z.infer<typeof topToolbarBrandPositionSchema>;
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
-export type TopToolbarTextColorMode = z.infer<typeof topToolbarTextColorModeSchema>;
+export type TopNavigationTextColorMode = z.infer<typeof topNavigationTextColorModeSchema>;
+export type TopNavigationConfig = z.infer<typeof topNavigationConfigSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
@@ -260,20 +263,19 @@ export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
 export type SiteFooterSocialLink = z.infer<typeof siteFooterSocialLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
-export const DEFAULT_LAYOUT_NAV_CONFIG = {
-  showMainNavIn: 'topToolbar' as MainNavLocation,
-  mainNavPosition: 'content-container-left' as MainNavPosition,
-  showMainNavIcons: false
+export const DEFAULT_TOP_NAVIGATION_CONFIG: TopNavigationConfig = {
+  showNavIn: 'topToolbar',
+  navPosition: 'content-container-left',
+  showNavIcons: false,
+  textColorMode: 'default',
+  navLinks: []
 };
 
 export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   brandPosition: 'cross-content-container',
-  showLogo: true,
   useWordMarkLogo: true,
   useCompactLogoOnMobile: false,
   logoColorMode: 'original',
-  textColorMode: 'default',
-  showTitle: true,
   titleMobileMode: 'marquee',
   showLanguagePicker: false,
   showColorModePicker: false,

@@ -20,9 +20,6 @@ const createTestSiteConfig = (): SiteConfig => ({
   organizationNameKey: 'site.organizationName',
   layout: {
     useContentContainer: true,
-    showMainNavIn: 'topToolbar',
-    mainNavPosition: 'content-container-left',
-    showMainNavIcons: false,
     logo: {
       path: '/icons/favicon.svg',
       altKey: 'site.logoAlt',
@@ -35,14 +32,22 @@ const createTestSiteConfig = (): SiteConfig => ({
       width: 128,
       height: 22
     },
+    topNavigation: {
+      showNavIn: 'topToolbar',
+      navPosition: 'content-container-left',
+      showNavIcons: false,
+      textColorMode: 'default',
+      navLinks: [
+        { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
+        { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
+        { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
+      ]
+    },
     topToolbar: {
       brandPosition: 'beside-content-container',
-      showLogo: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
-      textColorMode: 'default',
-      showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
@@ -74,12 +79,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM' }
   ],
   defaultColorMode: 'system',
-  defaultTextSize: 'default',
-  mainNavLinks: [
-    { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
-    { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
-    { id: 'docs', labelKey: 'nav.docs', path: 'https://example.test/docs', icon: 'open_in_new', external: true }
-  ]
+  defaultTextSize: 'default'
 });
 
 describe('StarterLayoutComponent', () => {
@@ -98,9 +98,6 @@ describe('StarterLayoutComponent', () => {
           ...createTestSiteConfig(),
           layout: {
             useContentContainer: true,
-            showMainNavIn: 'topToolbar',
-            mainNavPosition: 'content-container-right',
-            showMainNavIcons: false,
             logo: {
               path: '/icons/favicon.svg',
               altKey: 'site.logoAlt',
@@ -113,14 +110,28 @@ describe('StarterLayoutComponent', () => {
               width: 128,
               height: 22
             },
+            topNavigation: {
+              showNavIn: 'topToolbar',
+              navPosition: 'content-container-right',
+              showNavIcons: false,
+              textColorMode: 'default',
+              navLinks: [
+                { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
+                { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
+                {
+                  id: 'docs',
+                  labelKey: 'nav.docs',
+                  path: 'https://example.test/docs',
+                  icon: 'open_in_new',
+                  external: true
+                }
+              ]
+            },
             topToolbar: {
               brandPosition: 'beside-content-container',
-              showLogo: true,
               useWordMarkLogo: false,
               useCompactLogoOnMobile: false,
               logoColorMode: 'original',
-              textColorMode: 'default',
-              showTitle: true,
               titleMobileMode: 'marquee',
               showLanguagePicker: false,
               showColorModePicker: true,
@@ -136,6 +147,7 @@ describe('StarterLayoutComponent', () => {
             'site.organizationName': 'Example Org',
             'common.skipToContent': 'Skip to content',
             'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
             'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
@@ -175,6 +187,9 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.querySelector('a[href="https://example.test/docs"] .visually-hidden')?.textContent).toContain(
+      'opens in a new tab'
+    );
     expect(el.querySelector('app-language-switcher')).toBeNull();
     expect(el.querySelector('app-color-mode-switcher')).not.toBeNull();
     expect(el.querySelector('app-text-size-switcher')).toBeNull();
@@ -202,9 +217,9 @@ describe('StarterLayoutComponent', () => {
     // cross-content-container places logo beside content container and title at content-container-left
     // Contained grid stays active while nav is pinned at toolbar-right inside .topbar__actions
     fixture.componentRef.setInput('brandPosition', 'cross-content-container');
-    fixture.componentRef.setInput('mainNavPosition', 'toolbar-right');
+    fixture.componentRef.setInput('navPosition', 'toolbar-right');
     fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
-    fixture.componentRef.setInput('showMainNavIcons', true);
+    fixture.componentRef.setInput('showNavIcons', true);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).toBeNull();
@@ -234,15 +249,13 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
 
-    // Hide title via showTitle: false
-    fixture.componentRef.setInput('titleMobileMode', 'hide');
-    fixture.componentRef.setInput('showTitle', false);
-    fixture.componentRef.setInput('showMainNavIn', 'none');
+    // Switch titleMobileMode to normal and hide primary nav
+    fixture.componentRef.setInput('titleMobileMode', 'normal');
+    fixture.componentRef.setInput('showNavIn', 'none');
     fixture.componentRef.setInput('showLanguagePicker', true);
     fixture.detectChanges();
-    expect(el.querySelector('.brand-link__name')).toBeNull();
-    expect(el.querySelector('a.brand-link--toolbar-left')?.getAttribute('aria-label')).toBe('Starter App');
-    expect(el.querySelector<HTMLImageElement>('a.brand-link--toolbar-left img')?.getAttribute('alt')).toBe('Logo');
+    expect(el.querySelector('.brand-link__name-wrap--mobile-normal')).not.toBeNull();
+    expect(el.querySelector('.brand-link__name')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('app-language-switcher')).not.toBeNull();
 
@@ -260,7 +273,7 @@ describe('StarterLayoutComponent', () => {
 
     // Hide more menu and switch to fluid container across topbar, main, and footer
     // In fluid mode (useContentContainer = false), brand and main nav lock to toolbar-left
-    fixture.componentRef.setInput('showMainNavIn', 'topToolbar');
+    fixture.componentRef.setInput('showNavIn', 'topToolbar');
     fixture.componentRef.setInput('showMoreMenu', false);
     fixture.componentRef.setInput('useContentContainer', false);
     fixture.detectChanges();
@@ -457,7 +470,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('footer.site-footer')).toBeNull();
   });
 
-  it('renders tab-styled secondary toolbar automatically when showMainNavIn is secondaryToolbar', () => {
+  it('renders tab-styled secondary toolbar automatically when showNavIn is secondaryToolbar', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
@@ -467,9 +480,23 @@ describe('StarterLayoutComponent', () => {
           layout: {
             ...createTestSiteConfig().layout,
             useContentContainer: true,
-            showMainNavIn: 'secondaryToolbar',
-            mainNavPosition: 'content-container-left',
-            showMainNavIcons: false,
+            topNavigation: {
+              showNavIn: 'secondaryToolbar',
+              navPosition: 'content-container-left',
+              showNavIcons: false,
+              textColorMode: 'default',
+              navLinks: [
+                { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
+                { id: 'about', labelKey: 'nav.about', path: '/about', icon: 'info' },
+                {
+                  id: 'docs',
+                  labelKey: 'nav.docs',
+                  path: 'https://example.test/docs',
+                  icon: 'open_in_new',
+                  external: true
+                }
+              ]
+            },
             secondaryToolbar: {
               sticky: true
             }
@@ -482,6 +509,7 @@ describe('StarterLayoutComponent', () => {
             'site.organizationName': 'Example Org',
             'common.skipToContent': 'Skip to content',
             'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
             'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
@@ -497,6 +525,7 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.layout-shell--sticky-secondary')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-secondary')).toBe(true);
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(false);
@@ -509,40 +538,46 @@ describe('StarterLayoutComponent', () => {
     );
     expect(stickySecondary?.querySelectorAll('a.secondary-toolbar__tab').length).toBe(3);
     expect(stickySecondary?.querySelector('nav.secondary-toolbar__nav mat-icon')).toBeNull();
+    expect(
+      stickySecondary?.querySelector('a[href="https://example.test/docs"] .visually-hidden')?.textContent
+    ).toContain('opens in a new tab');
 
-    // Switch sticky to false, align center, and enable icons
+    // Switch sticky to false, align center, enable icons, and apply muted text color mode
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
     layoutConfig.patch({
       secondaryToolbarSticky: false,
-      mainNavPosition: 'center',
-      showMainNavIcons: true
+      navPosition: 'center',
+      showNavIcons: true,
+      textColorMode: 'muted'
     });
     fixture.detectChanges();
 
+    expect(el.querySelector('.layout-shell--sticky-secondary')).toBeNull();
     expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).toBeNull();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(true);
     const nonStickySecondary = el.querySelector('mat-toolbar.secondary-toolbar');
     expect(nonStickySecondary).not.toBeNull();
+    expect(nonStickySecondary?.classList.contains('secondary-toolbar--text-muted')).toBe(true);
     expect(nonStickySecondary?.querySelector('.secondary-toolbar__inner--center')).not.toBeNull();
     expect(nonStickySecondary?.querySelectorAll('a.secondary-toolbar__tab mat-icon').length).toBe(3);
 
     // Fluid container mode maps content-container-right -> toolbar-right and removes --contained
     layoutConfig.patch({
       useContentContainer: false,
-      mainNavPosition: 'content-container-right'
+      navPosition: 'content-container-right'
     });
     fixture.detectChanges();
     expect(el.querySelector('.secondary-toolbar__inner--contained')).toBeNull();
     expect(el.querySelector('.secondary-toolbar__inner--toolbar-right')).not.toBeNull();
 
     // Move main nav to topToolbar -> secondary toolbar hides automatically
-    layoutConfig.patch({ showMainNavIn: 'topToolbar' });
+    layoutConfig.patch({ showNavIn: 'topToolbar' });
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
     expect(el.querySelector('nav.topbar__nav')).not.toBeNull();
 
     // Hide main nav completely -> neither toolbar shows nav
-    layoutConfig.patch({ showMainNavIn: 'none' });
+    layoutConfig.patch({ showNavIn: 'none' });
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
@@ -585,6 +620,15 @@ describe('StarterLayoutComponent', () => {
     expect(topbarEl).not.toBeNull();
     expect(titleEl).not.toBeNull();
 
+    // Below 1200px (single flex row), cross-content-container keeps SSR DOM structure without re-mounting brand logo.
+    if (topbarEl && titleEl) {
+      Object.defineProperty(topbarEl, 'clientWidth', { value: 375, configurable: true });
+      Object.defineProperty(titleEl, 'scrollWidth', { value: 140, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+    }
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+
     // At 1440px, gutter is (1440 - 1200) / 2 - 24 = 96px.
     // beside-content-container needs logo (32) + gap (8) + title (140) = 180px -> falls back to content-container-left.
     if (topbarEl && titleEl) {
@@ -612,20 +656,18 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
     expect(el.querySelector('picture.brand-link__picture')).toBeNull();
 
-    // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> for compact logo.
+    // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> and loading="eager".
     fixture.componentRef.setInput('useCompactLogoOnMobile', true);
     fixture.componentRef.setInput('logoColorMode', 'monochrome');
     fixture.detectChanges();
     const sourceEl = el.querySelector<HTMLSourceElement>('picture.brand-link__picture source');
+    const pictureImg = el.querySelector<HTMLImageElement>('picture.brand-link__picture img.brand-link__logo');
     expect(sourceEl).not.toBeNull();
     expect(sourceEl?.getAttribute('media')).toBe('(max-width: 599.98px)');
     expect(sourceEl?.getAttribute('srcset')).toBe('/icons/favicon.svg');
     expect(sourceEl?.getAttribute('width')).toBe('32');
     expect(sourceEl?.getAttribute('height')).toBe('32');
-    expect(
-      el
-        .querySelector('picture.brand-link__picture img.brand-link__logo')
-        ?.classList.contains('brand-link__logo--monochrome')
-    ).toBe(true);
+    expect(pictureImg?.getAttribute('loading')).toBe('eager');
+    expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
   });
 });

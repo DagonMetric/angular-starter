@@ -24,7 +24,6 @@ const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
   ],
   defaultColorMode: 'system',
   defaultTextSize: 'default',
-  mainNavLinks: [],
   ...overrides
 });
 

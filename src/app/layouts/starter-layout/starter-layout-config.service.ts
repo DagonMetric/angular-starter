@@ -2,32 +2,30 @@ import { Service, computed, inject, signal } from '@angular/core';
 
 import {
   DEFAULT_FOOTER_CONFIG,
-  DEFAULT_LAYOUT_NAV_CONFIG,
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
+  DEFAULT_TOP_NAVIGATION_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksPosition,
   type FooterLogoColorMode,
   type LogoColorMode,
-  type MainNavLocation,
-  type MainNavPosition,
   SITE_CONFIG,
+  type TopNavLocation,
+  type TopNavPosition,
+  type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
-  type TopToolbarTextColorMode,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 
 export interface StarterLayoutOverrides {
   readonly useContentContainer?: boolean;
-  readonly showMainNavIn?: MainNavLocation;
-  readonly mainNavPosition?: MainNavPosition;
-  readonly showMainNavIcons?: boolean;
+  readonly showNavIn?: TopNavLocation;
+  readonly navPosition?: TopNavPosition;
+  readonly showNavIcons?: boolean;
+  readonly textColorMode?: TopNavigationTextColorMode;
   readonly brandPosition?: TopToolbarBrandPosition;
-  readonly showLogo?: boolean;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: boolean;
   readonly logoColorMode?: LogoColorMode;
-  readonly textColorMode?: TopToolbarTextColorMode;
-  readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
   readonly showColorModePicker?: boolean;
@@ -55,17 +53,15 @@ export class StarterLayoutConfigService {
 
   readonly defaults: ResolvedStarterLayoutSettings = {
     useContentContainer: this.siteConfig.layout?.useContentContainer ?? true,
-    showMainNavIn: this.siteConfig.layout?.showMainNavIn ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIn,
-    mainNavPosition: this.siteConfig.layout?.mainNavPosition ?? DEFAULT_LAYOUT_NAV_CONFIG.mainNavPosition,
-    showMainNavIcons: this.siteConfig.layout?.showMainNavIcons ?? DEFAULT_LAYOUT_NAV_CONFIG.showMainNavIcons,
+    showNavIn: this.siteConfig.layout?.topNavigation?.showNavIn ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIn,
+    navPosition: this.siteConfig.layout?.topNavigation?.navPosition ?? DEFAULT_TOP_NAVIGATION_CONFIG.navPosition,
+    showNavIcons: this.siteConfig.layout?.topNavigation?.showNavIcons ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIcons,
+    textColorMode: this.siteConfig.layout?.topNavigation?.textColorMode ?? DEFAULT_TOP_NAVIGATION_CONFIG.textColorMode,
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
-    showLogo: this.siteConfig.layout?.topToolbar?.showLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLogo,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
     logoColorMode: this.siteConfig.layout?.topToolbar?.logoColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoColorMode,
-    textColorMode: this.siteConfig.layout?.topToolbar?.textColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.textColorMode,
-    showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:
       this.siteConfig.layout?.topToolbar?.showLanguagePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLanguagePicker,
