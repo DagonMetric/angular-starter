@@ -17,7 +17,10 @@
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
       [class.topbar--with-non-sticky-secondary]="hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()"
     >
-      <div class="topbar__brand">
+      <div
+        class="topbar__brand"
+        [class.topbar__brand--logo-only]="!showTitleInToolbarLeft() && !showTitleInBesideContent()"
+      >
         @if (hasToolbarLeftBrand()) {
           <a
             class="brand-link brand-link--toolbar-left"

@@ -227,6 +227,7 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__name')).toBeNull();
+    expect(el.querySelector('.topbar__brand--logo-only')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('tabindex')).toBe('-1');
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();

@@ -116,6 +116,10 @@
   gap: 8px;
   flex: 0 2 auto;
 
+  &--logo-only {
+    flex-shrink: 0;
+  }
+
   &:empty {
     display: none;
   }
@@ -133,6 +137,7 @@
   text-decoration: none;
   font-weight: 600;
   max-width: 100%;
+  overflow: hidden;
   border-radius: var(--app-radius-sm);
 }
 
