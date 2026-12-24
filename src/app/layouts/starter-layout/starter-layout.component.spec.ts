@@ -40,6 +40,8 @@ const createTestSiteConfig = (): SiteConfig => ({
       showLogo: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
+      logoColorMode: 'original',
+      textColorMode: 'default',
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
@@ -116,6 +118,8 @@ describe('StarterLayoutComponent', () => {
               showLogo: true,
               useWordMarkLogo: false,
               useCompactLogoOnMobile: false,
+              logoColorMode: 'original',
+              textColorMode: 'default',
               showTitle: true,
               titleMobileMode: 'marquee',
               showLanguagePicker: false,
@@ -381,16 +385,24 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('small.site-footer__copyright')).not.toBeNull();
 
     fixture.componentRef.setInput('useWordMarkLogo', true);
+    fixture.componentRef.setInput('logoColorMode', 'monochrome');
+    fixture.componentRef.setInput('textColorMode', 'muted');
     fixture.componentRef.setInput('footerUseWordMarkLogo', true);
     fixture.detectChanges();
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
+    expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(true);
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(true);
 
     fixture.componentRef.setInput('useWordMarkLogo', false);
+    fixture.componentRef.setInput('logoColorMode', 'original');
+    fixture.componentRef.setInput('textColorMode', 'default');
     fixture.componentRef.setInput('footerUseWordMarkLogo', false);
     fixture.detectChanges();
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
+    expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(false);
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
 
@@ -602,6 +614,7 @@ describe('StarterLayoutComponent', () => {
 
     // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> for compact logo.
     fixture.componentRef.setInput('useCompactLogoOnMobile', true);
+    fixture.componentRef.setInput('logoColorMode', 'monochrome');
     fixture.detectChanges();
     const sourceEl = el.querySelector<HTMLSourceElement>('picture.brand-link__picture source');
     expect(sourceEl).not.toBeNull();
@@ -609,5 +622,10 @@ describe('StarterLayoutComponent', () => {
     expect(sourceEl?.getAttribute('srcset')).toBe('/icons/favicon.svg');
     expect(sourceEl?.getAttribute('width')).toBe('32');
     expect(sourceEl?.getAttribute('height')).toBe('32');
+    expect(
+      el
+        .querySelector('picture.brand-link__picture img.brand-link__logo')
+        ?.classList.contains('brand-link__logo--monochrome')
+    ).toBe(true);
   });
 });

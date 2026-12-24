@@ -18,9 +18,11 @@ export const topToolbarBrandPositionSchema = z.enum([
   'cross-content-container'
 ]);
 export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'hide']);
+export const topToolbarTextColorModeSchema = z.enum(['default', 'muted']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
-export const footerLogoColorModeSchema = z.enum(['original', 'monochrome']);
+export const logoColorModeSchema = z.enum(['original', 'monochrome']);
+export const footerLogoColorModeSchema = logoColorModeSchema;
 export const socialLinkPlatformSchema = z.enum([
   'github',
   'x',
@@ -135,6 +137,8 @@ export const topToolbarConfigSchema = z.object({
   showLogo: z.boolean().default(true),
   useWordMarkLogo: z.boolean().default(true),
   useCompactLogoOnMobile: z.boolean().default(false),
+  logoColorMode: logoColorModeSchema.default('original'),
+  textColorMode: topToolbarTextColorModeSchema.default('default'),
   showTitle: z.boolean().default(true),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
   showLanguagePicker: z.boolean().default(false),
@@ -237,11 +241,13 @@ export type MainNavLocation = z.infer<typeof mainNavLocationSchema>;
 export type MainNavPosition = z.infer<typeof mainNavPositionSchema>;
 export type TopToolbarBrandPosition = z.infer<typeof topToolbarBrandPositionSchema>;
 export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
+export type TopToolbarTextColorMode = z.infer<typeof topToolbarTextColorModeSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
-export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
+export type LogoColorMode = z.infer<typeof logoColorModeSchema>;
+export type FooterLogoColorMode = LogoColorMode;
 export type SocialLinkPlatform = z.infer<typeof socialLinkPlatformSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
@@ -265,6 +271,8 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   showLogo: true,
   useWordMarkLogo: true,
   useCompactLogoOnMobile: false,
+  logoColorMode: 'original',
+  textColorMode: 'default',
   showTitle: true,
   titleMobileMode: 'marquee',
   showLanguagePicker: false,

@@ -123,7 +123,7 @@ export const appConfig: ApplicationConfig = {
   }
 
   .topbar {
-    background-color: var(--mat-sys-surface-container-high);
+    background-color: var(--mat-sys-surface-container-low);
 
     @include m.respond-below(m.$breakpoint-tablet) {
       height: var(--app-topbar-height-compact);

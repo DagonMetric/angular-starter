@@ -49,7 +49,7 @@ The CLI automatically:
 Edit `src/app/config/` (the single source of truth for project-specific settings):
 
 - Update brand name, domain, `appId` (displayed on `AboutPage` and attached with `appVersion` as `app_id` / `app_version` across all `LoggerService` logs and analytics events), logo paths, and default SEO title/description.
-- Configure layout logos (`logo`, `wordMarkLogo`), top toolbar options (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `linksPosition`, `links`, `socialLinks`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
+- Configure layout logos (`logo`, `wordMarkLogo`), top toolbar options (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `logoColorMode`, `textColorMode`, `showTitle`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `linksPosition`, `links`, `socialLinks`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
 - Set a unique `storagePrefix` (e.g., `my-app:`) and `pwa: true | false` in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
 - Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.
 - Customize primary navigation items (`mainNavLinks`) and footer settings/links (`layout.footer`).

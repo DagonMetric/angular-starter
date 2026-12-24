@@ -12,6 +12,7 @@
       #topbar
       class="topbar"
       [class.topbar--contained-grid]="useContainedGrid()"
+      [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
       [class.topbar--with-non-sticky-secondary]="hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()"
     >
@@ -208,6 +209,7 @@
           />
           <img
             class="brand-link__logo"
+            [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
             [ngSrc]="brandLogo.path"
             [width]="brandLogo.width"
             [height]="brandLogo.height"
@@ -218,6 +220,7 @@
       } @else if (effectiveUseWordMarkLogo()) {
         <img
           class="brand-link__logo"
+          [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"
@@ -227,6 +230,7 @@
       } @else {
         <img
           class="brand-link__logo"
+          [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"

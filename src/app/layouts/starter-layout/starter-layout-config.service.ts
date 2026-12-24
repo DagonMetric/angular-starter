@@ -7,10 +7,12 @@ import {
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksPosition,
   type FooterLogoColorMode,
+  type LogoColorMode,
   type MainNavLocation,
   type MainNavPosition,
   SITE_CONFIG,
   type TopToolbarBrandPosition,
+  type TopToolbarTextColorMode,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 
@@ -23,6 +25,8 @@ export interface StarterLayoutOverrides {
   readonly showLogo?: boolean;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: boolean;
+  readonly logoColorMode?: LogoColorMode;
+  readonly textColorMode?: TopToolbarTextColorMode;
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
@@ -59,6 +63,8 @@ export class StarterLayoutConfigService {
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
+    logoColorMode: this.siteConfig.layout?.topToolbar?.logoColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoColorMode,
+    textColorMode: this.siteConfig.layout?.topToolbar?.textColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.textColorMode,
     showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:

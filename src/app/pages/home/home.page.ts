@@ -29,11 +29,12 @@ import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.mo
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import {
   type FooterLinksPosition,
-  type FooterLogoColorMode,
+  type LogoColorMode,
   type MainNavLocation,
   type MainNavPosition,
   SITE_CONFIG,
   type TopToolbarBrandPosition,
+  type TopToolbarTextColorMode,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import {
@@ -116,6 +117,7 @@ export class HomePage {
     'cross-content-container'
   ];
   protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis', 'hide'];
+  protected readonly textColorModes: readonly TopToolbarTextColorMode[] = ['default', 'muted'];
   protected readonly mainNavLocations: readonly MainNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
   protected readonly mainNavPositions: readonly MainNavPosition[] = [
     'toolbar-left',
@@ -125,7 +127,7 @@ export class HomePage {
     'toolbar-right'
   ];
   protected readonly footerLinksPositions: readonly FooterLinksPosition[] = ['left', 'right'];
-  protected readonly footerLogoColorModes: readonly FooterLogoColorMode[] = ['original', 'monochrome'];
+  protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
 
   protected readonly defaultQueryParams = {
     [this.languageService.queryParam]: this.siteConfig.defaultLanguage,

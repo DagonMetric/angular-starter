@@ -42,6 +42,7 @@ import {
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksPosition,
   type FooterLogoColorMode,
+  type LogoColorMode,
   type MainNavLocation,
   type MainNavPosition,
   SITE_CONFIG,
@@ -53,6 +54,7 @@ import {
   type SiteNavItem,
   type TopToolbarBrandPosition,
   type TopToolbarConfig,
+  type TopToolbarTextColorMode,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
@@ -176,6 +178,13 @@ export class StarterLayoutComponent {
   readonly useCompactLogoOnMobile = input<boolean, boolean | undefined>(this.topToolbarConfig.useCompactLogoOnMobile, {
     transform: (v) => v ?? this.topToolbarConfig.useCompactLogoOnMobile
   });
+  readonly logoColorMode = input<LogoColorMode, LogoColorMode | undefined>(this.topToolbarConfig.logoColorMode, {
+    transform: (v) => v ?? this.topToolbarConfig.logoColorMode
+  });
+  readonly textColorMode = input<TopToolbarTextColorMode, TopToolbarTextColorMode | undefined>(
+    this.topToolbarConfig.textColorMode,
+    { transform: (v) => v ?? this.topToolbarConfig.textColorMode }
+  );
   readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
     transform: (v) => v ?? this.topToolbarConfig.showTitle
   });
@@ -271,6 +280,12 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveUseCompactLogoOnMobile = computed(
     () => this.layoutConfigService.overrides().useCompactLogoOnMobile ?? this.useCompactLogoOnMobile()
+  );
+  protected readonly effectiveLogoColorMode = computed(
+    () => this.layoutConfigService.overrides().logoColorMode ?? this.logoColorMode()
+  );
+  protected readonly effectiveTextColorMode = computed(
+    () => this.layoutConfigService.overrides().textColorMode ?? this.textColorMode()
   );
   protected readonly effectiveShowTitle = computed(
     () => this.layoutConfigService.overrides().showTitle ?? this.showTitle()

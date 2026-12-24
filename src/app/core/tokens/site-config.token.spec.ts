@@ -30,6 +30,8 @@ const createValidSiteConfig = (): SiteConfig => ({
       showLogo: true,
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
+      logoColorMode: 'original',
+      textColorMode: 'default',
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
@@ -337,6 +339,20 @@ describe('site-config.token', () => {
         showMainNavIn: 'secondaryToolbar',
         mainNavPosition: 'center',
         showMainNavIcons: true,
+        topToolbar: {
+          brandPosition: 'cross-content-container',
+          showLogo: true,
+          useWordMarkLogo: true,
+          useCompactLogoOnMobile: false,
+          logoColorMode: 'monochrome',
+          textColorMode: 'muted',
+          showTitle: true,
+          titleMobileMode: 'marquee',
+          showLanguagePicker: false,
+          showColorModePicker: false,
+          showTextSizePicker: false,
+          showMoreMenu: true
+        },
         secondaryToolbar: {
           sticky: false
         }
@@ -346,6 +362,8 @@ describe('site-config.token', () => {
     expect(parsed.layout?.showMainNavIn).toBe('secondaryToolbar');
     expect(parsed.layout?.mainNavPosition).toBe('center');
     expect(parsed.layout?.showMainNavIcons).toBe(true);
+    expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
+    expect(parsed.layout?.topToolbar?.textColorMode).toBe('muted');
     expect(parsed.layout?.secondaryToolbar).toEqual({
       sticky: false
     });

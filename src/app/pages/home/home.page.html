@@ -321,6 +321,35 @@
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.logoColorMode')
+          }}</mat-label>
+          <mat-select
+            [disabled]="!layoutConfig.effective().showLogo"
+            [value]="layoutConfig.effective().logoColorMode"
+            (selectionChange)="updateLayout({ logoColorMode: $event.value })"
+          >
+            @for (mode of logoColorModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
+            languageService.translate('pages.home.layoutAdjustments.topToolbar.textColorMode')
+          }}</mat-label>
+          <mat-select
+            [value]="layoutConfig.effective().textColorMode"
+            (selectionChange)="updateLayout({ textColorMode: $event.value })"
+          >
+            @for (mode of textColorModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{
             languageService.translate('pages.home.layoutAdjustments.topToolbar.titleMobileMode')
           }}</mat-label>
           <mat-select
@@ -433,7 +462,7 @@
             [value]="layoutConfig.effective().footerLogoColorMode"
             (selectionChange)="updateLayout({ footerLogoColorMode: $event.value })"
           >
-            @for (mode of footerLogoColorModes; track mode) {
+            @for (mode of logoColorModes; track mode) {
               <mat-option [value]="mode">{{ mode }}</mat-option>
             }
           </mat-select>

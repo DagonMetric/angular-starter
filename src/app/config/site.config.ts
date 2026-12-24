@@ -40,6 +40,8 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showLogo: true,
       useWordMarkLogo: true,
       useCompactLogoOnMobile: false,
+      logoColorMode: 'original',
+      textColorMode: 'muted',
       showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,

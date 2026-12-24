@@ -89,6 +89,8 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.topToolbar.showLogo': 'Show logo',
   'pages.home.layoutAdjustments.topToolbar.useWordMarkLogo': 'Use wordmark logo',
   'pages.home.layoutAdjustments.topToolbar.useCompactLogoOnMobile': 'Use compact logo on mobile',
+  'pages.home.layoutAdjustments.topToolbar.logoColorMode': 'Logo color mode',
+  'pages.home.layoutAdjustments.topToolbar.textColorMode': 'Text color mode',
   'pages.home.layoutAdjustments.topToolbar.showTitle': 'Show title',
   'pages.home.layoutAdjustments.topToolbar.titleMobileMode': 'Title mobile mode',
   'pages.home.layoutAdjustments.topToolbar.showLanguagePicker': 'Show language picker',

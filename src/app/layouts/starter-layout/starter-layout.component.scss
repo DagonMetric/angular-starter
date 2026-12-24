@@ -44,6 +44,20 @@
   &--contained-grid {
     padding-inline: var(--app-container-padding-inline);
   }
+
+  &--text-muted {
+    --app-topbar-muted-text-color: var(--mat-sys-on-surface-variant);
+    --mat-toolbar-container-text-color: var(--app-topbar-muted-text-color);
+    --mat-button-text-state-layer-color: var(--app-topbar-muted-text-color);
+    --mat-button-text-ripple-color: color-mix(in srgb, var(--app-topbar-muted-text-color) 12%, transparent);
+    --mat-icon-button-icon-color: var(--app-topbar-muted-text-color);
+    --mat-icon-button-state-layer-color: var(--app-topbar-muted-text-color);
+    color: var(--app-topbar-muted-text-color);
+
+    .topbar__nav-link--active {
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
 }
 
 .topbar__brand {
@@ -83,6 +97,10 @@
 .brand-link__logo {
   display: block;
   flex-shrink: 0;
+
+  &--monochrome {
+    filter: brightness(0) opacity(0.87);
+  }
 }
 
 .brand-link__name-wrap {
@@ -308,7 +326,7 @@
 
   .topbar,
   .layout-header .secondary-toolbar {
-    background-color: var(--mat-sys-surface-container-high);
+    background-color: var(--mat-sys-surface-container-low);
   }
 
   .topbar--with-non-sticky-secondary {
@@ -534,17 +552,34 @@
   }
 }
 
+:host-context([data-color-mode='dark']) .topbar--text-muted {
+  --app-topbar-muted-text-color: color-mix(in srgb, var(--mat-sys-on-surface-variant) 74%, var(--mat-sys-surface));
+}
+
+:host-context([data-color-mode='dark']) .brand-link__logo--monochrome {
+  filter: brightness(0) invert(1) opacity(0.92);
+}
+
 :host-context([data-color-mode='dark']) .site-footer__logo--monochrome {
   filter: brightness(0) invert(1) opacity(0.76);
 }
 
 @media (prefers-color-scheme: dark) {
+  :host-context([data-color-mode='system']) .topbar--text-muted {
+    --app-topbar-muted-text-color: color-mix(in srgb, var(--mat-sys-on-surface-variant) 74%, var(--mat-sys-surface));
+  }
+
+  :host-context([data-color-mode='system']) .brand-link__logo--monochrome {
+    filter: brightness(0) invert(1) opacity(0.92);
+  }
+
   :host-context([data-color-mode='system']) .site-footer__logo--monochrome {
     filter: brightness(0) invert(1) opacity(0.76);
   }
 }
 
 @media (forced-colors: active) {
+  .brand-link__logo--monochrome,
   .site-footer__logo--monochrome {
     filter: none;
   }
