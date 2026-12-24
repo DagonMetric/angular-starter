@@ -55,6 +55,28 @@ function createTempProjectCopy() {
   writeFixture(tempDir, 'src/app/app.config.ts', 'export const appConfig = { providers: [] };\n');
   writeFixture(
     tempDir,
+    'src/app/styles/_theme.scss',
+    [
+      "@use '@angular/material' as mat;",
+      '',
+      'html {',
+      '  color-scheme: light dark;',
+      '',
+      '  @include mat.theme(',
+      '    (',
+      '      color: (',
+      '        primary: mat.$azure-palette,',
+      '        tertiary: mat.$blue-palette',
+      '      ),',
+      '      density: 0',
+      '    )',
+      '  );',
+      '}',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
     'src/app/config/site.config.ts',
     [
       'export const SITE_CONFIG_VALUE = {',
@@ -316,6 +338,27 @@ describe('init-project CLI helpers', () => {
       });
       const overriddenSiteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
       assert.match(overriddenSiteConfig, /appId: 'com\.acme\.portal'/);
+
+      // Verify primaryColor + tertiaryColor rebrand updates _theme-colors.scss, _theme.scss, site.config.ts, and index.html
+      const themeRebrand = applyRebrandToDir(tempDir, {
+        name: 'acme-portal',
+        title: 'Acme & Co Portal',
+        titleMy: 'အက်ခ်မီ ပေါ်တယ်',
+        domain: 'portal.acme.dev',
+        org: 'Acme Corp',
+        orgMy: 'အက်ခ်မီ ကော်ပိုရေးရှင်း',
+        storagePrefix: 'acme:',
+        primaryColor: '#1a73e8',
+        tertiaryColor: 'orange',
+        clearFirebase: true,
+        dryRun: false
+      });
+      assert.ok(themeRebrand.updatedFiles.includes('src/app/styles/_theme-colors.scss'));
+      assert.ok(themeRebrand.updatedFiles.includes('src/app/styles/_theme.scss'));
+      const themedScss = readFileSync(join(tempDir, 'src/app/styles/_theme.scss'), 'utf8');
+      assert.match(themedScss, /@use '\.\/theme-colors' as theme-colors;/);
+      assert.match(themedScss, /primary: theme-colors\.\$primary-palette,/);
+      assert.match(themedScss, /tertiary: mat\.\$orange-palette/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

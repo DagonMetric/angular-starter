@@ -104,7 +104,7 @@ See the full step-by-step checklist in [starter-reuse-guide.md](./docs/starter/g
 
 1. **Rebrand & initialize lockfile**: Run `npm run init:project` to replace placeholders, configure `AGENTS.md` with the Upstream-First policy, and generate `starter-sync.lock.json`.
 2. **Configure brand & site metadata**: Update `src/app/config/` and `src/environments/` with the new project's brand name, domain, navigation, and SEO defaults.
-3. **Customize the theme & assets**: Adjust brand palettes in `src/app/styles/_theme.scss` and replace assets in `media-files/` and `public/`.
+3. **Customize the theme & assets**: Run `npm run theme:color` (or pass `--primary-color` / `--tertiary-color` to `npm run init:project`) to generate and sync M3 palettes across `src/app/styles/_theme.scss`, `site.config.ts`, `index.html`, `appearance-init`, and PWA manifest, then replace assets in `media-files/` and `public/`.
 4. **Build feature pages & project docs**: Add routed pages under `src/app/pages/`, register prerender routes in `src/app/app.routes.server.ts`, and keep product docs under `docs/project/`.
 5. **Sync upstream starter updates**: Keep `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, and `docs/starter/` read-only in derived projects; fix reusable layers in `angular-starter` first, then run `npm run sync:starter`.
 
@@ -145,6 +145,7 @@ npm install
 | `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`              |
 | `npm run sync:seo-files`       | Sync `public/robots.txt` and `public/sitemap.xml` URLs with `environment.siteUrl`                               |
 | `npm run sync:starter`         | Config-driven mirror sync (`starter-sync.config.json`) & offline drift check (`--check`) from `angular-starter` |
+| `npm run theme:color`          | Generate & apply M3 primary/tertiary palettes from hex or built-in names and sync all theme color files         |
 | `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                                 |
 | `npm run release`              | Bump semver, sync `appVersion`, `releaseDate` & status doc, verify, commit, tag `v<version>`, and push release  |
 | `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`                  |

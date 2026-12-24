@@ -22,12 +22,13 @@ Run the built-in rebrand CLI (interactive or with flags; pass `--dry-run` to pre
 ```bash
 npm run init:project
 # or non-interactive:
-npm run init:project -- --name my-app --title "My App" --description "Short SEO & PWA description for My App." --domain my-app.example.com --org "My Org" --clear-firebase
+npm run init:project -- --name my-app --title "My App" --description "Short SEO & PWA description for My App." --domain my-app.example.com --org "My Org" --primary-color "#1a73e8" --tertiary-color orange --clear-firebase
 ```
 
 The CLI automatically:
 
 - Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/` (including `appId` and `storagePrefix`), `src/environments/` (including resetting `gtagMeasurementId` to `null`), `public/robots.txt`, and `public/sitemap.xml`.
+- Optionally generates and applies primary/tertiary Angular Material M3 palettes (`--primary-color`, `--tertiary-color`) across `src/app/styles/_theme-colors.scss`, `src/app/styles/_theme.scss`, and `SITE_CONFIG.themeColors`.
 - Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
 - Resets `docs/project/` (`prd.md`, `team-context/status.md`, `team-context/roadmap.md`, `decisions/README.md`, `handoffs/README.md`) to clean, AI-ready project templates and removes starter-specific `ADR-*.md` and session handoff files so AI agents and developers start with zero starter-content confusion.
 - Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
@@ -55,7 +56,19 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 
 ## 4. Customize Theme, Typography & Brand Assets
 
-- Edit `src/app/styles/_theme.scss` (plus `_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed) to swap Angular Material M3 primary/tertiary palettes. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
+- Run `npm run theme:color` (interactive or with flags) to update primary and/or tertiary palettes from any **hex color** or **built-in Angular Material M3 palette name** (`red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `chartreuse`, `spring-green`, `azure`, `violet`, `rose`, or `none` for tertiary):
+  ```bash
+  npm run theme:color
+  # Examples:
+  npm run theme:color -- --primary "#1a73e8"
+  npm run theme:color -- --primary "#1a73e8" --tertiary "#ff6d00"
+  npm run theme:color -- --primary violet --tertiary orange
+  npm run theme:color -- --tertiary "#ff6d00"
+  npm run theme:color -- --tertiary none
+  npm run theme:color -- --primary "#1a73e8" --background "#ffffff" --dry-run
+  ```
+  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` / `dark` / optional `background`), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
+- Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
 - Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
 

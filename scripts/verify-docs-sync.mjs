@@ -464,8 +464,13 @@ function verifyMarkdownLinksAndPaths() {
       if (refPath.includes('<') || refPath.includes('*') || refPath.includes('..') || refPath.includes('{')) {
         continue;
       }
-      // Skip example/placeholder paths mentioned in template guides
-      if (refPath.includes('my-feature') || refPath.includes('example') || refPath.includes('<name>')) {
+      // Skip example/placeholder paths and optional on-demand generated files mentioned in template guides
+      if (
+        refPath.includes('my-feature') ||
+        refPath.includes('example') ||
+        refPath.includes('<name>') ||
+        refPath === 'src/app/styles/_theme-colors.scss'
+      ) {
         continue;
       }
       const resolved = join(ROOT, refPath);

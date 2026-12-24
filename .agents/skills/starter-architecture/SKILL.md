@@ -71,8 +71,8 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 See `docs/starter/guides/starter-reuse-guide.md` and `docs/starter/guides/release-guide.md` for full checklists:
 
-1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, `appId`, storage prefix, clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json` (and reset `gtagMeasurementId` to `null`).
-2. Customize `src/app/config/site.config.ts`, `src/app/styles/_theme.scss`, `public/`, and `media-files/`.
+1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, `appId`, storage prefix, optional primary/tertiary theme colors (`--primary-color`, `--tertiary-color`), clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json` (and reset `gtagMeasurementId` to `null`).
+2. Customize `src/app/config/site.config.ts`, theme palettes (`npm run theme:color`), `public/`, and `media-files/`.
 3. Keep project-specific docs under `docs/project/` and custom AI skills under `.agents/skills/<project-prefix>-*/SKILL.md`.
 4. Pull upstream starter improvements via `npm run sync:starter` and review any reported `hybridReview` diffs.
 5. Cut versioned releases via `npm run release:patch` / `release:minor` / `release:major` (with optional `--notes` / `--notes-file`), and opt in to Firebase CI/CD deploys with repository Actions variables (`DEPLOY_FIREBASE_HOSTING`, `FIREBASE_HOSTING_BUILD_MODE`, `DEPLOY_FIREBASE_APP_HOSTING`).

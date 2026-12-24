@@ -5,6 +5,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { BUILT_IN_PALETTE_NAMES, applyThemeColorToDir, parsePaletteInput } from './set-theme-color.mjs';
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { syncSeoFiles } from './sync-seo-files.mjs';
@@ -26,6 +27,8 @@ const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*
  * @property {string} org
  * @property {string} orgMy
  * @property {string} storagePrefix
+ * @property {string} [primaryColor]
+ * @property {string} [tertiaryColor]
  * @property {boolean} clearFirebase
  * @property {boolean} dryRun
  */
@@ -77,6 +80,20 @@ export function validateOptions(options) {
     errors.push(
       `Invalid storage prefix "${options.storagePrefix}" (use lowercase alphanumeric + ":", e.g. "my-app:").`
     );
+  }
+  if (options.primaryColor) {
+    try {
+      parsePaletteInput(options.primaryColor, { allowNone: false });
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+    }
+  }
+  if (options.tertiaryColor) {
+    try {
+      parsePaletteInput(options.tertiaryColor, { allowNone: true });
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+    }
   }
 
   return errors;
@@ -346,6 +363,24 @@ export function applyRebrandToDir(rootDir, options) {
       .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
+  // 4b. Apply primary/tertiary theme colors when requested (updates _theme-colors.scss, _theme.scss & site.config.ts)
+  if (options.primaryColor || options.tertiaryColor) {
+    const themeResult = applyThemeColorToDir(rootDir, {
+      primary: options.primaryColor,
+      tertiary: options.tertiaryColor,
+      dryRun: options.dryRun,
+      skipSync: true
+    });
+    for (const relPath of themeResult.updatedFiles) {
+      if (!updatedFiles.includes(relPath)) {
+        updatedFiles.push(relPath);
+      }
+    }
+    for (const relPath of themeResult.removedFiles) {
+      updatedFiles.push(`${relPath} (removed)`);
+    }
+  }
+
   // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference
   const appearanceResult = syncAppearanceInit(rootDir, {
     dryRun: options.dryRun,
@@ -506,6 +541,8 @@ Options:
   --org <text>               English organization / author name (e.g. "Acme Corp")
   --org-my <text>            Myanmar organization name (defaults to --org)
   --storage-prefix <prefix:> LocalStorage/cookie prefix (default: "<name>:")
+  --primary-color <value>    Primary theme hex color (e.g. "#1a73e8") or M3 palette (e.g. "azure")
+  --tertiary-color <value>   Tertiary theme hex color, M3 palette, or "none" to omit
   --clear-firebase           Reset firebaseConfig in environment.base.ts to null
   --dry-run                  Preview files that would change without modifying disk
   -h, --help                 Show this help message
@@ -525,6 +562,8 @@ async function runCli() {
       org: { type: 'string' },
       'org-my': { type: 'string' },
       'storage-prefix': { type: 'string' },
+      'primary-color': { type: 'string' },
+      'tertiary-color': { type: 'string' },
       'clear-firebase': { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false }
@@ -552,6 +591,8 @@ async function runCli() {
     const org = (values.org ?? '').trim();
     const orgMy = (values['org-my'] ?? org).trim();
     const storagePrefix = normalizeStoragePrefix(values['storage-prefix'] ?? `${name}:`);
+    const primaryColor = (values['primary-color'] ?? '').trim() || undefined;
+    const tertiaryColor = (values['tertiary-color'] ?? '').trim() || undefined;
 
     options = {
       name,
@@ -564,6 +605,8 @@ async function runCli() {
       org,
       orgMy,
       storagePrefix,
+      primaryColor,
+      tertiaryColor,
       clearFirebase: Boolean(values['clear-firebase']),
       dryRun: Boolean(values['dry-run'])
     };
@@ -586,6 +629,15 @@ async function runCli() {
       const org = await ask('Organization / author name (EN)', 'My Organization');
       const orgMy = await ask('Organization name (MY)', org);
       const storagePrefix = normalizeStoragePrefix(await ask('Storage key prefix', `${name}:`));
+      process.stdout.write(`Built-in M3 palettes: ${BUILT_IN_PALETTE_NAMES.join(', ')}\n`);
+      const primaryColorAnswer = (
+        await rl.question('Theme primary color (hex e.g. #1a73e8 or M3 palette e.g. azure, enter to keep current): ')
+      ).trim();
+      const primaryColor = primaryColorAnswer || undefined;
+      const tertiaryColorAnswer = (
+        await rl.question('Theme tertiary color (hex, M3 palette, "none", or enter for auto/keep): ')
+      ).trim();
+      const tertiaryColor = tertiaryColorAnswer || undefined;
       const clearFirebaseAnswer = await ask('Clear starter firebaseConfig to null? (y/N)', 'N');
 
       options = {
@@ -599,6 +651,8 @@ async function runCli() {
         org,
         orgMy,
         storagePrefix,
+        primaryColor,
+        tertiaryColor,
         clearFirebase: clearFirebaseAnswer.toLowerCase() === 'y',
         dryRun: Boolean(values['dry-run'])
       };

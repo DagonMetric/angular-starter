@@ -36,6 +36,8 @@
     "scripts/init-project.test.mjs",
     "scripts/release.mjs",
     "scripts/release.test.mjs",
+    "scripts/set-theme-color.mjs",
+    "scripts/set-theme-color.test.mjs",
     "scripts/sync-appearance-init.mjs",
     "scripts/sync-appearance-init.test.mjs",
     "scripts/sync-firebase-csp.mjs",

@@ -34,6 +34,7 @@
     "sync:pwa": "node scripts/sync-pwa.mjs",
     "sync:seo-files": "node scripts/sync-seo-files.mjs",
     "sync:starter": "node scripts/sync-starter.mjs",
+    "theme:color": "node scripts/set-theme-color.mjs",
     "init:project": "node scripts/init-project.mjs",
     "release": "node scripts/release.mjs",
     "release:notes": "node scripts/generate-release-notes.mjs",

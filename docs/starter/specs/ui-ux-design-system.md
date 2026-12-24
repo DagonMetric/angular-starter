@@ -11,7 +11,8 @@ src/app/styles/
 ├── fonts/              # Self-hosted subsetted Material Symbols Outlined .woff2 (`npm run sync:icons-font`)
 ├── _fonts.scss         # Self-hosted Inter, Noto Sans Myanmar (`font-display: optional`), fallback, & Material Symbols Outlined
 ├── _tokens.scss        # Brand-agnostic CSS custom properties (spacing, layout sizes, radius, z-index)
-├── _theme.scss         # Angular Material M3 theme definition & color-scheme bridge (single rebrand entry point)
+├── _theme.scss         # Angular Material M3 theme definition & color-scheme bridge (updated via `npm run theme:color`)
+├── _theme-colors.scss  # Optional generated M3 custom hex tonal palettes (created by `npm run theme:color` for hex colors)
 ├── _typography.scss    # Font families (Latin + Myanmar) and typographic rhythm
 ├── _text-size.scss     # Small / Default / Large root font-size & scale modifiers
 ├── _mixins.scss        # Responsive breakpoints, focus-visible ring, container helpers
@@ -20,6 +21,19 @@ src/app/styles/
 ```
 
 `src/styles.scss` imports these partials in order so global styles stay clean and modular. Component stylesheets (`*.scss`) consume `--mat-sys-*` (Material M3 system tokens) and `--app-*` (custom layout/spacing tokens) — never hardcoded hex colors or font sizes.
+
+### Theme Color CLI (`npm run theme:color`)
+
+Use `npm run theme:color` (interactive or with flags) to swap primary and/or tertiary palettes using either a **hex color** or a **built-in Angular Material M3 palette name** (`red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `chartreuse`, `spring-green`, `azure`, `violet`, `rose`, or `none` for tertiary):
+
+```bash
+npm run theme:color
+npm run theme:color -- --primary "#1a73e8" --tertiary "#ff6d00"
+npm run theme:color -- --primary violet --tertiary orange
+npm run theme:color -- --tertiary none
+```
+
+The CLI uses Angular Material's official M3 HCT tonal palette generator to write `src/app/styles/_theme-colors.scss` for custom hex inputs (or removes it when switching back to built-in palettes), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` = primary tone 40, `dark` = neutral tone 6, optional `--background`), and synchronizes `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest` (when `pwa: true`). The same options (`--primary-color`, `--tertiary-color`) are also integrated into `npm run init:project`.
 
 ## 2. Color Mode (`ColorModeService`)
 
