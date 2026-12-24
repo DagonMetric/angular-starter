@@ -113,6 +113,30 @@ describe('CookieConsentService', () => {
     expect(service.storageKey).toBe('custom:cc');
     expect(service.position).toBe('left');
     expect(service.useInverseColorMode).toBe(false);
+    expect(service.isAnalyticsAllowed()).toBe(true);
+  });
+
+  it('allows analytics without prior consent when cookieConsent is enabled with showDecline disabled', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(
+          createTestSiteConfig({
+            enabled: true,
+            showDecline: false,
+            position: 'right',
+            useInverseColorMode: true
+          })
+        ),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(CookieConsentService);
+    expect(service.enabled).toBe(true);
+    expect(service.showDecline).toBe(false);
+    expect(service.decision()).toBeNull();
+    expect(service.hasDecision()).toBe(false);
+    expect(service.isAnalyticsAllowed()).toBe(true);
   });
 
   it('avoids circular DI when a LOG_SINK factory injects CookieConsentService', () => {

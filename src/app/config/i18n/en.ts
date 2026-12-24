@@ -31,6 +31,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.learnMore': 'Privacy & Cookie Policy',
   'cookieConsent.accept': 'Accept',
   'cookieConsent.decline': 'Decline',
+  'cookieConsent.ok': 'OK, Got it',
 
   'nav.primary': 'Primary navigation',
   'nav.footer': 'Footer navigation',

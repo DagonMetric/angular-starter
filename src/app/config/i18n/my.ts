@@ -31,6 +31,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.learnMore': 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ',
   'cookieConsent.accept': 'လက်ခံသည်',
   'cookieConsent.decline': 'ငြင်းပယ်သည်',
+  'cookieConsent.ok': 'နားလည်ပါပြီ',
 
   'nav.primary': 'အဓိက လမ်းညွှန်',
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',

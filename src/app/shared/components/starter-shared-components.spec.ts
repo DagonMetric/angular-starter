@@ -73,7 +73,8 @@ describe('Shared UI Components', () => {
             'cookieConsent.analytics.description': 'Allow analytics cookies.',
             'cookieConsent.learnMore': 'Learn more',
             'cookieConsent.accept': 'Accept',
-            'cookieConsent.decline': 'Decline'
+            'cookieConsent.decline': 'Decline',
+            'cookieConsent.ok': 'OK, Got it'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -239,6 +240,24 @@ describe('Shared UI Components', () => {
     ).toBe(true);
   });
 
+  it('renders only the OK, Got it button in CookieConsentComponent when showDecline is false', async () => {
+    const fixture = TestBed.createComponent(CookieConsentComponent);
+    fixture.componentRef.setInput('showDecline', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
+    expect(buttons.length).toBe(1);
+    expect(buttons[0].textContent.trim()).toBe('OK, Got it');
+    expect(el.querySelector('.cookie-consent__decline-btn')).toBeNull();
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(el.querySelector('aside.cookie-consent')).toBeNull();
+  });
+
   it('allows changing cookie consent inside SettingsDialogComponent when cookieConsent is enabled', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -276,7 +295,8 @@ describe('Shared UI Components', () => {
             'cookieConsent.analytics.description': 'Allow analytics.',
             'cookieConsent.learnMore': 'Privacy & Cookie Policy',
             'cookieConsent.accept': 'Accept',
-            'cookieConsent.decline': 'Decline'
+            'cookieConsent.decline': 'Decline',
+            'cookieConsent.ok': 'OK, Got it'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }

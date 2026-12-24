@@ -45,7 +45,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
               </button>
             }
             <button type="button" mat-flat-button class="cookie-consent__accept-btn" (click)="accept()">
-              {{ languageService.translate('cookieConsent.accept') }}
+              {{ languageService.translate(resolvedShowDecline() ? 'cookieConsent.accept' : 'cookieConsent.ok') }}
             </button>
           </div>
         </div>
@@ -57,7 +57,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
 
     .cookie-consent {
       position: fixed;
-      inset-block-end: 6.5rem;
+      inset-block-end: 3rem;
       inset-inline: var(--app-space-4);
       z-index: var(--app-z-header);
       padding: var(--app-space-4);
@@ -66,10 +66,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
       background-color: var(--mat-sys-surface-container-high);
       color: var(--mat-sys-on-surface);
       box-shadow: var(--app-header-scrolled-shadow);
-
-      @include m.respond-above(m.$breakpoint-tablet) {
-        inset-block-end: 5.5rem;
-      }
+      animation: cookie-consent-fade-in var(--app-transition-normal) both;
 
       &--inverse {
         border-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 16%, transparent);
@@ -121,6 +118,10 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
 
     .cookie-consent__icon {
       flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      font-size: 32px;
+      line-height: 32px;
       margin-top: 2px;
       color: var(--mat-sys-primary);
 
@@ -166,6 +167,22 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
     .cookie-consent--inverse .cookie-consent__decline-btn {
       --mat-button-outlined-label-text-color: var(--mat-sys-inverse-on-surface);
       --mat-button-outlined-outline-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 40%, transparent);
+    }
+
+    @keyframes cookie-consent-fade-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cookie-consent {
+        animation: none;
+      }
     }
   `
 })

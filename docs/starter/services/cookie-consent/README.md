@@ -25,24 +25,24 @@
 
 Injected tokens/services: `PLATFORM_ID`, `DestroyRef`, `WINDOW`, `PREFERENCE_STORAGE`, `SITE_CONFIG`, `Injector` (resolves `LoggerService` lazily inside `setDecision()` to avoid circular DI with `LOG_SINK` analytics adapters), `COOKIE_CONSENT_CONFIG` (optional).
 
-| Public Member         | Type                                    | Description                                                                    |
-| --------------------- | --------------------------------------- | ------------------------------------------------------------------------------ |
-| `storageKey`          | `readonly string`                       | Defaults to `${siteConfig.storagePrefix}cookie-consent`                        |
-| `enabled`             | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.enabled ?? false`                       |
-| `showDecline`         | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.showDecline ?? true`                    |
-| `learnMorePath`       | `readonly string \| null`               | Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`                  |
-| `position`            | `readonly CookieConsentPosition`        | Horizontal alignment (`'left' \| 'center' \| 'right'`), defaults to `'right'`  |
-| `useInverseColorMode` | `readonly boolean`                      | Renders banner in inverse color mode tokens, defaults to `true`                |
-| `decision`            | `Signal<CookieConsentDecision \| null>` | Readonly signal of the saved user decision                                     |
-| `hasDecision`         | `Signal<boolean>`                       | `true` when `decision()` is `'accepted'` or `'declined'`                       |
-| `isAnalyticsAllowed`  | `Signal<boolean>`                       | `true` when `!enabled` or `decision() === 'accepted'`; `false` otherwise       |
-| `setDecision(d)`      | `void`                                  | Persists decision, updates signal, tracks `accept_cookies` / `decline_cookies` |
-| `accept()`            | `void`                                  | Shorthand for `setDecision('accepted')`                                        |
-| `decline()`           | `void`                                  | Shorthand for `setDecision('declined')`                                        |
-| `reset()`             | `void`                                  | Clears persisted decision and sets signal back to `null`                       |
+| Public Member         | Type                                    | Description                                                                               |
+| --------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `storageKey`          | `readonly string`                       | Defaults to `${siteConfig.storagePrefix}cookie-consent`                                   |
+| `enabled`             | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.enabled ?? false`                                  |
+| `showDecline`         | `readonly boolean`                      | Defaults to `siteConfig.cookieConsent?.showDecline ?? true`                               |
+| `learnMorePath`       | `readonly string \| null`               | Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`                             |
+| `position`            | `readonly CookieConsentPosition`        | Horizontal alignment (`'left' \| 'center' \| 'right'`), defaults to `'right'`             |
+| `useInverseColorMode` | `readonly boolean`                      | Renders banner in inverse color mode tokens, defaults to `true`                           |
+| `decision`            | `Signal<CookieConsentDecision \| null>` | Readonly signal of the saved user decision                                                |
+| `hasDecision`         | `Signal<boolean>`                       | `true` when `decision()` is `'accepted'` or `'declined'`                                  |
+| `isAnalyticsAllowed`  | `Signal<boolean>`                       | `true` when `!enabled`, `!showDecline`, or `decision() === 'accepted'`; `false` otherwise |
+| `setDecision(d)`      | `void`                                  | Persists decision, updates signal, tracks `accept_cookies` / `decline_cookies`            |
+| `accept()`            | `void`                                  | Shorthand for `setDecision('accepted')`                                                   |
+| `decline()`           | `void`                                  | Shorthand for `setDecision('declined')`                                                   |
+| `reset()`             | `void`                                  | Clears persisted decision and sets signal back to `null`                                  |
 
 ## 4. SSR & Analytics Consent Mode Behavior
 
 - On SSR, reads any existing cookie via `PREFERENCE_STORAGE` without accessing `window` directly.
-- When `enabled` is `false`, `isAnalyticsAllowed()` returns `true` so analytics adapters operate normally.
-- When `enabled` is `true`, `isAnalyticsAllowed()` stays `false` until `accept()` is called. Firebase Analytics (`createFirebaseAnalyticsAdapter`) and `gtag` (`provideGtagAnalytics`) reactively update Consent Mode v2 (`analytics_storage: 'granted' | 'denied'`) whenever `isAnalyticsAllowed()` changes.
+- When `enabled` is `false` or `showDecline` is `false`, `isAnalyticsAllowed()` returns `true` so analytics adapters log events normally without waiting for explicit consent.
+- When both `enabled` and `showDecline` are `true`, `isAnalyticsAllowed()` stays `false` until `accept()` is called. Firebase Analytics (`createFirebaseAnalyticsAdapter`) and `gtag` (`provideGtagAnalytics`) reactively update Consent Mode v2 (`analytics_storage: 'granted' | 'denied'`) whenever `isAnalyticsAllowed()` changes.
