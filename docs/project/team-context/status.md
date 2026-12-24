@@ -1,7 +1,7 @@
 # Project Status (`status.md`)
 
 > **Last Updated**: 2026-12-24
-> **Current Version / Baseline**: `v0.8.0` (`angular-starter` white-label Angular v22.3 SSR starter)
+> **Current Version / Baseline**: `v0.9.0` (`angular-starter` white-label Angular v22.3 SSR starter)
 > **Rule for AI Agents & Developers**: Read this file at the start of every session before making changes, and update it before opening a PR or ending a multi-step task.
 
 ## 1. Active / In-Progress Work
