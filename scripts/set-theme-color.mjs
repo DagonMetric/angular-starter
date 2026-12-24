@@ -38,18 +38,18 @@ export const DEFAULT_ROOT = resolve(__dirname, '..');
  * values from `@angular/material/core/theming/_palettes.scss`.
  */
 export const BUILT_IN_PALETTES = Object.freeze({
-  red: Object.freeze({ light: '#c00100', dark: '#181211' }),
-  green: Object.freeze({ light: '#026e00', dark: '#121410' }),
-  blue: Object.freeze({ light: '#343dff', dark: '#131316' }),
-  yellow: Object.freeze({ light: '#626200', dark: '#14140f' }),
-  cyan: Object.freeze({ light: '#006a6a', dark: '#101414' }),
-  magenta: Object.freeze({ light: '#a900a9', dark: '#161215' }),
-  orange: Object.freeze({ light: '#964900', dark: '#181210' }),
-  chartreuse: Object.freeze({ light: '#326b00', dark: '#121410' }),
-  'spring-green': Object.freeze({ light: '#006d33', dark: '#111411' }),
-  azure: Object.freeze({ light: '#005cbb', dark: '#121316' }),
-  violet: Object.freeze({ light: '#7d00fa', dark: '#151316' }),
-  rose: Object.freeze({ light: '#ba005c', dark: '#171213' })
+  red: Object.freeze({ light: '#c00100', dark: '#181211', defaultTertiary: 'yellow' }),
+  green: Object.freeze({ light: '#026e00', dark: '#121410', defaultTertiary: 'cyan' }),
+  blue: Object.freeze({ light: '#343dff', dark: '#131316', defaultTertiary: 'magenta' }),
+  yellow: Object.freeze({ light: '#626200', dark: '#14140f', defaultTertiary: 'spring-green' }),
+  cyan: Object.freeze({ light: '#006a6a', dark: '#101414', defaultTertiary: 'azure' }),
+  magenta: Object.freeze({ light: '#a900a9', dark: '#161215', defaultTertiary: 'red' }),
+  orange: Object.freeze({ light: '#964900', dark: '#181210', defaultTertiary: 'yellow' }),
+  chartreuse: Object.freeze({ light: '#326b00', dark: '#121410', defaultTertiary: 'cyan' }),
+  'spring-green': Object.freeze({ light: '#006d33', dark: '#111411', defaultTertiary: 'cyan' }),
+  azure: Object.freeze({ light: '#005cbb', dark: '#121316', defaultTertiary: 'magenta' }),
+  violet: Object.freeze({ light: '#7d00fa', dark: '#151316', defaultTertiary: 'rose' }),
+  rose: Object.freeze({ light: '#ba005c', dark: '#171213', defaultTertiary: 'orange' })
 });
 
 export const BUILT_IN_PALETTE_NAMES = Object.freeze(Object.keys(BUILT_IN_PALETTES));
@@ -417,12 +417,18 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
     resolvedTertiary = parsePaletteInput(options.tertiary, { allowNone: true });
   } else if (options.primary) {
     // When setting a new primary without specifying tertiary:
-    // - Hex primary -> use Material's auto-harmonized $tertiary-palette from _theme-colors.scss
-    // - Built-in primary -> omit tertiary so M3 derives cleanly without stale mismatched palettes
-    resolvedTertiary =
-      resolvedPrimary.kind === 'hex'
-        ? { kind: /** @type {const} */ ('auto-hex') }
-        : { kind: /** @type {const} */ ('none') };
+    // - Hex primary -> use Material's auto-harmonized HCT +60° $tertiary-palette from _theme-colors.scss
+    // - Built-in primary -> pair with the closest M3 HCT +60° built-in tertiary palette
+    if (resolvedPrimary.kind === 'hex') {
+      resolvedTertiary = { kind: /** @type {const} */ ('auto-hex') };
+    } else {
+      const pairedName = BUILT_IN_PALETTES[resolvedPrimary.name].defaultTertiary;
+      resolvedTertiary = {
+        kind: /** @type {const} */ ('built-in'),
+        name: pairedName,
+        scssRef: `mat.$${pairedName}-palette`
+      };
+    }
   } else {
     resolvedTertiary = current.tertiary ?? { kind: /** @type {const} */ ('none') };
   }
@@ -578,7 +584,7 @@ Built-in M3 palettes:
 
 Options:
   --primary <hex|palette>         Primary hex color (e.g. "#1a73e8") or built-in palette (e.g. "azure")
-  --tertiary <hex|palette|none>   Tertiary hex color, built-in palette, or "none" to omit
+  --tertiary <hex|palette|none>   Tertiary hex color, built-in palette, or "none" (omit for auto M3 HCT +60° pairing)
   --background <hex>              Optional background hex color in site.config.ts (e.g. "#ffffff")
   --dry-run                       Preview files that would change without modifying disk
   -h, --help                      Show this help message

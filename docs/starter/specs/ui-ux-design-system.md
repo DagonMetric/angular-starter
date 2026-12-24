@@ -33,7 +33,7 @@ npm run theme:color -- --primary violet --tertiary orange
 npm run theme:color -- --tertiary none
 ```
 
-The CLI uses Angular Material's official M3 HCT tonal palette generator to write `src/app/styles/_theme-colors.scss` for custom hex inputs (or removes it when switching back to built-in palettes), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` = primary tone 40, `dark` = neutral tone 6, optional `--background`), and synchronizes `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest` (when `pwa: true`). The same options (`--primary-color`, `--tertiary-color`) are also integrated into `npm run init:project`.
+The CLI uses Angular Material's official M3 HCT tonal palette generator to write `src/app/styles/_theme-colors.scss` for custom hex inputs (or removes it when switching back to built-in palettes), automatically selects a harmonious M3 HCT +60° tertiary palette when `--tertiary` is omitted (or omits `tertiary` when `--tertiary none` is passed), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` = primary tone 40, `dark` = neutral tone 6, optional `--background`), and synchronizes `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest` (when `pwa: true`). The same options (`--primary-color`, `--tertiary-color`) are also integrated into `npm run init:project`.
 
 ## 2. Color Mode (`ColorModeService`)
 

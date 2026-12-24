@@ -67,7 +67,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
   npm run theme:color -- --tertiary none
   npm run theme:color -- --primary "#1a73e8" --background "#ffffff" --dry-run
   ```
-  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` / `dark` / optional `background`), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
+  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), automatically picks a harmonious M3 HCT +60° tertiary palette whenever `--tertiary` is omitted (pass `--tertiary none` to omit `tertiary`), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` / `dark` / optional `background`), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
 - Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
 - Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.

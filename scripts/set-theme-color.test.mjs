@@ -234,6 +234,26 @@ describe('applyThemeColorToDir', () => {
     }
   });
 
+  it('auto-pairs built-in primary palettes with their harmonious M3 HCT +60° tertiary palette when tertiary is omitted', () => {
+    const tempDir = createTempProject();
+    try {
+      const violetResult = applyThemeColorToDir(tempDir, { primary: 'violet' });
+      assert.equal(violetResult.primaryRef, 'mat.$violet-palette');
+      assert.equal(violetResult.tertiaryRef, 'mat.$rose-palette');
+      assert.equal(existsSync(join(tempDir, 'src/app/styles/_theme-colors.scss')), false);
+
+      const themeScss = readFileSync(join(tempDir, 'src/app/styles/_theme.scss'), 'utf8');
+      assert.match(themeScss, /primary: mat\.\$violet-palette,/);
+      assert.match(themeScss, /tertiary: mat\.\$rose-palette/);
+
+      const greenResult = applyThemeColorToDir(tempDir, { primary: 'green' });
+      assert.equal(greenResult.primaryRef, 'mat.$green-palette');
+      assert.equal(greenResult.tertiaryRef, 'mat.$cyan-palette');
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it('supports updating only tertiary (hex or none) while preserving current primary', () => {
     const tempDir = createTempProject();
     try {
