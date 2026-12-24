@@ -18,11 +18,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   ogImageHeight: 630,
   allowSearchIndexing: environment.allowSearchIndexing,
   pwa: false,
-  themeColors: {
-    light: '#005cbb',
-    dark: '#101418',
-    background: '#ffffff'
-  },
   layout: {
     useContentContainer: true,
     showMainNavIn: 'topToolbar',

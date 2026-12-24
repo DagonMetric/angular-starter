@@ -53,7 +53,7 @@ Export exactly:
    - `trackEvent = this.config?.trackEvent === true`
    - `cleanupQueryParam = this.config?.cleanupQueryParam === true`
    - `syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false`
-   - `themeColors = this.config?.themeColors ?? this.siteConfig.themeColors`
+   - `themeColors = this.config?.themeColors ?? this.readThemeColorsFromDocument()` (reading `data-theme-color` or `content` from media-qualified `meta[name="theme-color"][media="(prefers-color-scheme: light|dark)"]` tags in `document.head`)
    - `modeSignal = signal<ColorMode>(this.readInitialMode())`
    - `systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark())`
 6. Public readonly signals:

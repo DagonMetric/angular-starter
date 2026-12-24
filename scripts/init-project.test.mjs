@@ -85,12 +85,7 @@ function createTempProjectCopy() {
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
       "  defaultLanguage: 'en',",
-      '  pwa: false,',
-      '  themeColors: {',
-      "    light: '#005cbb',",
-      "    dark: '#101418',",
-      "    background: '#ffffff'",
-      '  }',
+      '  pwa: false',
       '};',
       ''
     ].join('\n')

@@ -340,15 +340,17 @@ describe('ColorModeService', () => {
     expect(doc.head.querySelector('meta[name="theme-color"]:not([media])')?.getAttribute('content')).toBe('#ffffff');
   });
 
-  it('reads themeColors from SITE_CONFIG and updates media-qualified theme-color meta tags', () => {
+  it('reads theme colors from media-qualified theme-color meta tags (preserving data-theme-color from appearance-init)', () => {
     const lightMeta = document.createElement('meta');
     lightMeta.setAttribute('name', 'theme-color');
-    lightMeta.setAttribute('content', '#005cbb');
+    lightMeta.setAttribute('content', '#121316');
+    lightMeta.setAttribute('data-theme-color', '#faf9fd');
     lightMeta.setAttribute('media', '(prefers-color-scheme: light)');
 
     const darkMeta = document.createElement('meta');
     darkMeta.setAttribute('name', 'theme-color');
-    darkMeta.setAttribute('content', '#101418');
+    darkMeta.setAttribute('content', '#121316');
+    darkMeta.setAttribute('data-theme-color', '#121316');
     darkMeta.setAttribute('media', '(prefers-color-scheme: dark)');
 
     document.head.appendChild(lightMeta);
@@ -357,30 +359,27 @@ describe('ColorModeService', () => {
     try {
       TestBed.configureTestingModule({
         providers: [
-          provideSiteConfig({
-            ...createTestSiteConfig('system'),
-            themeColors: { light: '#005cbb', dark: '#101418', background: '#ffffff' }
-          }),
+          provideSiteConfig(createTestSiteConfig('system')),
           { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
         ]
       });
 
       const service = TestBed.inject(ColorModeService);
 
-      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
-      expect(darkMeta.getAttribute('content')).toBe('#101418');
+      expect(lightMeta.getAttribute('content')).toBe('#faf9fd');
+      expect(darkMeta.getAttribute('content')).toBe('#121316');
 
       service.setMode('dark');
-      expect(lightMeta.getAttribute('content')).toBe('#101418');
-      expect(darkMeta.getAttribute('content')).toBe('#101418');
+      expect(lightMeta.getAttribute('content')).toBe('#121316');
+      expect(darkMeta.getAttribute('content')).toBe('#121316');
 
       service.setMode('light');
-      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
-      expect(darkMeta.getAttribute('content')).toBe('#005cbb');
+      expect(lightMeta.getAttribute('content')).toBe('#faf9fd');
+      expect(darkMeta.getAttribute('content')).toBe('#faf9fd');
 
       service.setMode('system');
-      expect(lightMeta.getAttribute('content')).toBe('#005cbb');
-      expect(darkMeta.getAttribute('content')).toBe('#101418');
+      expect(lightMeta.getAttribute('content')).toBe('#faf9fd');
+      expect(darkMeta.getAttribute('content')).toBe('#121316');
     } finally {
       lightMeta.remove();
       darkMeta.remove();

@@ -29,6 +29,14 @@ html {
       density: 0
     )
   );
+
+  // Explicit light & dark surface/background overrides (single source of truth for theme-color & PWA)
+  @include mat.theme-overrides(
+    (
+      surface: light-dark(#faf9fd, #121316),
+      background: light-dark(#faf9fd, #121316)
+    )
+  );
 }
 
 html[data-color-mode='light'] {

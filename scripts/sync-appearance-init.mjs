@@ -15,6 +15,104 @@ const LIGHT_THEME_COLOR_META_PATTERN =
 const DARK_THEME_COLOR_META_PATTERN =
   /(<meta\s+name="theme-color"\s+content=")([^"]*)("\s+media="\(prefers-color-scheme:\s*dark\)"\s*\/?>)/;
 
+const BUILT_IN_SURFACE_COLORS = Object.freeze({
+  red: Object.freeze({ light: '#fff8f6', dark: '#181211' }),
+  green: Object.freeze({ light: '#f9faf3', dark: '#121410' }),
+  blue: Object.freeze({ light: '#fcf8fd', dark: '#131316' }),
+  yellow: Object.freeze({ light: '#fdf9f0', dark: '#14140f' }),
+  cyan: Object.freeze({ light: '#f7faf9', dark: '#101414' }),
+  magenta: Object.freeze({ light: '#fff7f9', dark: '#161215' }),
+  orange: Object.freeze({ light: '#fff8f5', dark: '#181210' }),
+  chartreuse: Object.freeze({ light: '#fafaf2', dark: '#121410' }),
+  'spring-green': Object.freeze({ light: '#f9faf4', dark: '#111411' }),
+  azure: Object.freeze({ light: '#faf9fd', dark: '#121316' }),
+  violet: Object.freeze({ light: '#fef8fc', dark: '#151316' }),
+  rose: Object.freeze({ light: '#fff8f8', dark: '#171213' })
+});
+
+/**
+ * Normalizes a 3- or 6-digit hex color string into lowercase `#rrggbb`.
+ * @param {string} raw
+ * @returns {string | null}
+ */
+function normalizeHex(raw) {
+  const match = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(raw.trim());
+  if (!match?.[1]) {
+    return null;
+  }
+  const digits = match[1].toLowerCase();
+  if (digits.length === 3) {
+    return `#${digits[0]}${digits[0]}${digits[1]}${digits[1]}${digits[2]}${digits[2]}`;
+  }
+  return `#${digits}`;
+}
+
+/**
+ * Reads light/dark surface and background theme colors from `src/app/styles/_theme.scss`
+ * (the single source of truth). Reads `mat.theme-overrides` `surface`/`background`
+ * `light-dark(<light>, <dark>)` first, falling back to the primary palette's neutral
+ * tone 98 (light) and tone 6 (dark) from `_theme-colors.scss` or built-in M3 palettes.
+ *
+ * @param {string} [rootDir]
+ * @returns {{ light: string; dark: string; background: string } | null}
+ */
+export function readThemeColorsFromScss(rootDir = DEFAULT_ROOT) {
+  const themeScssPath = join(rootDir, 'src', 'app', 'styles', '_theme.scss');
+  if (!existsSync(themeScssPath)) {
+    return null;
+  }
+
+  const cleanScss = stripTsComments(readFileSync(themeScssPath, 'utf8'));
+
+  const surfaceMatch = /\bsurface\s*:\s*light-dark\(\s*(#[0-9a-fA-F]{3,6})\s*,\s*(#[0-9a-fA-F]{3,6})\s*\)/.exec(
+    cleanScss
+  );
+  const bgMatch = /\bbackground\s*:\s*light-dark\(\s*(#[0-9a-fA-F]{3,6})\s*,\s*(#[0-9a-fA-F]{3,6})\s*\)/.exec(
+    cleanScss
+  );
+
+  const surfaceLight = surfaceMatch?.[1] ? normalizeHex(surfaceMatch[1]) : null;
+  const surfaceDark = surfaceMatch?.[2] ? normalizeHex(surfaceMatch[2]) : null;
+  const bgLight = bgMatch?.[1] ? normalizeHex(bgMatch[1]) : null;
+  const bgDark = bgMatch?.[2] ? normalizeHex(bgMatch[2]) : null;
+
+  if ((surfaceLight || bgLight) && (surfaceDark || bgDark)) {
+    const light = /** @type {string} */ (surfaceLight ?? bgLight);
+    const dark = /** @type {string} */ (surfaceDark ?? bgDark);
+    return {
+      light,
+      dark,
+      background: bgLight ?? light
+    };
+  }
+
+  // Fallback: derive neutral tone 98 / 6 from _theme-colors.scss or built-in mat.$*-palette
+  const colorBlock = /color\s*:\s*\(([\s\S]*?)\)/.exec(cleanScss)?.[1] ?? '';
+  const primaryRef = /\bprimary\s*:\s*([^,\s)]+)/.exec(colorBlock)?.[1] ?? '';
+
+  if (primaryRef.startsWith('theme-colors.')) {
+    const themeColorsPath = join(rootDir, 'src', 'app', 'styles', '_theme-colors.scss');
+    if (existsSync(themeColorsPath)) {
+      const colorsScss = readFileSync(themeColorsPath, 'utf8');
+      const neutralBlock = /\bneutral\s*:\s*\(([\s\S]*?)\)/.exec(colorsScss)?.[1] ?? '';
+      const n98 = /\b98\s*:\s*(#[0-9a-fA-F]{6})/.exec(neutralBlock)?.[1]?.toLowerCase() ?? null;
+      const n6 = /\b6\s*:\s*(#[0-9a-fA-F]{6})/.exec(neutralBlock)?.[1]?.toLowerCase() ?? null;
+      if (n98 && n6) {
+        return { light: n98, dark: n6, background: n98 };
+      }
+    }
+  } else {
+    const builtInMatch = /^mat\.\$([a-z-]+)-palette$/.exec(primaryRef);
+    const paletteName = builtInMatch?.[1];
+    if (paletteName && Object.prototype.hasOwnProperty.call(BUILT_IN_SURFACE_COLORS, paletteName)) {
+      const pair = BUILT_IN_SURFACE_COLORS[/** @type {keyof typeof BUILT_IN_SURFACE_COLORS} */ (paletteName)];
+      return { light: pair.light, dark: pair.dark, background: pair.light };
+    }
+  }
+
+  return null;
+}
+
 /**
  * Strips single-line and multi-line comments from TypeScript source while
  * preserving string literals so commented-out provider examples are ignored.
@@ -186,7 +284,7 @@ export function readAppearanceConfig(rootDir = DEFAULT_ROOT, options = {}) {
     storagePrefix = storagePrefixMatch[1];
   }
 
-  const siteThemeColors = extractThemeColors(siteConfigSource);
+  const scssThemeColors = readThemeColorsFromScss(rootDir);
 
   const colorModeModelsSource = stripTsComments(readFileSync(colorModeModelsPath, 'utf8'));
   const colorModes = extractStringArrayConst(colorModeModelsSource, 'COLOR_MODES');
@@ -210,9 +308,9 @@ export function readAppearanceConfig(rootDir = DEFAULT_ROOT, options = {}) {
   const colorModeOverrides = extractProviderConfigOverrides(cleanAppConfig, 'provideColorModeConfig');
   const textSizeOverrides = extractProviderConfigOverrides(cleanAppConfig, 'provideTextSizeConfig');
 
-  const resolvedLight = colorModeOverrides.themeColors?.light ?? siteThemeColors?.light;
-  const resolvedDark = colorModeOverrides.themeColors?.dark ?? siteThemeColors?.dark;
-  const resolvedBackground = siteThemeColors?.background;
+  const resolvedLight = colorModeOverrides.themeColors?.light ?? scssThemeColors?.light;
+  const resolvedDark = colorModeOverrides.themeColors?.dark ?? scssThemeColors?.dark;
+  const resolvedBackground = scssThemeColors?.background;
   const themeColors =
     resolvedLight && resolvedDark
       ? {
@@ -266,10 +364,12 @@ export function buildAppearanceInitScript(config) {
       ? [
           '      var lightThemeMeta = document.querySelector(\'meta[name="theme-color"][media="(prefers-color-scheme: light)"]\');',
           '      if (lightThemeMeta) {',
+          `        lightThemeMeta.setAttribute('data-theme-color', ${toSingleQuotedJs(config.themeColors.light)});`,
           `        lightThemeMeta.setAttribute('content', colorMode === 'dark' ? ${toSingleQuotedJs(config.themeColors.dark)} : ${toSingleQuotedJs(config.themeColors.light)});`,
           '      }',
           '      var darkThemeMeta = document.querySelector(\'meta[name="theme-color"][media="(prefers-color-scheme: dark)"]\');',
           '      if (darkThemeMeta) {',
+          `        darkThemeMeta.setAttribute('data-theme-color', ${toSingleQuotedJs(config.themeColors.dark)});`,
           `        darkThemeMeta.setAttribute('content', colorMode === 'light' ? ${toSingleQuotedJs(config.themeColors.light)} : ${toSingleQuotedJs(config.themeColors.dark)});`,
           '      }'
         ]

@@ -66,12 +66,7 @@ function createTempProject({ pwa = false } = {}) {
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
       "  defaultLanguage: 'en',",
-      `  pwa: ${String(pwa)},`,
-      '  themeColors: {',
-      "    light: '#005cbb',",
-      "    dark: '#101418',",
-      "    background: '#ffffff'",
-      '  }',
+      `  pwa: ${String(pwa)}`,
       '};',
       ''
     ].join('\n')
@@ -146,13 +141,12 @@ describe('set-theme-color helpers', () => {
 });
 
 describe('applyThemeColorToDir', () => {
-  it('generates _theme-colors.scss and syncs _theme.scss, site.config.ts, index.html, appearance-init, and PWA manifest for hex primary + tertiary', () => {
+  it('generates _theme-colors.scss and syncs _theme.scss, index.html, appearance-init, and PWA manifest for hex primary + tertiary', () => {
     const tempDir = createTempProject({ pwa: true });
     try {
       const result = applyThemeColorToDir(tempDir, {
         primary: '#1a73e8',
-        tertiary: '#ff6d00',
-        background: '#fafafa'
+        tertiary: '#ff6d00'
       });
 
       assert.equal(result.primaryRef, 'theme-colors.$primary-palette');
@@ -171,11 +165,14 @@ describe('applyThemeColorToDir', () => {
       assert.match(themeScss, /@use '\.\/theme-colors' as theme-colors;/);
       assert.match(themeScss, /primary: theme-colors\.\$primary-palette,/);
       assert.match(themeScss, /tertiary: theme-colors\.\$tertiary-palette/);
-
-      const siteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
-      assert.match(siteConfig, new RegExp(`light: '${result.lightThemeColor}'`));
-      assert.match(siteConfig, new RegExp(`dark: '${result.darkThemeColor}'`));
-      assert.match(siteConfig, /background: '#fafafa'/);
+      assert.match(
+        themeScss,
+        new RegExp(`surface: light-dark\\(${result.lightThemeColor}, ${result.darkThemeColor}\\)`)
+      );
+      assert.match(
+        themeScss,
+        new RegExp(`background: light-dark\\(${result.lightThemeColor}, ${result.darkThemeColor}\\)`)
+      );
 
       const indexHtml = readFileSync(join(tempDir, 'src/index.html'), 'utf8');
       assert.match(
@@ -199,7 +196,7 @@ describe('applyThemeColorToDir', () => {
 
       const manifest = JSON.parse(readFileSync(join(tempDir, 'public/manifest.webmanifest'), 'utf8'));
       assert.equal(manifest.theme_color, result.lightThemeColor);
-      assert.equal(manifest.background_color, '#fafafa');
+      assert.equal(manifest.background_color, result.lightThemeColor);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -225,10 +222,10 @@ describe('applyThemeColorToDir', () => {
       assert.doesNotMatch(themeScss, /theme-colors/);
       assert.match(themeScss, /primary: mat\.\$violet-palette,/);
       assert.match(themeScss, /tertiary: mat\.\$orange-palette/);
-
-      const siteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
-      assert.match(siteConfig, new RegExp(`light: '${BUILT_IN_PALETTES.violet.light}'`));
-      assert.match(siteConfig, new RegExp(`dark: '${BUILT_IN_PALETTES.violet.dark}'`));
+      assert.match(
+        themeScss,
+        new RegExp(`surface: light-dark\\(${BUILT_IN_PALETTES.violet.light}, ${BUILT_IN_PALETTES.violet.dark}\\)`)
+      );
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -249,6 +246,29 @@ describe('applyThemeColorToDir', () => {
       const greenResult = applyThemeColorToDir(tempDir, { primary: 'green' });
       assert.equal(greenResult.primaryRef, 'mat.$green-palette');
       assert.equal(greenResult.tertiaryRef, 'mat.$cyan-palette');
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('supports explicit --light-bg and --dark-bg overrides across _theme.scss and index.html', () => {
+    const tempDir = createTempProject();
+    try {
+      const result = applyThemeColorToDir(tempDir, {
+        lightBg: '#ffffff',
+        darkBg: '#101418'
+      });
+
+      assert.equal(result.lightThemeColor, '#ffffff');
+      assert.equal(result.darkThemeColor, '#101418');
+
+      const themeScss = readFileSync(join(tempDir, 'src/app/styles/_theme.scss'), 'utf8');
+      assert.match(themeScss, /surface: light-dark\(#ffffff, #101418\)/);
+      assert.match(themeScss, /background: light-dark\(#ffffff, #101418\)/);
+
+      const indexHtml = readFileSync(join(tempDir, 'src/index.html'), 'utf8');
+      assert.match(indexHtml, /<meta name="theme-color" content="#ffffff" media="\(prefers-color-scheme: light\)"/);
+      assert.match(indexHtml, /<meta name="theme-color" content="#101418" media="\(prefers-color-scheme: dark\)"/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

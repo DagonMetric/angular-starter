@@ -41,13 +41,23 @@ function createTempProject() {
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
       "  defaultLanguage: 'en',",
-      '  pwa: false,',
-      '  themeColors: {',
-      "    light: '#005cbb',",
-      "    dark: '#101418',",
-      "    background: '#ffffff'",
-      '  }',
+      '  pwa: false',
       '};',
+      ''
+    ].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/styles/_theme.scss',
+    [
+      "@use '@angular/material' as mat;",
+      'html {',
+      '  @include mat.theme((color: (primary: mat.$azure-palette)));',
+      '  @include mat.theme-overrides((',
+      '    surface: light-dark(#faf9fd, #121316),',
+      '    background: light-dark(#faf9fd, #121316)',
+      '  ));',
+      '}',
       ''
     ].join('\n')
   );
@@ -67,7 +77,7 @@ function createTempProject() {
 }
 
 describe('sync-pwa script', () => {
-  it('reads pwa flag, localized name/shortName/description, and themeColors from site.config.ts', () => {
+  it('reads pwa flag, localized name/shortName/description, and theme colors from _theme.scss', () => {
     const tempDir = createTempProject();
     try {
       const config = readPwaConfig(tempDir);
@@ -76,8 +86,8 @@ describe('sync-pwa script', () => {
       assert.equal(config.name, 'Fixture Starter');
       assert.equal(config.shortName, 'Fixture Starter');
       assert.ok(config.description.includes('Angular Material (M3)'));
-      assert.equal(config.themeColor, '#005cbb');
-      assert.equal(config.backgroundColor, '#ffffff');
+      assert.equal(config.themeColor, '#faf9fd');
+      assert.equal(config.backgroundColor, '#faf9fd');
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -87,11 +97,12 @@ describe('sync-pwa script', () => {
     const tempDir = createTempProject();
     try {
       const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const themeScssPath = join(tempDir, 'src', 'app', 'styles', '_theme.scss');
       const enPath = join(tempDir, 'src', 'app', 'config', 'i18n', 'en.ts');
       const manifestPath = join(tempDir, 'public', 'manifest.webmanifest');
 
       // Enable PWA and create initial manifest
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
       syncPwaFiles(tempDir);
 
       // Add a custom manifest field to verify preservation
@@ -101,10 +112,18 @@ describe('sync-pwa script', () => {
 
       writeFileSync(
         siteConfigPath,
-        readFileSync(siteConfigPath, 'utf8')
-          .replace("titleKey: 'site.title',", "titleKey: 'site.title',\n  shortTitleKey: 'site.shortTitle',")
-          .replace("light: '#005cbb'", "light: '#112233'")
-          .replace("background: '#ffffff'", "background: '#f5f5f5'"),
+        readFileSync(siteConfigPath, 'utf8').replace(
+          "titleKey: 'site.title',",
+          "titleKey: 'site.title',\n  shortTitleKey: 'site.shortTitle',"
+        ),
+        'utf8'
+      );
+
+      writeFileSync(
+        themeScssPath,
+        readFileSync(themeScssPath, 'utf8')
+          .replace('surface: light-dark(#faf9fd, #121316)', 'surface: light-dark(#112233, #121316)')
+          .replace('background: light-dark(#faf9fd, #121316)', 'background: light-dark(#f5f5f5, #121316)'),
         'utf8'
       );
 
@@ -156,12 +175,12 @@ describe('sync-pwa script', () => {
       const indexHtmlPath = join(tempDir, 'src', 'index.html');
 
       // Enable PWA first so manifest.webmanifest and HTML tags exist
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
       syncPwaFiles(tempDir);
       assert.equal(existsSync(manifestPath), true);
 
       // Disable PWA
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: true,', 'pwa: false,'), 'utf8');
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: true', 'pwa: false'), 'utf8');
 
       const checkDisabled = syncPwaFiles(tempDir, { check: true });
       assert.equal(checkDisabled.inSync, false);
@@ -185,7 +204,7 @@ describe('sync-pwa script', () => {
       assert.equal(checkDisabledAfter.inSync, true);
 
       // Re-enable PWA -> regenerates manifest.webmanifest and restores HTML tags
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false,', 'pwa: true,'), 'utf8');
+      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
 
       const reenabledResult = syncPwaFiles(tempDir);
       assert.equal(reenabledResult.updatedManifest, true);
@@ -195,8 +214,8 @@ describe('sync-pwa script', () => {
       const restoredManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
       assert.equal(restoredManifest.name, 'Fixture Starter');
       assert.equal(restoredManifest.short_name, 'Fixture Starter');
-      assert.equal(restoredManifest.theme_color, '#005cbb');
-      assert.equal(restoredManifest.background_color, '#ffffff');
+      assert.equal(restoredManifest.theme_color, '#faf9fd');
+      assert.equal(restoredManifest.background_color, '#faf9fd');
 
       const restoredHtml = readFileSync(indexHtmlPath, 'utf8');
       assert.ok(restoredHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'));

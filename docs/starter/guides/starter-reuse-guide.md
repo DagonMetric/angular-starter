@@ -28,7 +28,7 @@ npm run init:project -- --name my-app --title "My App" --description "Short SEO 
 The CLI automatically:
 
 - Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/` (including `appId` and `storagePrefix`), `src/environments/` (including resetting `gtagMeasurementId` to `null`), `public/robots.txt`, and `public/sitemap.xml`.
-- Optionally generates and applies primary/tertiary Angular Material M3 palettes (`--primary-color`, `--tertiary-color`) across `src/app/styles/_theme-colors.scss`, `src/app/styles/_theme.scss`, and `SITE_CONFIG.themeColors`.
+- Optionally generates and applies primary/tertiary Angular Material M3 palettes (`--primary-color`, `--tertiary-color`) across `src/app/styles/_theme-colors.scss` and `src/app/styles/_theme.scss` (the single source of truth for theme colors).
 - Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
 - Resets `docs/project/` (`prd.md`, `team-context/status.md`, `team-context/roadmap.md`, `decisions/README.md`, `handoffs/README.md`) to clean, AI-ready project templates and removes starter-specific `ADR-*.md` and session handoff files so AI agents and developers start with zero starter-content confusion.
 - Regenerates `public/appearance-init-<HASH>.js` and syncs PWA manifest/tags.
@@ -50,7 +50,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 
 - Update brand name, domain, `appId` (displayed on `AboutPage` and attached with `appVersion` as `app_id` / `app_version` across all `LoggerService` logs and analytics events), logo paths, and default SEO title/description.
 - Configure layout logos (`logo`, `wordMarkLogo`), top toolbar options (`brandPosition`, `showLogo`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `showTitle`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showCookieSettingsLink`, `showAppVersion`, `linksPosition`, `links`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
-- Set a unique `storagePrefix` (e.g., `my-app:`), `pwa: true | false`, and brand `themeColors` (`light`, `dark`, `background`) in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
+- Set a unique `storagePrefix` (e.g., `my-app:`) and `pwa: true | false` in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
 - Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.
 - Customize primary navigation items (`mainNavLinks`) and footer settings/links (`layout.footer`).
 
@@ -65,9 +65,10 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
   npm run theme:color -- --primary violet --tertiary orange
   npm run theme:color -- --tertiary "#ff6d00"
   npm run theme:color -- --tertiary none
-  npm run theme:color -- --primary "#1a73e8" --background "#ffffff" --dry-run
+  npm run theme:color -- --light-bg "#ffffff" --dark-bg "#101418"
+  npm run theme:color -- --primary "#1a73e8" --dry-run
   ```
-  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), automatically picks a harmonious M3 HCT +60° tertiary palette whenever `--tertiary` is omitted (pass `--tertiary none` to omit `tertiary`), updates `src/app/styles/_theme.scss` and `SITE_CONFIG.themeColors` (`light` / `dark` / optional `background`), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
+  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), automatically picks a harmonious M3 HCT +60° tertiary palette whenever `--tertiary` is omitted (pass `--tertiary none` to omit `tertiary`), updates `src/app/styles/_theme.scss` (`mat.theme` palettes and `mat.theme-overrides` `surface`/`background` `light-dark(...)` values — the single source of truth), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
 - Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
 - Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.

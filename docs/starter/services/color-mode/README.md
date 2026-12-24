@@ -16,7 +16,7 @@ Reusable, SSR-safe Angular v22+ service managing user color mode preference (`'l
    3. `SITE_CONFIG.defaultColorMode`.
 4. **Live Synchronization**:
    - Applies `data-color-mode="<mode>"` to `document.documentElement` immediately on construction and on every change.
-   - Syncs `<meta name="color-scheme">` (`'light dark'` for `'system'`, else `mode`) when `syncColorSchemeMeta !== false`, and syncs `<meta name="theme-color">` when `themeColors` is configured via `COLOR_MODE_CONFIG.themeColors` or `SITE_CONFIG.themeColors` (updating media-qualified `meta[name="theme-color"][media="(prefers-color-scheme: light|dark)"]` tags when present so manual overrides work cleanly across browsers, or upserting `meta[name="theme-color"]:not([media])` otherwise, and reacting to OS `prefers-color-scheme` changes when in `'system'` mode).
+   - Syncs `<meta name="color-scheme">` (`'light dark'` for `'system'`, else `mode`) when `syncColorSchemeMeta !== false`, and syncs `<meta name="theme-color">` using `COLOR_MODE_CONFIG.themeColors` or the media-qualified `meta[name="theme-color"][media="(prefers-color-scheme: light|dark)"]` tags in `document.head` (reading `data-theme-color` preserved by `appearance-init` before fallback to `content`, updating both media tags in explicit `light`/`dark` mode and restoring distinct light/dark values in `system` mode, or upserting `meta[name="theme-color"]:not([media])` when only `COLOR_MODE_CONFIG.themeColors` is provided without media tags).
    - If initialized from a valid query param on the browser, persists that value to `PREFERENCE_STORAGE` (and strips the query param via `replaceUrl: true` when `cleanupQueryParam: true`).
    - Subscribes to `Router` `NavigationEnd` events (when `Router` is provided) so navigating to a URL with a valid `?color-mode=` (case-insensitive) updates the signal, DOM attribute, and storage.
    - When `setMode()` / `cycleMode()` is called:
@@ -40,23 +40,23 @@ src/app/core/services/color-mode/
 
 ### Dependencies
 
-| Token / Utility                                                                  | Source                                  | Optional      | Purpose                                                     |
-| -------------------------------------------------------------------------------- | --------------------------------------- | ------------- | ----------------------------------------------------------- |
-| `DOCUMENT`                                                                       | `@angular/core`                         | No            | Set `data-color-mode` on `documentElement`                  |
-| `PLATFORM_ID`                                                                    | `@angular/core`                         | No            | Guard browser-only `localStorage` and `matchMedia`          |
-| `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `matchMedia` listener and `Router` subscription    |
-| `WINDOW`                                                                         | `@core/tokens/browser-tokens`           | No (nullable) | Access `matchMedia` safely                                  |
-| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read preference (localStorage + SSR cookie)         |
-| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultColorMode`, optional `themeColors` |
-| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track `change_color_mode` user preference events            |
-| `COLOR_MODE_CONFIG`                                                              | `./color-mode.models`                   | Yes           | Optional custom `storageKey` and `queryParam` overrides     |
-| `Router`                                                                         | `@angular/router`                       | Yes           | Listen to `NavigationEnd` and sync `?color-mode=`           |
-| `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial `?color-mode=` on SSR & pre-navigation boot    |
-| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query string utilities       |
+| Token / Utility                                                                  | Source                                  | Optional      | Purpose                                                  |
+| -------------------------------------------------------------------------------- | --------------------------------------- | ------------- | -------------------------------------------------------- |
+| `DOCUMENT`                                                                       | `@angular/core`                         | No            | Set `data-color-mode` on `documentElement`               |
+| `PLATFORM_ID`                                                                    | `@angular/core`                         | No            | Guard browser-only `localStorage` and `matchMedia`       |
+| `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `matchMedia` listener and `Router` subscription |
+| `WINDOW`                                                                         | `@core/tokens/browser-tokens`           | No (nullable) | Access `matchMedia` safely                               |
+| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read preference (localStorage + SSR cookie)      |
+| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultColorMode`                      |
+| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track `change_color_mode` user preference events         |
+| `COLOR_MODE_CONFIG`                                                              | `./color-mode.models`                   | Yes           | Optional custom `storageKey` and `queryParam` overrides  |
+| `Router`                                                                         | `@angular/router`                       | Yes           | Listen to `NavigationEnd` and sync `?color-mode=`        |
+| `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial `?color-mode=` on SSR & pre-navigation boot |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query string utilities    |
 
 ### Anti-FOUC Companion (`public/appearance-init-<HASH>.js`)
 
-The generated, content-hashed external script `public/appearance-init-<HASH>.js` (generated by `npm run sync:appearance-init` from `SITE_CONFIG.storagePrefix`, `SITE_CONFIG.themeColors`, `COLOR_MODES`, `COLOR_MODE_QUERY_PARAM`, and optional `provideColorModeConfig()` overrides, and loaded in `src/index.html` with `nonce="__CSP_NONCE__"`) mirrors the same precedence (case-insensitive `?color-mode=` query param -> `localStorage['app:color-mode']`) to set `data-color-mode`, `meta[name="color-scheme"]`, and `meta[name="theme-color"]` before first paint without requiring `'unsafe-inline'` scripts. The same sync script also keeps `src/index.html` light/dark `<meta name="theme-color">` tags synchronized with `SITE_CONFIG.themeColors` (while `npm run sync:pwa` syncs `public/manifest.webmanifest` when `SITE_CONFIG.pwa` is `true`).
+The generated, content-hashed external script `public/appearance-init-<HASH>.js` (generated by `npm run sync:appearance-init` from `SITE_CONFIG.storagePrefix`, `src/app/styles/_theme.scss`, `COLOR_MODES`, `COLOR_MODE_QUERY_PARAM`, and optional `provideColorModeConfig()` overrides, and loaded in `src/index.html` with `nonce="__CSP_NONCE__"`) mirrors the same precedence (case-insensitive `?color-mode=` query param -> `localStorage['app:color-mode']`) to set `data-color-mode`, `meta[name="color-scheme"]`, and `meta[name="theme-color"]` (preserving `data-theme-color` for runtime `ColorModeService`) before first paint without requiring `'unsafe-inline'` scripts. The same sync script also keeps `src/index.html` light/dark `<meta name="theme-color">` tags synchronized with `src/app/styles/_theme.scss` (while `npm run sync:pwa` syncs `public/manifest.webmanifest` when `SITE_CONFIG.pwa` is `true`).
 
 ## 3. Public API
 

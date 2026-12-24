@@ -4,8 +4,7 @@
  * from either a hex color (e.g. `#1a73e8`) or a built-in Angular Material M3
  * palette name (e.g. `azure`, `violet`, `orange`), and synchronizes:
  *   - `src/app/styles/_theme-colors.scss` (generated for custom hex palettes, removed if unused)
- *   - `src/app/styles/_theme.scss` (`mat.theme` color config)
- *   - `src/app/config/site.config.ts` (`themeColors.light`, `themeColors.dark`, optional `background`)
+ *   - `src/app/styles/_theme.scss` (`mat.theme` palettes & `mat.theme-overrides` `surface`/`background` — single source of truth)
  *   - `src/index.html` & `public/appearance-init-<HASH>.js` (via `sync-appearance-init.mjs`)
  *   - `public/manifest.webmanifest` (when `pwa: true`, via `sync-pwa.mjs`)
  *
@@ -33,23 +32,24 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_ROOT = resolve(__dirname, '..');
 
 /**
- * Official Angular Material M3 built-in palettes with their exact tone-40
- * (`--mat-sys-primary` light) and neutral tone-6 (`--mat-sys-surface` dark)
- * values from `@angular/material/core/theming/_palettes.scss`.
+ * Official Angular Material M3 built-in palettes with their exact primary tone-40,
+ * neutral tone-98 (`--mat-sys-surface` light background), neutral tone-6
+ * (`--mat-sys-surface` dark background), and M3 HCT +60° default tertiary partner
+ * from `@angular/material/core/theming/_palettes.scss`.
  */
 export const BUILT_IN_PALETTES = Object.freeze({
-  red: Object.freeze({ light: '#c00100', dark: '#181211', defaultTertiary: 'yellow' }),
-  green: Object.freeze({ light: '#026e00', dark: '#121410', defaultTertiary: 'cyan' }),
-  blue: Object.freeze({ light: '#343dff', dark: '#131316', defaultTertiary: 'magenta' }),
-  yellow: Object.freeze({ light: '#626200', dark: '#14140f', defaultTertiary: 'spring-green' }),
-  cyan: Object.freeze({ light: '#006a6a', dark: '#101414', defaultTertiary: 'azure' }),
-  magenta: Object.freeze({ light: '#a900a9', dark: '#161215', defaultTertiary: 'red' }),
-  orange: Object.freeze({ light: '#964900', dark: '#181210', defaultTertiary: 'yellow' }),
-  chartreuse: Object.freeze({ light: '#326b00', dark: '#121410', defaultTertiary: 'cyan' }),
-  'spring-green': Object.freeze({ light: '#006d33', dark: '#111411', defaultTertiary: 'cyan' }),
-  azure: Object.freeze({ light: '#005cbb', dark: '#121316', defaultTertiary: 'magenta' }),
-  violet: Object.freeze({ light: '#7d00fa', dark: '#151316', defaultTertiary: 'rose' }),
-  rose: Object.freeze({ light: '#ba005c', dark: '#171213', defaultTertiary: 'orange' })
+  red: Object.freeze({ primary: '#c00100', light: '#fff8f6', dark: '#181211', defaultTertiary: 'yellow' }),
+  green: Object.freeze({ primary: '#026e00', light: '#f9faf3', dark: '#121410', defaultTertiary: 'cyan' }),
+  blue: Object.freeze({ primary: '#343dff', light: '#fcf8fd', dark: '#131316', defaultTertiary: 'magenta' }),
+  yellow: Object.freeze({ primary: '#626200', light: '#fdf9f0', dark: '#14140f', defaultTertiary: 'spring-green' }),
+  cyan: Object.freeze({ primary: '#006a6a', light: '#f7faf9', dark: '#101414', defaultTertiary: 'azure' }),
+  magenta: Object.freeze({ primary: '#a900a9', light: '#fff7f9', dark: '#161215', defaultTertiary: 'red' }),
+  orange: Object.freeze({ primary: '#964900', light: '#fff8f5', dark: '#181210', defaultTertiary: 'yellow' }),
+  chartreuse: Object.freeze({ primary: '#326b00', light: '#fafaf2', dark: '#121410', defaultTertiary: 'cyan' }),
+  'spring-green': Object.freeze({ primary: '#006d33', light: '#f9faf4', dark: '#111411', defaultTertiary: 'cyan' }),
+  azure: Object.freeze({ primary: '#005cbb', light: '#faf9fd', dark: '#121316', defaultTertiary: 'magenta' }),
+  violet: Object.freeze({ primary: '#7d00fa', light: '#fef8fc', dark: '#151316', defaultTertiary: 'rose' }),
+  rose: Object.freeze({ primary: '#ba005c', light: '#fff8f8', dark: '#171213', defaultTertiary: 'orange' })
 });
 
 export const BUILT_IN_PALETTE_NAMES = Object.freeze(Object.keys(BUILT_IN_PALETTES));
@@ -186,7 +186,7 @@ export function generateThemeColorsScss({ primaryHex, tertiaryHex, primaryLabel,
   const getColorPalettes = loadGetColorPalettes();
   const palettes = getColorPalettes(primaryHex, undefined, tertiaryHex);
 
-  const lightThemeColor = argbToHex(palettes.primary.tone(40));
+  const lightThemeColor = argbToHex(palettes.neutral.tone(98));
   const darkThemeColor = argbToHex(palettes.neutral.tone(6));
 
   const sections = [
@@ -289,16 +289,32 @@ export function readCurrentThemePalettes(rootDir) {
     }
   }
 
-  return { primary, tertiary };
+  const surfaceMatch = /\bsurface\s*:\s*light-dark\(\s*(#[0-9a-fA-F]{3,6})\s*,\s*(#[0-9a-fA-F]{3,6})\s*\)/.exec(
+    themeScss
+  );
+  const lightSurface = surfaceMatch?.[1] ? normalizeHexColor(surfaceMatch[1]) : null;
+  const darkSurface = surfaceMatch?.[2] ? normalizeHexColor(surfaceMatch[2]) : null;
+
+  return { primary, tertiary, lightSurface, darkSurface };
 }
 
 /**
- * Updates `src/app/styles/_theme.scss` with the resolved primary/tertiary SCSS references.
+ * Updates `src/app/styles/_theme.scss` with the resolved primary/tertiary SCSS references
+ * and optional light/dark surface/background overrides (`mat.theme-overrides`).
  * @param {string} source
- * @param {{ primaryRef: string; tertiaryRef: string | null; needsThemeColorsImport: boolean }} params
+ * @param {{
+ *   primaryRef: string;
+ *   tertiaryRef: string | null;
+ *   needsThemeColorsImport: boolean;
+ *   lightSurface?: string | null;
+ *   darkSurface?: string | null;
+ * }} params
  * @returns {string}
  */
-export function updateThemeScssContent(source, { primaryRef, tertiaryRef, needsThemeColorsImport }) {
+export function updateThemeScssContent(
+  source,
+  { primaryRef, tertiaryRef, needsThemeColorsImport, lightSurface = null, darkSurface = null }
+) {
   let next = source;
 
   const hasImport = /^\s*@use\s+['"]\.\/theme-colors['"]\s+as\s+theme-colors;\s*$/m.test(next);
@@ -330,44 +346,44 @@ export function updateThemeScssContent(source, { primaryRef, tertiaryRef, needsT
   lines.push(`${indent})`);
 
   next = next.replace(colorBlockRegex, lines.join('\n'));
+
+  if (lightSurface && darkSurface) {
+    const lightDarkExpr = `light-dark(${lightSurface}, ${darkSurface})`;
+    const overridesRegex = /@include\s+mat\.theme-overrides\s*\([\s\S]*?\);/;
+    if (overridesRegex.test(next)) {
+      next = next.replace(overridesRegex, (block) =>
+        block
+          .replace(/(\bsurface\s*:\s*)light-dark\([^)]*\)/, `$1${lightDarkExpr}`)
+          .replace(/(\bbackground\s*:\s*)light-dark\([^)]*\)/, `$1${lightDarkExpr}`)
+      );
+    } else {
+      const matThemeCloseRegex = /([ \t]*@include\s+mat\.theme\s*\([\s\S]*?\n[ \t]*\);)/;
+      const overridesBlock =
+        '\n\n  // Explicit light & dark surface/background overrides (single source of truth for theme-color & PWA)\n' +
+        '  @include mat.theme-overrides(\n' +
+        '    (\n' +
+        `      surface: ${lightDarkExpr},\n` +
+        `      background: ${lightDarkExpr}\n` +
+        '    )\n' +
+        '  );';
+      if (matThemeCloseRegex.test(next)) {
+        next = next.replace(matThemeCloseRegex, `$1${overridesBlock}`);
+      }
+    }
+  }
+
   return next;
 }
 
 /**
- * Updates `themeColors` (`light`, `dark`, optional `background`) in `src/app/config/site.config.ts`.
- * @param {string} source
- * @param {{ light?: string; dark?: string; background?: string }} colors
- * @returns {string}
- */
-export function updateSiteConfigThemeColors(source, colors) {
-  const blockRegex = /(\bthemeColors\s*:\s*\{)([\s\S]*?)(\})/;
-  const match = blockRegex.exec(source);
-  if (!match) {
-    throw new Error('Could not locate `themeColors: { ... }` in `src/app/config/site.config.ts`.');
-  }
-
-  let body = match[2];
-  if (colors.light) {
-    body = body.replace(/(\blight\s*:\s*')[^']*(')/, `$1${colors.light}$2`);
-  }
-  if (colors.dark) {
-    body = body.replace(/(\bdark\s*:\s*')[^']*(')/, `$1${colors.dark}$2`);
-  }
-  if (colors.background) {
-    body = body.replace(/(\bbackground\s*:\s*')[^']*(')/, `$1${colors.background}$2`);
-  }
-
-  return source.replace(blockRegex, `${match[1]}${body}${match[3]}`);
-}
-
-/**
- * Applies primary and/or tertiary theme color updates across the project.
+ * Applies primary, tertiary, and/or light/dark background theme color updates across the project.
  *
  * @param {string} [rootDir]
  * @param {{
  *   primary?: string;
  *   tertiary?: string;
- *   background?: string;
+ *   lightBg?: string;
+ *   darkBg?: string;
  *   dryRun?: boolean;
  *   skipSync?: boolean;
  * }} options
@@ -376,7 +392,6 @@ export function updateSiteConfigThemeColors(source, colors) {
  *   tertiaryRef: string | null;
  *   lightThemeColor: string | null;
  *   darkThemeColor: string | null;
- *   backgroundColor: string | null;
  *   updatedFiles: string[];
  *   removedFiles: string[];
  * }}
@@ -384,15 +399,18 @@ export function updateSiteConfigThemeColors(source, colors) {
 export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
   const { dryRun = false, skipSync = false } = options;
 
-  if (!options.primary && !options.tertiary && !options.background) {
-    throw new Error('Specify at least one of --primary, --tertiary, or --background.');
+  if (!options.primary && !options.tertiary && !options.lightBg && !options.darkBg) {
+    throw new Error('Specify at least one of --primary, --tertiary, --light-bg, or --dark-bg.');
   }
 
-  const backgroundColor = options.background ? normalizeHexColor(options.background) : null;
-  if (options.background && !backgroundColor) {
-    throw new Error(
-      `Invalid --background hex color "${options.background}". Expected 3- or 6-digit hex (e.g. "#ffffff").`
-    );
+  const explicitLightBg = options.lightBg ? normalizeHexColor(options.lightBg) : null;
+  if (options.lightBg && !explicitLightBg) {
+    throw new Error(`Invalid --light-bg hex color "${options.lightBg}". Expected 3- or 6-digit hex (e.g. "#ffffff").`);
+  }
+
+  const explicitDarkBg = options.darkBg ? normalizeHexColor(options.darkBg) : null;
+  if (options.darkBg && !explicitDarkBg) {
+    throw new Error(`Invalid --dark-bg hex color "${options.darkBg}". Expected 3- or 6-digit hex (e.g. "#121316").`);
   }
 
   const current = readCurrentThemePalettes(rootDir);
@@ -456,7 +474,7 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
 
   if (needsCustomFile) {
     const seedPrimaryHex =
-      resolvedPrimary.kind === 'hex' ? resolvedPrimary.hex : BUILT_IN_PALETTES[resolvedPrimary.name].light;
+      resolvedPrimary.kind === 'hex' ? resolvedPrimary.hex : BUILT_IN_PALETTES[resolvedPrimary.name].primary;
     const seedTertiaryHex = resolvedTertiary.kind === 'hex' ? resolvedTertiary.hex : undefined;
     const primaryLabel = resolvedPrimary.kind === 'hex' ? resolvedPrimary.hex : resolvedPrimary.name;
     const tertiaryLabel =
@@ -507,6 +525,22 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
     }
   }
 
+  // Apply explicit --light-bg / --dark-bg overrides (preserving current surface for the unspecified side)
+  if (explicitLightBg) {
+    lightThemeColor = explicitLightBg;
+  } else if (explicitDarkBg && !lightThemeColor) {
+    lightThemeColor =
+      current.lightSurface ??
+      (resolvedPrimary.kind === 'built-in' ? BUILT_IN_PALETTES[resolvedPrimary.name].light : '#ffffff');
+  }
+  if (explicitDarkBg) {
+    darkThemeColor = explicitDarkBg;
+  } else if (explicitLightBg && !darkThemeColor) {
+    darkThemeColor =
+      current.darkSurface ??
+      (resolvedPrimary.kind === 'built-in' ? BUILT_IN_PALETTES[resolvedPrimary.name].dark : '#121316');
+  }
+
   // Update src/app/styles/_theme.scss
   const themeScssPath = join(rootDir, 'src', 'app', 'styles', '_theme.scss');
   if (!existsSync(themeScssPath)) {
@@ -516,7 +550,9 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
   const afterThemeScss = updateThemeScssContent(beforeThemeScss, {
     primaryRef,
     tertiaryRef,
-    needsThemeColorsImport: needsCustomFile
+    needsThemeColorsImport: needsCustomFile,
+    lightSurface: lightThemeColor,
+    darkSurface: darkThemeColor
   });
   if (afterThemeScss !== beforeThemeScss) {
     if (!dryRun) {
@@ -525,25 +561,8 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
     updatedFiles.push('src/app/styles/_theme.scss');
   }
 
-  // Update src/app/config/site.config.ts when primary or background changed
-  const siteConfigPath = join(rootDir, 'src', 'app', 'config', 'site.config.ts');
-  if ((lightThemeColor || darkThemeColor || backgroundColor) && existsSync(siteConfigPath)) {
-    const beforeSiteConfig = readFileSync(siteConfigPath, 'utf8');
-    const afterSiteConfig = updateSiteConfigThemeColors(beforeSiteConfig, {
-      ...(lightThemeColor ? { light: lightThemeColor } : {}),
-      ...(darkThemeColor ? { dark: darkThemeColor } : {}),
-      ...(backgroundColor ? { background: backgroundColor } : {})
-    });
-    if (afterSiteConfig !== beforeSiteConfig) {
-      if (!dryRun) {
-        writeFileSync(siteConfigPath, afterSiteConfig, 'utf8');
-      }
-      updatedFiles.push('src/app/config/site.config.ts');
-    }
-  }
-
-  // Sync derived theme-color files: src/index.html, public/appearance-init-<HASH>.js, public/manifest.webmanifest
-  if (!skipSync && (lightThemeColor || darkThemeColor || backgroundColor)) {
+  // Sync derived theme-color files from _theme.scss: src/index.html, public/appearance-init-<HASH>.js, public/manifest.webmanifest
+  if (!skipSync && (lightThemeColor || darkThemeColor)) {
     const appearanceResult = syncAppearanceInit(rootDir, { dryRun });
     if (appearanceResult.wroteScript || appearanceResult.removedFiles.length > 0) {
       updatedFiles.push(`public/${appearanceResult.fileName}`);
@@ -566,7 +585,6 @@ export function applyThemeColorToDir(rootDir = DEFAULT_ROOT, options = {}) {
     tertiaryRef,
     lightThemeColor,
     darkThemeColor,
-    backgroundColor,
     updatedFiles,
     removedFiles
   };
@@ -576,8 +594,8 @@ function printHelp() {
   process.stdout.write(`Usage: npm run theme:color -- [options]
 
 Generate and apply Angular Material M3 primary and/or tertiary color palettes
-from a hex color or built-in M3 palette name, and sync theme colors across
-_theme.scss, site.config.ts, index.html, appearance-init, and PWA manifest.
+from a hex color or built-in M3 palette name, and sync theme colors from
+_theme.scss across index.html, appearance-init, and PWA manifest.
 
 Built-in M3 palettes:
   ${BUILT_IN_PALETTE_NAMES.join(', ')}
@@ -585,7 +603,8 @@ Built-in M3 palettes:
 Options:
   --primary <hex|palette>         Primary hex color (e.g. "#1a73e8") or built-in palette (e.g. "azure")
   --tertiary <hex|palette|none>   Tertiary hex color, built-in palette, or "none" (omit for auto M3 HCT +60° pairing)
-  --background <hex>              Optional background hex color in site.config.ts (e.g. "#ffffff")
+  --light-bg <hex>                Optional light mode surface/background hex override (default: neutral tone 98)
+  --dark-bg <hex>                 Optional dark mode surface/background hex override (default: neutral tone 6)
   --dry-run                       Preview files that would change without modifying disk
   -h, --help                      Show this help message
 `);
@@ -596,7 +615,8 @@ async function runCli() {
     options: {
       primary: { type: 'string' },
       tertiary: { type: 'string' },
-      background: { type: 'string' },
+      'light-bg': { type: 'string' },
+      'dark-bg': { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false }
     }
@@ -609,10 +629,11 @@ async function runCli() {
 
   let primary = values.primary?.trim() || undefined;
   let tertiary = values.tertiary?.trim() || undefined;
-  const background = values.background?.trim() || undefined;
+  const lightBg = values['light-bg']?.trim() || undefined;
+  const darkBg = values['dark-bg']?.trim() || undefined;
   const dryRun = Boolean(values['dry-run']);
 
-  if (!primary && !tertiary && !background) {
+  if (!primary && !tertiary && !lightBg && !darkBg) {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     try {
       process.stdout.write(`Built-in M3 palettes: ${BUILT_IN_PALETTE_NAMES.join(', ')}\n`);
@@ -638,7 +659,8 @@ async function runCli() {
   const result = applyThemeColorToDir(DEFAULT_ROOT, {
     primary,
     tertiary,
-    background,
+    lightBg,
+    darkBg,
     dryRun
   });
 

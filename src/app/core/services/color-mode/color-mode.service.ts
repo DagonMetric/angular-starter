@@ -47,7 +47,7 @@ export class ColorModeService {
   private readonly trackEvent = this.config?.trackEvent === true;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
   private readonly syncColorSchemeMeta = this.config?.syncColorSchemeMeta !== false;
-  private readonly themeColors = this.config?.themeColors ?? this.siteConfig.themeColors;
+  private readonly themeColors = this.config?.themeColors ?? this.readThemeColorsFromDocument();
 
   private readonly modeSignal = signal<ColorMode>(this.readInitialMode());
   private readonly systemPrefersDarkSignal = signal<boolean>(this.readSystemPrefersDark());
@@ -191,6 +191,21 @@ export class ColorModeService {
     this.destroyRef.onDestroy(() => {
       mediaQueryList.removeEventListener('change', onChange);
     });
+  }
+
+  private readThemeColorsFromDocument(): Readonly<Record<ResolvedColorMode, string>> | undefined {
+    const head = this.document.head;
+    const lightMeta = head.querySelector<HTMLMetaElement>(`meta[name="theme-color"][media="${LIGHT_MEDIA_QUERY}"]`);
+    const darkMeta = head.querySelector<HTMLMetaElement>(`meta[name="theme-color"][media="${DARK_MEDIA_QUERY}"]`);
+
+    const light = (lightMeta?.getAttribute('data-theme-color') ?? lightMeta?.getAttribute('content'))?.trim();
+    const dark = (darkMeta?.getAttribute('data-theme-color') ?? darkMeta?.getAttribute('content'))?.trim();
+
+    if (light && dark) {
+      return { light, dark };
+    }
+
+    return undefined;
   }
 
   private applyToDocument(mode: ColorMode): void {

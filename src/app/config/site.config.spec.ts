@@ -20,10 +20,5 @@ describe('SITE_CONFIG_VALUE', () => {
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
     expect(parsed.allowSearchIndexing).toBe(environment.allowSearchIndexing);
     expect(parsed.pwa).toBe(false);
-    expect(parsed.themeColors).toEqual({
-      light: '#005cbb',
-      dark: '#101418',
-      background: '#ffffff'
-    });
   });
 });

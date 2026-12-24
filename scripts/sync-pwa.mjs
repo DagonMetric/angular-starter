@@ -23,6 +23,8 @@ import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { readThemeColorsFromScss } from './sync-appearance-init.mjs';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_ROOT = resolve(__dirname, '..');
 
@@ -103,37 +105,6 @@ function extractBooleanProp(source, propName) {
 }
 
 /**
- * Extracts `themeColors: { light, dark, background }` from `site.config.ts`.
- * @param {string} source
- * @returns {{ light?: string; dark?: string; background?: string } | null}
- */
-function extractThemeColors(source) {
-  const match = /\bthemeColors\s*:\s*\{([\s\S]*?)\}/.exec(source);
-  if (!match?.[1]) {
-    return null;
-  }
-
-  const body = match[1];
-  /** @type {{ light?: string; dark?: string; background?: string }} */
-  const colors = {};
-
-  const light = extractStringProp(body, 'light');
-  if (light) {
-    colors.light = light;
-  }
-  const dark = extractStringProp(body, 'dark');
-  if (dark) {
-    colors.dark = dark;
-  }
-  const background = extractStringProp(body, 'background');
-  if (background) {
-    colors.background = background;
-  }
-
-  return Object.keys(colors).length > 0 ? colors : null;
-}
-
-/**
  * Extracts a translation string by key from an i18n dictionary TS file, e.g.:
  * `'site.title': 'Angular Starter'` or multi-line `'site.description':\n  '...'`.
  * @param {string} dictSource
@@ -170,7 +141,7 @@ export function readPwaConfig(rootDir = DEFAULT_ROOT, options = {}) {
   const titleKey = extractStringProp(siteConfigSource, 'titleKey');
   const shortTitleKey = extractStringProp(siteConfigSource, 'shortTitleKey');
   const descriptionKey = extractStringProp(siteConfigSource, 'descriptionKey');
-  const themeColors = extractThemeColors(siteConfigSource);
+  const themeColors = readThemeColorsFromScss(rootDir);
 
   if (!titleKey) {
     throw new Error(`Could not extract titleKey from ${siteConfigPath}.`);
@@ -223,8 +194,8 @@ export function buildDefaultManifest(config) {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: config.backgroundColor ?? '#ffffff',
-    theme_color: config.themeColor ?? '#005cbb',
+    background_color: config.backgroundColor ?? '#faf9fd',
+    theme_color: config.themeColor ?? '#faf9fd',
     icons: [
       {
         src: '/icons/favicon.svg',

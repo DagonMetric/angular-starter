@@ -186,34 +186,6 @@ describe('site-config.token', () => {
     expect(disabledPwaConfig.pwa).toBe(false);
   });
 
-  it('validates optional themeColors hex values and rejects invalid colors', () => {
-    const valid = validateSiteConfig({
-      ...createValidSiteConfig(),
-      themeColors: {
-        light: '#005cbb',
-        dark: '#101418',
-        background: '#fff'
-      }
-    });
-
-    expect(valid.themeColors).toEqual({
-      light: '#005cbb',
-      dark: '#101418',
-      background: '#fff'
-    });
-
-    expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
-        themeColors: {
-          light: 'blue',
-          dark: '#101418',
-          background: '#ffffff'
-        }
-      })
-    ).toThrow(/hex color/);
-  });
-
   it('validates optional titleSeparator and rejects whitespace-only values', () => {
     const customConfig = validateSiteConfig({
       ...createValidSiteConfig(),

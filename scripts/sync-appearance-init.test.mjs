@@ -58,15 +58,20 @@ function createTempProject() {
   writeFixture(
     tempDir,
     'src/app/config/site.config.ts',
+    ['export const SITE_CONFIG_VALUE = {', "  storagePrefix: 'app:'", '};', ''].join('\n')
+  );
+  writeFixture(
+    tempDir,
+    'src/app/styles/_theme.scss',
     [
-      'export const SITE_CONFIG_VALUE = {',
-      "  storagePrefix: 'app:',",
-      '  themeColors: {',
-      "    light: '#005cbb',",
-      "    dark: '#101418',",
-      "    background: '#ffffff'",
-      '  }',
-      '};',
+      "@use '@angular/material' as mat;",
+      'html {',
+      '  @include mat.theme((color: (primary: mat.$azure-palette)));',
+      '  @include mat.theme-overrides((',
+      '    surface: light-dark(#faf9fd, #121316),',
+      '    background: light-dark(#faf9fd, #121316)',
+      '  ));',
+      '}',
       ''
     ].join('\n')
   );
@@ -74,15 +79,15 @@ function createTempProject() {
 }
 
 describe('sync-appearance-init generator', () => {
-  it('reads defaults from site.config.ts and service models/services', () => {
+  it('reads defaults from site.config.ts, _theme.scss, and service models/services', () => {
     const tempDir = createTempProject();
     try {
       const config = readAppearanceConfig(tempDir);
       assert.equal(config.storagePrefix, 'app:');
       assert.deepEqual(config.themeColors, {
-        light: '#005cbb',
-        dark: '#101418',
-        background: '#ffffff'
+        light: '#faf9fd',
+        dark: '#121316',
+        background: '#faf9fd'
       });
       assert.deepEqual(config.colorMode, {
         values: ['light', 'dark', 'system'],
@@ -172,16 +177,13 @@ describe('sync-appearance-init generator', () => {
     }
   });
 
-  it('syncs themeColors changes to appearance-init and src/index.html', () => {
+  it('syncs _theme.scss surface color changes to appearance-init and src/index.html', () => {
     const tempDir = createTempProject();
     try {
-      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const themeScssPath = join(tempDir, 'src', 'app', 'styles', '_theme.scss');
       writeFileSync(
-        siteConfigPath,
-        readFileSync(siteConfigPath, 'utf8')
-          .replace("light: '#005cbb'", "light: '#112233'")
-          .replace("dark: '#101418'", "dark: '#0a0b0c'")
-          .replace("background: '#ffffff'", "background: '#fafafa'"),
+        themeScssPath,
+        readFileSync(themeScssPath, 'utf8').replaceAll('#faf9fd', '#112233').replaceAll('#121316', '#0a0b0c'),
         'utf8'
       );
 
@@ -202,6 +204,8 @@ describe('sync-appearance-init generator', () => {
       );
 
       const generatedJs = readFileSync(join(tempDir, 'public', updated.fileName), 'utf8');
+      assert.ok(generatedJs.includes("lightThemeMeta.setAttribute('data-theme-color', '#112233')"));
+      assert.ok(generatedJs.includes("darkThemeMeta.setAttribute('data-theme-color', '#0a0b0c')"));
       assert.ok(generatedJs.includes("colorMode === 'dark' ? '#0a0b0c' : '#112233'"));
       assert.ok(generatedJs.includes("colorMode === 'light' ? '#112233' : '#0a0b0c'"));
 

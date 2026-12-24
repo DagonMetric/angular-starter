@@ -64,7 +64,7 @@ Follow these patterns whenever extending this repository or any project cloned f
   - Set production `siteUrl` in `src/environments/environment.production.ts` (matching `angular.json` `security.allowedHosts`) and keep `public/robots.txt` + `public/sitemap.xml` synced via `npm run sync:seo-files` (auto-run on `prebuild*`).
   - Override per-environment at build/runtime with `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` (see `docs/starter/guides/site-url-guide.md` and `docs/starter/guides/search-indexing-guide.md`).
 - **Appearance & PWA Sync**:
-  - `SITE_CONFIG.themeColors` and appearance storage/query defaults sync automatically via `npm run sync:appearance-init`.
+  - Theme surface/background colors (`src/app/styles/_theme.scss`) and appearance storage/query defaults sync automatically via `npm run sync:appearance-init`.
   - `SITE_CONFIG.pwa` (`true | false`) + `npm run sync:pwa` manages `public/manifest.webmanifest` and `<head>` PWA tags in `src/index.html`; for offline caching, add `@angular/pwa` and guard `SwUpdate` calls with `isPlatformBrowser`.
 
 ## Recipe 6: Rebrand, Sync & Release a Derived Project
