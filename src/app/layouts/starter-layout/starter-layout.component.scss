@@ -462,12 +462,22 @@
   @include m.respond-above(m.$breakpoint-tablet) {
     padding-inline: var(--app-container-padding-inline-tablet);
     flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-wrap: nowrap;
+    align-items: flex-start;
     gap: 12px 32px;
 
+    .site-footer__meta {
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+
     .site-footer__nav {
-      margin-inline-start: auto;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 36px;
+      padding-top: 4px;
+      align-items: flex-start;
+      justify-content: flex-end;
     }
 
     .site-footer__language {
@@ -480,11 +490,7 @@
 
     &--links-left {
       .site-footer__nav {
-        margin-inline-start: 0;
-      }
-
-      .site-footer__nav + .site-footer__language {
-        margin-inline-start: auto;
+        justify-content: flex-start;
       }
     }
   }
