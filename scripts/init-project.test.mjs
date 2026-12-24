@@ -4,7 +4,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { applyRebrandToDir, normalizeDomain, normalizeStoragePrefix, validateOptions } from './init-project.mjs';
+import {
+  applyRebrandToDir,
+  normalizeDomain,
+  normalizeStoragePrefix,
+  resolveDefaultPackageName,
+  validateOptions
+} from './init-project.mjs';
 import { findAppearanceInitFiles } from './sync-appearance-init.mjs';
 
 const REPO_ROOT = resolve(process.cwd());
@@ -172,6 +178,13 @@ describe('init-project CLI helpers', () => {
     assert.equal(normalizeStoragePrefix('my-app'), 'my-app:');
     assert.equal(normalizeStoragePrefix('my-app:'), 'my-app:');
     assert.equal(normalizeDomain('https://App.Example.com/path'), 'App.Example.com');
+  });
+
+  it('derives a valid default package name from the current folder name', () => {
+    assert.equal(resolveDefaultPackageName(join(REPO_ROOT, 'acme-portal')), 'acme-portal');
+    assert.equal(resolveDefaultPackageName(join(REPO_ROOT, 'My Awesome App')), 'my-awesome-app');
+    assert.equal(resolveDefaultPackageName(join(REPO_ROOT, '.my-app-')), 'my-app');
+    assert.equal(resolveDefaultPackageName(join(REPO_ROOT, '---')), 'my-angular-app');
   });
 
   it('validates invalid options cleanly', () => {
@@ -354,6 +367,48 @@ describe('init-project CLI helpers', () => {
       assert.match(themedScss, /@use '\.\/theme-colors' as theme-colors;/);
       assert.match(themedScss, /primary: theme-colors\.\$primary-palette,/);
       assert.match(themedScss, /tertiary: mat\.\$orange-palette/);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('preserves environment.production.ts closing brace when firebaseConfig example is commented out', () => {
+    const tempDir = createTempProjectCopy();
+    try {
+      writeFixture(
+        tempDir,
+        'src/environments/environment.production.ts',
+        [
+          'export const environment = {',
+          "  siteUrl: resolveSiteUrl('https://angular-starter.dagonmetric.dev'),",
+          '  allowSearchIndexing: resolveAllowSearchIndexing(true),',
+          "  gtagMeasurementId: 'G-12JRG4XC8X',",
+          '  firebaseConfig: null',
+          '  // Uncomment to switch back to Firebase Analytics:',
+          '  // firebaseConfig: {',
+          "  //   apiKey: 'starter-key'",
+          '  // }',
+          '};',
+          ''
+        ].join('\n')
+      );
+
+      applyRebrandToDir(tempDir, {
+        name: 'acme-portal',
+        title: 'Acme Portal',
+        titleMy: 'အက်ခ်မီ ပေါ်တယ်',
+        domain: 'portal.acme.dev',
+        org: 'Acme Corp',
+        orgMy: 'အက်ခ်မီ ကော်ပိုရေးရှင်း',
+        storagePrefix: 'acme:',
+        clearFirebase: true,
+        dryRun: false
+      });
+
+      const envProd = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
+      assert.match(envProd, /siteUrl: resolveSiteUrl\('https:\/\/portal\.acme\.dev'\),/);
+      assert.match(envProd, /gtagMeasurementId: null,/);
+      assert.match(envProd, /  \/\/ firebaseConfig: \{\n  \/\/   apiKey: 'starter-key'\n  \/\/ \}\n\};/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,24 @@ const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*
  * @property {boolean} clearFirebase
  * @property {boolean} dryRun
  */
+
+/**
+ * Derives a valid default npm package name from a directory path's folder name.
+ * Falls back to `'my-angular-app'` when the folder name cannot be normalized into a valid package name.
+ * @param {string} [dirPath]
+ * @returns {string}
+ */
+export function resolveDefaultPackageName(dirPath = process.cwd()) {
+  const folderName = basename(resolve(dirPath));
+  const normalized = folderName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+
+  return PACKAGE_NAME_REGEX.test(normalized) ? normalized : 'my-angular-app';
+}
 
 /**
  * @param {string} raw
@@ -328,21 +346,21 @@ export function applyRebrandToDir(rootDir, options) {
     return `${JSON.stringify(pkg, null, 2)}\n`;
   });
   updateFile('src/environments/environment.base.ts', (content) => {
-    let next = content.replace(/appVersion:\s*'[^']*'/, "appVersion: '0.1.0'");
+    let next = content.replace(/(^[ \t]*)appVersion:\s*'[^']*'/m, (_, indent) => `${indent}appVersion: '0.1.0'`);
     if (options.clearFirebase) {
-      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, 'firebaseConfig: null');
+      next = next.replace(/(^[ \t]*)firebaseConfig:\s*\{[^}]*\}/m, (_, indent) => `${indent}firebaseConfig: null`);
     }
     return next;
   });
   updateFile('src/environments/environment.production.ts', (content) => {
     let next = content
       .replace(
-        /siteUrl:\s*resolveSiteUrl\('[^']*'\)/,
-        () => `siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
+        /(^[ \t]*)siteUrl:\s*resolveSiteUrl\('[^']*'\)/m,
+        (_, indent) => `${indent}siteUrl: resolveSiteUrl('https://${escapeSingleQuotedTs(options.domain)}')`
       )
-      .replace(/gtagMeasurementId:\s*'[^']*'/, () => 'gtagMeasurementId: null');
+      .replace(/(^[ \t]*)gtagMeasurementId:\s*'[^']*'/m, (_, indent) => `${indent}gtagMeasurementId: null`);
     if (options.clearFirebase) {
-      next = next.replace(/firebaseConfig:\s*\{[\s\S]*?\n\s*\}/, () => 'firebaseConfig: null');
+      next = next.replace(/(^[ \t]*)firebaseConfig:\s*\{[^}]*\}/m, (_, indent) => `${indent}firebaseConfig: null`);
     }
     return next;
   });
@@ -618,7 +636,8 @@ async function runCli() {
         return answer || fallback;
       };
 
-      const name = await ask('Package name (kebab-case)', 'my-angular-app');
+      const defaultName = resolveDefaultPackageName(process.cwd());
+      const name = await ask('Package name (kebab-case)', defaultName);
       const title = await ask('English app title', 'My Angular App');
       const titleMy = await ask('Myanmar app title', title);
       const descriptionAnswer = (await rl.question('English site description (optional, enter to skip): ')).trim();
