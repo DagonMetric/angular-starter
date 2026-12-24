@@ -407,6 +407,28 @@
             }
           </nav>
         }
+
+        @if (hasFooterLanguagePicker()) {
+          <div class="site-footer__language no-print">
+            <mat-form-field
+              class="site-footer__language-field app-form-field--auto-width"
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+              <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
+              <mat-select
+                [value]="languageService.language()"
+                [panelWidth]="null"
+                [aria-label]="languageService.translate('appearance.language')"
+                (selectionChange)="selectLanguage($event.value)"
+              >
+                @for (lang of languageService.supportedLanguages; track lang.code) {
+                  <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
       </div>
     </footer>
   }

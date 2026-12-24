@@ -37,6 +37,7 @@ export interface StarterLayoutOverrides {
   readonly showCopyright?: boolean;
   readonly showCookieSettingsLink?: boolean;
   readonly showAppVersion?: boolean;
+  readonly showFooterLanguagePicker?: boolean;
   readonly footerLinksPosition?: FooterLinksPosition;
 }
 
@@ -78,6 +79,8 @@ export class StarterLayoutConfigService {
     showCookieSettingsLink:
       this.siteConfig.layout?.footer?.showCookieSettingsLink ?? DEFAULT_FOOTER_CONFIG.showCookieSettingsLink,
     showAppVersion: this.siteConfig.layout?.footer?.showAppVersion ?? DEFAULT_FOOTER_CONFIG.showAppVersion,
+    showFooterLanguagePicker:
+      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,
     footerLinksPosition: this.siteConfig.layout?.footer?.linksPosition ?? DEFAULT_FOOTER_CONFIG.linksPosition
   };
 

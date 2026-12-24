@@ -48,6 +48,7 @@ const createValidSiteConfig = (): SiteConfig => ({
       showCopyright: true,
       showCookieSettingsLink: false,
       showAppVersion: false,
+      showLanguagePicker: true,
       linksPosition: 'right',
       links: [
         {
@@ -376,6 +377,7 @@ describe('site-config.token', () => {
             showCopyright: true,
             showCookieSettingsLink: false,
             showAppVersion: false,
+            showLanguagePicker: true,
             linksPosition: 'right',
             links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }]
           }
@@ -400,6 +402,7 @@ describe('site-config.token', () => {
             showCopyright: true,
             showCookieSettingsLink: false,
             showAppVersion: false,
+            showLanguagePicker: true,
             linksPosition: 'right',
             links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }]
           }

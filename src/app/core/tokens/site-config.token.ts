@@ -126,6 +126,7 @@ export const siteFooterConfigSchema = z.object({
   showCopyright: z.boolean().default(true),
   showCookieSettingsLink: z.boolean().default(false),
   showAppVersion: z.boolean().default(false),
+  showLanguagePicker: z.boolean().default(true),
   linksPosition: footerLinksPositionSchema.default('right'),
   links: z.array(siteFooterLinkSchema).default([])
 });
@@ -254,6 +255,7 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showCopyright: true,
   showCookieSettingsLink: false,
   showAppVersion: false,
+  showLanguagePicker: true,
   linksPosition: 'right',
   links: []
 };

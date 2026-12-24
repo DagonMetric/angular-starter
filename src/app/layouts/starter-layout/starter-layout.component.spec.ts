@@ -57,6 +57,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       showCopyright: true,
       showCookieSettingsLink: false,
       showAppVersion: false,
+      showLanguagePicker: true,
       linksPosition: 'right',
       links: [
         { labelKey: 'nav.home', path: '/' },
@@ -324,6 +325,7 @@ describe('StarterLayoutComponent', () => {
             'common.moreOptions': 'More options',
             'common.copyright': '© {{year}} {{organization}}',
             'cookieConsent.title': 'Cookie preferences',
+            'appearance.language': 'Language',
             'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.footer': 'Footer nav',
@@ -351,6 +353,9 @@ describe('StarterLayoutComponent', () => {
     expect(footerAnchors[1].getAttribute('rel')).toBe('noopener noreferrer');
     expect(el.querySelector('.site-footer__version')).toBeNull();
     expect(el.querySelector('.site-footer__link-btn')).toBeNull();
+    const footerLangSelect = el.querySelector('.site-footer__language mat-select');
+    expect(footerLangSelect).not.toBeNull();
+    expect(footerLangSelect?.getAttribute('aria-label')).toBe('Language');
 
     fixture.componentRef.setInput('showAppVersion', true);
     fixture.componentRef.setInput('showCookieSettingsLink', true);
@@ -396,10 +401,18 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('showCopyright', false);
     fixture.componentRef.setInput('showAppVersion', false);
     fixture.componentRef.setInput('showCookieSettingsLink', false);
+    fixture.componentRef.setInput('showFooterLanguagePicker', false);
     fixture.componentRef.setInput('footerLinks', []);
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
+    // Footer renders when only language picker is visible
+    fixture.componentRef.setInput('showFooterLanguagePicker', true);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')).not.toBeNull();
+    expect(el.querySelector('.site-footer__language mat-select')).not.toBeNull();
+
+    fixture.componentRef.setInput('showFooterLanguagePicker', false);
     fixture.componentRef.setInput('showCopyright', true);
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();

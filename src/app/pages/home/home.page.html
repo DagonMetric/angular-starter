@@ -482,6 +482,13 @@
         >
           {{ languageService.translate('pages.home.layoutAdjustments.footer.showCookieSettingsLink') }}
         </mat-slide-toggle>
+        <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter || !languageService.isMultiLanguage"
+          [checked]="layoutConfig.effective().showFooterLanguagePicker"
+          (change)="updateLayout({ showFooterLanguagePicker: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showLanguagePicker') }}
+        </mat-slide-toggle>
       </div>
     </div>
   </div>

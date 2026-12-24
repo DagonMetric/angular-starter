@@ -14,8 +14,10 @@ import {
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormField, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatOption, MatSelect } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -66,10 +68,14 @@ const BRAND_GAP_PX = 8;
     RouterOutlet,
     MatButton,
     MatIconButton,
+    MatFormField,
+    MatPrefix,
     MatIcon,
     MatMenu,
     MatMenuItem,
     MatMenuTrigger,
+    MatOption,
+    MatSelect,
     MatToolbar,
     LocalizedRoutePipe,
     LanguageSwitcherComponent,
@@ -197,6 +203,9 @@ export class StarterLayoutComponent {
   });
   readonly showAppVersion = input<boolean, boolean | undefined>(this.footerConfig.showAppVersion, {
     transform: (v) => v ?? this.footerConfig.showAppVersion
+  });
+  readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
+    transform: (v) => v ?? this.footerConfig.showLanguagePicker
   });
   readonly footerLinksPosition = input<FooterLinksPosition, FooterLinksPosition | undefined>(
     this.footerConfig.linksPosition,
@@ -327,6 +336,9 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowAppVersion = computed(
     () => this.layoutConfigService.overrides().showAppVersion ?? this.showAppVersion()
   );
+  protected readonly effectiveShowFooterLanguagePicker = computed(
+    () => this.layoutConfigService.overrides().showFooterLanguagePicker ?? this.showFooterLanguagePicker()
+  );
   protected readonly effectiveFooterLinksPosition = computed(
     () => this.layoutConfigService.overrides().footerLinksPosition ?? this.footerLinksPosition()
   );
@@ -353,7 +365,12 @@ export class StarterLayoutComponent {
   protected readonly hasFooterNav = computed(
     () => this.footerLinks().length > 0 || (this.effectiveShowCookieSettingsLink() && this.cookieConsentService.enabled)
   );
-  protected readonly hasFooterContent = computed(() => this.hasFooterMeta() || this.hasFooterNav());
+  protected readonly hasFooterLanguagePicker = computed(
+    () => this.effectiveShowFooterLanguagePicker() && this.languageService.isMultiLanguage
+  );
+  protected readonly hasFooterContent = computed(
+    () => this.hasFooterMeta() || this.hasFooterNav() || this.hasFooterLanguagePicker()
+  );
 
   protected readonly hasVisibleLogo = computed(() => Boolean(this.activeTopToolbarLogo()) && this.effectiveShowLogo());
   protected readonly hasVisibleTitle = computed(() => this.effectiveShowTitle());
@@ -518,6 +535,10 @@ export class StarterLayoutComponent {
     if (typeof mainEl.scrollIntoView === 'function') {
       mainEl.scrollIntoView({ block: 'start' });
     }
+  }
+
+  protected selectLanguage(code: string): void {
+    this.languageService.setLanguage(code);
   }
 
   protected async openSettingsDialog(): Promise<void> {
