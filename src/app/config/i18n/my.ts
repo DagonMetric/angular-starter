@@ -102,8 +102,6 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.footer.showLogo': 'လိုဂို ပြမည်',
   'pages.home.layoutAdjustments.footer.useWordMarkLogo': 'Wordmark လိုဂို သုံးမည်',
   'pages.home.layoutAdjustments.footer.showCopyright': 'မူပိုင်ခွင့် ပြမည်',
-  'pages.home.layoutAdjustments.footer.showAppVersion': 'App ဗားရှင်း ပြမည်',
-  'pages.home.layoutAdjustments.footer.showCookieSettingsLink': 'ကွတ်ကီး ဆက်တင် လင့်ခ် ပြမည်',
   'pages.home.layoutAdjustments.footer.showLanguagePicker': 'ဘာသာစကား ရွေးချယ်မှု ပြမည်',
 
   'pages.about.title': 'အကြောင်းအရာ',

@@ -59,7 +59,6 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
 import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
 
-import { environment } from '../../../environments/environment';
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
@@ -133,7 +132,6 @@ export class StarterLayoutComponent {
 
   protected readonly isBrowser = isPlatformBrowser(this.platformId);
   protected readonly currentYear = new Date().getUTCFullYear();
-  protected readonly appVersion = environment.appVersion;
 
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
@@ -207,12 +205,6 @@ export class StarterLayoutComponent {
   );
   readonly showCopyright = input<boolean, boolean | undefined>(this.footerConfig.showCopyright, {
     transform: (v) => v ?? this.footerConfig.showCopyright
-  });
-  readonly showCookieSettingsLink = input<boolean, boolean | undefined>(this.footerConfig.showCookieSettingsLink, {
-    transform: (v) => v ?? this.footerConfig.showCookieSettingsLink
-  });
-  readonly showAppVersion = input<boolean, boolean | undefined>(this.footerConfig.showAppVersion, {
-    transform: (v) => v ?? this.footerConfig.showAppVersion
   });
   readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
     transform: (v) => v ?? this.footerConfig.showLanguagePicker
@@ -344,12 +336,6 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowCopyright = computed(
     () => this.layoutConfigService.overrides().showCopyright ?? this.showCopyright()
   );
-  protected readonly effectiveShowCookieSettingsLink = computed(
-    () => this.layoutConfigService.overrides().showCookieSettingsLink ?? this.showCookieSettingsLink()
-  );
-  protected readonly effectiveShowAppVersion = computed(
-    () => this.layoutConfigService.overrides().showAppVersion ?? this.showAppVersion()
-  );
   protected readonly effectiveShowFooterLanguagePicker = computed(
     () => this.layoutConfigService.overrides().showFooterLanguagePicker ?? this.showFooterLanguagePicker()
   );
@@ -371,14 +357,9 @@ export class StarterLayoutComponent {
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
   );
   protected readonly hasFooterMeta = computed(
-    () =>
-      (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) ||
-      this.effectiveShowCopyright() ||
-      this.effectiveShowAppVersion()
+    () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
-  protected readonly hasFooterNav = computed(
-    () => this.footerLinks().length > 0 || (this.effectiveShowCookieSettingsLink() && this.cookieConsentService.enabled)
-  );
+  protected readonly hasFooterNav = computed(() => this.footerLinks().length > 0);
   protected readonly hasFooterLanguagePicker = computed(
     () => this.effectiveShowFooterLanguagePicker() && this.languageService.isMultiLanguage
   );

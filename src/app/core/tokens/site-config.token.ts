@@ -124,8 +124,6 @@ export const siteFooterConfigSchema = z.object({
   useWordMarkLogo: z.boolean().default(true),
   logoColorMode: footerLogoColorModeSchema.default('original'),
   showCopyright: z.boolean().default(true),
-  showCookieSettingsLink: z.boolean().default(false),
-  showAppVersion: z.boolean().default(false),
   showLanguagePicker: z.boolean().default(true),
   linksPosition: footerLinksPositionSchema.default('right'),
   links: z.array(siteFooterLinkSchema).default([])
@@ -253,8 +251,6 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   useWordMarkLogo: true,
   logoColorMode: 'original',
   showCopyright: true,
-  showCookieSettingsLink: false,
-  showAppVersion: false,
   showLanguagePicker: true,
   linksPosition: 'right',
   links: []

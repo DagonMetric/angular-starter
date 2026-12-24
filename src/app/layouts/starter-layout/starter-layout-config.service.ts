@@ -35,8 +35,6 @@ export interface StarterLayoutOverrides {
   readonly footerUseWordMarkLogo?: boolean;
   readonly footerLogoColorMode?: FooterLogoColorMode;
   readonly showCopyright?: boolean;
-  readonly showCookieSettingsLink?: boolean;
-  readonly showAppVersion?: boolean;
   readonly showFooterLanguagePicker?: boolean;
   readonly footerLinksPosition?: FooterLinksPosition;
 }
@@ -76,9 +74,6 @@ export class StarterLayoutConfigService {
     footerUseWordMarkLogo: this.siteConfig.layout?.footer?.useWordMarkLogo ?? DEFAULT_FOOTER_CONFIG.useWordMarkLogo,
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
-    showCookieSettingsLink:
-      this.siteConfig.layout?.footer?.showCookieSettingsLink ?? DEFAULT_FOOTER_CONFIG.showCookieSettingsLink,
-    showAppVersion: this.siteConfig.layout?.footer?.showAppVersion ?? DEFAULT_FOOTER_CONFIG.showAppVersion,
     showFooterLanguagePicker:
       this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,
     footerLinksPosition: this.siteConfig.layout?.footer?.linksPosition ?? DEFAULT_FOOTER_CONFIG.linksPosition

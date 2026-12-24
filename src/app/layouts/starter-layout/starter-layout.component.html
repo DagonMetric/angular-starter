@@ -372,12 +372,6 @@
                 }}
               </small>
             }
-            @if (effectiveShowCopyright() && effectiveShowAppVersion()) {
-              <span class="site-footer__separator" aria-hidden="true">·</span>
-            }
-            @if (effectiveShowAppVersion()) {
-              <span class="site-footer__version">v{{ appVersion }}</span>
-            }
           </div>
         }
 
@@ -399,11 +393,6 @@
                   {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
                 </a>
               }
-            }
-            @if (effectiveShowCookieSettingsLink() && cookieConsentService.enabled) {
-              <button type="button" class="site-footer__link site-footer__link-btn" (click)="openSettingsDialog()">
-                {{ languageService.translate('cookieConsent.title') }}
-              </button>
             }
           </nav>
         }

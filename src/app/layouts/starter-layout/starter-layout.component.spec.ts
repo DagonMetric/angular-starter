@@ -55,8 +55,6 @@ const createTestSiteConfig = (): SiteConfig => ({
       useWordMarkLogo: false,
       logoColorMode: 'original',
       showCopyright: true,
-      showCookieSettingsLink: false,
-      showAppVersion: false,
       showLanguagePicker: true,
       linksPosition: 'right',
       links: [
@@ -302,23 +300,12 @@ describe('StarterLayoutComponent', () => {
     expect(el?.querySelector('button.topbar__more-trigger')).not.toBeNull();
   });
 
-  it('renders configurable footer with copyright, links, version, cookie settings button, and visibility toggle', async () => {
-    const openDialogSpy = vi.fn();
-
+  it('renders configurable footer with copyright, links, language picker, and visibility toggle', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
-          cookieConsent: {
-            enabled: true,
-            showDecline: true,
-            learnMorePath: '/privacy',
-            position: 'right',
-            useInverseColorMode: true
-          }
-        }),
+        provideSiteConfig(createTestSiteConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -327,7 +314,6 @@ describe('StarterLayoutComponent', () => {
             'common.skipToContent': 'Skip to content',
             'common.moreOptions': 'More options',
             'common.copyright': '© {{year}} {{organization}}',
-            'cookieConsent.title': 'Cookie preferences',
             'appearance.language': 'Language',
             'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
@@ -340,7 +326,6 @@ describe('StarterLayoutComponent', () => {
             'nav.terms': 'Terms'
           }
         }),
-        { provide: MatDialog, useValue: { open: openDialogSpy } },
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -356,18 +341,13 @@ describe('StarterLayoutComponent', () => {
     expect(footerAnchors[1].textContent.trim()).toBe('About Example Org');
     expect(footerAnchors[2].getAttribute('target')).toBe('_blank');
     expect(footerAnchors[2].getAttribute('rel')).toBe('noopener noreferrer');
-    expect(el.querySelector('.site-footer__version')).toBeNull();
-    expect(el.querySelector('.site-footer__link-btn')).toBeNull();
     const footerLangSelect = el.querySelector('.site-footer__language mat-select');
     expect(footerLangSelect).not.toBeNull();
     expect(footerLangSelect?.getAttribute('aria-label')).toBe('Language');
 
-    fixture.componentRef.setInput('showAppVersion', true);
-    fixture.componentRef.setInput('showCookieSettingsLink', true);
     fixture.componentRef.setInput('showFooterLogo', true);
     fixture.componentRef.setInput('footerLinksPosition', 'left');
     fixture.detectChanges();
-    expect(el.querySelector('.site-footer__version')?.textContent.trim()).toMatch(/^v\d+\.\d+\.\d+/);
     expect(el.querySelector('img.site-footer__logo')).not.toBeNull();
     expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();
 
@@ -394,18 +374,9 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
 
-    const cookieBtn = el.querySelector<HTMLButtonElement>('.site-footer__link-btn');
-    expect(cookieBtn).not.toBeNull();
-    cookieBtn?.click();
-    await vi.waitFor(() => {
-      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
-    });
-
     // Suppress empty <footer> landmark when all footer sections are hidden/empty
     fixture.componentRef.setInput('showFooterLogo', false);
     fixture.componentRef.setInput('showCopyright', false);
-    fixture.componentRef.setInput('showAppVersion', false);
-    fixture.componentRef.setInput('showCookieSettingsLink', false);
     fixture.componentRef.setInput('showFooterLanguagePicker', false);
     fixture.componentRef.setInput('footerLinks', []);
     fixture.detectChanges();
@@ -427,7 +398,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
-    layoutConfig.patch({ showFooter: true, showAppVersion: true, footerLinksPosition: 'left' });
+    layoutConfig.patch({ showFooter: true, footerLinksPosition: 'left' });
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
     expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();

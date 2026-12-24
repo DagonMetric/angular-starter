@@ -544,9 +544,7 @@
   }
 }
 
-.site-footer__copyright,
-.site-footer__version,
-.site-footer__separator {
+.site-footer__copyright {
   margin: 0;
   font-size: 14px;
   color: var(--mat-sys-on-surface-variant);
@@ -578,14 +576,6 @@
     color: var(--mat-sys-primary);
     font-weight: 500;
   }
-}
-
-.site-footer__link-btn {
-  padding-inline: 0;
-  border: none;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
 }
 
 .site-footer__language {

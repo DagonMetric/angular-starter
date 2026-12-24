@@ -56,8 +56,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       useWordMarkLogo: true,
       logoColorMode: 'monochrome',
       showCopyright: false,
-      showCookieSettingsLink: true,
-      showAppVersion: false,
       showLanguagePicker: true,
       linksPosition: 'left',
       links: [

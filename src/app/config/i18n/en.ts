@@ -102,8 +102,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.footer.showLogo': 'Show logo',
   'pages.home.layoutAdjustments.footer.useWordMarkLogo': 'Use wordmark logo',
   'pages.home.layoutAdjustments.footer.showCopyright': 'Show copyright',
-  'pages.home.layoutAdjustments.footer.showAppVersion': 'Show app version',
-  'pages.home.layoutAdjustments.footer.showCookieSettingsLink': 'Show cookie settings link',
   'pages.home.layoutAdjustments.footer.showLanguagePicker': 'Show language picker',
 
   'pages.about.title': 'About',
