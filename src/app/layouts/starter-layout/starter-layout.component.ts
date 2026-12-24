@@ -230,6 +230,8 @@ export class StarterLayoutComponent {
   private cachedContentMaxWidth: number | null = null;
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
+  private lastMarqueeOverflow = 0;
+  private lastMarqueeDir = '';
   private languageScrollRestoreSub: Subscription | null = null;
   private languageScrollRestoreTimer: ReturnType<typeof setTimeout> | null = null;
   private languageScrollRestoreRafId: number | null = null;
@@ -407,6 +409,11 @@ export class StarterLayoutComponent {
     return this.hasBesideContentBrand() || this.hasContentContainerLeftBrand() || this.hasTopToolbarNav();
   });
 
+  protected readonly homeRoute = computed(() => this.languageService.localizePath('/'));
+  protected readonly siteTitle = computed(() => this.languageService.translate(this.siteConfig.titleKey));
+  protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
+  protected readonly primaryNavLabel = computed(() => this.languageService.translate('nav.primary'));
+  protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
   protected readonly settingsMenuLabel = computed(() => this.languageService.translate('settings.title'));
   protected readonly formattedCurrentYear = computed(() =>
     this.languageService.formatNumber(this.currentYear, { useGrouping: false })
@@ -414,16 +421,22 @@ export class StarterLayoutComponent {
   protected readonly footerTranslationParams = computed(() => ({
     organization: this.languageService.translate(this.siteConfig.organizationNameKey)
   }));
+  protected readonly copyrightText = computed(() =>
+    this.languageService.translate('common.copyright', {
+      year: this.formattedCurrentYear(),
+      organization: this.footerTranslationParams().organization
+    })
+  );
 
   constructor() {
+    if (!this.isBrowser) {
+      return;
+    }
+
     let resizeObserver: ResizeObserver | null = null;
     let rafId: number | null = null;
 
     const runMeasure = (): void => {
-      if (!isPlatformBrowser(this.platformId)) {
-        return;
-      }
-
       if (rafId !== null && this.win && typeof this.win.cancelAnimationFrame === 'function') {
         this.win.cancelAnimationFrame(rafId);
         rafId = null;
@@ -434,10 +447,6 @@ export class StarterLayoutComponent {
     };
 
     const scheduleRafMeasure = (): void => {
-      if (!isPlatformBrowser(this.platformId)) {
-        return;
-      }
-
       if (this.win && typeof this.win.requestAnimationFrame === 'function') {
         if (rafId !== null) {
           this.win.cancelAnimationFrame(rafId);
@@ -454,22 +463,16 @@ export class StarterLayoutComponent {
     };
 
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) {
-        return;
-      }
-
-      if (typeof ResizeObserver !== 'undefined') {
+      const hasResizeObserver = typeof ResizeObserver !== 'undefined';
+      if (hasResizeObserver) {
         resizeObserver = new ResizeObserver(() => {
           scheduleRafMeasure();
         });
         this.observeBrandTitle(resizeObserver);
+      } else {
+        this.win?.addEventListener('resize', runMeasure, { passive: true });
       }
 
-      const onWindowResize = (): void => {
-        runMeasure();
-      };
-
-      this.win?.addEventListener('resize', onWindowResize, { passive: true });
       runMeasure();
 
       if ('fonts' in this.document) {
@@ -481,7 +484,9 @@ export class StarterLayoutComponent {
       this.destroyRef.onDestroy(() => {
         resizeObserver?.disconnect();
         resizeObserver = null;
-        this.win?.removeEventListener('resize', onWindowResize);
+        if (!hasResizeObserver) {
+          this.win?.removeEventListener('resize', runMeasure);
+        }
         if (rafId !== null) {
           this.win?.cancelAnimationFrame(rafId);
           rafId = null;
@@ -713,9 +718,13 @@ export class StarterLayoutComponent {
     const textEl = this.brandTitleText()?.nativeElement;
 
     if (this.effectiveTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
-      this.brandTitleOverflowPx.set(0);
-      wrapEl?.style.removeProperty('--app-brand-marquee-offset');
-      wrapEl?.style.removeProperty('--app-brand-marquee-duration');
+      if (this.lastMarqueeOverflow !== 0) {
+        this.lastMarqueeOverflow = 0;
+        this.lastMarqueeDir = '';
+        this.brandTitleOverflowPx.set(0);
+        wrapEl?.style.removeProperty('--app-brand-marquee-offset');
+        wrapEl?.style.removeProperty('--app-brand-marquee-duration');
+      }
       return;
     }
 
@@ -726,12 +735,19 @@ export class StarterLayoutComponent {
     );
     const rawOverflow = availableWidth > 0 ? contentWidth - availableWidth : 0;
     const overflow = rawOverflow > 1 ? rawOverflow + MARQUEE_EDGE_BUFFER_PX : 0;
+    const dir = this.languageService.direction();
 
+    if (overflow === this.lastMarqueeOverflow && dir === this.lastMarqueeDir) {
+      return;
+    }
+
+    this.lastMarqueeOverflow = overflow;
+    this.lastMarqueeDir = dir;
     this.brandTitleOverflowPx.set(overflow);
 
     if (overflow > 0) {
       const durationSeconds = Math.max(4, Math.min(12, Math.round(overflow / 18) + 3));
-      const directionSign = this.languageService.direction() === 'rtl' ? '' : '-';
+      const directionSign = dir === 'rtl' ? '' : '-';
       wrapEl.style.setProperty('--app-brand-marquee-offset', `${directionSign}${String(overflow)}px`);
       wrapEl.style.setProperty('--app-brand-marquee-duration', `${String(durationSeconds)}s`);
     } else {

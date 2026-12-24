@@ -29,10 +29,7 @@
         [class.topbar__brand--logo-only]="!showTitleInToolbarLeft() && !showTitleInBesideContent()"
       >
         @if (hasToolbarLeftBrand()) {
-          <a
-            class="brand-link brand-link--toolbar-left"
-            [routerLink]="'/' | localizedRoute: languageService.language()"
-          >
+          <a class="brand-link brand-link--toolbar-left" [routerLink]="homeRoute()">
             @if (showLogoInToolbarLeft()) {
               <ng-container
                 [ngTemplateOutlet]="topToolbarLogoTpl"
@@ -40,20 +37,7 @@
               />
             }
             @if (showTitleInToolbarLeft()) {
-              <span
-                #brandTitleWrap
-                class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
-                [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
-                [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
-              >
-                <span
-                  #brandTitleText
-                  class="brand-link__name"
-                  [class.brand-link__name--with-wordmark]="hasVisibleLogo() && effectiveUseWordMarkLogo()"
-                  >{{ languageService.translate(siteConfig.titleKey) }}</span
-                >
-              </span>
+              <ng-container [ngTemplateOutlet]="brandTitleTpl" />
             }
           </a>
         }
@@ -61,7 +45,7 @@
         @if (hasBesideContentBrand()) {
           <a
             class="brand-link brand-link--beside-content-container"
-            [routerLink]="'/' | localizedRoute: languageService.language()"
+            [routerLink]="homeRoute()"
             [attr.aria-hidden]="isBesideBrandDecorative() ? 'true' : null"
             [attr.tabindex]="isBesideBrandDecorative() ? -1 : null"
           >
@@ -74,20 +58,7 @@
               />
             }
             @if (showTitleInBesideContent()) {
-              <span
-                #brandTitleWrap
-                class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
-                [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
-                [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
-              >
-                <span
-                  #brandTitleText
-                  class="brand-link__name"
-                  [class.brand-link__name--with-wordmark]="hasVisibleLogo() && effectiveUseWordMarkLogo()"
-                  >{{ languageService.translate(siteConfig.titleKey) }}</span
-                >
-              </span>
+              <ng-container [ngTemplateOutlet]="brandTitleTpl" />
             }
           </a>
         }
@@ -97,14 +68,10 @@
         class="topbar__nav-container"
         [class.topbar__nav-container--contained]="useContainedGrid()"
         [class.topbar__nav-container--has-brand]="hasContentContainerLeftBrand()"
-        [class.topbar__nav-container--content-container-left]="effectiveTopNavPosition() === 'content-container-left'"
         [class.topbar__nav-container--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
       >
         @if (hasContentContainerLeftBrand()) {
-          <a
-            class="brand-link brand-link--content-container-left"
-            [routerLink]="'/' | localizedRoute: languageService.language()"
-          >
+          <a class="brand-link brand-link--content-container-left" [routerLink]="homeRoute()">
             @if (showLogoInContentContainerLeft()) {
               <ng-container
                 [ngTemplateOutlet]="topToolbarLogoTpl"
@@ -112,20 +79,7 @@
               />
             }
             @if (showTitleInContentContainerLeft()) {
-              <span
-                #brandTitleWrap
-                class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
-                [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
-                [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
-              >
-                <span
-                  #brandTitleText
-                  class="brand-link__name"
-                  [class.brand-link__name--with-wordmark]="hasVisibleLogo() && effectiveUseWordMarkLogo()"
-                  >{{ languageService.translate(siteConfig.titleKey) }}</span
-                >
-              </span>
+              <ng-container [ngTemplateOutlet]="brandTitleTpl" />
             }
           </a>
         }
@@ -172,6 +126,23 @@
   @if (hasSecondaryToolbar() && (!effectiveTopToolbarSticky() || !effectiveSecondaryToolbarSticky())) {
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
+
+  <ng-template #brandTitleTpl>
+    <span
+      #brandTitleWrap
+      class="brand-link__name-wrap"
+      [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
+      [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
+      [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
+    >
+      <span
+        #brandTitleText
+        class="brand-link__name"
+        [class.brand-link__name--with-wordmark]="hasVisibleLogo() && effectiveUseWordMarkLogo()"
+        >{{ siteTitle() }}</span
+      >
+    </span>
+  </ng-template>
 
   <ng-template #topToolbarLogoTpl let-hasAdjacentTitle="hasAdjacentTitle">
     @if (activeTopToolbarLogo(); as brandLogo) {
@@ -222,7 +193,7 @@
       class="topbar__nav"
       [class.topbar__nav--content-container-left]="effectiveTopNavPosition() === 'content-container-left'"
       [class.topbar__nav--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
-      [attr.aria-label]="languageService.translate('nav.primary')"
+      [attr.aria-label]="primaryNavLabel()"
     >
       @for (item of navLinks(); track item.id) {
         @if (item.external) {
@@ -237,7 +208,7 @@
               <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             }
             <span>{{ languageService.translate(item.labelKey) }}</span>
-            <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+            <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
           </a>
         } @else {
           <a
@@ -272,7 +243,7 @@
           effectiveSecondaryNavPosition() === 'content-container-left'
         "
       >
-        <nav class="secondary-toolbar__nav" [attr.aria-label]="languageService.translate('nav.primary')">
+        <nav class="secondary-toolbar__nav" [attr.aria-label]="primaryNavLabel()">
           @for (item of navLinks(); track item.id) {
             @if (item.external) {
               <a
@@ -285,7 +256,7 @@
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                 }
                 <span>{{ languageService.translate(item.labelKey) }}</span>
-                <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+                <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
               </a>
             } @else {
               <a
@@ -324,7 +295,7 @@
           <div class="site-footer__meta">
             @if (effectiveShowFooterLogo()) {
               @if (activeFooterLogo(); as brandLogo) {
-                <a class="site-footer__logo-link" [routerLink]="'/' | localizedRoute: languageService.language()">
+                <a class="site-footer__logo-link" [routerLink]="homeRoute()">
                   @if (effectiveFooterUseWordMarkLogo()) {
                     <img
                       class="site-footer__logo site-footer__logo--wordmark"
@@ -348,20 +319,13 @@
               }
             }
             @if (effectiveShowCopyright()) {
-              <small class="site-footer__copyright">
-                {{
-                  languageService.translate('common.copyright', {
-                    year: formattedCurrentYear(),
-                    organization: languageService.translate(siteConfig.organizationNameKey)
-                  })
-                }}
-              </small>
+              <small class="site-footer__copyright">{{ copyrightText() }}</small>
             }
           </div>
         }
 
         @if (hasFooterNav()) {
-          <nav class="site-footer__nav no-print" [attr.aria-label]="languageService.translate('nav.footer')">
+          <nav class="site-footer__nav no-print" [attr.aria-label]="footerNavLabel()">
             @for (item of footerLinks(); track `${item.labelKey}:${item.path}`) {
               @if (item.external) {
                 <a
@@ -372,7 +336,7 @@
                 >
                   <span>{{ languageService.translate(item.labelKey, footerTranslationParams()) }}</span>
                   <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
-                  <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+                  <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
                 </a>
               } @else {
                 <a
@@ -390,27 +354,25 @@
         }
 
         @if (hasFooterLanguagePicker()) {
-          <div class="site-footer__actions no-print">
-            <div class="site-footer__language">
-              <mat-form-field
-                class="site-footer__language-field app-form-field--auto-width"
-                appearance="outline"
-                subscriptSizing="dynamic"
+          <div class="site-footer__language no-print">
+            <mat-form-field
+              class="site-footer__language-field app-form-field--auto-width"
+              appearance="outline"
+              subscriptSizing="dynamic"
+            >
+              <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
+              <mat-select
+                #footerLanguageSelect
+                [value]="languageService.language()"
+                [panelWidth]="null"
+                [aria-label]="languageService.translate('appearance.language')"
+                (selectionChange)="selectLanguage($event.value)"
               >
-                <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
-                <mat-select
-                  #footerLanguageSelect
-                  [value]="languageService.language()"
-                  [panelWidth]="null"
-                  [aria-label]="languageService.translate('appearance.language')"
-                  (selectionChange)="selectLanguage($event.value)"
-                >
-                  @for (lang of languageService.supportedLanguages; track lang.code) {
-                    <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
+                @for (lang of languageService.supportedLanguages; track lang.code) {
+                  <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
           </div>
         }
       </div>
