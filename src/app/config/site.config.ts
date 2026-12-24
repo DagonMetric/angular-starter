@@ -95,7 +95,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       nativeLabel: 'မြန်မာ',
       englishLabel: 'Myanmar',
       dir: 'ltr',
-      intlLocale: 'my-MM'
+      intlLocale: 'my-MM-u-nu-mymr'
     }
   ],
   defaultColorMode: 'system',

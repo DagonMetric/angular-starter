@@ -86,6 +86,11 @@ export function provideTranslationLoader(
   ]);
 }
 
+function extractNumberingSystem(locale: string): string | undefined {
+  const match = /-u-(?:[a-z0-9-]+-)?nu-([a-z0-9]+)/i.exec(locale);
+  return match?.[1]?.toLowerCase();
+}
+
 function serializeIntlOptions(options: object | undefined): string {
   if (!options) {
     return '';
@@ -589,11 +594,23 @@ export class LanguageService {
   }
 
   private resolveLocaleChain(locale: string): string[] {
-    return locale === this.defaultIntlLocale ? [locale] : [locale, this.defaultIntlLocale];
+    if (locale === this.defaultIntlLocale) {
+      return [locale];
+    }
+
+    const numberingSystem = extractNumberingSystem(locale);
+    const fallbackLocale =
+      numberingSystem && !extractNumberingSystem(this.defaultIntlLocale)
+        ? `${this.defaultIntlLocale}-u-nu-${numberingSystem}`
+        : this.defaultIntlLocale;
+
+    return [locale, fallbackLocale];
   }
 
   private getDateTimeFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-    const key = `${locale}|${serializeIntlOptions(options)}`;
+    const numberingSystem = options.numberingSystem ?? extractNumberingSystem(locale);
+    const resolvedOptions: Intl.DateTimeFormatOptions = numberingSystem ? { ...options, numberingSystem } : options;
+    const key = `${locale}|${serializeIntlOptions(resolvedOptions)}`;
     const cached = this.dateTimeFormatCache.get(key);
     if (cached) {
       return cached;
@@ -601,16 +618,20 @@ export class LanguageService {
 
     let formatter: Intl.DateTimeFormat;
     try {
-      formatter = new Intl.DateTimeFormat(this.resolveLocaleChain(locale), options);
+      formatter = new Intl.DateTimeFormat(this.resolveLocaleChain(locale), resolvedOptions);
     } catch {
-      formatter = new Intl.DateTimeFormat(undefined, options);
+      formatter = new Intl.DateTimeFormat(undefined, resolvedOptions);
     }
 
     return setBoundedCache(this.dateTimeFormatCache, key, formatter);
   }
 
   private getNumberFormatter(locale: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
-    const key = `${locale}|${serializeIntlOptions(options)}`;
+    const numberingSystem = options?.numberingSystem ?? extractNumberingSystem(locale);
+    const resolvedOptions: Intl.NumberFormatOptions | undefined = numberingSystem
+      ? { ...options, numberingSystem }
+      : options;
+    const key = `${locale}|${serializeIntlOptions(resolvedOptions)}`;
     const cached = this.numberFormatCache.get(key);
     if (cached) {
       return cached;
@@ -618,9 +639,9 @@ export class LanguageService {
 
     let formatter: Intl.NumberFormat;
     try {
-      formatter = new Intl.NumberFormat(this.resolveLocaleChain(locale), options);
+      formatter = new Intl.NumberFormat(this.resolveLocaleChain(locale), resolvedOptions);
     } catch {
-      formatter = new Intl.NumberFormat(undefined, options);
+      formatter = new Intl.NumberFormat(undefined, resolvedOptions);
     }
 
     return setBoundedCache(this.numberFormatCache, key, formatter);

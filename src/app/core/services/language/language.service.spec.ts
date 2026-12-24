@@ -917,7 +917,7 @@ describe('LanguageService', () => {
           ...createTestSiteConfig(),
           supportedLanguages: [
             { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
-            { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM' }
+            { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM-u-nu-mymr' }
           ]
         }),
         { provide: LOCAL_STORAGE, useValue: null }

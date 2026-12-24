@@ -57,7 +57,7 @@ export const siteLanguageOptionSchema = z.object({
     .max(20)
     .regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)
     .optional(),
-  intlLocale: z.string().trim().min(2).max(20).optional()
+  intlLocale: z.string().trim().min(2).max(35).optional()
 });
 
 const safeUrlPathSchema = z
