@@ -7,8 +7,8 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette
+        primary: mat.$red-palette,
+        tertiary: mat.$yellow-palette
       ),
       typography: (
         plain-family: (
@@ -33,8 +33,8 @@ html {
   // Explicit light & dark surface/background overrides (single source of truth for theme-color & PWA)
   @include mat.theme-overrides(
     (
-      surface: light-dark(#faf9fd, #121316),
-      background: light-dark(#faf9fd, #121316)
+      surface: light-dark(#fff8f6, #181211),
+      background: light-dark(#fff8f6, #181211)
     )
   );
 }

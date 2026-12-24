@@ -31,13 +31,13 @@
       }
       var lightThemeMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
       if (lightThemeMeta) {
-        lightThemeMeta.setAttribute('data-theme-color', '#faf9fd');
-        lightThemeMeta.setAttribute('content', colorMode === 'dark' ? '#121316' : '#faf9fd');
+        lightThemeMeta.setAttribute('data-theme-color', '#fff8f6');
+        lightThemeMeta.setAttribute('content', colorMode === 'dark' ? '#181211' : '#fff8f6');
       }
       var darkThemeMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
       if (darkThemeMeta) {
-        darkThemeMeta.setAttribute('data-theme-color', '#121316');
-        darkThemeMeta.setAttribute('content', colorMode === 'light' ? '#faf9fd' : '#121316');
+        darkThemeMeta.setAttribute('data-theme-color', '#181211');
+        darkThemeMeta.setAttribute('content', colorMode === 'light' ? '#fff8f6' : '#181211');
       }
     }
 
