@@ -25,7 +25,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
 4. **DOM, RTL `Directionality`, & Query Param Cleanup**:
    - Dirty-checks and updates `document.documentElement.lang` (`option.hreflang || option.code`) and `document.documentElement.dir` (`'ltr' | 'rtl'`).
    - Synchronizes Angular CDK `Directionality` (`valueSignal` and `change` emitter) in real time so Angular Material overlays (`MatDialog`, `MatMenu`, `MatSelect`, `MatSlider`, `MatSnackBar`) switch between LTR and RTL without page reloads.
-   - When `cleanupQueryParam === true`, normalizes incoming `?lang=` URLs in the browser (`replaceUrl: true, scroll: 'manual'`) to their clean localized path (`/about?lang=my` -> `/my/about`) or stripped URL.
+   - When `cleanupQueryParam === true`, normalizes incoming `?lang=` URLs in the browser (`replaceUrl: true, scroll: 'manual', focusReset: 'manual'`) to their clean localized path (`/about?lang=my` -> `/my/about`) or stripped URL.
 5. **Eager, Dynamic & Lazy/Async Translation Dictionaries**:
    - Supports eager dictionaries via `provideTranslations(dictionaries)`, runtime feature registration via `registerTranslations(language, dictionary, options?)`, and code-split async loading (`Promise`, `Observable`, or sync dictionary) via `TRANSLATION_LOADER` / `provideTranslationLoader(loader, options?)`.
    - Deduplicates concurrent `loadLanguage(code)` requests, exposes `isLoading` and `loadedLanguages` signals, guards rapid `setLanguage` switches with a latest-wins request counter so raw keys never flash while chunks load, and logs chunk errors via `LoggerService.warn`.
@@ -34,7 +34,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
    - Memoizes `Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.ListFormat`, and `Intl.PluralRules` instances in bounded caches (max 64 entries with FIFO eviction and `[activeLocale, defaultLocale]` ECMA-402 fallback) powering `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, and `formatList`.
 7. **Localized Route Pipe & Reuse Strategy**:
    - Pure pipe `localizedRoute` delegates `transform(path, language?)` to `LanguageService.localizePath(path, language)` (routerLink-safe across all 4 routing strategies and external scheme URLs).
-   - `LocalizedRouteReuseStrategy` reuses sibling localized parent routes sharing either eager `component`/`children` or lazy `loadComponent`/`loadChildren` references to preserve layout state and scroll position.
+   - `LocalizedRouteReuseStrategy` reuses sibling localized parent routes sharing either eager `component`/`children` (including Angular-cloned child route arrays) or lazy `loadComponent`/`loadChildren` references to preserve layout state, focus, and scroll position.
 
 ## 2. Architecture & File Layout
 

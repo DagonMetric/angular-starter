@@ -1,8 +1,16 @@
 import { Directionality } from '@angular/cdk/bidi';
-import { PlatformLocation } from '@angular/common';
-import { Component, DOCUMENT, PLATFORM_ID, REQUEST, computed } from '@angular/core';
+import { PlatformLocation, ViewportScroller } from '@angular/common';
+import { Component, DOCUMENT, type OnDestroy, PLATFORM_ID, REQUEST, computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { type ActivatedRouteSnapshot, Router, provideRouter } from '@angular/router';
+import {
+  type ActivatedRouteSnapshot,
+  RouteReuseStrategy,
+  Router,
+  RouterOutlet,
+  provideRouter,
+  withInMemoryScrolling
+} from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { LoggerService } from '@core/services/logger/logger.service';
@@ -771,7 +779,7 @@ describe('LanguageService', () => {
     expect(trackedLogger.events()[0]?.params).toMatchObject({ language: 'my' });
   });
 
-  it('preserves scroll position via scroll: manual and supports replaceUrl when navigating on language change', () => {
+  it('preserves scroll position and focus via scroll/focusReset manual and supports replaceUrl when navigating on language change', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
@@ -785,16 +793,77 @@ describe('LanguageService', () => {
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     service.setLanguage('my');
-    expect(navigateSpy).toHaveBeenCalledWith('/my', { scroll: 'manual' });
+    expect(navigateSpy).toHaveBeenCalledWith('/my', { scroll: 'manual', focusReset: 'manual' });
 
     service.setLanguage('en', { replaceUrl: true });
-    expect(navigateSpy).not.toHaveBeenCalledWith('/', { replaceUrl: true, scroll: 'manual' }); // router.url mock stayed '/'
+    expect(navigateSpy).not.toHaveBeenCalledWith('/', { replaceUrl: true, scroll: 'manual', focusReset: 'manual' }); // router.url mock stayed '/'
 
     service.setLanguage('my', { replaceUrl: true });
-    expect(navigateSpy).toHaveBeenCalledWith('/my', { replaceUrl: true, scroll: 'manual' });
+    expect(navigateSpy).toHaveBeenCalledWith('/my', { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
 
     service.setLanguage('en', { syncQueryParam: true });
-    expect(navigateSpy).toHaveBeenCalledWith(expect.anything(), { replaceUrl: true, scroll: 'manual' });
+    expect(navigateSpy).toHaveBeenCalledWith(expect.anything(), {
+      replaceUrl: true,
+      scroll: 'manual',
+      focusReset: 'manual'
+    });
+  });
+
+  it('reuses parent and lazy child components across localized routes without calling scrollToPosition', async () => {
+    let shellDestroyCount = 0;
+    let childDestroyCount = 0;
+
+    @Component({ selector: 'app-test-shell', imports: [RouterOutlet], template: '<router-outlet />' })
+    class TestShellComponent implements OnDestroy {
+      ngOnDestroy(): void {
+        shellDestroyCount++;
+      }
+    }
+
+    @Component({ selector: 'app-test-child', template: '<p>child</p>' })
+    class TestChildComponent implements OnDestroy {
+      ngOnDestroy(): void {
+        childDestroyCount++;
+      }
+    }
+
+    const childRoutes = [
+      { path: '', pathMatch: 'full' as const, loadComponent: () => Promise.resolve(TestChildComponent) }
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(
+          [
+            { path: 'my', component: TestShellComponent, children: childRoutes },
+            { path: '', component: TestShellComponent, children: childRoutes }
+          ],
+          withInMemoryScrolling({
+            anchorScrolling: 'enabled',
+            scrollPositionRestoration: 'enabled'
+          })
+        ),
+        { provide: RouteReuseStrategy, useClass: LocalizedRouteReuseStrategy },
+        provideSiteConfig(createTestSiteConfig()),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const harness = await RouterTestingHarness.create('/');
+    const router = TestBed.inject(Router);
+    const scroller = TestBed.inject(ViewportScroller);
+    const service = TestBed.inject(LanguageService);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const scrollSpy = vi.spyOn(scroller, 'scrollToPosition');
+    service.setLanguage('my');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(router.url).toBe('/my');
+    expect(shellDestroyCount).toBe(0);
+    expect(childDestroyCount).toBe(0);
+    expect(scrollSpy).not.toHaveBeenCalled();
+    harness.fixture.destroy();
   });
 
   it('reuses localized parent routes sharing eager component/children or lazy loadComponent/loadChildren', () => {

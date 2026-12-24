@@ -61,6 +61,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       linksPosition: 'right',
       links: [
         { labelKey: 'nav.home', path: '/' },
+        { labelKey: 'nav.footerAbout', path: '/about' },
         { labelKey: 'nav.docs', path: 'https://example.test/docs', external: true }
       ]
     }
@@ -135,6 +136,7 @@ describe('StarterLayoutComponent', () => {
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
+            'nav.footerAbout': 'About {{organization}}',
             'nav.docs': 'Docs',
             'nav.privacy': 'Privacy',
             'nav.terms': 'Terms'
@@ -283,6 +285,7 @@ describe('StarterLayoutComponent', () => {
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
+            'nav.footerAbout': 'About {{organization}}',
             'nav.docs': 'Docs',
             'nav.privacy': 'Privacy',
             'nav.terms': 'Terms'
@@ -331,6 +334,7 @@ describe('StarterLayoutComponent', () => {
             'nav.footer': 'Footer nav',
             'nav.home': 'Home',
             'nav.about': 'About',
+            'nav.footerAbout': 'About {{organization}}',
             'nav.docs': 'Docs',
             'nav.privacy': 'Privacy',
             'nav.terms': 'Terms'
@@ -348,9 +352,10 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
     expect(el.textContent).toContain('Example Org');
     const footerAnchors = Array.from(el.querySelectorAll('footer.site-footer nav a'));
-    expect(footerAnchors.length).toBe(2);
-    expect(footerAnchors[1].getAttribute('target')).toBe('_blank');
-    expect(footerAnchors[1].getAttribute('rel')).toBe('noopener noreferrer');
+    expect(footerAnchors.length).toBe(3);
+    expect(footerAnchors[1].textContent.trim()).toBe('About Example Org');
+    expect(footerAnchors[2].getAttribute('target')).toBe('_blank');
+    expect(footerAnchors[2].getAttribute('rel')).toBe('noopener noreferrer');
     expect(el.querySelector('.site-footer__version')).toBeNull();
     expect(el.querySelector('.site-footer__link-btn')).toBeNull();
     const footerLangSelect = el.querySelector('.site-footer__language mat-select');

@@ -59,22 +59,18 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showCookieSettingsLink: false,
       showAppVersion: false,
       showLanguagePicker: true,
-      linksPosition: 'right',
+      linksPosition: 'left',
       links: [
         {
-          labelKey: 'nav.home',
-          path: '/'
-        },
-        {
-          labelKey: 'nav.about',
+          labelKey: 'nav.footerAbout',
           path: '/about'
         },
         {
-          labelKey: 'nav.privacy',
+          labelKey: 'nav.footerPrivacy',
           path: '/privacy'
         },
         {
-          labelKey: 'nav.terms',
+          labelKey: 'nav.footerTerms',
           path: '/terms'
         }
       ]

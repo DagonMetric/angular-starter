@@ -683,7 +683,7 @@ export class LanguageService {
       const cleanedUrl = removeQueryParamFromUrl(this.router.url, this.queryParam);
       const urlTree = this.router.parseUrl(cleanedUrl);
       urlTree.queryParams[this.queryParam] = code;
-      void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual' });
+      void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
       return;
     }
 
@@ -696,7 +696,8 @@ export class LanguageService {
       if (targetUrl !== this.router.url) {
         void this.router.navigateByUrl(targetUrl, {
           replaceUrl: options?.replaceUrl ?? true,
-          scroll: 'manual'
+          scroll: 'manual',
+          focusReset: 'manual'
         });
       }
       return;
@@ -707,7 +708,9 @@ export class LanguageService {
     if (targetUrl !== this.router.url) {
       void this.router.navigateByUrl(
         targetUrl,
-        options?.replaceUrl === true ? { replaceUrl: true, scroll: 'manual' } : { scroll: 'manual' }
+        options?.replaceUrl === true
+          ? { replaceUrl: true, scroll: 'manual', focusReset: 'manual' }
+          : { scroll: 'manual', focusReset: 'manual' }
       );
     }
   }
@@ -859,7 +862,7 @@ export class LanguageService {
           if (active !== this.siteConfig.defaultLanguage) {
             const targetUrl = this.localizeUrl(event.urlAfterRedirects, active);
             if (targetUrl !== event.urlAfterRedirects) {
-              void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual' });
+              void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
             }
           }
         }
@@ -902,7 +905,7 @@ export class LanguageService {
       this.initialAutoRedirectHandled = true;
       const targetUrl = this.localizePath(currentUrl, this.languageSignal());
       if (targetUrl !== currentUrl) {
-        void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual' });
+        void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
         return true;
       }
       return false;
@@ -947,7 +950,7 @@ export class LanguageService {
     }
 
     if (targetUrl !== currentUrl) {
-      void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual' });
+      void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
     }
   }
 

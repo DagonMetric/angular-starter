@@ -37,8 +37,11 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.footer': 'Footer navigation',
   'nav.home': 'Home',
   'nav.about': 'About',
+  'nav.footerAbout': 'About {{organization}}',
   'nav.privacy': 'Privacy',
+  'nav.footerPrivacy': 'Privacy Policy',
   'nav.terms': 'Terms',
+  'nav.footerTerms': 'Terms of Service',
 
   'appearance.settings.title': 'Appearance & language',
   'appearance.settings.close': 'Close settings',

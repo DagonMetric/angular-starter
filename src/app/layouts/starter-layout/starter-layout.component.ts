@@ -19,7 +19,16 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+import { type Subscription, filter, take } from 'rxjs';
 
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
@@ -92,6 +101,7 @@ export class StarterLayoutComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
   private readonly win = inject(WINDOW);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly siteConfig = inject(SITE_CONFIG);
@@ -220,10 +230,14 @@ export class StarterLayoutComponent {
   private readonly mainContentRef = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
+  private readonly footerLanguageSelectRef = viewChild('footerLanguageSelect', { read: ElementRef });
 
   private readonly besideBrandFits = signal(true);
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
+  private languageScrollRestoreSub: Subscription | null = null;
+  private languageScrollRestoreTimer: ReturnType<typeof setTimeout> | null = null;
+  private languageScrollRestoreRafId: number | null = null;
 
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
@@ -434,6 +448,9 @@ export class StarterLayoutComponent {
   });
 
   protected readonly settingsMenuLabel = computed(() => this.languageService.translate('settings.title'));
+  protected readonly footerTranslationParams = computed(() => ({
+    organization: this.languageService.translate(this.siteConfig.organizationNameKey)
+  }));
 
   constructor() {
     let resizeObserver: ResizeObserver | null = null;
@@ -493,6 +510,7 @@ export class StarterLayoutComponent {
           this.win?.cancelAnimationFrame(rafId);
           rafId = null;
         }
+        this.clearLanguageScrollRestore();
       });
     });
 
@@ -538,7 +556,85 @@ export class StarterLayoutComponent {
   }
 
   protected selectLanguage(code: string): void {
+    this.clearLanguageScrollRestore();
+
+    if (code === this.languageService.language() || !isPlatformBrowser(this.platformId) || !this.win) {
+      this.languageService.setLanguage(code);
+      return;
+    }
+
+    const win = this.win;
+    const selectEl = this.footerLanguageSelectRef()?.nativeElement as HTMLElement | undefined;
+    const triggerTopBefore = selectEl?.getBoundingClientRect().top;
+    const scrollXBefore = win.scrollX;
+    const scrollYBefore = win.scrollY;
+
+    const restoreScrollAndFocus = (): void => {
+      if (selectEl && triggerTopBefore !== undefined && selectEl.isConnected) {
+        const deltaY = selectEl.getBoundingClientRect().top - triggerTopBefore;
+        if (Math.abs(deltaY) > 1 && typeof win.scrollTo === 'function') {
+          win.scrollTo({ left: scrollXBefore, top: Math.max(0, win.scrollY + deltaY), behavior: 'instant' });
+        }
+        selectEl.focus({ preventScroll: true });
+      } else if (Math.abs(win.scrollY - scrollYBefore) > 1 && typeof win.scrollTo === 'function') {
+        win.scrollTo({ left: scrollXBefore, top: scrollYBefore, behavior: 'instant' });
+      }
+    };
+
+    this.languageScrollRestoreSub = this.router.events
+      .pipe(
+        filter(
+          (event) =>
+            event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError
+        ),
+        take(1)
+      )
+      .subscribe(() => {
+        this.languageScrollRestoreSub = null;
+        this.languageScrollRestoreTimer = setTimeout(() => {
+          this.languageScrollRestoreTimer = null;
+          if (typeof win.requestAnimationFrame === 'function') {
+            this.languageScrollRestoreRafId = win.requestAnimationFrame(() => {
+              this.languageScrollRestoreRafId = null;
+              restoreScrollAndFocus();
+            });
+          } else {
+            restoreScrollAndFocus();
+          }
+        }, 0);
+      });
+
     this.languageService.setLanguage(code);
+
+    if (!this.router.currentNavigation()) {
+      this.languageScrollRestoreSub.unsubscribe();
+      this.languageScrollRestoreSub = null;
+    }
+
+    if (typeof win.requestAnimationFrame === 'function') {
+      this.languageScrollRestoreRafId = win.requestAnimationFrame(() => {
+        restoreScrollAndFocus();
+        this.languageScrollRestoreRafId = win.requestAnimationFrame(() => {
+          this.languageScrollRestoreRafId = null;
+          restoreScrollAndFocus();
+        });
+      });
+    } else {
+      restoreScrollAndFocus();
+    }
+  }
+
+  private clearLanguageScrollRestore(): void {
+    this.languageScrollRestoreSub?.unsubscribe();
+    this.languageScrollRestoreSub = null;
+    if (this.languageScrollRestoreTimer !== null) {
+      clearTimeout(this.languageScrollRestoreTimer);
+      this.languageScrollRestoreTimer = null;
+    }
+    if (this.languageScrollRestoreRafId !== null && this.win && typeof this.win.cancelAnimationFrame === 'function') {
+      this.win.cancelAnimationFrame(this.languageScrollRestoreRafId);
+      this.languageScrollRestoreRafId = null;
+    }
   }
 
   protected async openSettingsDialog(): Promise<void> {

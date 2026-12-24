@@ -386,7 +386,7 @@
             @for (item of footerLinks(); track `${item.labelKey}:${item.path}`) {
               @if (item.external) {
                 <a class="site-footer__link" [href]="item.path" target="_blank" rel="noopener noreferrer">
-                  {{ languageService.translate(item.labelKey) }}
+                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
                 </a>
               } @else {
                 <a
@@ -396,7 +396,7 @@
                   ariaCurrentWhenActive="page"
                   [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                 >
-                  {{ languageService.translate(item.labelKey) }}
+                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
                 </a>
               }
             }
@@ -417,6 +417,7 @@
             >
               <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
               <mat-select
+                #footerLanguageSelect
                 [value]="languageService.language()"
                 [panelWidth]="null"
                 [aria-label]="languageService.translate('appearance.language')"

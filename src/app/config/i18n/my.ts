@@ -37,8 +37,11 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
+  'nav.footerAbout': '{{organization}} အကြောင်း',
   'nav.privacy': 'ကိုယ်ရေးမူဝါဒ',
+  'nav.footerPrivacy': 'ကိုယ်ရေးအချက်အလက် မူဝါဒ',
   'nav.terms': 'စည်းကမ်းချက်များ',
+  'nav.footerTerms': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
 
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
   'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',

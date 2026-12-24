@@ -124,6 +124,11 @@ export const appConfig: ApplicationConfig = {
           }
 
           const router = inject(Router);
+          if (router.currentNavigation()?.extras.scroll === 'manual') {
+            transition.skipTransition();
+            return;
+          }
+
           const toTree = createUrlTreeFromSnapshot(to, []);
           const isSamePath = isActive(toTree, router, {
             paths: 'exact',
