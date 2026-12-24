@@ -379,8 +379,15 @@
           <nav class="site-footer__nav no-print" [attr.aria-label]="languageService.translate('nav.footer')">
             @for (item of footerLinks(); track `${item.labelKey}:${item.path}`) {
               @if (item.external) {
-                <a class="site-footer__link" [href]="item.path" target="_blank" rel="noopener noreferrer">
-                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
+                <a
+                  class="site-footer__link site-footer__link--external"
+                  [href]="item.path"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ languageService.translate(item.labelKey, footerTranslationParams()) }}</span>
+                  <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  <span class="visually-hidden">({{ languageService.translate('common.opensInNewTab') }})</span>
                 </a>
               } @else {
                 <a
@@ -397,26 +404,47 @@
           </nav>
         }
 
-        @if (hasFooterLanguagePicker()) {
-          <div class="site-footer__language no-print">
-            <mat-form-field
-              class="site-footer__language-field app-form-field--auto-width"
-              appearance="outline"
-              subscriptSizing="dynamic"
-            >
-              <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
-              <mat-select
-                #footerLanguageSelect
-                [value]="languageService.language()"
-                [panelWidth]="null"
-                [aria-label]="languageService.translate('appearance.language')"
-                (selectionChange)="selectLanguage($event.value)"
-              >
-                @for (lang of languageService.supportedLanguages; track lang.code) {
-                  <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+        @if (hasFooterActions()) {
+          <div class="site-footer__actions no-print">
+            @if (hasFooterSocialLinks()) {
+              <div class="site-footer__social" role="group" [attr.aria-label]="languageService.translate('nav.social')">
+                @for (social of footerSocialLinks(); track `${social.platform}:${social.url}`) {
+                  <a
+                    class="site-footer__social-link"
+                    [href]="social.url"
+                    [attr.target]="isHttpUrl(social.url) ? '_blank' : null"
+                    [attr.rel]="isHttpUrl(social.url) ? 'noopener noreferrer' : null"
+                    [attr.aria-label]="getSocialLinkAriaLabel(social)"
+                    [matTooltip]="getSocialLinkLabel(social)"
+                  >
+                    <app-social-icon [platform]="social.platform" [size]="18" />
+                  </a>
                 }
-              </mat-select>
-            </mat-form-field>
+              </div>
+            }
+
+            @if (hasFooterLanguagePicker()) {
+              <div class="site-footer__language">
+                <mat-form-field
+                  class="site-footer__language-field app-form-field--auto-width"
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                >
+                  <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
+                  <mat-select
+                    #footerLanguageSelect
+                    [value]="languageService.language()"
+                    [panelWidth]="null"
+                    [aria-label]="languageService.translate('appearance.language')"
+                    (selectionChange)="selectLanguage($event.value)"
+                  >
+                    @for (lang of languageService.supportedLanguages; track lang.code) {
+                      <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            }
           </div>
         }
       </div>

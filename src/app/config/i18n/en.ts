@@ -13,6 +13,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'An error occurred while updating. Please reload.',
   'common.reload': 'Reload',
   'common.moreOptions': 'More options',
+  'common.opensInNewTab': 'opens in a new tab',
   'common.title': 'Title',
   'common.appId': 'App ID',
   'common.version': 'Version',
@@ -35,6 +36,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
 
   'nav.primary': 'Primary navigation',
   'nav.footer': 'Footer navigation',
+  'nav.social': 'Social and contact links',
   'nav.home': 'Home',
   'nav.about': 'About',
   'nav.footerAbout': 'About {{organization}}',

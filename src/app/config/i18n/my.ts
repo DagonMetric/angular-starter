@@ -13,6 +13,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
+  'common.opensInNewTab': 'တက်ဘ်အသစ်တွင် ဖွင့်မည်',
   'common.title': 'အမည်',
   'common.appId': 'App ID',
   'common.version': 'ဗားရှင်း',
@@ -35,6 +36,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
 
   'nav.primary': 'အဓိက လမ်းညွှန်',
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
+  'nav.social': 'လူမှုကွန်ရက်နှင့် ဆက်သွယ်ရန် လင့်ခ်များ',
   'nav.home': 'ပင်မစာမျက်နှာ',
   'nav.about': 'အကြောင်းအရာ',
   'nav.footerAbout': '{{organization}} အကြောင်း',

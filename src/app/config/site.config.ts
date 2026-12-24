@@ -71,7 +71,8 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
           labelKey: 'nav.footerTerms',
           path: '/terms'
         }
-      ]
+      ],
+      socialLinks: []
     }
   },
   cookieConsent: {

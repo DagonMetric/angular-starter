@@ -21,6 +21,20 @@ export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'h
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
 export const footerLogoColorModeSchema = z.enum(['original', 'monochrome']);
+export const socialLinkPlatformSchema = z.enum([
+  'github',
+  'x',
+  'facebook',
+  'youtube',
+  'linkedin',
+  'instagram',
+  'telegram',
+  'discord',
+  'tiktok',
+  'website',
+  'email',
+  'phone'
+]);
 
 export type SiteOrganizationType =
   | 'Organization'
@@ -80,10 +94,25 @@ export const siteNavItemSchema = z.object({
   external: z.boolean().optional()
 });
 
+const safeSocialUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((val) => /^(?:https?:\/\/|mailto:|tel:)/i.test(val), {
+    error: 'url must start with http://, https://, mailto:, or tel:'
+  });
+
 export const siteFooterLinkSchema = z.object({
   labelKey: z.string().min(1),
   path: safeUrlPathSchema,
   external: z.boolean().optional()
+});
+
+export const siteFooterSocialLinkSchema = z.object({
+  platform: socialLinkPlatformSchema,
+  url: safeSocialUrlSchema,
+  labelKey: z.string().trim().min(1).optional(),
+  label: z.string().trim().min(1).optional()
 });
 
 export const siteLogoSchema = z.object({
@@ -126,7 +155,8 @@ export const siteFooterConfigSchema = z.object({
   showCopyright: z.boolean().default(true),
   showLanguagePicker: z.boolean().default(true),
   linksPosition: footerLinksPositionSchema.default('right'),
-  links: z.array(siteFooterLinkSchema).default([])
+  links: z.array(siteFooterLinkSchema).default([]),
+  socialLinks: z.array(siteFooterSocialLinkSchema).default([])
 });
 
 export const siteLayoutConfigSchema = z.object({
@@ -212,6 +242,7 @@ export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
 export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type FooterLogoColorMode = z.infer<typeof footerLogoColorModeSchema>;
+export type SocialLinkPlatform = z.infer<typeof socialLinkPlatformSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
@@ -220,6 +251,7 @@ export type SitePostalAddress = z.infer<typeof sitePostalAddressSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
+export type SiteFooterSocialLink = z.infer<typeof siteFooterSocialLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
 export const DEFAULT_LAYOUT_NAV_CONFIG = {
@@ -253,7 +285,8 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showCopyright: true,
   showLanguagePicker: true,
   linksPosition: 'right',
-  links: []
+  links: [],
+  socialLinks: []
 };
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');

@@ -69,6 +69,14 @@ describe('Accessibility (Axe WCAG AA)', () => {
 
   it('passes Axe checks on StarterLayoutComponent', async () => {
     const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.componentRef.setInput('footerLinks', [
+      ...(SITE_CONFIG_VALUE.layout?.footer?.links ?? []),
+      { labelKey: 'nav.about', path: 'https://example.test/docs', external: true }
+    ]);
+    fixture.componentRef.setInput('footerSocialLinks', [
+      { platform: 'github', url: 'https://github.com/example' },
+      { platform: 'email', url: 'mailto:hello@example.test' }
+    ]);
     fixture.detectChanges();
     await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
     fixture.destroy();

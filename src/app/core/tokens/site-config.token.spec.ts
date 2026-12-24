@@ -53,7 +53,8 @@ const createValidSiteConfig = (): SiteConfig => ({
           labelKey: 'nav.home',
           path: '/'
         }
-      ]
+      ],
+      socialLinks: []
     }
   },
   defaultLanguage: 'en',
@@ -375,7 +376,8 @@ describe('site-config.token', () => {
             showCopyright: true,
             showLanguagePicker: true,
             linksPosition: 'right',
-            links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }]
+            links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }],
+            socialLinks: []
           }
         }
       })
@@ -398,7 +400,8 @@ describe('site-config.token', () => {
             showCopyright: true,
             showLanguagePicker: true,
             linksPosition: 'right',
-            links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }]
+            links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }],
+            socialLinks: []
           }
         }
       })
@@ -417,5 +420,56 @@ describe('site-config.token', () => {
         }
       })
     ).toThrow(/path/);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          showMainNavIn: 'topToolbar',
+          mainNavPosition: 'content-container-left',
+          showMainNavIcons: false,
+          footer: {
+            showFooter: true,
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showLanguagePicker: true,
+            linksPosition: 'right',
+            links: [],
+            socialLinks: [{ platform: 'github', url: 'javascript:alert(1)' }]
+          }
+        }
+      })
+    ).toThrow(/url/);
+
+    const withSocial = validateSiteConfig({
+      ...createValidSiteConfig(),
+      layout: {
+        ...createValidSiteConfig().layout,
+        useContentContainer: true,
+        showMainNavIn: 'topToolbar',
+        mainNavPosition: 'content-container-left',
+        showMainNavIcons: false,
+        footer: {
+          showFooter: true,
+          showLogo: false,
+          useWordMarkLogo: true,
+          logoColorMode: 'original',
+          showCopyright: true,
+          showLanguagePicker: true,
+          linksPosition: 'right',
+          links: [],
+          socialLinks: [
+            { platform: 'github', url: 'https://github.com/example' },
+            { platform: 'email', url: 'mailto:hello@example.test' },
+            { platform: 'phone', url: 'tel:+95912345678' }
+          ]
+        }
+      }
+    });
+    expect(withSocial.layout?.footer?.socialLinks.length).toBe(3);
   });
 });
