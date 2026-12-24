@@ -28,7 +28,6 @@ import { SeoService } from '@core/services/seo/seo.service';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import {
-  type FooterLinksPosition,
   type LogoColorMode,
   SITE_CONFIG,
   type SecondaryToolbarNavPosition,
@@ -128,7 +127,6 @@ export class HomePage {
     'toolbar-left',
     'content-container-left'
   ];
-  protected readonly footerLinksPositions: readonly FooterLinksPosition[] = ['left', 'right'];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
 
   protected readonly defaultQueryParams = {

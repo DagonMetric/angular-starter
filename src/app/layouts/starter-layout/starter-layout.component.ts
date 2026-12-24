@@ -19,7 +19,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
-import { MatTooltip } from '@angular/material/tooltip';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -40,7 +39,6 @@ import {
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_NAVIGATION_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
-  type FooterLinksPosition,
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
@@ -48,7 +46,6 @@ import {
   type SecondaryToolbarNavPosition,
   type SiteFooterConfig,
   type SiteFooterLink,
-  type SiteFooterSocialLink,
   type SiteLogo,
   type SiteNavItem,
   type TopNavLocation,
@@ -63,11 +60,6 @@ import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switch
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
-import {
-  SOCIAL_PLATFORM_DEFAULT_LABELS,
-  SocialIconComponent
-} from '@shared/components/social-icon/social-icon.component';
-import { TextSizeSwitcherComponent } from '@shared/components/text-size-switcher/text-size-switcher.component';
 
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 
@@ -96,13 +88,10 @@ const BRAND_GAP_PX = 8;
     MatOption,
     MatSelect,
     MatToolbar,
-    MatTooltip,
     LocalizedRoutePipe,
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
-    TextSizeSwitcherComponent,
     RouteLoadingBarComponent,
-    SocialIconComponent,
     CookieConsentComponent
   ],
   templateUrl: './starter-layout.component.html',
@@ -197,9 +186,6 @@ export class StarterLayoutComponent {
   readonly showColorModePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showColorModePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showColorModePicker
   });
-  readonly showTextSizePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showTextSizePicker, {
-    transform: (v) => v ?? this.topToolbarConfig.showTextSizePicker
-  });
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
   });
@@ -229,17 +215,9 @@ export class StarterLayoutComponent {
   readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
     transform: (v) => v ?? this.footerConfig.showLanguagePicker
   });
-  readonly footerLinksPosition = input<FooterLinksPosition, FooterLinksPosition | undefined>(
-    this.footerConfig.linksPosition,
-    { transform: (v) => v ?? this.footerConfig.linksPosition }
-  );
   readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
     this.footerConfig.links,
     { transform: (v) => v ?? this.footerConfig.links }
-  );
-  readonly footerSocialLinks = input<readonly SiteFooterSocialLink[], readonly SiteFooterSocialLink[] | undefined>(
-    this.footerConfig.socialLinks,
-    { transform: (v) => v ?? this.footerConfig.socialLinks }
   );
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
@@ -311,9 +289,6 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowColorModePicker = computed(
     () => this.layoutConfigService.overrides().showColorModePicker ?? this.showColorModePicker()
   );
-  protected readonly effectiveShowTextSizePicker = computed(
-    () => this.layoutConfigService.overrides().showTextSizePicker ?? this.showTextSizePicker()
-  );
   protected readonly effectiveShowMoreMenu = computed(
     () => this.layoutConfigService.overrides().showMoreMenu ?? this.showMoreMenu()
   );
@@ -356,9 +331,6 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowFooterLanguagePicker = computed(
     () => this.layoutConfigService.overrides().showFooterLanguagePicker ?? this.showFooterLanguagePicker()
   );
-  protected readonly effectiveFooterLinksPosition = computed(
-    () => this.layoutConfigService.overrides().footerLinksPosition ?? this.footerLinksPosition()
-  );
 
   protected readonly activeTopToolbarLogo = computed(() =>
     this.effectiveUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
@@ -377,13 +349,11 @@ export class StarterLayoutComponent {
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
   protected readonly hasFooterNav = computed(() => this.footerLinks().length > 0);
-  protected readonly hasFooterSocialLinks = computed(() => this.footerSocialLinks().length > 0);
   protected readonly hasFooterLanguagePicker = computed(
     () => this.effectiveShowFooterLanguagePicker() && this.languageService.isMultiLanguage
   );
-  protected readonly hasFooterActions = computed(() => this.hasFooterSocialLinks() || this.hasFooterLanguagePicker());
   protected readonly hasFooterContent = computed(
-    () => this.hasFooterMeta() || this.hasFooterNav() || this.hasFooterActions()
+    () => this.hasFooterMeta() || this.hasFooterNav() || this.hasFooterLanguagePicker()
   );
 
   protected readonly hasVisibleLogo = computed(() => Boolean(this.activeTopToolbarLogo()));
@@ -532,7 +502,6 @@ export class StarterLayoutComponent {
       this.effectiveTopNavPosition();
       this.effectiveShowLanguagePicker();
       this.effectiveShowColorModePicker();
-      this.effectiveShowTextSizePicker();
       this.effectiveShowMoreMenu();
       const wrap = this.brandTitleWrap();
       const text = this.brandTitleText();
@@ -559,10 +528,6 @@ export class StarterLayoutComponent {
     }
   }
 
-  protected isHttpUrl(url: string): boolean {
-    return /^https?:\/\//i.test(url);
-  }
-
   protected getExternalNavRel(rel?: string): string {
     const tokens = new Set(['noopener', 'noreferrer']);
     if (rel) {
@@ -573,19 +538,6 @@ export class StarterLayoutComponent {
       }
     }
     return Array.from(tokens).join(' ');
-  }
-
-  protected getSocialLinkLabel(item: SiteFooterSocialLink): string {
-    if (item.labelKey) {
-      return this.languageService.translate(item.labelKey);
-    }
-
-    return item.label || SOCIAL_PLATFORM_DEFAULT_LABELS[item.platform];
-  }
-
-  protected getSocialLinkAriaLabel(item: SiteFooterSocialLink): string {
-    const label = this.getSocialLinkLabel(item);
-    return this.isHttpUrl(item.url) ? `${label} (${this.languageService.translate('common.opensInNewTab')})` : label;
   }
 
   protected selectLanguage(code: string): void {

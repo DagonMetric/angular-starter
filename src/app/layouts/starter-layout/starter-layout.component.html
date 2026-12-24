@@ -142,9 +142,6 @@
         @if (effectiveShowColorModePicker()) {
           <app-color-mode-switcher />
         }
-        @if (effectiveShowTextSizePicker()) {
-          <app-text-size-switcher />
-        }
 
         @if (effectiveShowMoreMenu()) {
           <button
@@ -322,11 +319,7 @@
 
   @if (effectiveShowFooter() && hasFooterContent()) {
     <footer class="site-footer">
-      <div
-        class="site-footer__inner"
-        [class.site-footer__inner--contained]="effectiveUseContentContainer()"
-        [class.site-footer__inner--links-left]="effectiveFooterLinksPosition() === 'left'"
-      >
+      <div class="site-footer__inner" [class.site-footer__inner--contained]="effectiveUseContentContainer()">
         @if (hasFooterMeta()) {
           <div class="site-footer__meta">
             @if (effectiveShowFooterLogo()) {
@@ -396,47 +389,28 @@
           </nav>
         }
 
-        @if (hasFooterActions()) {
+        @if (hasFooterLanguagePicker()) {
           <div class="site-footer__actions no-print">
-            @if (hasFooterSocialLinks()) {
-              <div class="site-footer__social" role="group" [attr.aria-label]="languageService.translate('nav.social')">
-                @for (social of footerSocialLinks(); track `${social.platform}:${social.url}`) {
-                  <a
-                    class="site-footer__social-link"
-                    [href]="social.url"
-                    [attr.target]="isHttpUrl(social.url) ? '_blank' : null"
-                    [attr.rel]="isHttpUrl(social.url) ? 'noopener noreferrer' : null"
-                    [attr.aria-label]="getSocialLinkAriaLabel(social)"
-                    [matTooltip]="getSocialLinkLabel(social)"
-                  >
-                    <app-social-icon [platform]="social.platform" [size]="18" />
-                  </a>
-                }
-              </div>
-            }
-
-            @if (hasFooterLanguagePicker()) {
-              <div class="site-footer__language">
-                <mat-form-field
-                  class="site-footer__language-field app-form-field--auto-width"
-                  appearance="outline"
-                  subscriptSizing="dynamic"
+            <div class="site-footer__language">
+              <mat-form-field
+                class="site-footer__language-field app-form-field--auto-width"
+                appearance="outline"
+                subscriptSizing="dynamic"
+              >
+                <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
+                <mat-select
+                  #footerLanguageSelect
+                  [value]="languageService.language()"
+                  [panelWidth]="null"
+                  [aria-label]="languageService.translate('appearance.language')"
+                  (selectionChange)="selectLanguage($event.value)"
                 >
-                  <mat-icon matPrefix class="site-footer__language-icon" aria-hidden="true">language</mat-icon>
-                  <mat-select
-                    #footerLanguageSelect
-                    [value]="languageService.language()"
-                    [panelWidth]="null"
-                    [aria-label]="languageService.translate('appearance.language')"
-                    (selectionChange)="selectLanguage($event.value)"
-                  >
-                    @for (lang of languageService.supportedLanguages; track lang.code) {
-                      <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            }
+                  @for (lang of languageService.supportedLanguages; track lang.code) {
+                    <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
           </div>
         }
       </div>

@@ -15,23 +15,8 @@ export const topToolbarBrandPositionSchema = z.enum([
 export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis']);
 export const topNavigationTextColorModeSchema = z.enum(['default', 'muted']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
-export const footerLinksPositionSchema = z.enum(['left', 'right']);
 export const logoColorModeSchema = z.enum(['original', 'monochrome']);
 export const footerLogoColorModeSchema = logoColorModeSchema;
-export const socialLinkPlatformSchema = z.enum([
-  'github',
-  'x',
-  'facebook',
-  'youtube',
-  'linkedin',
-  'instagram',
-  'telegram',
-  'discord',
-  'tiktok',
-  'website',
-  'email',
-  'phone'
-]);
 
 export type SiteOrganizationType =
   | 'Organization'
@@ -92,25 +77,10 @@ export const siteNavItemSchema = z.object({
   rel: z.string().trim().min(1).optional()
 });
 
-const safeSocialUrlSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .refine((val) => /^(?:https?:\/\/|mailto:|tel:)/i.test(val), {
-    error: 'url must start with http://, https://, mailto:, or tel:'
-  });
-
 export const siteFooterLinkSchema = z.object({
   labelKey: z.string().min(1),
   path: safeUrlPathSchema,
   external: z.boolean().optional()
-});
-
-export const siteFooterSocialLinkSchema = z.object({
-  platform: socialLinkPlatformSchema,
-  url: safeSocialUrlSchema,
-  labelKey: z.string().trim().min(1).optional(),
-  label: z.string().trim().min(1).optional()
 });
 
 export const siteLogoSchema = z.object({
@@ -145,7 +115,6 @@ export const topToolbarConfigSchema = z.object({
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
   showLanguagePicker: z.boolean().default(false),
   showColorModePicker: z.boolean().default(false),
-  showTextSizePicker: z.boolean().default(false),
   showMoreMenu: z.boolean().default(true)
 });
 
@@ -161,9 +130,7 @@ export const siteFooterConfigSchema = z.object({
   logoColorMode: footerLogoColorModeSchema.default('original'),
   showCopyright: z.boolean().default(true),
   showLanguagePicker: z.boolean().default(true),
-  linksPosition: footerLinksPositionSchema.default('right'),
-  links: z.array(siteFooterLinkSchema).default([]),
-  socialLinks: z.array(siteFooterSocialLinkSchema).default([])
+  links: z.array(siteFooterLinkSchema).default([])
 });
 
 export const siteLayoutConfigSchema = z.object({
@@ -247,10 +214,8 @@ export type TopNavigationConfig = z.infer<typeof topNavigationConfigSchema>;
 export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
 export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema>;
 export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
-export type FooterLinksPosition = z.infer<typeof footerLinksPositionSchema>;
 export type LogoColorMode = z.infer<typeof logoColorModeSchema>;
 export type FooterLogoColorMode = LogoColorMode;
-export type SocialLinkPlatform = z.infer<typeof socialLinkPlatformSchema>;
 export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
 export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
 export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
@@ -259,7 +224,6 @@ export type SitePostalAddress = z.infer<typeof sitePostalAddressSchema>;
 export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
-export type SiteFooterSocialLink = z.infer<typeof siteFooterSocialLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
 export const DEFAULT_TOP_NAVIGATION_CONFIG: TopNavigationConfig = {
@@ -279,7 +243,6 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   titleMobileMode: 'marquee',
   showLanguagePicker: false,
   showColorModePicker: false,
-  showTextSizePicker: false,
   showMoreMenu: true
 };
 
@@ -295,9 +258,7 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   logoColorMode: 'original',
   showCopyright: true,
   showLanguagePicker: true,
-  linksPosition: 'right',
-  links: [],
-  socialLinks: []
+  links: []
 };
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');

@@ -46,7 +46,6 @@ const createValidSiteConfig = (): SiteConfig => ({
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
-      showTextSizePicker: false,
       showMoreMenu: true
     },
     secondaryToolbar: {
@@ -60,14 +59,12 @@ const createValidSiteConfig = (): SiteConfig => ({
       logoColorMode: 'original',
       showCopyright: true,
       showLanguagePicker: true,
-      linksPosition: 'right',
       links: [
         {
           labelKey: 'nav.home',
           path: '/'
         }
-      ],
-      socialLinks: []
+      ]
     }
   },
   defaultLanguage: 'en',
@@ -357,7 +354,6 @@ describe('site-config.token', () => {
           titleMobileMode: 'ellipsis',
           showLanguagePicker: false,
           showColorModePicker: false,
-          showTextSizePicker: false,
           showMoreMenu: true
         },
         secondaryToolbar: {
@@ -416,9 +412,7 @@ describe('site-config.token', () => {
             logoColorMode: 'original',
             showCopyright: true,
             showLanguagePicker: true,
-            linksPosition: 'right',
-            links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }],
-            socialLinks: []
+            links: [{ labelKey: 'nav.home', path: '//evil.example/phish' }]
           }
         }
       })
@@ -437,9 +431,7 @@ describe('site-config.token', () => {
             logoColorMode: 'original',
             showCopyright: true,
             showLanguagePicker: true,
-            linksPosition: 'right',
-            links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }],
-            socialLinks: []
+            links: [{ labelKey: 'nav.home', path: '/\\evil.example/phish' }]
           }
         }
       })
@@ -455,50 +447,5 @@ describe('site-config.token', () => {
         }
       })
     ).toThrow(/path/);
-
-    expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
-        layout: {
-          ...createValidSiteConfig().layout,
-          useContentContainer: true,
-          footer: {
-            showFooter: true,
-            showLogo: false,
-            useWordMarkLogo: true,
-            logoColorMode: 'original',
-            showCopyright: true,
-            showLanguagePicker: true,
-            linksPosition: 'right',
-            links: [],
-            socialLinks: [{ platform: 'github', url: 'javascript:alert(1)' }]
-          }
-        }
-      })
-    ).toThrow(/url/);
-
-    const withSocial = validateSiteConfig({
-      ...createValidSiteConfig(),
-      layout: {
-        ...createValidSiteConfig().layout,
-        useContentContainer: true,
-        footer: {
-          showFooter: true,
-          showLogo: false,
-          useWordMarkLogo: true,
-          logoColorMode: 'original',
-          showCopyright: true,
-          showLanguagePicker: true,
-          linksPosition: 'right',
-          links: [],
-          socialLinks: [
-            { platform: 'github', url: 'https://github.com/example' },
-            { platform: 'email', url: 'mailto:hello@example.test' },
-            { platform: 'phone', url: 'tel:+95912345678' }
-          ]
-        }
-      }
-    });
-    expect(withSocial.layout?.footer?.socialLinks.length).toBe(3);
   });
 });

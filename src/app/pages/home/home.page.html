@@ -395,12 +395,6 @@
           {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showColorModePicker') }}
         </mat-slide-toggle>
         <mat-slide-toggle
-          [checked]="layoutConfig.effective().showTextSizePicker"
-          (change)="updateLayout({ showTextSizePicker: $event.checked })"
-        >
-          {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showTextSizePicker') }}
-        </mat-slide-toggle>
-        <mat-slide-toggle
           [checked]="layoutConfig.effective().showMoreMenu"
           (change)="updateLayout({ showMoreMenu: $event.checked })"
         >
@@ -456,19 +450,6 @@
       </h3>
 
       <div class="layout-selects">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.linksPosition') }}</mat-label>
-          <mat-select
-            [disabled]="!layoutConfig.effective().showFooter"
-            [value]="layoutConfig.effective().footerLinksPosition"
-            (selectionChange)="updateLayout({ footerLinksPosition: $event.value })"
-          >
-            @for (pos of footerLinksPositions; track pos) {
-              <mat-option [value]="pos">{{ pos }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.logoColorMode') }}</mat-label>
           <mat-select

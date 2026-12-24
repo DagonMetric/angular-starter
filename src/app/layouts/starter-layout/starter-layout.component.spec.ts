@@ -52,7 +52,6 @@ const createTestSiteConfig = (): SiteConfig => ({
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
-      showTextSizePicker: false,
       showMoreMenu: true
     },
     secondaryToolbar: {
@@ -66,13 +65,11 @@ const createTestSiteConfig = (): SiteConfig => ({
       logoColorMode: 'original',
       showCopyright: true,
       showLanguagePicker: true,
-      linksPosition: 'right',
       links: [
         { labelKey: 'nav.home', path: '/' },
         { labelKey: 'nav.footerAbout', path: '/about' },
         { labelKey: 'nav.docs', path: 'https://example.test/docs', external: true }
-      ],
-      socialLinks: []
+      ]
     }
   },
   defaultLanguage: 'en',
@@ -138,7 +135,6 @@ describe('StarterLayoutComponent', () => {
               titleMobileMode: 'marquee',
               showLanguagePicker: false,
               showColorModePicker: true,
-              showTextSizePicker: false,
               showMoreMenu: true
             }
           }
@@ -363,7 +359,6 @@ describe('StarterLayoutComponent', () => {
             'settings.title': 'Settings',
             'nav.primary': 'Primary nav',
             'nav.footer': 'Footer nav',
-            'nav.social': 'Social and contact links',
             'nav.home': 'Home',
             'nav.about': 'About',
             'nav.footerAbout': 'About {{organization}}',
@@ -402,16 +397,13 @@ describe('StarterLayoutComponent', () => {
       'open_in_new'
     );
     expect(footerAnchors[2].querySelector('.visually-hidden')?.textContent).toContain('opens in a new tab');
-    expect(el.querySelector('.site-footer__social')).toBeNull();
     const footerLangSelect = el.querySelector('.site-footer__language mat-select');
     expect(footerLangSelect).not.toBeNull();
     expect(footerLangSelect?.getAttribute('aria-label')).toBe('Language');
 
     fixture.componentRef.setInput('showFooterLogo', true);
-    fixture.componentRef.setInput('footerLinksPosition', 'left');
     fixture.detectChanges();
     expect(el.querySelector('img.site-footer__logo')).not.toBeNull();
-    expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();
 
     fixture.componentRef.setInput('footerLogoColorMode', 'monochrome');
     fixture.detectChanges();
@@ -449,28 +441,10 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('showCopyright', false);
     fixture.componentRef.setInput('showFooterLanguagePicker', false);
     fixture.componentRef.setInput('footerLinks', []);
-    fixture.componentRef.setInput('footerSocialLinks', []);
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
-    // Footer renders when only social links are visible
-    fixture.componentRef.setInput('footerSocialLinks', [
-      { platform: 'github', url: 'https://github.com/example' },
-      { platform: 'email', url: 'mailto:hello@example.test', label: 'Contact Email' }
-    ]);
-    fixture.detectChanges();
-    expect(el.querySelector('footer.site-footer')).not.toBeNull();
-    const socialAnchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('.site-footer__social a'));
-    expect(socialAnchors.length).toBe(2);
-    expect(socialAnchors[0].getAttribute('target')).toBe('_blank');
-    expect(socialAnchors[0].getAttribute('rel')).toBe('noopener noreferrer');
-    expect(socialAnchors[0].getAttribute('aria-label')).toBe('GitHub (opens in a new tab)');
-    expect(socialAnchors[0].querySelector('svg')).not.toBeNull();
-    expect(socialAnchors[1].getAttribute('target')).toBeNull();
-    expect(socialAnchors[1].getAttribute('aria-label')).toBe('Contact Email');
-
     // Footer renders when only language picker is visible
-    fixture.componentRef.setInput('footerSocialLinks', []);
     fixture.componentRef.setInput('showFooterLanguagePicker', true);
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
@@ -486,10 +460,9 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
-    layoutConfig.patch({ showFooter: true, footerLinksPosition: 'left' });
+    layoutConfig.patch({ showFooter: true });
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
-    expect(el.querySelector('.site-footer__inner--links-left')).not.toBeNull();
     layoutConfig.reset();
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();

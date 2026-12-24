@@ -62,7 +62,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
-      showTextSizePicker: false,
       showMoreMenu: true
     },
     secondaryToolbar: {
@@ -76,7 +75,6 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       logoColorMode: 'monochrome',
       showCopyright: false,
       showLanguagePicker: true,
-      linksPosition: 'left',
       links: [
         {
           labelKey: 'nav.footerAbout',
@@ -90,8 +88,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
           labelKey: 'nav.footerTerms',
           path: '/terms'
         }
-      ],
-      socialLinks: []
+      ]
     }
   },
   cookieConsent: {

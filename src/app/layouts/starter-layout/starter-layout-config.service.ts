@@ -5,7 +5,6 @@ import {
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_NAVIGATION_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
-  type FooterLinksPosition,
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
@@ -31,7 +30,6 @@ export interface StarterLayoutOverrides {
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
   readonly showColorModePicker?: boolean;
-  readonly showTextSizePicker?: boolean;
   readonly showMoreMenu?: boolean;
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: boolean;
@@ -41,7 +39,6 @@ export interface StarterLayoutOverrides {
   readonly footerLogoColorMode?: FooterLogoColorMode;
   readonly showCopyright?: boolean;
   readonly showFooterLanguagePicker?: boolean;
-  readonly footerLinksPosition?: FooterLinksPosition;
 }
 
 export type ResolvedStarterLayoutSettings = Required<StarterLayoutOverrides>;
@@ -71,8 +68,6 @@ export class StarterLayoutConfigService {
       this.siteConfig.layout?.topToolbar?.showLanguagePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLanguagePicker,
     showColorModePicker:
       this.siteConfig.layout?.topToolbar?.showColorModePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showColorModePicker,
-    showTextSizePicker:
-      this.siteConfig.layout?.topToolbar?.showTextSizePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTextSizePicker,
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
     secondaryToolbarNavPosition:
       this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,
@@ -83,8 +78,7 @@ export class StarterLayoutConfigService {
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
     showFooterLanguagePicker:
-      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,
-    footerLinksPosition: this.siteConfig.layout?.footer?.linksPosition ?? DEFAULT_FOOTER_CONFIG.linksPosition
+      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker
   };
 
   readonly effective = computed<ResolvedStarterLayoutSettings>(() => ({
