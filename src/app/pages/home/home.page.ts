@@ -116,7 +116,7 @@ export class HomePage {
     'content-container-left',
     'cross-content-container'
   ];
-  protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis', 'normal'];
+  protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis'];
   protected readonly textColorModes: readonly TopNavigationTextColorMode[] = ['default', 'muted'];
   protected readonly navLocations: readonly TopNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
   protected readonly navPositions: readonly TopNavPosition[] = [

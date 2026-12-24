@@ -17,7 +17,7 @@ export const topToolbarBrandPositionSchema = z.enum([
   'content-container-left',
   'cross-content-container'
 ]);
-export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis', 'normal']);
+export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis']);
 export const topNavigationTextColorModeSchema = z.enum(['default', 'muted']);
 export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
 export const footerLinksPositionSchema = z.enum(['left', 'right']);
@@ -93,7 +93,8 @@ export const siteNavItemSchema = z.object({
   path: safeUrlPathSchema,
   icon: z.string().min(1).optional(),
   exact: z.boolean().optional(),
-  external: z.boolean().optional()
+  external: z.boolean().optional(),
+  rel: z.string().trim().min(1).optional()
 });
 
 const safeSocialUrlSchema = z

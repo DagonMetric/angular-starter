@@ -12,6 +12,7 @@
       #topbar
       class="topbar"
       [class.topbar--contained-grid]="useContainedGrid()"
+      [class.topbar--has-beside-brand]="hasBesideContentBrand()"
       [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
       [class.topbar--with-non-sticky-secondary]="hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()"
@@ -32,7 +33,6 @@
               <span
                 #brandTitleWrap
                 class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-normal]="effectiveTitleMobileMode() === 'normal'"
                 [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
                 [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
@@ -67,7 +67,6 @@
               <span
                 #brandTitleWrap
                 class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-normal]="effectiveTitleMobileMode() === 'normal'"
                 [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
                 [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
@@ -109,7 +108,6 @@
               <span
                 #brandTitleWrap
                 class="brand-link__name-wrap"
-                [class.brand-link__name-wrap--mobile-normal]="effectiveTitleMobileMode() === 'normal'"
                 [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
                 [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
                 [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
@@ -202,7 +200,7 @@
           [width]="brandLogo.width"
           [height]="brandLogo.height"
           [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
-          priority
+          loading="eager"
         />
       } @else {
         <img
@@ -212,7 +210,7 @@
           [width]="brandLogo.width"
           [height]="brandLogo.height"
           [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
-          priority
+          loading="eager"
         />
       }
     }
@@ -230,7 +228,13 @@
     >
       @for (item of navLinks(); track item.id) {
         @if (item.external) {
-          <a mat-button class="topbar__nav-link" [href]="item.path" target="_blank" rel="noopener noreferrer">
+          <a
+            mat-button
+            class="topbar__nav-link"
+            [href]="item.path"
+            target="_blank"
+            [attr.rel]="getExternalNavRel(item.rel)"
+          >
             @if (effectiveShowNavIcons() && item.icon) {
               <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             }
@@ -277,7 +281,12 @@
         <nav class="secondary-toolbar__nav" [attr.aria-label]="languageService.translate('nav.primary')">
           @for (item of navLinks(); track item.id) {
             @if (item.external) {
-              <a class="secondary-toolbar__tab" [href]="item.path" target="_blank" rel="noopener noreferrer">
+              <a
+                class="secondary-toolbar__tab"
+                [href]="item.path"
+                target="_blank"
+                [attr.rel]="getExternalNavRel(item.rel)"
+              >
                 @if (effectiveShowNavIcons() && item.icon) {
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                 }

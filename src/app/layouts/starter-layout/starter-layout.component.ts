@@ -72,6 +72,7 @@ import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
+const BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1440;
 const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
 const BRAND_GAP_PX = 8;
 
@@ -239,6 +240,7 @@ export class StarterLayoutComponent {
   private readonly footerLanguageSelectRef = viewChild('footerLanguageSelect', { read: ElementRef });
 
   private readonly besideBrandFits = signal(true);
+  private cachedContentMaxWidth: number | null = null;
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
   private languageScrollRestoreSub: Subscription | null = null;
@@ -454,13 +456,24 @@ export class StarterLayoutComponent {
     let resizeObserver: ResizeObserver | null = null;
     let rafId: number | null = null;
 
-    const scheduleMeasure = (): void => {
+    const runMeasure = (): void => {
       if (!isPlatformBrowser(this.platformId)) {
         return;
       }
 
+      if (rafId !== null && this.win && typeof this.win.cancelAnimationFrame === 'function') {
+        this.win.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
       this.measureBesideBrandFit();
       this.measureBrandTitleOverflow();
+    };
+
+    const scheduleRafMeasure = (): void => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
 
       if (this.win && typeof this.win.requestAnimationFrame === 'function') {
         if (rafId !== null) {
@@ -471,6 +484,9 @@ export class StarterLayoutComponent {
           this.measureBesideBrandFit();
           this.measureBrandTitleOverflow();
         });
+      } else {
+        this.measureBesideBrandFit();
+        this.measureBrandTitleOverflow();
       }
     };
 
@@ -481,22 +497,21 @@ export class StarterLayoutComponent {
 
       if (typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver(() => {
-          this.measureBesideBrandFit();
-          this.measureBrandTitleOverflow();
+          scheduleRafMeasure();
         });
         this.observeBrandTitle(resizeObserver);
       }
 
       const onWindowResize = (): void => {
-        scheduleMeasure();
+        runMeasure();
       };
 
       this.win?.addEventListener('resize', onWindowResize, { passive: true });
-      scheduleMeasure();
+      runMeasure();
 
       if ('fonts' in this.document) {
         void this.document.fonts.ready.then(() => {
-          scheduleMeasure();
+          scheduleRafMeasure();
         });
       }
 
@@ -534,7 +549,7 @@ export class StarterLayoutComponent {
         this.observeBrandTitle(resizeObserver);
       }
 
-      scheduleMeasure();
+      runMeasure();
     });
   }
 
@@ -553,6 +568,18 @@ export class StarterLayoutComponent {
 
   protected isHttpUrl(url: string): boolean {
     return /^https?:\/\//i.test(url);
+  }
+
+  protected getExternalNavRel(rel?: string): string {
+    const tokens = new Set(['noopener', 'noreferrer']);
+    if (rel) {
+      for (const token of rel.trim().split(/\s+/)) {
+        if (token) {
+          tokens.add(token);
+        }
+      }
+    }
+    return Array.from(tokens).join(' ');
   }
 
   protected getSocialLinkLabel(item: SiteFooterSocialLink): string {
@@ -690,12 +717,9 @@ export class StarterLayoutComponent {
       return;
     }
 
-    const rootStyle = this.win?.getComputedStyle(this.document.documentElement);
-    const parsedMaxWidth = rootStyle ? Number.parseFloat(rootStyle.getPropertyValue('--app-content-max-width')) : NaN;
-    const contentMaxWidth =
-      Number.isFinite(parsedMaxWidth) && parsedMaxWidth > 0 ? parsedMaxWidth : DEFAULT_CONTENT_MAX_WIDTH_PX;
-    // Below the 3-column desktop grid breakpoint, topbar renders as a single flex row so SSR/hydration stay identical without re-mounting brand DOM.
-    if (topbarWidth < contentMaxWidth) {
+    const contentMaxWidth = this.getContentMaxWidth();
+    // Below the desktop beside-brand 3-column grid breakpoint (1440px), topbar renders as a single flex row so SSR/hydration stay identical without re-mounting brand DOM or shifting laptops.
+    if (topbarWidth < Math.max(contentMaxWidth, BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX)) {
       this.besideBrandFits.set(true);
       return;
     }
@@ -725,6 +749,18 @@ export class StarterLayoutComponent {
     }
 
     this.besideBrandFits.set(requiredWidth === 0 || availableGutter >= requiredWidth);
+  }
+
+  private getContentMaxWidth(): number {
+    if (this.cachedContentMaxWidth !== null) {
+      return this.cachedContentMaxWidth;
+    }
+
+    const rootStyle = this.win?.getComputedStyle(this.document.documentElement);
+    const parsedMaxWidth = rootStyle ? Number.parseFloat(rootStyle.getPropertyValue('--app-content-max-width')) : NaN;
+    this.cachedContentMaxWidth =
+      Number.isFinite(parsedMaxWidth) && parsedMaxWidth > 0 ? parsedMaxWidth : DEFAULT_CONTENT_MAX_WIDTH_PX;
+    return this.cachedContentMaxWidth;
   }
 
   private measureBrandTitleOverflow(): void {

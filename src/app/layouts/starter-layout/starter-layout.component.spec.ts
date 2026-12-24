@@ -183,6 +183,9 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('alt')).toBe(
       ''
     );
+    expect(
+      el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('loading')
+    ).toBe('eager');
     expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
@@ -249,12 +252,28 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
 
-    // Switch titleMobileMode to normal and hide primary nav
-    fixture.componentRef.setInput('titleMobileMode', 'normal');
+    // Merge optional rel tokens with mandatory noopener noreferrer on external nav links
+    fixture.componentRef.setInput('navLinks', [
+      { id: 'home', labelKey: 'nav.home', path: '/', icon: 'home', exact: true },
+      {
+        id: 'docs',
+        labelKey: 'nav.docs',
+        path: 'https://example.test/docs',
+        icon: 'open_in_new',
+        external: true,
+        rel: 'nofollow noopener'
+      }
+    ]);
+    fixture.detectChanges();
+    expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('rel')).toBe(
+      'noopener noreferrer nofollow'
+    );
+
+    // Hide primary nav and show language picker
     fixture.componentRef.setInput('showNavIn', 'none');
     fixture.componentRef.setInput('showLanguagePicker', true);
     fixture.detectChanges();
-    expect(el.querySelector('.brand-link__name-wrap--mobile-normal')).not.toBeNull();
+    expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelector('.brand-link__name')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
     expect(el.querySelector('app-language-switcher')).not.toBeNull();
@@ -620,9 +639,9 @@ describe('StarterLayoutComponent', () => {
     expect(topbarEl).not.toBeNull();
     expect(titleEl).not.toBeNull();
 
-    // Below 1200px (single flex row), cross-content-container keeps SSR DOM structure without re-mounting brand logo.
+    // Below 1440px desktop beside-brand grid breakpoint (mobile & 1366px laptops), keeps SSR DOM without re-mounting brand logo.
     if (topbarEl && titleEl) {
-      Object.defineProperty(topbarEl, 'clientWidth', { value: 375, configurable: true });
+      Object.defineProperty(topbarEl, 'clientWidth', { value: 1366, configurable: true });
       Object.defineProperty(titleEl, 'scrollWidth', { value: 140, configurable: true });
       window.dispatchEvent(new Event('resize'));
       fixture.detectChanges();
