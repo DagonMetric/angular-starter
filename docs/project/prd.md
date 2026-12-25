@@ -58,3 +58,9 @@ Include reference pages under `src/app/pages/` demonstrating layouts, i18n, lega
 
 - Additional master layouts (e.g., Auth/Minimal layout, Dashboard/Split-Pane layout)
 - Optional authentication and API integration modules
+
+## 6. Risks & Mitigations
+
+| Risk                                       | Impact                                                                             | Mitigation                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Myanmar script clipping or poor legibility | Degraded reading UX for Myanmar (`my`) users across M3 controls and long-form copy | Bundle self-hosted `Noto Sans Myanmar` (`@fontsource/noto-sans-myanmar`) with `1.75` body line-height and Material MDC anti-clipping overrides in `src/app/styles/_typography.scss` ([ui-ux-design-system.md](../starter/specs/ui-ux-design-system.md)), verified across all text sizes and browsers. |

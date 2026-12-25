@@ -42,3 +42,9 @@
 ## 6. Out of Scope / Future Milestones
 
 - <!-- Explicitly list features deferred to later phases -->
+
+## 7. Risks & Mitigations
+
+| Risk                                       | Impact                                       | Mitigation                                                                                                                                                                                                                     |
+| ------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Myanmar script clipping or poor legibility | Degraded reading UX for Myanmar (`my`) users | Use starter self-hosted `Noto Sans Myanmar` font stack and `1.75` body line-height (`src/app/styles/_typography.scss`, [ui-ux-design-system.md](../specs/ui-ux-design-system.md)) verified across all text sizes and browsers. |
