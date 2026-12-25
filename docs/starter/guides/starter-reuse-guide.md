@@ -27,7 +27,7 @@ npm run init:project -- --name my-app --title "My App" --description "Short SEO 
 
 The CLI automatically:
 
-- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/` (including `appId` and `storagePrefix`), `src/environments/` (including resetting `gtagMeasurementId` to `null`), `public/robots.txt`, and `public/sitemap.xml`.
+- Updates project-specific placeholders across `package.json`, `angular.json`, `src/index.html`, `src/app/config/` (including `appId` and `storagePrefix`), `src/environments/` (including resetting `gtagMeasurementId` to `null`, and resetting any active `firebaseConfig` object in `environment.base.ts` / `environment.production.ts` to `null` when `--clear-firebase` is passed or confirmed interactively), `public/robots.txt`, and `public/sitemap.xml`.
 - Optionally generates and applies primary/tertiary Angular Material M3 palettes (`--primary-color`, `--tertiary-color`) across `src/app/styles/_theme-colors.scss` and `src/app/styles/_theme.scss` (the single source of truth for theme colors).
 - Replaces the starter `README.md` with a clean, project-specific `README.md` generated from `--title`, `--description`, `--domain`, and `--org`.
 - Resets `docs/project/` (`prd.md`, `team-context/status.md`, `team-context/roadmap.md`, `decisions/README.md`, `handoffs/README.md`) to clean, AI-ready project templates and removes starter-specific `ADR-*.md` and session handoff files so AI agents and developers start with zero starter-content confusion.
@@ -46,17 +46,20 @@ The CLI automatically:
 
 ## 3. Configure Brand, Navigation & Defaults
 
-Edit `src/app/config/` (the single source of truth for project-specific settings):
+> **Already handled in Step 2**: `npm run init:project` already sets your brand/organization names, domain (`siteUrl` and `allowedHosts`), `appId`, `storagePrefix`, and core `site.*` EN/MY translations (`site.title`, `site.description`, `site.organizationName`, `site.logoAlt`). Only revisit those fields here if you need to change them later.
 
-- Update brand name, domain, `appId` (displayed on `AboutPage` and attached with `appVersion` as `app_id` / `app_version` across all `LoggerService` logs and analytics events), logo paths, and default SEO title/description.
-- Configure layout logos (`logo`, `wordMarkLogo`), top navigation options (`showNavIn`, `showNavIcons`, `textColorMode`, `navLinks`), top toolbar options (`brandPosition`, `navPosition`, `sticky`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `logoColorMode`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar options (`navPosition`, `sticky`), and footer options (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `links`) in `SITE_CONFIG.layout` inside `src/app/config/site.config.ts`.
-- Set a unique `storagePrefix` (e.g., `my-app:`) and `pwa: true | false` in `src/app/config/site.config.ts`, then run `npm run sync:appearance-init` and `npm run sync:pwa` (both run automatically on `init:project` and `prebuild*`, verified by `npm run verify:docs-sync`).
-- Configure `defaultLanguage` and `supportedLanguages`, and update translations under `src/app/config/i18n/`.
-- Customize primary navigation items (`layout.topNavigation.navLinks`) and footer settings/links (`layout.footer`).
+Edit `src/app/config/` (the single source of truth for project-specific settings) for the remaining brand and layout options:
+
+- **Brand metadata & logo paths**: Update logo paths, organization/contact metadata (`organizationType`, `organizationSameAs`, `twitterSite`, `contactEmail`, etc.), and Open Graph image settings in `src/app/config/site.config.ts` (`appId` is displayed on `AboutPage` and attached with `appVersion` as `app_id` / `app_version` across `LoggerService` logs and analytics events).
+- **Layout, navigation & footer**: Configure `SITE_CONFIG.layout` in `src/app/config/site.config.ts` — including logos (`logo`, `wordMarkLogo`), primary navigation (`topNavigation`: `showNavIn`, `showNavIcons`, `textColorMode`, `navLinks`), top toolbar (`brandPosition`, `navPosition`, `sticky`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `logoColorMode`, `titleMobileMode`, pickers, `showMoreMenu`), secondary toolbar (`navPosition`, `sticky`), and footer (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `links`).
+- **PWA toggle (and later `storagePrefix` changes)**: Toggle `pwa: true | false` in `src/app/config/site.config.ts`. Whenever you change `pwa` or `storagePrefix` after Step 2, run `npm run sync:appearance-init` and `npm run sync:pwa` (both also run automatically on `prebuild*` and are verified by `npm run verify:docs-sync`).
+- **Languages & app copy**: Configure `defaultLanguage` and `supportedLanguages` in `src/app/config/site.config.ts`, and customize the remaining UI/page translations under `src/app/config/i18n/`.
 
 ## 4. Customize Theme, Typography & Brand Assets
 
-- Run `npm run theme:color` (interactive or with flags) to update primary and/or tertiary palettes from any **hex color** or **built-in Angular Material M3 palette name** (`red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `chartreuse`, `spring-green`, `azure`, `violet`, `rose`, or `none` for tertiary):
+> **Already handled in Step 2 (optional)**: If you configured primary and tertiary colors during `npm run init:project` (`--primary-color`, `--tertiary-color`), your M3 palettes are already applied. Use `npm run theme:color` below if you skipped colors in Step 2, want to customize light/dark background colors (`--light-bg`, `--dark-bg`), or re-theme the app later.
+
+- **Theme palettes & backgrounds**: Run `npm run theme:color` (interactive or with flags) to update primary and/or tertiary palettes from any **hex color** or **built-in Angular Material M3 palette name** (`red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `chartreuse`, `spring-green`, `azure`, `violet`, `rose`, or `none` for tertiary), and optionally light/dark surface backgrounds:
   ```bash
   npm run theme:color
   # Examples:
@@ -69,9 +72,9 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
   npm run theme:color -- --primary "#1a73e8" --dry-run
   ```
   The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), automatically picks a harmonious M3 HCT +60° tertiary palette whenever `--tertiary` is omitted (pass `--tertiary none` to omit `tertiary`), updates `src/app/styles/_theme.scss` (`mat.theme` palettes and `mat.theme-overrides` `surface`/`background` `light-dark(...)` values — the single source of truth), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
-- Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
-- Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
-- Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
+- **Fonts & typography**: Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
+- **Source media**: Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
+- **Static brand assets**: Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
 
 ## 5. Keep Docs & AI Agent Files Cleanly Separated
 
