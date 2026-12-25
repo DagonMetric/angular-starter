@@ -726,6 +726,57 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       }
     }
   }
+
+  // Verify docs/README.md and docs/project/README.md stay in sync with all docs/project/ entries
+  const rootDocsIndexPath = join(DOCS_DIR, 'README.md');
+  const projectDocsIndexPath = join(PROJECT_DOCS_DIR, 'README.md');
+  if (existsSync(rootDocsIndexPath) && existsSync(projectDocsIndexPath) && existsSync(PROJECT_DOCS_DIR)) {
+    const rootDocsIndex = readFileSync(rootDocsIndexPath, 'utf8');
+    const projectDocsIndex = readFileSync(projectDocsIndexPath, 'utf8');
+    const managedSubdirs = new Set(['decisions', 'handoffs', 'team-context']);
+
+    for (const entry of readdirSync(PROJECT_DOCS_DIR).sort()) {
+      if (entry === 'README.md') {
+        continue;
+      }
+      const fullPath = join(PROJECT_DOCS_DIR, entry);
+      const stat = statSync(fullPath);
+
+      if (stat.isDirectory()) {
+        if (!projectDocsIndex.includes(`./${entry}/`)) {
+          fail(`Project docs folder docs/project/${entry}/ is not linked in docs/project/README.md.`);
+        }
+        if (!rootDocsIndex.includes(`./project/${entry}/`)) {
+          fail(`Project docs folder docs/project/${entry}/ is not linked in docs/README.md.`);
+        }
+
+        if (!managedSubdirs.has(entry)) {
+          const subdirFiles = readdirSync(fullPath)
+            .filter((name) => name.endsWith('.md') && name !== 'README.md')
+            .sort();
+          const subdirIndexPath = join(fullPath, 'README.md');
+          const subdirIndex = existsSync(subdirIndexPath) ? readFileSync(subdirIndexPath, 'utf8') : '';
+
+          for (const subFile of subdirFiles) {
+            const linkedInProject =
+              projectDocsIndex.includes(`./${entry}/${subFile}`) || subdirIndex.includes(`./${subFile}`);
+            if (!linkedInProject) {
+              fail(
+                `Project doc docs/project/${entry}/${subFile} is not linked in docs/project/README.md${existsSync(subdirIndexPath) ? ` or docs/project/${entry}/README.md` : ''}.`
+              );
+            }
+          }
+        }
+      } else if (entry.endsWith('.md')) {
+        if (!projectDocsIndex.includes(`./${entry}`)) {
+          fail(`Project doc docs/project/${entry} is not linked in docs/project/README.md.`);
+        }
+        if (!rootDocsIndex.includes(`./project/${entry}`)) {
+          fail(`Project doc docs/project/${entry} is not linked in docs/README.md.`);
+        }
+      }
+    }
+  }
 }
 
 // ============================================================================
