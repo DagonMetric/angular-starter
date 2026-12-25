@@ -35,6 +35,7 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - Use strict type checking.
 - Prefer type inference when the type is obvious.
 - Avoid the `any` type; use `unknown` when type is uncertain.
+- Do NOT use deprecated APIs, symbols, or overloads across TypeScript, Angular, RxJS, DOM, Node, or third-party libraries (enforced by `@typescript-eslint/no-deprecated` via `tseslint.configs.strictTypeChecked` in `eslint.config.js`); always use the current non-deprecated replacement.
 
 ## ESLint, Naming & Formatting Conventions
 
