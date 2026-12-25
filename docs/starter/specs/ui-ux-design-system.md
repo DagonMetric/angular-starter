@@ -28,9 +28,13 @@ Use `npm run theme:color` (interactive or with flags) to swap primary and/or ter
 
 ```bash
 npm run theme:color
+npm run theme:color -- --primary "#1a73e8"
 npm run theme:color -- --primary "#1a73e8" --tertiary "#ff6d00"
 npm run theme:color -- --primary violet --tertiary orange
+npm run theme:color -- --tertiary "#ff6d00"
 npm run theme:color -- --tertiary none
+npm run theme:color -- --light-bg "#ffffff" --dark-bg "#101418"
+npm run theme:color -- --primary "#1a73e8" --dry-run
 ```
 
 The CLI uses Angular Material's official M3 HCT tonal palette generator to write `src/app/styles/_theme-colors.scss` for custom hex inputs (or removes it when switching back to built-in palettes), automatically selects a harmonious M3 HCT +60° tertiary palette when `--tertiary` is omitted (or omits `tertiary` when `--tertiary none` is passed), updates `src/app/styles/_theme.scss` (`mat.theme` palettes and `mat.theme-overrides` `surface`/`background` `light-dark(...)`, defaulting to neutral tone 98 / tone 6 and overridable via `--light-bg` / `--dark-bg`), and synchronizes `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest` (when `pwa: true`) directly from `src/app/styles/_theme.scss`. The same options (`--primary-color`, `--tertiary-color`) are also integrated into `npm run init:project`.

@@ -2,6 +2,8 @@
 
 Operational guide for disabling or re-enabling search engine indexing site-wide during pre-launch, staging, or maintenance windows using `allowSearchIndexing` and the `ALLOW_SEARCH_INDEXING` environment variable.
 
+> For a central table of all build, SSR runtime, and CI/CD environment variables, see [`environment-variables-guide.md`](./environment-variables-guide.md).
+
 ## 1. How It Works
 
 Search indexing is controlled by a single boolean flag (`allowSearchIndexing`) that flows from environment configuration into `SITE_CONFIG`, `SeoService`, and Express SSR middleware:

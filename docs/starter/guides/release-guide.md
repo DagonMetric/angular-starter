@@ -19,18 +19,9 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
 
 ## 2. Prerequisites (One-Time CI/CD Setup)
 
-Configure the following in GitHub **Settings → Secrets and variables → Actions**:
+Configure the required GitHub Actions repository variables (`DEPLOY_FIREBASE_HOSTING`, `FIREBASE_HOSTING_BUILD_MODE`, `DEPLOY_FIREBASE_APP_HOSTING`, `FIREBASE_APPHOSTING_BACKEND_ID`) and secrets (`FIREBASE_SERVICE_ACCOUNT`, `FIREBASE_PROJECT_ID`) under **Settings → Secrets and variables → Actions**. See Section 3 of [`environment-variables-guide.md`](./environment-variables-guide.md) for the full canonical reference of all CI/CD variables, defaults, and workflows.
 
-| Name                             | Type               | Purpose                                                                                    |
-| -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
-| `DEPLOY_FIREBASE_HOSTING`        | Variable           | Set to `true` or `1` to enable Firebase Hosting deploy on `v*` tag releases                |
-| `FIREBASE_HOSTING_BUILD_MODE`    | Variable           | Optional Hosting build mode on releases: `static` (default, SSG) or `spa` (Pure SPA)       |
-| `DEPLOY_FIREBASE_APP_HOSTING`    | Variable           | Set to `true` or `1` to enable Firebase App Hosting deploy on `v*` tag releases            |
-| `FIREBASE_SERVICE_ACCOUNT`       | Secret             | Google Cloud Service Account JSON key for Firebase CLI / deploy actions                    |
-| `FIREBASE_PROJECT_ID`            | Secret             | Target Firebase Project ID                                                                 |
-| `FIREBASE_APPHOSTING_BACKEND_ID` | Variable or Secret | Pre-created Firebase App Hosting backend ID (e.g., `angular-starter` in `asia-southeast1`) |
-
-Required IAM roles on the Service Account:
+Required IAM roles on the `FIREBASE_SERVICE_ACCOUNT` Service Account:
 
 - **Firebase Hosting Admin** (`roles/firebasehosting.admin`) — Classic Firebase Hosting static deploys
 - **Firebase App Hosting Developer** (`roles/firebaseapphosting.developer`) — App Hosting build & rollout deploys

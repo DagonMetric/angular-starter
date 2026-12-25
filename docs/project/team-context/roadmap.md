@@ -6,7 +6,7 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 
 - [x] Angular v22.3 standalone + Signals + Material Design 3 design system (`src/app/styles/`)
 - [x] Strict reusable vs. project-specific layer separation with Zod-validated `SITE_CONFIG`
-- [x] Configurable `MasterLayoutComponent`, `SettingsDialogComponent`, and reusable appearance/i18n UI components
+- [x] Configurable `MasterLayoutComponent` _(renamed to `StarterLayoutComponent` in Milestone 4)_, `SettingsDialogComponent`, and reusable appearance/i18n UI components
 - [x] 11 SSR-safe core services with co-located models, unit tests, and `docs/starter/services/` specs _(expanded to 12 with `CookieConsentService` in Milestone 4)_
 - [x] Hybrid SSR, Full SSR, Prerendered (SSG), and Pure SPA build modes + Express 5 middleware
 
@@ -22,10 +22,11 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 - [x] Living Project Status (`status.md`), Roadmap (`roadmap.md`), and Distilled Session Handoffs (`docs/project/handoffs/`)
 - [x] Portable `team-workflow` agent skill and GitHub PR template integrated with `verify:docs-sync`
 
-## Milestone 4: Starter Packaging, Config-Driven Sync & Release Automation — Completed (`v0.3.0`–`v0.6.0+`)
+## Milestone 4: Starter Packaging, Config-Driven Sync & Release Automation — Completed (`v0.3.0`–`v0.9.0`)
 
-- [x] Interactive/flag-driven rebrand CLI (`npm run init:project`) with clean `README.md` & `docs/project/` template reset
+- [x] Interactive/flag-driven rebrand CLI (`npm run init:project`) with clean `README.md` & `docs/project/` template reset and M3 theme color CLI (`npm run theme:color`)
 - [x] Cookie Consent (Consent Mode v2), Privacy/Terms pages, SEO/PWA/CSP automation (`sync:seo-files`, `sync:pwa`, `sync:firebase-csp`, `sync:appearance-init`)
+- [x] `StarterLayoutComponent` top/secondary toolbar, footer, and deferred `HomePlaygroundComponent` performance & accessibility hardening
 - [x] Playwright E2E + real-browser Axe WCAG AA test suite and automated release pipeline (`npm run release*`)
 - [x] `docs/project/` vs. `docs/starter/` split, modular `AGENTS.starter.md`, and config-driven upstream sync (`starter-sync.config.json` + `npm run sync:starter`)
 

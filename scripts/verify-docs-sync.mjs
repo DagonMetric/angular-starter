@@ -780,6 +780,44 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       }
     }
   }
+
+  // Verify docs/starter/README.md and starter section indexes list all their entries (SSOT)
+  const starterDocsIndexPath = join(STARTER_DOCS_DIR, 'README.md');
+  if (existsSync(starterDocsIndexPath) && existsSync(STARTER_DOCS_DIR)) {
+    const starterDocsIndex = readFileSync(starterDocsIndexPath, 'utf8');
+    for (const entry of readdirSync(STARTER_DOCS_DIR).sort()) {
+      if (entry === 'README.md') {
+        continue;
+      }
+      const fullPath = join(STARTER_DOCS_DIR, entry);
+      const stat = statSync(fullPath);
+      if (stat.isDirectory()) {
+        if (!starterDocsIndex.includes(`./${entry}/`)) {
+          fail(`Starter docs folder docs/starter/${entry}/ is not linked in docs/starter/README.md.`);
+        }
+      } else if (entry.endsWith('.md')) {
+        if (!starterDocsIndex.includes(`./${entry}`)) {
+          fail(`Starter doc docs/starter/${entry} is not linked in docs/starter/README.md.`);
+        }
+      }
+    }
+  }
+
+  for (const section of ['specs', 'guides', 'templates']) {
+    const sectionDir = join(STARTER_DOCS_DIR, section);
+    const sectionIndexPath = join(sectionDir, 'README.md');
+    if (existsSync(sectionDir) && existsSync(sectionIndexPath)) {
+      const sectionIndex = readFileSync(sectionIndexPath, 'utf8');
+      const sectionFiles = readdirSync(sectionDir)
+        .filter((name) => name.endsWith('.md') && name !== 'README.md')
+        .sort();
+      for (const file of sectionFiles) {
+        if (!sectionIndex.includes(`./${file}`)) {
+          fail(`Starter doc docs/starter/${section}/${file} is not linked in docs/starter/${section}/README.md.`);
+        }
+      }
+    }
+  }
 }
 
 // ============================================================================

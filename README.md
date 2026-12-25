@@ -83,28 +83,18 @@ The project is structured so that cloning the template for a new application pri
 
 ## Documentation
 
-Full documentation and table of contents live in **[`docs/README.md`](./docs/README.md)**, split cleanly into project-owned and starter-owned folders:
+Documentation is split cleanly into project-owned and starter-owned directories, each with its own single-source-of-truth index (see **[`docs/README.md`](./docs/README.md)**):
 
-- **[`docs/project/`](./docs/project/README.md)** _(Project-owned — never overwritten by starter sync)_:
-  - [prd.md](./docs/project/prd.md) — Product requirements, built-in features, and pages
-  - [decisions/](./docs/project/decisions/README.md) — Architecture Decision Records (ADRs)
-  - [team-context/](./docs/project/team-context/README.md) — Live project status (`status.md`) and milestone roadmap (`roadmap.md`)
-  - [handoffs/](./docs/project/handoffs/README.md) — Distilled session handoffs
-- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_:
-  - [AGENTS.starter.md](./docs/starter/AGENTS.starter.md) — Reusable AI engineering rules
-  - [specs/](./docs/starter/specs/README.md) — Architecture, UI/UX design system, i18n, and SSR/deployment specs
-  - [services/](./docs/starter/services/README.md) — Reusable core service specs, unit test matrices, and deterministic AI prompts
-  - [layouts/](./docs/starter/layouts/README.md) — Configurable master layout (`StarterLayoutComponent`) specification
-  - [guides/](./docs/starter/guides/README.md) — Starter reuse/sync, team workflow, release, search indexing, and site URL guides
-  - [templates/](./docs/starter/templates/README.md) — Reusable ADR and session handoff templates
+- **[`docs/project/`](./docs/project/README.md)** _(Project-owned — never overwritten by starter sync)_: Product PRD, project ADRs, live status & roadmap, and session handoffs.
+- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_: Reusable AI rules (`AGENTS.starter.md`), technical specs, all 12 core service specs, master layout contract, operational guides, and templates.
 
 ## Reusing This Template for a New Project
 
 See the full step-by-step checklist in [starter-reuse-guide.md](./docs/starter/guides/starter-reuse-guide.md). At a high level:
 
-1. **Rebrand & initialize lockfile**: Run `npm run init:project` to replace placeholders, configure `AGENTS.md` with the Upstream-First policy, and generate `starter-sync.lock.json`.
-2. **Configure brand & site metadata**: Update `src/app/config/` and `src/environments/` with the new project's brand name, domain, navigation, and SEO defaults.
-3. **Customize the theme & assets**: Run `npm run theme:color` (or pass `--primary-color` / `--tertiary-color` to `npm run init:project`) to generate and sync M3 palettes across `src/app/styles/_theme.scss`, `site.config.ts`, `index.html`, `appearance-init`, and PWA manifest, then replace assets in `media-files/` and `public/`.
+1. **Rebrand & initialize lockfile**: Run `npm run init:project` to replace placeholders (package metadata, title/description, domain, `appId`, `storagePrefix`, optional M3 theme colors), configure `AGENTS.md` with the Upstream-First policy, reset `docs/project/`, and generate `starter-sync.lock.json`.
+2. **Configure navigation & remaining defaults**: Customize layout, navigation, footer, PWA toggle, languages, and additional brand/OG metadata in `src/app/config/`.
+3. **Customize the theme & assets**: Run `npm run theme:color` (if you skipped colors in Step 1 or want to tune `--light-bg`/`--dark-bg` later) to generate and sync M3 palettes from `src/app/styles/_theme.scss` to `index.html`, `appearance-init`, and PWA manifest, then replace assets in `media-files/` and `public/`.
 4. **Build feature pages & project docs**: Add routed pages under `src/app/pages/`, register prerender routes in `src/app/app.routes.server.ts`, and keep product docs under `docs/project/`.
 5. **Sync upstream starter updates**: Keep `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, and `docs/starter/` read-only in derived projects; fix reusable layers in `angular-starter` first, then run `npm run sync:starter`.
 
@@ -112,7 +102,7 @@ See the full step-by-step checklist in [starter-reuse-guide.md](./docs/starter/g
 
 ### Prerequisites
 
-- Node.js (LTS recommended)
+- Node.js `>= 22.22.3` (LTS recommended)
 - npm
 
 ### Installation

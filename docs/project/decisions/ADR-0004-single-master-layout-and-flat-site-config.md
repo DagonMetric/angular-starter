@@ -57,6 +57,6 @@ We chose **Option A** to minimize boilerplate while maximizing configurability o
 
 ## 7. Related Files & References
 
-- Code: [site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts), [site.config.ts](../../../src/app/config/site.config.ts), [master-layout.component.ts](../../../src/app/layouts/starter-layout/starter-layout.component.ts), [settings-dialog.component.ts](../../../src/app/shared/components/settings-dialog/settings-dialog.component.ts)
-- Docs: [docs/starter/master-layouts/README.md](../../starter/layouts/README.md), [docs/starter/specs/architecture.md](../../starter/specs/architecture.md)
+- Code: [site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts), [site.config.ts](../../../src/app/config/site.config.ts), [starter-layout.component.ts](../../../src/app/layouts/starter-layout/starter-layout.component.ts), [settings-dialog.component.ts](../../../src/app/shared/components/settings-dialog/settings-dialog.component.ts)
+- Docs: [docs/starter/layouts/README.md](../../starter/layouts/README.md), [docs/starter/specs/architecture.md](../../starter/specs/architecture.md)
 - Related ADRs: [ADR-0001](./ADR-0001-white-label-layer-separation.md)

@@ -59,19 +59,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 
 > **Already handled in Step 2 (optional)**: If you configured primary and tertiary colors during `npm run init:project` (`--primary-color`, `--tertiary-color`), your M3 palettes are already applied. Use `npm run theme:color` below if you skipped colors in Step 2, want to customize light/dark background colors (`--light-bg`, `--dark-bg`), or re-theme the app later.
 
-- **Theme palettes & backgrounds**: Run `npm run theme:color` (interactive or with flags) to update primary and/or tertiary palettes from any **hex color** or **built-in Angular Material M3 palette name** (`red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `orange`, `chartreuse`, `spring-green`, `azure`, `violet`, `rose`, or `none` for tertiary), and optionally light/dark surface backgrounds:
-  ```bash
-  npm run theme:color
-  # Examples:
-  npm run theme:color -- --primary "#1a73e8"
-  npm run theme:color -- --primary "#1a73e8" --tertiary "#ff6d00"
-  npm run theme:color -- --primary violet --tertiary orange
-  npm run theme:color -- --tertiary "#ff6d00"
-  npm run theme:color -- --tertiary none
-  npm run theme:color -- --light-bg "#ffffff" --dark-bg "#101418"
-  npm run theme:color -- --primary "#1a73e8" --dry-run
-  ```
-  The script generates `src/app/styles/_theme-colors.scss` (when hex colors are used, or removes it when switching back to built-in palettes), automatically picks a harmonious M3 HCT +60° tertiary palette whenever `--tertiary` is omitted (pass `--tertiary none` to omit `tertiary`), updates `src/app/styles/_theme.scss` (`mat.theme` palettes and `mat.theme-overrides` `surface`/`background` `light-dark(...)` values — the single source of truth), and syncs `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`.
+- **Theme palettes & backgrounds**: Run `npm run theme:color` (interactive or with `--primary`, `--tertiary`, `--light-bg`, `--dark-bg`, `--dry-run`) to apply hex colors or built-in Angular Material M3 palette names and automatically sync `src/app/styles/_theme.scss`, `src/app/styles/_theme-colors.scss`, `src/index.html`, `public/appearance-init-<HASH>.js`, and `public/manifest.webmanifest`. See [ui-ux-design-system.md](../specs/ui-ux-design-system.md) (Theme Color CLI) for the full list of built-in palettes, flags, and examples.
 - **Fonts & typography**: Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - **Source media**: Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
 - **Static brand assets**: Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
@@ -139,7 +127,7 @@ To prevent divergence across derived projects, **both human developers and AI ag
 
 ## 7. Config-Driven Sync Manifest (`starter-sync.config.json`)
 
-`starter-sync.config.json` at the repository root defines the exact contract between `angular-starter` and your derived project:
+`starter-sync.config.json` at the repository root is the single source of truth defining the sync contract between `angular-starter` and your derived project (abridged example below):
 
 ```json
 {
@@ -171,17 +159,17 @@ To prevent divergence across derived projects, **both human developers and AI ag
 
 ### A. 100% Starter-Owned (Managed by `starter-sync.config.json` `include`)
 
-| Path                                                                                                                                                                                                    | Responsibility                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/core/`                                                                                                                                                                                         | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                 |
-| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `starter-shared-components.spec.ts`)                         | Pure Material M3 starter UI components                                                                                       |
-| `src/app/layouts/starter-layout/`                                                                                                                                                                       | Single configurable master layout (`StarterLayoutComponent`)                                                                 |
-| `src/app/styles/_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                                           | Reusable SCSS foundation, typography scales, a11y, and print styles                                                          |
-| `src/server/middleware/{cache-control,redirects,security-headers,seo-files}.middleware.ts` (+ `starter-server-middleware.spec.ts`)                                                                      | Reusable Express SSR middleware                                                                                              |
-| `docs/starter/`                                                                                                                                                                                         | `AGENTS.starter.md`, starter technical specs, core service specs, master layout specs, guides, and PRD/ADR/handoff templates |
-| `.agents/skills/{angular-developer,angular-new-app,doc-code-sync,starter-architecture,team-workflow}`                                                                                                   | Portable AI agent skills                                                                                                     |
-| `scripts/{build-app,generate-release-notes,init-project,release,sync-appearance-init,sync-firebase-csp,sync-material-icons,sync-pwa,sync-seo-files,sync-starter,verify-docs-sync}.mjs` (+ `*.test.mjs`) | Build, release, sync, and verification CLI scripts                                                                           |
-| `.editorconfig`, `.gitattributes`, `.prettierignore`, `eslint.config.js`, `prettier.config.js`, `CLAUDE.md`, `GEMINI.md`                                                                                | Shared code quality and AI pointer configs                                                                                   |
+| Path                                                                                                                                                                                                                    | Responsibility                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/core/`                                                                                                                                                                                                         | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                 |
+| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `starter-shared-components.spec.ts`)                                         | Pure Material M3 starter UI components                                                                                       |
+| `src/app/layouts/starter-layout/`                                                                                                                                                                                       | Single configurable master layout (`StarterLayoutComponent`)                                                                 |
+| `src/app/styles/_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                                                           | Reusable SCSS foundation, typography scales, a11y, and print styles                                                          |
+| `src/server/middleware/{cache-control,redirects,security-headers,seo-files}.middleware.ts` (+ `starter-server-middleware.spec.ts`)                                                                                      | Reusable Express SSR middleware                                                                                              |
+| `docs/starter/`                                                                                                                                                                                                         | `AGENTS.starter.md`, starter technical specs, core service specs, master layout specs, guides, and PRD/ADR/handoff templates |
+| `.agents/skills/{angular-developer,angular-new-app,doc-code-sync,starter-architecture,team-workflow}`                                                                                                                   | Portable AI agent skills                                                                                                     |
+| `scripts/{build-app,generate-release-notes,init-project,release,set-theme-color,sync-appearance-init,sync-firebase-csp,sync-material-icons,sync-pwa,sync-seo-files,sync-starter,verify-docs-sync}.mjs` (+ `*.test.mjs`) | Build, theme, release, sync, and verification CLI scripts                                                                    |
+| `.editorconfig`, `.gitattributes`, `.prettierignore`, `eslint.config.js`, `prettier.config.js`, `CLAUDE.md`, `GEMINI.md`                                                                                                | Shared code quality and AI pointer configs                                                                                   |
 
 ### B. Hybrid / Review Manually (`starter-sync.config.json` `hybridReview`)
 
@@ -200,7 +188,7 @@ To prevent divergence across derived projects, **both human developers and AI ag
 | `src/app/pages/`, `src/app/layouts/<custom-layout>/`, `src/app/shared/<custom>`, `src/server/middleware/<custom>` | Product feature pages (`home`, `about`, `privacy`, `terms`, `not-found`, domain pages), custom layouts, custom shared UI, and custom SSR middleware |
 | `src/environments/`                                                                                               | Environment-specific Firebase/API configs, `siteUrl`, and measurement IDs                                                                           |
 | `media-files/`, `public/`                                                                                         | Brand logos, favicons, PWA icons, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, generated `appearance-init-<HASH>.js`                        |
-| `src/app/styles/fonts/`, `scripts/material-icons.manifest.json`                                                   | Project-specific Material Symbols icon subset generated by `npm run sync:icons-font` based on icons used in this project                            |
+| `src/app/styles/_theme-colors.scss`, `src/app/styles/fonts/`, `scripts/material-icons.manifest.json`              | Project-specific generated M3 custom hex palettes (`npm run theme:color`) and Material Symbols icon subset (`npm run sync:icons-font`)              |
 | `README.md`, `AGENTS.md`                                                                                          | Product overview, project-specific context, and Upstream-First policy                                                                               |
 | `docs/project/`                                                                                                   | Product PRD (`prd.md`), project ADRs (`decisions/`), live status & roadmap (`team-context/`), session handoffs (`handoffs/`)                        |
 | `.agents/skills/<project-prefix>-*`                                                                               | Project-specific AI skills                                                                                                                          |

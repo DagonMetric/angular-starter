@@ -44,16 +44,12 @@ docs/starter/services/<service-name>/
 > [!IMPORTANT]
 > **Derived Projects (Upstream-First)**: Core services (`src/app/core/services/`) and their docs (`docs/starter/services/`) are starter-owned via `starter-sync.config.json`. Make modifications in `angular-starter` first, commit there, and sync downstream with `npm run sync:starter`.
 
-Both human developers and AI agents **must** keep `src/app/core/services/<service-name>/` and `docs/starter/services/<service-name>/` synchronized in the same change/commit:
-
-1. **Code-first change (manual or AI-assisted)**: Whenever any `.models.ts`, `.service.ts`, `.pipe.ts`, or `.spec.ts` file under `src/app/core/services/<service-name>/` is modified, update the corresponding `README.md`, `test-spec.md`, and `ai-prompt.md` under `docs/starter/services/<service-name>/`.
-2. **Spec-first change**: Whenever a developer updates requirements or contracts in `docs/starter/services/<service-name>/`, update the implementation and unit tests under `src/app/core/services/<service-name>/` to match, then run `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.
-3. **New core service**: Create both `src/app/core/services/<service-name>/` and `docs/starter/services/<service-name>/` (all 3 files) and add a row to the Service Index table above.
+Keep `src/app/core/services/<service-name>/`, `docs/starter/services/<service-name>/{README,test-spec,ai-prompt}.md`, and the Service Index table above synchronized in the same change/commit per [AGENTS.starter.md](../AGENTS.starter.md) and [.agents/skills/doc-code-sync/SKILL.md](../../../.agents/skills/doc-code-sync/SKILL.md) (enforced by `npm run verify:docs-sync`).
 
 ## Regenerating a Service from Scratch with an AI Agent
 
 To regenerate a service into a clean workspace or new Angular starter project:
 
-1. Ensure the shared tokens (`browser-tokens.ts`, `site-config.token.ts`) and utility (`url-query-params.ts`) exist.
+1. Ensure the shared utilities and tokens listed above exist (`browser-tokens.ts`, `debug-mode.token.ts`, `preference-storage.token.ts`, `site-config.token.ts`, and `url-query-params.ts`).
 2. Provide the service's `ai-prompt.md` and `test-spec.md` to the AI agent.
 3. Ask the agent to generate all files listed in `ai-prompt.md` and verify with `npm run lint && npm run prettier:check && npm test`.

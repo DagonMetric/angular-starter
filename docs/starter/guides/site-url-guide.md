@@ -2,6 +2,8 @@
 
 Operational guide for configuring and overriding the canonical site origin (`siteUrl` and the `SITE_URL` environment variable) across local development, staging/preview environments, and production deployments.
 
+> For a central table of all build, SSR runtime, and CI/CD environment variables, see [`environment-variables-guide.md`](./environment-variables-guide.md).
+
 ## 1. How It Works
 
 The canonical site origin is controlled by `siteUrl` in environment configuration and flows into `SITE_CONFIG`, `SeoService`, and `ScreenTrackingService`:
@@ -120,8 +122,8 @@ env:
 
 To permanently change the default production domain across the repository:
 
-- **Automated (recommended)**: Run `npm run init:project -- --domain app.example.com` (see [starter-reuse-guide.md](./starter-reuse-guide.md)), which updates `src/environments/environment.production.ts`, `angular.json` (`security.allowedHosts`), `public/robots.txt`, and `public/sitemap.xml` together.
-- **Manual**:
+- **Initial project bootstrap**: Run `npm run init:project` interactively (or pass all required non-interactive flags `--name`, `--title`, `--domain`, `--org` — see [starter-reuse-guide.md](./starter-reuse-guide.md)), which updates `src/environments/environment.production.ts`, `angular.json` (`security.allowedHosts`), `src/app/config/site.config.ts` (`appId`), `public/robots.txt`, and `public/sitemap.xml` together.
+- **Updating an already-initialized project**:
   1. Update `src/environments/environment.production.ts` (`siteUrl: resolveSiteUrl('https://<your-domain>')`).
   2. Update `angular.json` (`security.allowedHosts`).
   3. Run `npm run sync:seo-files` to automatically synchronize `public/robots.txt` and `public/sitemap.xml`.

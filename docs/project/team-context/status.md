@@ -1,6 +1,6 @@
 # Project Status (`status.md`)
 
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-25
 > **Current Version / Baseline**: `v0.9.0` (`angular-starter` white-label Angular v22.3 SSR starter)
 > **Rule for AI Agents & Developers**: Read this file at the start of every session before making changes, and update it before opening a PR or ending a multi-step task.
 
@@ -14,6 +14,7 @@ Track work currently underway so parallel developers and AI agents do not collid
 
 ## 2. Recently Completed
 
+- **Docs SSOT Audit, Deduplication & Verifier Hardening**: Made `docs/README.md` and `README.md` lean SSOT routers without duplicated child tables, deduplicated GitHub Actions env tables (`release-guide.md` -> `environment-variables-guide.md`), theme CLI docs (`starter-reuse-guide.md` -> `ui-ux-design-system.md`), and release/config summaries (`AGENTS.starter.md`, `architecture.md`, `ssr-and-deployment.md`, `layouts/README.md`, `services/README.md`), fixed broken/stale references (`status.md` `docs/README.md` link, `site-url-guide.md` `init:project` example, missing `set-theme-color` in `starter-reuse-guide.md`, `prd-template.md` portable path + `init-project.mjs` Risks & Mitigations sync), and extended `scripts/verify-docs-sync.mjs` to enforce SSOT index completeness across both `docs/project/` and `docs/starter/`.
 - **Deferred Home Playground (`HomePlaygroundComponent` via `@defer (on idle)`)**: Split `HomePage` below-the-fold Preferences and Layout Adjustments sections into lazy `HomePlaygroundComponent` loaded via `@defer (on idle)`, shrinking the initial `home-page` chunk and prerendered `index.html` size, with unit and Axe tests updated.
 - **Starter Layout Runtime, Bundle & CSS Optimization**: Deduplicated brand title template blocks via `#brandTitleTpl`, removed redundant `.site-footer__actions` DOM wrapper and dead CSS selectors (shrinking `starter-layout.component.scss` well below the `12 kB` budget), skipped measurement `effect()` registration on SSR, eliminated duplicate `window.resize` listeners when `ResizeObserver` is available, memoized repeated template translations and home route via `computed()`, and guarded marquee CSS variable writes to avoid redundant DOM style invalidations.
 - **Simplified Footer & Top Toolbar Options**: Removed `linksPosition` and `socialLinks` from `SITE_CONFIG.layout.footer` (along with unused `SocialIconComponent`) and removed `showTextSizePicker` from `SITE_CONFIG.layout.topToolbar`, `StarterLayoutComponent`, `StarterLayoutConfigService`, `HomePage` Layout Adjustments, and i18n, with unit tests and starter docs synced.
@@ -73,5 +74,5 @@ Track work currently underway so parallel developers and AI agents do not collid
 ## 5. Key Entry Points
 
 - **Always-On AI Rules**: [AGENTS.md](../../../AGENTS.md) & [docs/starter/AGENTS.starter.md](../../starter/AGENTS.starter.md)
-- **Full Documentation Index**: [docs/README.md](../../../README.md)
+- **Full Documentation Index**: [docs/README.md](../../README.md)
 - **Automated Drift Check**: `npm run verify:docs-sync` & `npm run sync:starter -- --check`

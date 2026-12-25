@@ -119,11 +119,10 @@ Follow the Angular commit message standard: `<type>(<optional-scope>): <imperati
 
 ## Release Process
 
-Always use the release script (`scripts/release.mjs`) instead of bumping versions or creating release tags manually (see `docs/starter/guides/release-guide.md` for full automated and manual instructions):
+Always use the release script (`scripts/release.mjs`) instead of bumping versions or creating release tags manually (see [release-guide.md](./guides/release-guide.md) for all flags, manual fallback, and CI/CD release pipeline details, and [environment-variables-guide.md](./guides/environment-variables-guide.md) for Actions variables/secrets):
 
-- Run `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` (supports `--notes`, `--notes-file`, `--dry-run`, `--no-push`, `--skip-verify`, and `--allow-branch`).
-- The script requires a clean working tree on `main` (unless `--allow-branch`), synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`), and `docs/project/team-context/status.md`, runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>` (embedding optional custom highlights), and pushes the branch and tag to `origin`.
-- Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies, generates structured release notes (`scripts/generate-release-notes.mjs`, previewable locally via `npm run release:notes`) with Highlights/Summary, Breaking Changes, categorized Conventional Commits, and Full Changelog link, creates the GitHub Release, and conditionally runs `.github/workflows/deploy-firebase-hosting.yml` (when `vars.DEPLOY_FIREBASE_HOSTING` is `true`/`1`) and `.github/workflows/deploy-firebase-apphosting.yml` (when `vars.DEPLOY_FIREBASE_APP_HOSTING` is `true`/`1`) with `skip_checks: true`.
+- Run `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` from a clean `main` branch.
+- The script synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`), and `docs/project/team-context/status.md`, runs verification, commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes to `origin` (triggering `.github/workflows/release.yml`).
 - `npm run verify:docs-sync` enforces that `src/environments/environment.base.ts` (`appVersion`) always matches `package.json` (`version`) and that `releaseDate` is a valid UTC ISO-8601 timestamp.
 
 ## Optional Dev Notes Capture (With Confirmation)

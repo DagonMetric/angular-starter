@@ -204,7 +204,11 @@ export function buildProjectPrd(options) {
     '- **Localization**: Configure supported locales and translation workflows ([i18n.md](../starter/specs/i18n.md)).\n' +
     '- **Quality Gates**: Pass `npm run verify:docs-sync`, `npm run lint`, `npm run prettier:check`, `npm test`, and `npm run build`.\n\n' +
     '## 6. Out of Scope / Future Milestones\n\n' +
-    '- <!-- TODO: List deferred features and future roadmap items -->\n'
+    '- <!-- TODO: List deferred features and future roadmap items -->\n\n' +
+    '## 7. Risks & Mitigations\n\n' +
+    '| Risk                                       | Impact                                       | Mitigation                                                                                                                                                                                                                            |\n' +
+    '| ------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n' +
+    '| Myanmar script clipping or poor legibility | Degraded reading UX for Myanmar (`my`) users | Use starter self-hosted `Noto Sans Myanmar` font stack and `1.75` body line-height (`src/app/styles/_typography.scss`, [ui-ux-design-system.md](../starter/specs/ui-ux-design-system.md)) verified across all text sizes and browsers. |\n'
   );
 }
 
@@ -381,7 +385,7 @@ export function applyRebrandToDir(rootDir, options) {
       .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
   );
 
-  // 4b. Apply primary/tertiary theme colors when requested (updates _theme-colors.scss, _theme.scss & site.config.ts)
+  // 4b. Apply primary/tertiary theme colors when requested (updates _theme-colors.scss & _theme.scss)
   if (options.primaryColor || options.tertiaryColor) {
     const themeResult = applyThemeColorToDir(rootDir, {
       primary: options.primaryColor,

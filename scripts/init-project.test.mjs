@@ -312,6 +312,7 @@ describe('init-project CLI helpers', () => {
       const prdMd = readFileSync(join(tempDir, 'docs/project/prd.md'), 'utf8');
       assert.match(prdMd, /# Product Requirements Document \(PRD\) — Acme & Co Portal/);
       assert.match(prdMd, /Acme's \$100 customer self-service portal\./);
+      assert.match(prdMd, /## 7\. Risks & Mitigations/);
       assert.doesNotMatch(prdMd, /Angular Starter/);
 
       const statusMd = readFileSync(join(tempDir, 'docs/project/team-context/status.md'), 'utf8');
@@ -347,7 +348,7 @@ describe('init-project CLI helpers', () => {
       const overriddenSiteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
       assert.match(overriddenSiteConfig, /appId: 'com\.acme\.portal'/);
 
-      // Verify primaryColor + tertiaryColor rebrand updates _theme-colors.scss, _theme.scss, site.config.ts, and index.html
+      // Verify primaryColor + tertiaryColor rebrand updates _theme-colors.scss, _theme.scss, and index.html
       const themeRebrand = applyRebrandToDir(tempDir, {
         name: 'acme-portal',
         title: 'Acme & Co Portal',
