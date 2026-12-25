@@ -43,7 +43,7 @@ The project is structured so that cloning the template for a new application pri
 ├── .vscode/                 # Shared editor settings, tasks, and extensions
 ├── docs/
 │   ├── project/             # Project-specific PRD, ADRs, team status/roadmap, and handoffs
-│   └── starter/             # Starter-owned reference specs, services, layouts, guides & AGENTS.starter.md
+│   └── starter/             # Starter-owned reference specs, services, components, layouts, guides & AGENTS.starter.md
 ├── media-files/             # Source brand and media assets
 ├── public/                  # Static served assets (favicons, icons, etc.)
 ├── scripts/                 # Build, sync, rebrand, release, and doc-sync automation scripts
@@ -86,7 +86,7 @@ The project is structured so that cloning the template for a new application pri
 Documentation is split cleanly into project-owned and starter-owned directories, each with its own single-source-of-truth index (see **[`docs/README.md`](./docs/README.md)**):
 
 - **[`docs/project/`](./docs/project/README.md)** _(Project-owned — never overwritten by starter sync)_: Product PRD, project ADRs, live status & roadmap, and session handoffs.
-- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_: Reusable AI rules (`AGENTS.starter.md`), technical specs, all 12 core service specs, master layout contract, operational guides, and templates.
+- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_: Reusable AI rules (`AGENTS.starter.md`), technical specs, all 12 core service specs, starter component specs, master layout contract, operational guides, and templates.
 
 ## Reusing This Template for a New Project
 
@@ -96,7 +96,7 @@ See the full step-by-step checklist in [starter-reuse-guide.md](./docs/starter/g
 2. **Configure navigation & remaining defaults**: Customize layout, navigation, footer, PWA toggle, languages, and additional brand/OG metadata in `src/app/config/`.
 3. **Customize the theme & assets**: Run `npm run theme:color` (if you skipped colors in Step 1 or want to tune `--light-bg`/`--dark-bg` later) to generate and sync M3 palettes from `src/app/styles/_theme.scss` to `index.html`, `appearance-init`, and PWA manifest, then replace assets in `media-files/` and `public/`.
 4. **Build feature pages & project docs**: Add routed pages under `src/app/pages/`, register prerender routes in `src/app/app.routes.server.ts`, and keep product docs under `docs/project/`.
-5. **Sync upstream starter updates**: Keep `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, and `docs/starter/` read-only in derived projects; fix reusable layers in `angular-starter` first, then run `npm run sync:starter`.
+5. **Sync upstream starter updates**: Keep starter-owned paths listed under `include` in `starter-sync.config.json` (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, and `docs/starter/`) read-only in derived projects; fix reusable layers in `angular-starter` first, then run `npm run sync:starter`.
 
 ## Getting Started
 
@@ -113,29 +113,30 @@ npm install
 
 ### Available Scripts
 
-| Command                        | Description                                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `npm run ng -- serve`          | Start the local Angular development server                                                                      |
-| `npm run build`                | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR)                                 |
-| `npm run build:ssr`            | Build in **Full SSR** mode (all routes rendered dynamically on Express server)                                  |
-| `npm run build:static`         | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)                                     |
-| `npm run build:spa`            | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)                                        |
-| `npm run watch`                | Build in development watch mode                                                                                 |
-| `npm run serve:ssr:app`        | Run the built Express SSR server (`dist/app/server/server.mjs`)                                                 |
-| `npm run test`                 | Run unit tests with Vitest                                                                                      |
-| `npm run test:scripts`         | Run Node unit tests for automation scripts (`scripts/*.test.mjs`)                                               |
-| `npm run e2e`                  | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server                              |
-| `npm run e2e:ui`               | Open the Playwright interactive UI test runner                                                                  |
-| `npm run lint`                 | Run ESLint across TypeScript and HTML templates                                                                 |
-| `npm run prettier:check`       | Check formatting with Prettier                                                                                  |
-| `npm run prettier:write`       | Format all files with Prettier                                                                                  |
-| `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html`              |
-| `npm run sync:firebase-csp`    | Sync SHA-256 hashes of prerendered Hydration Event Replay inline scripts into `firebase.json` CSP               |
-| `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                             |
-| `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`              |
-| `npm run sync:seo-files`       | Sync `public/robots.txt` and `public/sitemap.xml` URLs with `environment.siteUrl`                               |
-| `npm run sync:starter`         | Config-driven mirror sync (`starter-sync.config.json`) & offline drift check (`--check`) from `angular-starter` |
-| `npm run theme:color`          | Generate & apply M3 primary/tertiary palettes from hex or built-in names and sync all theme color files         |
-| `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                                 |
-| `npm run release`              | Bump semver, sync `appVersion`, `releaseDate` & status doc, verify, commit, tag `v<version>`, and push release  |
-| `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`                  |
+| Command                        | Description                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run ng -- serve`          | Start the local Angular development server                                                                           |
+| `npm run build`                | Build in **Hybrid SSR** mode (default: prerendered static routes + Express SSR)                                      |
+| `npm run build:ssr`            | Build in **Full SSR** mode (all routes rendered dynamically on Express server)                                       |
+| `npm run build:static`         | Build in **Prerendered (SSG)** mode (`dist/app/browser` static output only)                                          |
+| `npm run build:spa`            | Build in **Pure SPA (CSR)** mode (`dist/app/browser` client-only output)                                             |
+| `npm run watch`                | Build in development watch mode                                                                                      |
+| `npm run serve:ssr:app`        | Run the built Express SSR server (`dist/app/server/server.mjs`)                                                      |
+| `npm run test`                 | Run unit tests with Vitest                                                                                           |
+| `npm run test:scripts`         | Run Node unit tests for automation scripts (`scripts/*.test.mjs`)                                                    |
+| `npm run e2e`                  | Run Playwright E2E and real-browser Axe WCAG AA tests against the built SSR server                                   |
+| `npm run e2e:ui`               | Open the Playwright interactive UI test runner                                                                       |
+| `npm run lint`                 | Run ESLint across TypeScript and HTML templates                                                                      |
+| `npm run prettier:check`       | Check formatting with Prettier                                                                                       |
+| `npm run prettier:write`       | Format all files with Prettier                                                                                       |
+| `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html`                   |
+| `npm run sync:firebase-csp`    | Sync SHA-256 hashes of prerendered Hydration Event Replay inline scripts into `firebase.json` CSP                    |
+| `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                                  |
+| `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`                   |
+| `npm run sync:seo-files`       | Sync `public/robots.txt` and `public/sitemap.xml` URLs with `environment.siteUrl`                                    |
+| `npm run sync:starter`         | Config-driven mirror sync (`starter-sync.config.json`) & offline drift check (`--check`) from `angular-starter`      |
+| `npm run theme:color`          | Generate & apply M3 primary/tertiary palettes from hex or built-in names and sync all theme color files              |
+| `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                                      |
+| `npm run release`              | Bump semver, sync `appVersion`, `releaseDate` & status doc, verify, commit, tag `v<version>`, and push release       |
+| `npm run release:notes`        | Preview or generate structured GitHub Release notes from Conventional Commits (`scripts/generate-release-notes.mjs`) |
+| `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`                       |

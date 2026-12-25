@@ -15,7 +15,7 @@ When a mismatch (drift) is detected between a doc file and its corresponding cod
    - Inspect uncommitted working-tree edits (`git status --short`, `git diff`) — uncommitted changes in the current task are always the newest intent.
    - Otherwise compare last commit timestamps via `git log -1 --format="%ct %h %s" -- <docPath>` vs `git log -1 --format="%ct %h %s" -- <codePath>`.
 2. **Reconcile toward the newer side**:
-   - **Code is newer (or code was just edited)**: Update the corresponding documentation (`docs/project/prd.md`, `README.md`, `AGENTS.md`, or — in the upstream starter repository — `docs/starter/services/<name>/{README,test-spec,ai-prompt}.md` and `docs/starter/specs/*.md`) to accurately describe the implementation, exported API, DI tokens, precedence rules, and unit tests.
+   - **Code is newer (or code was just edited)**: Update the corresponding documentation (`docs/project/prd.md`, `README.md`, `AGENTS.md`, or — in the upstream starter repository — `docs/starter/services/<name>/{README,test-spec,ai-prompt}.md`, `docs/starter/components/<name>/{README,test-spec,ai-prompt}.md`, and `docs/starter/specs/*.md`) to accurately describe the implementation, exported API, DI tokens, precedence rules, and unit tests.
    - **Doc is newer (or requirements/specs were just edited)**: Update the TypeScript implementation, unit tests, routes, or config files to fulfill the updated specification.
    - **Derived-project boundary**: If `starter-sync.lock.json` exists, never edit starter-owned files (`include` in `starter-sync.config.json`, including `docs/starter/**` and `scripts/verify-docs-sync.mjs`) directly in the derived project — fix upstream in the starter repository and sync via `npm run sync:starter`.
    - **Ambiguous conflict (both edited with contradictory behavior)**: Ask the user briefly before overwriting either side.
@@ -41,13 +41,13 @@ npm run verify:docs-sync
    - `public/manifest.webmanifest` and `src/index.html` PWA tags match `SITE_CONFIG.pwa` (`npm run sync:pwa`).
    - Self-hosted Material Symbols icon font and manifest cover all icons used under `src/app/` (`npm run sync:icons-font`).
 5. **Project-Wide Links, Anchors, File Paths, Versions, Scripts & Routes**:
-   - No broken relative markdown links or heading `#anchor` links across `docs/**/*.md`, `README.md`, and `AGENTS.md`.
+   - No broken relative markdown links or heading `#anchor` links across `docs/**/*.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/*.md`, and `.agents/skills/*/SKILL.md`.
    - No stale `src/...` or `docs/...` file path references.
    - `src/environments/environment.base.ts` (`appVersion`) matches `package.json` (`version`) and `releaseDate` is a valid UTC ISO-8601 timestamp.
    - Every documented `npm run <script>` exists in `package.json`.
    - Every non-default language in `src/app/config/site.config.ts` has routes in `src/app/app.routes.ts` and prerender entries in `src/app/app.routes.server.ts`.
 6. **White-Label Layer Boundaries**: `core/`, `shared/`, and `layouts/` never import from `@config/` or `pages/`.
-7. **Starter & Project Docs Structure Integrity**: `docs/README.md`, `docs/starter/` (`AGENTS.starter.md`, `specs/`, `services/`, `layouts/`, `guides/`, `templates/`), `docs/project/` (`prd.md`, `decisions/` with all `ADR-*.md` indexed, `team-context/{status,roadmap}.md`, `handoffs/` with all handoffs indexed), `starter-sync.config.json`, and `.agents/skills/team-workflow/SKILL.md` exist and stay indexed.
+7. **Starter & Project Docs Structure Integrity**: `docs/README.md`, `docs/starter/` (`AGENTS.starter.md`, `specs/`, `services/`, `components/` with 3-file + exported-symbol parity for documented starter components, `layouts/`, `guides/`, `templates/`), `docs/project/` (`prd.md`, `decisions/` with all `ADR-*.md` indexed, `team-context/{status,roadmap}.md`, `handoffs/` with all handoffs indexed), `starter-sync.config.json`, and `.agents/skills/team-workflow/SKILL.md` exist and stay indexed.
 8. **Upstream-First Starter Drift Guard**: When `starter-sync.lock.json` is present (in derived projects), verifies no starter-owned file listed in `starter-sync.config.json` was modified locally.
 
 > **Mandatory Verifier Maintenance (Upstream Starter Repo)**: Whenever any required file name, folder name, or location under `docs/` is added, renamed, or moved in the starter repository, update `scripts/verify-docs-sync.mjs` in the same task so its directory patterns, required file lists, and error messages stay synchronized before running `npm run verify:docs-sync`. Derived projects should keep required `docs/project/` indexes (`decisions/README.md`, `handoffs/README.md`, `team-context/{status,roadmap}.md`, `prd.md`) intact and pull verifier updates via `npm run sync:starter`.

@@ -82,6 +82,7 @@ docs/
     ├── AGENTS.starter.md      # Reusable always-on AI engineering rules
     ├── specs/                 # Architecture, UI/UX, i18n, SSR specs
     ├── services/              # Core services specs, test matrices, AI prompts
+    ├── components/            # Documented starter UI component specs, test matrices, AI prompts
     ├── layouts/               # StarterLayout specs
     ├── guides/                # Operational guides (including this guide)
     └── templates/             # prd-template.md, adr-template.md, handoff-template.md
@@ -108,7 +109,7 @@ docs/
 
 To prevent divergence across derived projects, **both human developers and AI agents** follow the Upstream-First rule:
 
-1. **Never edit starter-owned files directly in a derived project** (anything under `include` in `starter-sync.config.json`, such as `src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`, starter skills, or starter scripts).
+1. **Never edit starter-owned files directly in a derived project** (anything under `include` in `starter-sync.config.json`, such as `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, or starter scripts).
 2. **Fix in `angular-starter` first**: Switch to the `angular-starter` repository, implement the fix/feature along with unit tests and synchronized docs under `docs/starter/`, run verification, and commit.
 3. **Sync into the derived project**: Return to your derived project and pull the committed starter update via `npm run sync:starter`:
    ```bash
@@ -140,10 +141,10 @@ To prevent divergence across derived projects, **both human developers and AI ag
   "ref": "main",
   "include": [
     "src/app/core",
-    "src/app/shared",
-    "src/app/layouts",
+    "src/app/shared/components/settings-dialog",
+    "src/app/layouts/starter-layout",
     "src/app/styles/_base.scss",
-    "src/server/middleware",
+    "src/server/middleware/security-headers.middleware.ts",
     "docs/starter",
     ".agents/skills/starter-architecture",
     "scripts/sync-starter.mjs"
@@ -163,17 +164,17 @@ To prevent divergence across derived projects, **both human developers and AI ag
 
 ### A. 100% Starter-Owned (Managed by `starter-sync.config.json` `include`)
 
-| Path                                                                                                                                                                                                                    | Responsibility                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/core/`                                                                                                                                                                                                         | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                 |
-| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `starter-shared-components.spec.ts`)                                         | Pure Material M3 starter UI components                                                                                       |
-| `src/app/layouts/starter-layout/`                                                                                                                                                                                       | Single configurable master layout (`StarterLayoutComponent`)                                                                 |
-| `src/app/styles/_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                                                           | Reusable SCSS foundation, typography scales, a11y, and print styles                                                          |
-| `src/server/middleware/{cache-control,redirects,security-headers,seo-files}.middleware.ts` (+ `starter-server-middleware.spec.ts`)                                                                                      | Reusable Express SSR middleware                                                                                              |
-| `docs/starter/`                                                                                                                                                                                                         | `AGENTS.starter.md`, starter technical specs, core service specs, master layout specs, guides, and PRD/ADR/handoff templates |
-| `.agents/skills/{angular-developer,angular-new-app,doc-code-sync,starter-architecture,team-workflow}`                                                                                                                   | Portable AI agent skills                                                                                                     |
-| `scripts/{build-app,generate-release-notes,init-project,release,set-theme-color,sync-appearance-init,sync-firebase-csp,sync-material-icons,sync-pwa,sync-seo-files,sync-starter,verify-docs-sync}.mjs` (+ `*.test.mjs`) | Build, theme, release, sync, and verification CLI scripts                                                                    |
-| `.editorconfig`, `.gitattributes`, `.prettierignore`, `eslint.config.js`, `prettier.config.js`, `CLAUDE.md`, `GEMINI.md`                                                                                                | Shared code quality and AI pointer configs                                                                                   |
+| Path                                                                                                                                                                                                                    | Responsibility                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/core/`                                                                                                                                                                                                         | SSR-safe browser/storage/config tokens, all 12 core services, HTTP interceptors, URL helpers                                                          |
+| `src/app/shared/components/{color-mode-switcher,cookie-consent,language-switcher,route-loading-bar,settings-dialog,text-size-switcher}` (+ `starter-shared-components.spec.ts`)                                         | Pure Material M3 starter UI components                                                                                                                |
+| `src/app/layouts/starter-layout/`                                                                                                                                                                                       | Single configurable master layout (`StarterLayoutComponent`)                                                                                          |
+| `src/app/styles/_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`                                                                                                                           | Reusable SCSS foundation, typography scales, a11y, and print styles                                                                                   |
+| `src/server/middleware/{cache-control,redirects,security-headers,seo-files}.middleware.ts` (+ `starter-server-middleware.spec.ts`)                                                                                      | Reusable Express SSR middleware                                                                                                                       |
+| `docs/starter/`                                                                                                                                                                                                         | `AGENTS.starter.md`, starter technical specs, core service specs, starter component specs, master layout specs, guides, and PRD/ADR/handoff templates |
+| `.agents/skills/{angular-developer,angular-new-app,doc-code-sync,starter-architecture,team-workflow}`                                                                                                                   | Portable AI agent skills                                                                                                                              |
+| `scripts/{build-app,generate-release-notes,init-project,release,set-theme-color,sync-appearance-init,sync-firebase-csp,sync-material-icons,sync-pwa,sync-seo-files,sync-starter,verify-docs-sync}.mjs` (+ `*.test.mjs`) | Build, theme, release, sync, and verification CLI scripts                                                                                             |
+| `.editorconfig`, `.gitattributes`, `.prettierignore`, `eslint.config.js`, `prettier.config.js`, `CLAUDE.md`, `GEMINI.md`                                                                                                | Shared code quality and AI pointer configs                                                                                                            |
 
 ### B. Hybrid / Review Manually (`starter-sync.config.json` `hybridReview`)
 

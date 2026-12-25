@@ -11,6 +11,7 @@ import { CONFIG_FILE_NAME, LOCK_FILE_NAME, checkStarterDrift, loadSyncConfig } f
 
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
+const SRC_SHARED_COMPONENTS_DIR = join(ROOT, 'src', 'app', 'shared', 'components');
 const DOCS_DIR = join(ROOT, 'docs');
 const STARTER_DOCS_DIR = join(DOCS_DIR, 'starter');
 const PROJECT_DOCS_DIR = join(DOCS_DIR, 'project');
@@ -411,9 +412,23 @@ function getMarkdownAnchors(filePath, cache) {
 // Suite 4: Project-Wide Markdown Relative Links, Anchors & File Path Checks
 // ============================================================================
 function verifyMarkdownLinksAndPaths() {
-  const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
-    existsSync(f)
-  );
+  const skillFiles = listSubdirs(join(ROOT, '.agents', 'skills'))
+    .map((dir) => join(ROOT, '.agents', 'skills', dir, 'SKILL.md'))
+    .filter((f) => existsSync(f));
+  const githubMdFiles = existsSync(join(ROOT, '.github'))
+    ? readdirSync(join(ROOT, '.github'))
+        .filter((name) => name.endsWith('.md'))
+        .map((name) => join(ROOT, '.github', name))
+    : [];
+  const mdFiles = [
+    ...walkFiles(DOCS_DIR, '.md'),
+    join(ROOT, 'README.md'),
+    join(ROOT, 'AGENTS.md'),
+    join(ROOT, 'CLAUDE.md'),
+    join(ROOT, 'GEMINI.md'),
+    ...githubMdFiles,
+    ...skillFiles
+  ].filter((f) => existsSync(f));
 
   /** @type {Map<string, Set<string>>} */
   const anchorCache = new Map();
@@ -692,6 +707,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     handoffsIndexPath,
     join(STARTER_DOCS_DIR, 'README.md'),
     join(STARTER_DOCS_DIR, 'AGENTS.starter.md'),
+    join(STARTER_DOCS_DIR, 'components', 'README.md'),
     join(STARTER_DOCS_DIR, 'specs', 'README.md'),
     join(STARTER_DOCS_DIR, 'guides', 'README.md'),
     join(STARTER_DOCS_DIR, 'guides', 'starter-reuse-guide.md'),
@@ -776,6 +792,66 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       } else if (entry.endsWith('.md')) {
         if (!projectDocsIndex.includes(`./${entry}`)) {
           fail(`Project doc docs/project/${entry} is not linked in docs/project/README.md.`);
+        }
+      }
+    }
+  }
+
+  // Verify documented starter components under docs/starter/components/<name>/ stay in sync with src/app/shared/components/<name>/
+  const docsComponentsDir = join(STARTER_DOCS_DIR, 'components');
+  const docsComponentsIndexPath = join(docsComponentsDir, 'README.md');
+  if (existsSync(docsComponentsDir) && existsSync(docsComponentsIndexPath)) {
+    const componentsIndex = readFileSync(docsComponentsIndexPath, 'utf8');
+    const documentedComponents = listSubdirs(docsComponentsDir);
+
+    for (const componentName of documentedComponents) {
+      const codeDir = join(SRC_SHARED_COMPONENTS_DIR, componentName);
+      const docDir = join(docsComponentsDir, componentName);
+
+      if (!existsSync(codeDir)) {
+        fail(
+          `Orphaned component doc folder docs/starter/components/${componentName}/ has no matching src/app/shared/components/${componentName}/ folder.`
+        );
+        continue;
+      }
+
+      if (!componentsIndex.includes(`./${componentName}/README.md`)) {
+        fail(`docs/starter/components/README.md does not link to ./${componentName}/README.md.`);
+      }
+
+      const readmePath = join(docDir, 'README.md');
+      const testSpecPath = join(docDir, 'test-spec.md');
+      const aiPromptPath = join(docDir, 'ai-prompt.md');
+
+      for (const requiredDoc of [readmePath, testSpecPath, aiPromptPath]) {
+        if (!existsSync(requiredDoc)) {
+          fail(`Missing required component doc file: ${relative(ROOT, requiredDoc).replaceAll('\\', '/')}`);
+        }
+      }
+
+      if (!existsSync(readmePath) || !existsSync(aiPromptPath)) {
+        continue;
+      }
+
+      const readme = readFileSync(readmePath, 'utf8');
+      const aiPrompt = readFileSync(aiPromptPath, 'utf8');
+      const implFiles = walkFiles(codeDir, '.ts').filter((f) => !f.endsWith('.spec.ts'));
+
+      for (const implFile of implFiles) {
+        const { exportsList } = analyzeTsFile(implFile);
+        const relImpl = relative(ROOT, implFile).replaceAll('\\', '/');
+
+        for (const symbol of exportsList) {
+          if (!readme.includes(symbol)) {
+            fail(
+              `Missing exported symbol "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/README.md.`
+            );
+          }
+          if (!aiPrompt.includes(symbol)) {
+            fail(
+              `Missing exported symbol "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/ai-prompt.md.`
+            );
+          }
         }
       }
     }

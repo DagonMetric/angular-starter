@@ -152,7 +152,7 @@ export function buildProjectReadme(options) {
     '## Documentation\n\n' +
     'See **[`docs/README.md`](./docs/README.md)** for the full documentation index:\n\n' +
     '- **[`docs/project/`](./docs/project/README.md)** — Product requirements (`prd.md`), project ADRs (`decisions/`), live status & roadmap (`team-context/`), and session handoffs (`handoffs/`).\n' +
-    '- **[`docs/starter/`](./docs/starter/README.md)** — Read-only starter reference specs, core services, master layout, and guides (synced from `angular-starter` via `npm run sync:starter`).\n\n' +
+    '- **[`docs/starter/`](./docs/starter/README.md)** — Read-only starter reference specs, core services, starter components, master layout, and guides (synced from `angular-starter` via `npm run sync:starter`).\n\n' +
     '## Getting Started\n\n' +
     '```bash\n' +
     'npm install\n' +
@@ -498,7 +498,7 @@ export function applyRebrandToDir(rootDir, options) {
       `- **Custom Scripts**: Place project-specific Node/build scripts and their tests under \`scripts/${options.name}/\` so they stay cleanly separated from starter-owned scripts in \`scripts/\`.\n` +
       `- **Custom AI Skills**: Place project-specific skills directly under \`.agents/skills/${options.name}-<skill-name>/SKILL.md\` so AI agents auto-discover them without colliding with starter skills.\n\n` +
       '## Upstream-First Policy (Starter-Owned Files Are Read-Only)\n\n' +
-      '- **DO NOT directly edit** files or directories listed under `include` in `starter-sync.config.json` (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`, starter skills, starter scripts).\n' +
+      '- **DO NOT directly edit** files or directories listed under `include` in `starter-sync.config.json` (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, starter scripts).\n' +
       '- If a bug fix or improvement is needed in any starter-owned layer, make the change and commit it in `angular-starter` first, then pull it into this repository with `npm run sync:starter`.\n' +
       '- Verify zero local drift on starter-owned files with `npm run sync:starter -- --check`.\n\n' +
       '## Shared Starter Engineering Rules\n\n' +

@@ -25,7 +25,7 @@ Whenever a developer opens a feature branch and starts a session with an AI agen
    - [`docs/project/decisions/README.md`](../../project/decisions/README.md) (to respect relevant `Accepted` ADRs)
    - [`docs/project/handoffs/README.md`](../../project/handoffs/README.md) (to inherit findings from any `In Progress` handoff)
 3. When starting a new feature branch, register your task and branch under **Active / In-Progress Work** in [`docs/project/team-context/status.md`](../../project/team-context/status.md).
-4. **In derived projects (Upstream-First Check)**: Before editing any file, verify whether it is starter-owned in `starter-sync.config.json`. Never edit starter-owned layers (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`) directly in a derived project — fix them in `angular-starter` first, commit, and sync via `npm run sync:starter`.
+4. **In derived projects (Upstream-First Check)**: Before editing any file, verify whether it is starter-owned in `starter-sync.config.json`. Never edit starter-owned paths (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`) directly in a derived project — fix them in `angular-starter` first, commit, and sync via `npm run sync:starter`.
 
 ---
 

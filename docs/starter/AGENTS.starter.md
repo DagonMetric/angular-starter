@@ -6,7 +6,7 @@
 
 When working inside a **derived project** created from `angular-starter`:
 
-- **Read-Only Starter Layer**: Treat every file and directory listed under `include` in `starter-sync.config.json` (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, reusable SCSS foundation files in `src/app/styles/`, `src/server/middleware/`, `docs/starter/`, starter skills, and starter scripts) as **read-only**.
+- **Read-Only Starter Layer**: Treat every file and directory listed under `include` in `starter-sync.config.json` (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, reusable SCSS foundation files in `src/app/styles/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, and starter scripts) as **read-only**.
 - **Fix Upstream First**: If a derived project discovers a bug or needs an enhancement in a core service, shared component, master layout, SSR middleware, starter script, or starter doc:
   1. **Do NOT edit starter-owned files directly in the derived project.** Stop and notify the user (or switch to the `angular-starter` repository).
   2. Implement the fix, unit tests, and synchronized docs in `angular-starter` and commit it there.

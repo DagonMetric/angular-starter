@@ -21,12 +21,12 @@ Forwarded to Angular CLI via `--define` without mutating tracked Git files acros
 
 Applied at runtime when serving `dist/app/server/server.mjs` (Firebase App Hosting, Cloud Run, or Node.js).
 
-| Variable                | Values / Format                                         | Default                                       | Purpose                                                                                                                    |
-| ----------------------- | ------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`                  | TCP port number (e.g., `4000`, `8080`)                  | `4000`                                        | HTTP listen port for Express SSR server                                                                                    |
-| `SITE_URL`              | Valid `http://` or `https://` origin                    | Built `SITE_CONFIG_VALUE.siteUrl`             | Overrides runtime origin for `/robots.txt`, `/sitemap.xml`, and auto-allowlisted `Host` header validation                  |
-| `NG_ALLOWED_HOSTS`      | Comma-separated hostnames (e.g., `localhost,127.0.0.1`) | Production `siteUrl` hostname                 | Adds extra allowed `Host` headers for Angular SSR (`CommonEngine` / `AngularNodeAppEngine`) without editing `angular.json` |
-| `ALLOW_SEARCH_INDEXING` | `true` / `false` / `1` / `0` / `yes` / `no`             | Built `SITE_CONFIG_VALUE.allowSearchIndexing` | Emits HTTP header `X-Robots-Tag: noindex, nofollow` on every SSR response when `false` (no rebuild required)               |
+| Variable                | Values / Format                                         | Default                                       | Purpose                                                                                                      |
+| ----------------------- | ------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `PORT`                  | TCP port number (e.g., `4000`, `8080`)                  | `4000`                                        | HTTP listen port for Express SSR server                                                                      |
+| `SITE_URL`              | Valid `http://` or `https://` origin                    | Built `SITE_CONFIG_VALUE.siteUrl`             | Overrides runtime origin for `/robots.txt`, `/sitemap.xml`, and auto-allowlisted `Host` header validation    |
+| `NG_ALLOWED_HOSTS`      | Comma-separated hostnames (e.g., `localhost,127.0.0.1`) | Production `siteUrl` hostname                 | Adds extra allowed `Host` headers for Angular SSR (`AngularNodeAppEngine`) without editing `angular.json`    |
+| `ALLOW_SEARCH_INDEXING` | `true` / `false` / `1` / `0` / `yes` / `no`             | Built `SITE_CONFIG_VALUE.allowSearchIndexing` | Emits HTTP header `X-Robots-Tag: noindex, nofollow` on every SSR response when `false` (no rebuild required) |
 
 > [!NOTE]
 > `npm run serve:ssr:app` defaults `NG_ALLOWED_HOSTS` to `localhost,127.0.0.1` for local SSR smoke testing.

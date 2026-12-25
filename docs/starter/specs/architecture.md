@@ -22,7 +22,7 @@ src/
 
 docs/
 ├── project/                 # [Project-Specific] Product PRD, ADRs, team status/roadmap, session handoffs
-└── starter/                 # [Reusable / Read-Only in Derived Projects] AGENTS.starter.md, specs, services, layouts, guides, templates
+└── starter/                 # [Reusable / Read-Only in Derived Projects] AGENTS.starter.md, specs, services, components, layouts, guides, templates
 
 scripts/
 ├── *.mjs                    # [Reusable / Read-Only in Derived Projects] Starter build, sync, and release CLIs
@@ -31,7 +31,7 @@ scripts/
 
 ### Upstream-First Ownership (`starter-sync.config.json`)
 
-- Every reusable layer (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, reusable `src/app/styles/` partials, `src/server/middleware/`, `docs/starter/`, starter `.agents/skills/*`, and starter `scripts/*`) is declared under `include` in `starter-sync.config.json`.
+- Every starter-owned reusable layer (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, reusable `src/app/styles/` partials, starter middleware under `src/server/middleware/`, `docs/starter/`, starter `.agents/skills/*`, and starter `scripts/*`) is declared under `include` in `starter-sync.config.json`.
 - In derived projects, treat all starter-owned paths as **read-only**: apply fixes or enhancements in `angular-starter` first, commit there, and sync them downstream via `npm run sync:starter` (enforced offline by `npm run sync:starter -- --check` and `npm run verify:docs-sync`). See [starter-reuse-guide.md](../guides/starter-reuse-guide.md).
 
 ## 2. Dependency Rules
@@ -87,6 +87,7 @@ All project-specific settings are provided once at bootstrap in `app.config.ts` 
 Each reusable core service lives in its own self-contained folder under `src/app/core/services/<service-name>/` with co-located models, implementation, and specs (`<service-name>.models.ts`, `<service-name>.service.ts`, `<service-name>.service.spec.ts`) and a matching 1-to-1 specification folder under `docs/starter/services/<service-name>/`.
 
 - **Canonical Service Catalog (12 services) & Shared Tokens**: See [docs/starter/services/README.md](../services/README.md).
+- **Canonical Starter Components**: See [docs/starter/components/README.md](../components/README.md).
 - **Canonical Master Layouts**: See [docs/starter/layouts/README.md](../layouts/README.md).
 
 ### Core Service Standards
