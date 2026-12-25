@@ -24,6 +24,7 @@ function createTempProject() {
       '    <meta charset="utf-8" />',
       '    <title>Fixture Starter</title>',
       '    <link rel="icon" href="/favicon.ico" />',
+      '    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />',
       '    <meta name="theme-color" content="#005cbb" media="(prefers-color-scheme: light)" />',
       '    <!-- pwa:start -->',
       '    <!-- pwa:end -->',
@@ -154,9 +155,7 @@ describe('sync-pwa script', () => {
 
       const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
       assert.ok(indexHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
-      assert.ok(
-        indexHtml.includes('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />')
-      );
+      assert.equal(indexHtml.match(/rel="apple-touch-icon"/g)?.length, 1);
       assert.ok(indexHtml.includes('<meta name="apple-mobile-web-app-title" content="Acme" />'));
 
       const checkAfter = syncPwaFiles(tempDir, { check: true });
@@ -194,10 +193,12 @@ describe('sync-pwa script', () => {
 
       const disabledHtml = readFileSync(indexHtmlPath, 'utf8');
       assert.equal(disabledHtml.includes('manifest.webmanifest'), false);
-      assert.equal(disabledHtml.includes('apple-touch-icon'), false);
       assert.equal(disabledHtml.includes('apple-mobile-web-app-title'), false);
-      // Regular favicons and theme-color metas must remain intact
+      // Regular favicons, apple-touch-icon, and theme-color metas must remain intact
       assert.ok(disabledHtml.includes('href="/favicon.ico"'));
+      assert.ok(
+        disabledHtml.includes('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />')
+      );
       assert.ok(disabledHtml.includes('name="theme-color"'));
 
       const checkDisabledAfter = syncPwaFiles(tempDir, { check: true });

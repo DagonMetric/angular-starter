@@ -239,7 +239,6 @@ export function buildPwaHeadBlock(config, indent = '    ') {
   return [
     `${indent}<!-- pwa:start -->`,
     `${indent}<link rel="manifest" href="/manifest.webmanifest" />`,
-    `${indent}<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />`,
     `${indent}<meta name="apple-mobile-web-app-title" content="${escapeHtmlAttr(config.shortName)}" />`,
     `${indent}<!-- pwa:end -->`
   ].join('\n');
