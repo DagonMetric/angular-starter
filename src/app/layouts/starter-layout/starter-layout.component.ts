@@ -60,6 +60,7 @@ import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switch
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
+import type { SettingsDialogSection } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 
@@ -634,11 +635,12 @@ export class StarterLayoutComponent {
     }
   }
 
-  protected async openSettingsDialog(): Promise<void> {
+  protected async openSettingsDialog(section?: SettingsDialogSection): Promise<void> {
     const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
     this.dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
-      autoFocus: 'first-tabbable'
+      autoFocus: section ? false : 'first-tabbable',
+      ...(section ? { data: { section } } : {})
     });
   }
 

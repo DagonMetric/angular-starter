@@ -5,7 +5,7 @@ Reusable, SSR-safe Angular v22+ notification service wrapping Angular Material's
 ## 1. Requirements
 
 1. **SSR Safety**: Records `lastNotification` safely on every platform, but guards `MatSnackBar.open(...)` and `dismiss()` with `isPlatformBrowser(PLATFORM_ID)` so server rendering never invokes browser overlays.
-2. **Localized Helpers**: `showKey(messageKey, options?, params?)` and `options.actionLabelKey` translate via `LanguageService.translate(...)`.
+2. **Localized Helpers & Reactive Language Updates**: `showKey(messageKey, options?, params?)` and `options.actionLabelKey` translate via `LanguageService.translate(...)`, and automatically re-translate any currently open localized snackbar (such as persistent `durationMs: 0` app-update prompts) when `LanguageService.language()` or translation dictionaries change until the snackbar is dismissed.
 3. **Accessibility**: Automatically uses `politeness: 'assertive'` for `'error'` notifications and `'polite'` for others (overridable via `options.politeness`).
 4. **Configurable Defaults**: Allows configuring default duration and positioning via `NOTIFICATION_CONFIG` (`provideNotificationConfig()`).
 

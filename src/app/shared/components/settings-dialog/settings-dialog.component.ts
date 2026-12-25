@@ -1,21 +1,36 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
-import { MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle
+} from '@angular/material/dialog';
 import { MatDivider } from '@angular/material/divider';
 import { MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { RouterLink } from '@angular/router';
 
 import { COLOR_MODES, type ColorMode } from '@core/services/color-mode/color-mode.models';
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
-import type { CookieConsentDecision } from '@core/services/cookie-consent/cookie-consent.models';
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
+import { WINDOW } from '@core/tokens/browser-tokens';
+
+export type SettingsDialogSection = 'color-mode' | 'text-size' | 'language' | 'cookies';
+
+export interface SettingsDialogData {
+  readonly section?: SettingsDialogSection;
+}
+
+export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000;
 
 const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   light: 'light_mode',
@@ -41,6 +56,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     MatIcon,
     MatSelect,
     MatOption,
+    MatSlideToggle,
     MatSlider,
     MatSliderThumb,
     RouterLink,
@@ -69,7 +85,12 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
           {{ languageService.translate('appearance.settings.title') }}
         </h3>
 
-        <div class="settings-dialog__group">
+        <div
+          class="settings-dialog__group"
+          data-settings-section="color-mode"
+          tabindex="-1"
+          [class.settings-dialog__group--highlighted]="highlightedSection() === 'color-mode'"
+        >
           <h4 id="settings-dialog-color-mode-heading" class="settings-dialog__heading">
             <mat-icon aria-hidden="true">palette</mat-icon>
             <span>{{ languageService.translate('appearance.colorMode.label') }}</span>
@@ -102,7 +123,12 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
           </div>
         </div>
 
-        <div class="settings-dialog__group">
+        <div
+          class="settings-dialog__group"
+          data-settings-section="text-size"
+          tabindex="-1"
+          [class.settings-dialog__group--highlighted]="highlightedSection() === 'text-size'"
+        >
           <h4 id="settings-dialog-text-size-heading" class="settings-dialog__heading">
             <mat-icon aria-hidden="true">format_size</mat-icon>
             <span>{{ languageService.translate('appearance.textSize.label') }}</span>
@@ -141,7 +167,12 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
         </div>
 
         @if (languageService.isMultiLanguage) {
-          <div class="settings-dialog__group">
+          <div
+            class="settings-dialog__group"
+            data-settings-section="language"
+            tabindex="-1"
+            [class.settings-dialog__group--highlighted]="highlightedSection() === 'language'"
+          >
             <h4 id="settings-dialog-language-heading" class="settings-dialog__heading">
               <mat-icon aria-hidden="true">language</mat-icon>
               <span>{{ languageService.translate('appearance.language') }}</span>
@@ -198,14 +229,42 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
             {{ languageService.translate('cookieConsent.title') }}
           </h3>
 
-          <div class="settings-dialog__group">
-            <h4 id="settings-dialog-cookie-consent-heading" class="settings-dialog__heading">
-              <mat-icon aria-hidden="true">cookie</mat-icon>
-              <span>{{ languageService.translate('cookieConsent.analytics.label') }}</span>
-            </h4>
+          <div
+            class="settings-dialog__group"
+            data-settings-section="cookies"
+            tabindex="-1"
+            [class.settings-dialog__group--highlighted]="highlightedSection() === 'cookies'"
+          >
+            <div class="settings-dialog__toggle-row">
+              <h4 id="settings-dialog-cookie-consent-heading" class="settings-dialog__heading">
+                <mat-icon aria-hidden="true">cookie</mat-icon>
+                <span>{{ languageService.translate('cookieConsent.analytics.label') }}</span>
+              </h4>
+
+              <mat-slide-toggle
+                class="settings-dialog__cookie-toggle"
+                [checked]="cookieConsentService.isAnalyticsAllowed()"
+                [disabled]="!cookieConsentService.showDecline"
+                aria-labelledby="settings-dialog-cookie-consent-heading"
+                aria-describedby="settings-dialog-cookie-consent-desc"
+                (change)="onCookieConsentToggle($event.checked)"
+              />
+            </div>
+
             <p id="settings-dialog-cookie-consent-desc" class="settings-dialog__description">
               {{ languageService.translate('cookieConsent.analytics.description') }}
-              @if (learnMoreRoutePath; as routePath) {
+              @if (isLearnMoreExternal && learnMoreExternalUrl(); as externalUrl) {
+                <a
+                  class="settings-dialog__link settings-dialog__link--external"
+                  [href]="externalUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ languageService.translate('cookieConsent.learnMore') }}</span>
+                  <mat-icon class="settings-dialog__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+                </a>
+              } @else if (learnMoreRoutePath; as routePath) {
                 <a
                   class="settings-dialog__link"
                   mat-dialog-close
@@ -216,41 +275,6 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
                 </a>
               }
             </p>
-
-            <div
-              class="settings-dialog__button-group"
-              role="group"
-              aria-labelledby="settings-dialog-cookie-consent-heading"
-              aria-describedby="settings-dialog-cookie-consent-desc"
-            >
-              <button
-                type="button"
-                class="settings-dialog__toggle-btn"
-                [class.settings-dialog__toggle-btn--selected]="cookieConsentService.decision() === 'accepted'"
-                [attr.aria-pressed]="cookieConsentService.decision() === 'accepted'"
-                (click)="selectCookieConsent('accepted')"
-              >
-                @if (cookieConsentService.decision() === 'accepted') {
-                  <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                }
-                <span>{{ languageService.translate('cookieConsent.accept') }}</span>
-              </button>
-
-              @if (cookieConsentService.showDecline) {
-                <button
-                  type="button"
-                  class="settings-dialog__toggle-btn"
-                  [class.settings-dialog__toggle-btn--selected]="cookieConsentService.decision() === 'declined'"
-                  [attr.aria-pressed]="cookieConsentService.decision() === 'declined'"
-                  (click)="selectCookieConsent('declined')"
-                >
-                  @if (cookieConsentService.decision() === 'declined') {
-                    <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                  }
-                  <span>{{ languageService.translate('cookieConsent.decline') }}</span>
-                </button>
-              }
-            </div>
           </div>
         </section>
       }
@@ -297,6 +321,41 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       flex-direction: column;
       gap: var(--app-dialog-field-gap);
       min-width: 0;
+      padding: var(--app-space-2);
+      margin: calc(var(--app-space-2) * -1);
+      border: 2px solid transparent;
+      border-radius: var(--app-radius-md);
+      background-color: transparent;
+      transition:
+        border-color 400ms ease-out,
+        background-color 400ms ease-out,
+        box-shadow 400ms ease-out;
+
+      &:focus {
+        outline: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+      }
+
+      &--highlighted {
+        border-color: var(--mat-sys-primary);
+        background-color: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+      }
+    }
+
+    .settings-dialog__toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--app-space-3);
+    }
+
+    .settings-dialog__cookie-toggle {
+      flex-shrink: 0;
     }
 
     .settings-dialog__heading {
@@ -319,6 +378,19 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     .settings-dialog__link {
       margin-inline-start: var(--app-space-1);
       font-weight: 500;
+
+      &--external {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+    }
+
+    .settings-dialog__external-icon {
+      font-size: 0.875rem;
+      width: 0.875rem;
+      height: 0.875rem;
+      line-height: 0.875rem;
     }
 
     .settings-dialog__button-group {
@@ -424,9 +496,21 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
         font-weight: 600;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .settings-dialog__group {
+        transition: none;
+      }
+    }
   `
 })
 export class SettingsDialogComponent {
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly windowRef = inject(WINDOW);
+  private readonly dialogData = inject<SettingsDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+  private readonly dialogRef = inject<MatDialogRef<SettingsDialogComponent> | null>(MatDialogRef, { optional: true });
+
   protected readonly colorModeService = inject(ColorModeService);
   protected readonly textSizeService = inject(TextSizeService);
   protected readonly languageService = inject(LanguageService);
@@ -437,12 +521,29 @@ export class SettingsDialogComponent {
   protected readonly textSizes = TEXT_SIZES;
   protected readonly textSizeIcons = TEXT_SIZE_ICONS;
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
+  protected readonly highlightedSection = signal<SettingsDialogSection | null>(null);
 
   protected readonly title = computed(() => this.languageService.translate('settings.title'));
 
+  protected readonly isLearnMoreExternal: boolean = (() => {
+    const raw = this.cookieConsentService.learnMorePath?.trim();
+    return Boolean(raw && /^https?:\/\//i.test(raw));
+  })();
+
+  protected readonly learnMoreExternalUrl = computed<string | null>(() => {
+    const raw = this.cookieConsentService.learnMorePath?.trim();
+    if (!raw || !this.isLearnMoreExternal) {
+      return null;
+    }
+    if (!raw.includes('{lang}')) {
+      return raw;
+    }
+    return raw.replaceAll('{lang}', encodeURIComponent(this.languageService.language()));
+  });
+
   protected readonly learnMoreRoutePath: string | null = (() => {
     const raw = this.cookieConsentService.learnMorePath?.trim();
-    if (!raw) {
+    if (!raw || this.isLearnMoreExternal) {
       return null;
     }
     const hashIndex = raw.indexOf('#');
@@ -452,7 +553,7 @@ export class SettingsDialogComponent {
 
   protected readonly learnMoreFragment: string | undefined = (() => {
     const raw = this.cookieConsentService.learnMorePath?.trim();
-    if (!raw) {
+    if (!raw || this.isLearnMoreExternal) {
       return undefined;
     }
     const hashIndex = raw.indexOf('#');
@@ -471,6 +572,24 @@ export class SettingsDialogComponent {
   protected readonly currentTextSizeLabel = computed(() =>
     this.languageService.translate(`appearance.textSize.${this.textSizeService.textSize()}`)
   );
+
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    const targetSection = this.dialogData?.section;
+    if (targetSection) {
+      afterNextRender(() => {
+        this.focusAndHighlightSection(targetSection);
+      });
+    }
+
+    this.destroyRef.onDestroy(() => {
+      if (this.highlightTimer !== null) {
+        clearTimeout(this.highlightTimer);
+        this.highlightTimer = null;
+      }
+    });
+  }
 
   protected selectColorMode(mode: ColorMode): void {
     this.colorModeService.setMode(mode);
@@ -491,7 +610,46 @@ export class SettingsDialogComponent {
     this.languageService.setLanguage(code);
   }
 
-  protected selectCookieConsent(decision: CookieConsentDecision): void {
-    this.cookieConsentService.setDecision(decision);
+  protected onCookieConsentToggle(accepted: boolean): void {
+    this.cookieConsentService.setDecision(accepted ? 'accepted' : 'declined');
+  }
+
+  private focusAndHighlightSection(section: SettingsDialogSection): void {
+    const sectionEl = this.hostElement.nativeElement.querySelector<HTMLElement>(`[data-settings-section="${section}"]`);
+    if (!sectionEl) {
+      return;
+    }
+
+    this.highlightedSection.set(section);
+
+    const prefersReducedMotion =
+      typeof this.windowRef?.matchMedia === 'function' &&
+      this.windowRef.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typeof sectionEl.scrollIntoView === 'function') {
+      sectionEl.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center'
+      });
+    }
+
+    sectionEl.focus({ preventScroll: true });
+
+    if (this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
+      const sub = this.dialogRef.afterOpened().subscribe(() => {
+        sectionEl.focus({ preventScroll: true });
+      });
+      this.destroyRef.onDestroy(() => {
+        sub.unsubscribe();
+      });
+    }
+
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+    }
+    this.highlightTimer = setTimeout(() => {
+      this.highlightedSection.set(null);
+      this.highlightTimer = null;
+    }, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS);
   }
 }

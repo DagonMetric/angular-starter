@@ -25,10 +25,11 @@ Export `NotificationKind`, `NotificationPoliteness`, `DEFAULT_NOTIFICATION_DURAT
 2. Inject `PLATFORM_ID`, `MatSnackBar`, `LanguageService`, and optional `NOTIFICATION_CONFIG`.
 3. Expose `defaultDurationMs`, `lastNotification`, and methods `show`, `showKey`, `info`, `success`, `warn`, `error`, `dismiss`.
 4. Guard `MatSnackBar.open` and `dismiss` with `isPlatformBrowser(this.platformId)`.
+5. Track the active localized snackbar (when opened via `showKey` or with `actionLabelKey`) and use an `effect()` on the browser to re-translate and re-open it when `LanguageService` language/translations change, clearing tracking on `afterDismissed()`, `dismiss()`, or non-localized `show()`.
 
 ### File 3: `src/app/core/services/notification/notification.service.spec.ts`
 
-Implement all 2 test cases specified in `docs/starter/services/notification/test-spec.md`.
+Implement all 3 test cases specified in `docs/starter/services/notification/test-spec.md`.
 
 ### Verification
 

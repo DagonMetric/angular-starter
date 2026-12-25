@@ -1,5 +1,6 @@
 import { Component, DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 
@@ -16,7 +17,10 @@ import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-swi
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from './language-switcher/language-switcher.component';
 import { ROUTE_LOADING_BAR_DELAY_MS, RouteLoadingBarComponent } from './route-loading-bar/route-loading-bar.component';
-import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
+import {
+  SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS,
+  SettingsDialogComponent
+} from './settings-dialog/settings-dialog.component';
 import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switcher.component';
 
 @Component({ selector: 'app-test-dummy-route', template: '' })
@@ -328,19 +332,139 @@ describe('Shared UI Components', () => {
     expect(el.textContent).toContain('Cookie preferences');
     expect(el.querySelector('a.settings-dialog__link')?.getAttribute('href')).toBe('/privacy');
 
-    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
-    const acceptBtn = buttons.find((btn) => btn.textContent.trim() === 'Accept');
-    const declineBtn = buttons.find((btn) => btn.textContent.trim() === 'Decline');
+    const switchButton = el.querySelector<HTMLButtonElement>(
+      'mat-slide-toggle.settings-dialog__cookie-toggle button[role="switch"]'
+    );
+    expect(switchButton).not.toBeNull();
+    expect(switchButton?.getAttribute('aria-checked')).toBe('false');
 
-    acceptBtn?.click();
+    switchButton?.click();
     fixture.detectChanges();
     expect(cookieConsent.decision()).toBe('accepted');
     expect(cookieConsent.isAnalyticsAllowed()).toBe(true);
+    expect(switchButton?.getAttribute('aria-checked')).toBe('true');
 
-    declineBtn?.click();
+    switchButton?.click();
     fixture.detectChanges();
     expect(cookieConsent.decision()).toBe('declined');
     expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
+    expect(switchButton?.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('renders external learnMorePath in SettingsDialogComponent with external marker, new tab, {lang} interpolation, and without closing dialog', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: 'https://example.com/{lang}/privacy#cookies',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'common.opensInNewTab': 'opens in a new tab',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select language.',
+            'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose theme.',
+            'appearance.colorMode.light': 'Light',
+            'appearance.colorMode.dark': 'Dark',
+            'appearance.colorMode.system': 'System',
+            'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust scale.',
+            'appearance.textSize.small': 'Small',
+            'appearance.textSize.default': 'Default',
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics.',
+            'cookieConsent.learnMore': 'Privacy & Cookie Policy'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLAnchorElement>('a.settings-dialog__link--external');
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute('href')).toBe('https://example.com/en/privacy#cookies');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link?.hasAttribute('mat-dialog-close')).toBe(false);
+    expect(link?.querySelector('.settings-dialog__external-icon')?.textContent.trim()).toBe('open_in_new');
+    expect(link?.textContent).toContain('(opens in a new tab)');
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setLanguage('my');
+    fixture.detectChanges();
+
+    expect(link?.getAttribute('href')).toBe('https://example.com/my/privacy#cookies');
+  });
+
+  it('scrolls to, focuses, and highlights the requested section in SettingsDialogComponent for 2 seconds', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+          provideSiteConfig(createTestSiteConfig()),
+          provideTranslations({
+            en: {
+              'settings.title': 'Settings',
+              'appearance.settings.title': 'Appearance & language',
+              'appearance.settings.close': 'Close settings',
+              'appearance.language': 'Language',
+              'appearance.language.description': 'Select language.',
+              'appearance.colorMode.label': 'Color mode',
+              'appearance.colorMode.description': 'Choose theme.',
+              'appearance.colorMode.light': 'Light',
+              'appearance.colorMode.dark': 'Dark',
+              'appearance.colorMode.system': 'System',
+              'appearance.textSize.label': 'Text size',
+              'appearance.textSize.description': 'Adjust scale.',
+              'appearance.textSize.small': 'Small',
+              'appearance.textSize.default': 'Default',
+              'appearance.textSize.large': 'Large'
+            }
+          }),
+          { provide: MAT_DIALOG_DATA, useValue: { section: 'language' } },
+          { provide: LOCAL_STORAGE, useValue: null }
+        ]
+      });
+
+      const fixture = TestBed.createComponent(SettingsDialogComponent);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const languageGroup = el.querySelector<HTMLElement>('[data-settings-section="language"]');
+      expect(languageGroup).not.toBeNull();
+      expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(true);
+      expect(document.activeElement).toBe(languageGroup);
+
+      vi.advanceTimersByTime(SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS - 1);
+      fixture.detectChanges();
+      expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(true);
+
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('preserves #fragment in SettingsDialogComponent learnMorePath without URL-encoding the hash', () => {
