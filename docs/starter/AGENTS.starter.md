@@ -13,6 +13,7 @@ When working inside a **derived project** created from `angular-starter`:
   3. Pull the updated starter files into the derived project using `npm run sync:starter` (or `npm run sync:starter -- --source ../angular-starter` for local testing before pushing).
 - **Automated Drift Check**: Run `npm run sync:starter -- --check` to verify no starter-owned file was modified locally without syncing from `angular-starter`. If a project intentionally forks a specific file, add it to `exclude` in `starter-sync.config.json` and document the reason in an ADR under `docs/project/decisions/`.
 - **AI Skills Naming**: Keep all skills directly under `.agents/skills/<skill-name>/SKILL.md` (1-level deep so AI agents auto-discover them). Prefix derived-project skills with `<project-prefix>-<skill-name>/` so they stay cleanly separated from starter skills listed in `starter-sync.config.json`.
+- **Project-Specific Scripts Naming**: Keep starter-owned scripts directly under `scripts/` (listed in `starter-sync.config.json`). Place all project-specific scripts and their Node tests inside a dedicated subfolder `scripts/<project-slug>/` (using the unscoped `package.json` `name` or project folder name, e.g., `scripts/my-app/build-content.mjs` and `scripts/my-app/build-content.test.mjs`) so they never mix with starter scripts.
 
 ## Architecture & Folder Structure
 
@@ -27,6 +28,7 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - `src/server/middleware/` — Reusable Express SSR middleware (security headers, caching, redirects, SEO files).
 - `docs/project/` — Project-specific documentation (`prd.md`, `decisions/`, `team-context/`, `handoffs/`).
 - `docs/starter/` — Starter-owned reference documentation (`AGENTS.starter.md`, `specs/`, `services/`, `layouts/`, `guides/`, `templates/`).
+- `scripts/` — Starter-owned build, sync, and release scripts (`scripts/*.mjs`); place project-specific scripts and tests under `scripts/<project-slug>/` (unscoped package name or project folder name).
 
 ## TypeScript Best Practices
 

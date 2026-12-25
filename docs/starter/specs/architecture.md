@@ -23,6 +23,10 @@ src/
 docs/
 ├── project/                 # [Project-Specific] Product PRD, ADRs, team status/roadmap, session handoffs
 └── starter/                 # [Reusable / Read-Only in Derived Projects] AGENTS.starter.md, specs, services, layouts, guides, templates
+
+scripts/
+├── *.mjs                    # [Reusable / Read-Only in Derived Projects] Starter build, sync, and release CLIs
+└── <project-slug>/          # [Project-Specific] Derived-project scripts & Node tests (unscoped package/folder name)
 ```
 
 ### Upstream-First Ownership (`starter-sync.config.json`)

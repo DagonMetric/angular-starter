@@ -495,6 +495,7 @@ export function applyRebrandToDir(rootDir, options) {
       '- **Overview & Stack**: See `README.md`, `package.json`, and `angular.json` for dependencies, scripts, and SSR/prerendering setup.\n' +
       '- **Assets**: Place source media/brand assets in `media-files/` and served static assets in `public/`.\n' +
       '- **Documentation Split**: Put all product-specific docs under `docs/project/` (`prd.md`, `decisions/`, `team-context/`, `handoffs/`). Treat `docs/starter/` as read-only.\n' +
+      `- **Custom Scripts**: Place project-specific Node/build scripts and their tests under \`scripts/${options.name}/\` so they stay cleanly separated from starter-owned scripts in \`scripts/\`.\n` +
       `- **Custom AI Skills**: Place project-specific skills directly under \`.agents/skills/${options.name}-<skill-name>/SKILL.md\` so AI agents auto-discover them without colliding with starter skills.\n\n` +
       '## Upstream-First Policy (Starter-Owned Files Are Read-Only)\n\n' +
       '- **DO NOT directly edit** files or directories listed under `include` in `starter-sync.config.json` (`src/app/core/`, `src/app/shared/`, `src/app/layouts/`, `src/server/middleware/`, `docs/starter/`, starter skills, starter scripts).\n' +

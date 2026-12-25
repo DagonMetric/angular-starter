@@ -93,12 +93,16 @@ docs/
 2. Record product-specific ADRs in `docs/project/decisions/` starting at `ADR-0001` (copying from `docs/starter/templates/adr-template.md`).
 3. Leave `docs/starter/` untouched so relative links and upstream sync stay 100% intact.
 
-### AI Agent Config & Skills Separation
+### AI Agent Config, Skills & Scripts Separation
 
 - **`AGENTS.md` + `docs/starter/AGENTS.starter.md`**: Root `AGENTS.md` stays short and 100% project-specific (Project Context + Upstream-First Policy + pointer to `docs/starter/AGENTS.starter.md`). Reusable rules update automatically inside `docs/starter/AGENTS.starter.md` without manual merges.
 - **`.agents/skills/` (Flat 1-Level Discovery Rule)**: AI coding agents auto-discover skills at `.agents/skills/<skill-name>/SKILL.md` (1 level deep — do **not** nest skills into `.agents/skills/starter/...` or `.agents/skills/project/...`).
   - Starter skills (`angular-developer`, `angular-new-app`, `doc-code-sync`, `starter-architecture`, `team-workflow`) are explicitly listed in `starter-sync.config.json`.
   - Name your project-specific skills with your project prefix (e.g., `.agents/skills/my-app-payments/SKILL.md`). Because `starter-sync.config.json` only manages the listed starter skill folders, syncing never touches your custom skills.
+- **`scripts/<project-slug>/` (Project-Specific Scripts Separation)**:
+  - Keep starter-owned scripts directly under `scripts/` (explicitly listed in `starter-sync.config.json`).
+  - Place all project-specific build/CLI scripts and their Node tests inside `scripts/<project-slug>/` (using the unscoped `package.json` `name` or project folder name, e.g., `scripts/my-app/build-content.mjs` and `scripts/my-app/build-content.test.mjs`).
+  - Update `package.json` `"test:scripts"` in your derived project to include the subfolder (e.g., `"node --test scripts/*.test.mjs scripts/<project-slug>/*.test.mjs"`).
 
 ## 6. Upstream-First Workflow (Core Services, Shared UI & Layouts)
 
