@@ -30,8 +30,12 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
             <mat-icon class="cookie-consent__icon" aria-hidden="true">cookie</mat-icon>
             <p class="cookie-consent__message">
               {{ languageService.translate(messageKey()) }}
-              @if (resolvedLearnMorePath(); as path) {
-                <a class="cookie-consent__link" [routerLink]="path | localizedRoute: languageService.language()">
+              @if (resolvedLearnMoreRoutePath(); as routePath) {
+                <a
+                  class="cookie-consent__link"
+                  [routerLink]="routePath | localizedRoute: languageService.language()"
+                  [fragment]="resolvedLearnMoreFragment()"
+                >
                   {{ languageService.translate('cookieConsent.learnMore') }}
                 </a>
               }
@@ -204,6 +208,29 @@ export class CookieConsentComponent {
   protected readonly resolvedLearnMorePath = computed(() =>
     this.learnMorePath() !== undefined ? (this.learnMorePath() ?? null) : this.cookieConsentService.learnMorePath
   );
+
+  protected readonly resolvedLearnMoreRoutePath = computed(() => {
+    const raw = this.resolvedLearnMorePath()?.trim();
+    if (!raw) {
+      return null;
+    }
+    const hashIndex = raw.indexOf('#');
+    const pathPart = (hashIndex === -1 ? raw : raw.slice(0, hashIndex)).trim();
+    return pathPart || '/';
+  });
+
+  protected readonly resolvedLearnMoreFragment = computed(() => {
+    const raw = this.resolvedLearnMorePath()?.trim();
+    if (!raw) {
+      return undefined;
+    }
+    const hashIndex = raw.indexOf('#');
+    if (hashIndex === -1) {
+      return undefined;
+    }
+    const fragment = raw.slice(hashIndex + 1).trim();
+    return fragment || undefined;
+  });
 
   protected readonly resolvedShowDecline = computed(() =>
     this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline

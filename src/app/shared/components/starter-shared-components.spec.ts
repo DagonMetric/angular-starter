@@ -257,6 +257,24 @@ describe('Shared UI Components', () => {
     expect(el.querySelector('aside.cookie-consent')).toBeNull();
   });
 
+  it('preserves #fragment in CookieConsentComponent learnMorePath without URL-encoding the hash', async () => {
+    const fixture = TestBed.createComponent(CookieConsentComponent);
+    fixture.componentRef.setInput('learnMorePath', '/privacy#cookies-and-similar-technologies');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLAnchorElement>('a.cookie-consent__link');
+    expect(link?.getAttribute('href')).toBe('/privacy#cookies-and-similar-technologies');
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setLanguage('my');
+    fixture.detectChanges();
+
+    expect(link?.getAttribute('href')).toBe('/my/privacy#cookies-and-similar-technologies');
+  });
+
   it('allows changing cookie consent inside SettingsDialogComponent when cookieConsent is enabled', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
