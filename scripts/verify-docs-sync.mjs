@@ -727,11 +727,20 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     }
   }
 
-  // Verify docs/README.md and docs/project/README.md stay in sync with all docs/project/ entries
+  // Verify docs/README.md links to both SSOT indexes and docs/project/README.md lists all docs/project/ entries
   const rootDocsIndexPath = join(DOCS_DIR, 'README.md');
   const projectDocsIndexPath = join(PROJECT_DOCS_DIR, 'README.md');
-  if (existsSync(rootDocsIndexPath) && existsSync(projectDocsIndexPath) && existsSync(PROJECT_DOCS_DIR)) {
+  if (existsSync(rootDocsIndexPath)) {
     const rootDocsIndex = readFileSync(rootDocsIndexPath, 'utf8');
+    if (!rootDocsIndex.includes('./project/README.md')) {
+      fail('docs/README.md must link to ./project/README.md.');
+    }
+    if (!rootDocsIndex.includes('./starter/README.md')) {
+      fail('docs/README.md must link to ./starter/README.md.');
+    }
+  }
+
+  if (existsSync(projectDocsIndexPath) && existsSync(PROJECT_DOCS_DIR)) {
     const projectDocsIndex = readFileSync(projectDocsIndexPath, 'utf8');
     const managedSubdirs = new Set(['decisions', 'handoffs', 'team-context']);
 
@@ -745,9 +754,6 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       if (stat.isDirectory()) {
         if (!projectDocsIndex.includes(`./${entry}/`)) {
           fail(`Project docs folder docs/project/${entry}/ is not linked in docs/project/README.md.`);
-        }
-        if (!rootDocsIndex.includes(`./project/${entry}/`)) {
-          fail(`Project docs folder docs/project/${entry}/ is not linked in docs/README.md.`);
         }
 
         if (!managedSubdirs.has(entry)) {
@@ -770,9 +776,6 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       } else if (entry.endsWith('.md')) {
         if (!projectDocsIndex.includes(`./${entry}`)) {
           fail(`Project doc docs/project/${entry} is not linked in docs/project/README.md.`);
-        }
-        if (!rootDocsIndex.includes(`./project/${entry}`)) {
-          fail(`Project doc docs/project/${entry} is not linked in docs/README.md.`);
         }
       }
     }
