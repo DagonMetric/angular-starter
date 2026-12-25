@@ -114,6 +114,64 @@ describe('Shared UI Components', () => {
     );
   });
 
+  it('renders LanguageSwitcherComponent select variant with active native label, WCAG 2.5.3 aria-label, menuitemradio options, and scroll/focus restoration', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    });
+
+    try {
+      const fixture = TestBed.createComponent(LanguageSwitcherComponent);
+      fixture.componentRef.setInput('variant', 'select');
+      fixture.componentRef.setInput('preserveScroll', true);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const languageService = TestBed.inject(LanguageService);
+      const triggerBtn = el.querySelector<HTMLButtonElement>('button.language-switcher__select');
+      expect(triggerBtn).not.toBeNull();
+      if (!triggerBtn) {
+        return;
+      }
+
+      expect(triggerBtn.getAttribute('aria-label')).toBe('Language: English');
+      expect(triggerBtn.querySelector('.language-switcher__label')?.textContent.trim()).toBe('English');
+      expect(triggerBtn.querySelector('.language-switcher__label')?.getAttribute('lang')).toBe('en');
+
+      vi.spyOn(triggerBtn, 'getBoundingClientRect').mockImplementation(
+        () => ({ top: languageService.language() === 'my' ? 660 : 620 }) as DOMRect
+      );
+      const focusSpy = vi.spyOn(triggerBtn, 'focus');
+
+      triggerBtn.click();
+      fixture.detectChanges();
+
+      const menuItems = Array.from(document.querySelectorAll<HTMLButtonElement>('button[role="menuitemradio"]'));
+      expect(menuItems.length).toBe(2);
+      expect(menuItems[0].getAttribute('aria-checked')).toBe('true');
+      expect(menuItems[1].getAttribute('aria-checked')).toBe('false');
+      expect(menuItems[1].querySelector('span[lang]')?.getAttribute('lang')).toBe('my');
+
+      menuItems[1].click();
+      fixture.detectChanges();
+
+      expect(languageService.language()).toBe('my');
+      expect(triggerBtn.getAttribute('aria-label')).toBe('Language: မြန်မာ');
+      expect(triggerBtn.querySelector('.language-switcher__label')?.textContent.trim()).toBe('မြန်မာ');
+      expect(triggerBtn.querySelector('.language-switcher__label')?.getAttribute('lang')).toBe('my');
+      expect(scrollToSpy).toHaveBeenCalledWith({
+        left: window.scrollX,
+        top: Math.max(0, window.scrollY + 40),
+        behavior: 'instant'
+      });
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    } finally {
+      scrollToSpy.mockRestore();
+      rafSpy.mockRestore();
+    }
+  });
+
   it('renders SettingsDialogComponent with unified Appearance & language section, horizontal toggle buttons, and text size slider', () => {
     const fixture = TestBed.createComponent(SettingsDialogComponent);
     fixture.detectChanges();

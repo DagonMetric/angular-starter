@@ -343,8 +343,7 @@
   }
 }
 
-.secondary-toolbar__tab mat-icon,
-.site-footer__language-icon {
+.secondary-toolbar__tab mat-icon {
   width: 18px;
   height: 18px;
   font-size: 18px;
@@ -490,18 +489,6 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-}
-
-.site-footer__language-field {
-  --mat-form-field-container-height: 36px;
-  --mat-form-field-container-vertical-padding: 6px;
-  --mat-form-field-container-text-size: 14px;
-  --mat-select-trigger-text-size: 14px;
-}
-
-.site-footer__language-icon {
-  margin-inline: 10px 4px;
-  color: var(--mat-sys-on-surface-variant);
 }
 
 .secondary-toolbar__inner--contained,

@@ -110,24 +110,6 @@ a {
   overflow-wrap: anywhere;
 }
 
-.app-form-field--auto-width {
-  width: auto;
-
-  .mat-mdc-form-field-infix {
-    width: auto;
-    min-width: 0;
-  }
-
-  .mat-mdc-select-trigger {
-    gap: 6px;
-  }
-
-  .mat-mdc-select-value {
-    width: auto;
-    max-width: none;
-  }
-}
-
 html.app-no-view-transition::view-transition-group(*),
 html.app-no-view-transition::view-transition-old(*),
 html.app-no-view-transition::view-transition-new(*) {

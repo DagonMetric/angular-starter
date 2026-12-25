@@ -197,7 +197,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('a[href="https://example.test/docs"] .visually-hidden')?.textContent).toContain(
       'opens in a new tab'
     );
-    expect(el.querySelector('app-language-switcher')).toBeNull();
+    expect(el.querySelector('.topbar__actions app-language-switcher')).toBeNull();
     expect(el.querySelector('app-color-mode-switcher')).not.toBeNull();
     expect(el.querySelector('app-text-size-switcher')).toBeNull();
     expect(el.querySelector('button.topbar__more-trigger')?.getAttribute('aria-label')).toBe('More options');
@@ -283,7 +283,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
     expect(el.querySelector('.brand-link__name')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav')).toBeNull();
-    expect(el.querySelector('app-language-switcher')).not.toBeNull();
+    expect(el.querySelector('.topbar__actions app-language-switcher')).not.toBeNull();
 
     // Open more menu and click Settings
     const moreBtn = el.querySelector<HTMLButtonElement>('button.topbar__more-trigger');
@@ -419,9 +419,10 @@ describe('StarterLayoutComponent', () => {
     languageService.setLanguage('en', { navigate: false });
     fixture.componentRef.setInput('footerLinks', createTestSiteConfig().layout?.footer?.links);
     fixture.detectChanges();
-    const footerLangSelect = el.querySelector('.site-footer__language mat-select');
-    expect(footerLangSelect).not.toBeNull();
-    expect(footerLangSelect?.getAttribute('aria-label')).toBe('Language');
+    const footerLangTrigger = el.querySelector('.site-footer__language app-language-switcher button');
+    expect(footerLangTrigger).not.toBeNull();
+    expect(footerLangTrigger?.getAttribute('aria-label')).toBe('Language: English');
+    expect(footerLangTrigger?.textContent).toContain('English');
 
     fixture.componentRef.setInput('showFooterLogo', true);
     fixture.detectChanges();
@@ -480,7 +481,7 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('showFooterLanguagePicker', true);
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
-    expect(el.querySelector('.site-footer__language mat-select')).not.toBeNull();
+    expect(el.querySelector('.site-footer__language app-language-switcher button')).not.toBeNull();
 
     fixture.componentRef.setInput('showFooterLanguagePicker', false);
     fixture.componentRef.setInput('showCopyright', true);
