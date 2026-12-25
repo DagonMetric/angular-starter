@@ -200,7 +200,7 @@
           <a
             mat-button
             class="topbar__nav-link"
-            [href]="item.path"
+            [href]="resolveExternalUrl(item.path)"
             target="_blank"
             [attr.rel]="getExternalNavRel(item.rel)"
           >
@@ -248,7 +248,7 @@
             @if (item.external) {
               <a
                 class="secondary-toolbar__tab"
-                [href]="item.path"
+                [href]="resolveExternalUrl(item.path)"
                 target="_blank"
                 [attr.rel]="getExternalNavRel(item.rel)"
               >
@@ -330,7 +330,7 @@
               @if (item.external) {
                 <a
                   class="site-footer__link site-footer__link--external"
-                  [href]="item.path"
+                  [href]="resolveExternalUrl(item.path)"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -343,6 +343,64 @@ describe('Shared UI Components', () => {
     expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
   });
 
+  it('preserves #fragment in SettingsDialogComponent learnMorePath without URL-encoding the hash', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: '/privacy#cookies-and-similar-technologies',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select language.',
+            'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose theme.',
+            'appearance.colorMode.light': 'Light',
+            'appearance.colorMode.dark': 'Dark',
+            'appearance.colorMode.system': 'System',
+            'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust scale.',
+            'appearance.textSize.small': 'Small',
+            'appearance.textSize.default': 'Default',
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics.',
+            'cookieConsent.learnMore': 'Learn more',
+            'cookieConsent.accept': 'Accept',
+            'cookieConsent.decline': 'Decline'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLAnchorElement>('a.settings-dialog__link');
+    expect(link?.getAttribute('href')).toBe('/privacy#cookies-and-similar-technologies');
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setLanguage('my');
+    fixture.detectChanges();
+
+    expect(link?.getAttribute('href')).toBe('/my/privacy#cookies-and-similar-technologies');
+  });
+
   it('shows RouteLoadingBarComponent only after perceptual delay during active navigation and hides on completion', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {

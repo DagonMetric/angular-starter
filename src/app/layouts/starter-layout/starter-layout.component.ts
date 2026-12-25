@@ -533,6 +533,13 @@ export class StarterLayoutComponent {
     }
   }
 
+  protected resolveExternalUrl(url: string): string {
+    if (!url.includes('{lang}')) {
+      return url;
+    }
+    return url.replaceAll('{lang}', encodeURIComponent(this.languageService.language()));
+  }
+
   protected getExternalNavRel(rel?: string): string {
     const tokens = new Set(['noopener', 'noreferrer']);
     if (rel) {

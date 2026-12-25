@@ -397,6 +397,23 @@ describe('StarterLayoutComponent', () => {
       'open_in_new'
     );
     expect(footerAnchors[2].querySelector('.visually-hidden')?.textContent).toContain('opens in a new tab');
+
+    // Verify {lang} placeholder interpolation on external footer links
+    fixture.componentRef.setInput('footerLinks', [
+      { labelKey: 'nav.docs', path: 'https://example.test/about/?lang={lang}', external: true }
+    ]);
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLAnchorElement>('footer.site-footer nav a')?.getAttribute('href')).toBe(
+      'https://example.test/about/?lang=en'
+    );
+    languageService.setLanguage('my', { navigate: false });
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLAnchorElement>('footer.site-footer nav a')?.getAttribute('href')).toBe(
+      'https://example.test/about/?lang=my'
+    );
+    languageService.setLanguage('en', { navigate: false });
+    fixture.componentRef.setInput('footerLinks', createTestSiteConfig().layout?.footer?.links);
+    fixture.detectChanges();
     const footerLangSelect = el.querySelector('.site-footer__language mat-select');
     expect(footerLangSelect).not.toBeNull();
     expect(footerLangSelect?.getAttribute('aria-label')).toBe('Language');

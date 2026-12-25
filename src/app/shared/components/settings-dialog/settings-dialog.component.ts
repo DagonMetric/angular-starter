@@ -205,11 +205,12 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
             </h4>
             <p id="settings-dialog-cookie-consent-desc" class="settings-dialog__description">
               {{ languageService.translate('cookieConsent.analytics.description') }}
-              @if (cookieConsentService.learnMorePath; as path) {
+              @if (learnMoreRoutePath; as routePath) {
                 <a
                   class="settings-dialog__link"
                   mat-dialog-close
-                  [routerLink]="path | localizedRoute: languageService.language()"
+                  [routerLink]="routePath | localizedRoute: languageService.language()"
+                  [fragment]="learnMoreFragment"
                 >
                   {{ languageService.translate('cookieConsent.learnMore') }}
                 </a>
@@ -438,6 +439,29 @@ export class SettingsDialogComponent {
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
 
   protected readonly title = computed(() => this.languageService.translate('settings.title'));
+
+  protected readonly learnMoreRoutePath: string | null = (() => {
+    const raw = this.cookieConsentService.learnMorePath?.trim();
+    if (!raw) {
+      return null;
+    }
+    const hashIndex = raw.indexOf('#');
+    const pathPart = (hashIndex === -1 ? raw : raw.slice(0, hashIndex)).trim();
+    return pathPart || '/';
+  })();
+
+  protected readonly learnMoreFragment: string | undefined = (() => {
+    const raw = this.cookieConsentService.learnMorePath?.trim();
+    if (!raw) {
+      return undefined;
+    }
+    const hashIndex = raw.indexOf('#');
+    if (hashIndex === -1) {
+      return undefined;
+    }
+    const fragment = raw.slice(hashIndex + 1).trim();
+    return fragment || undefined;
+  })();
 
   protected readonly textSizeIndex = computed(() => {
     const index = TEXT_SIZES.indexOf(this.textSizeService.textSize());
