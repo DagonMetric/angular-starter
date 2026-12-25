@@ -1,0 +1,115 @@
+# SettingsDialogComponent
+
+Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-dialog`) that provides unified user preference controls for **Color Mode**, **Text Size**, **Language**, and optional **Analytics Cookie Consent**, with programmatic section targeting (scroll, focus, and 2-second fade highlight) via `MAT_DIALOG_DATA`.
+
+## 1. Requirements
+
+1. **Unified Appearance & Language Controls**:
+   - **Color Mode (`color-mode`)**: Horizontal pill toggle buttons for `COLOR_MODES` (`light`, `dark`, `system`) with active `check` icon and `aria-pressed` state via `ColorModeService`.
+   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks`) synced with clickable icon stops (`small`, `default`, `large`) via `TextSizeService`.
+   - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons when `supportedLanguages.length <= 2`, and switches automatically to an outlined `<mat-select>` when `supportedLanguages.length > 2`.
+2. **Analytics Cookie Consent Toggle (`cookies`)**:
+   - Shown only when `CookieConsentService.enabled` is `true` (separated by `<mat-divider />`).
+   - Uses a Material 3 `<mat-slide-toggle>` aligned with the section heading (`aria-labelledby` + `aria-describedby`) instead of separate Accept / Decline buttons.
+   - Reflects `cookieConsentService.isAnalyticsAllowed()`, sets `'accepted'` / `'declined'` on toggle, and disables the switch when `cookieConsentService.showDecline` is `false`.
+3. **Internal & External Privacy / Cookie Policy Link**:
+   - Reads `CookieConsentService.learnMorePath`.
+   - **External URL (`http://` or `https://`)**: Interpolates optional `{lang}` placeholders with `encodeURIComponent(languageService.language())`, renders with an `open_in_new` external link icon and visually-hidden `(opens in a new tab)` hint, and opens in a new tab (`target="_blank" rel="noopener noreferrer"`) **without closing the dialog**.
+   - **Internal Route**: Splits optional `#fragment` without URL-encoding `#`, localizes the path via `LocalizedRoutePipe`, and includes `mat-dialog-close` so navigating closes the dialog cleanly.
+4. **Section Scroll, Focus & 2-Second Fade Highlight**:
+   - Accepts optional `MAT_DIALOG_DATA` (`SettingsDialogData`: `{ section?: SettingsDialogSection }`).
+   - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`tabindex="-1"`, `preventScroll: true`, re-asserting focus on `MatDialogRef.afterOpened()` so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
+   - Clears any pending highlight timer and subscriptions on `DestroyRef.onDestroy`.
+5. **White-Label, SSR & Accessibility (WCAG 2.1 AA)**:
+   - Zero hardcoded brand names or `@config/*` imports; styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties.
+   - Guards `window.matchMedia` via `WINDOW` token and runs DOM scroll/focus only inside `afterNextRender`.
+   - Passes Axe WCAG AA checks (`src/app/accessibility.spec.ts`).
+
+## 2. Architecture & File Layout
+
+```text
+src/app/shared/components/settings-dialog/
+└── settings-dialog.component.ts  # SettingsDialogSection, SettingsDialogData, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS, SettingsDialogComponent
+```
+
+Tests live in:
+
+- [src/app/shared/components/starter-shared-components.spec.ts](../../../../src/app/shared/components/starter-shared-components.spec.ts)
+- [src/app/accessibility.spec.ts](../../../../src/app/accessibility.spec.ts)
+
+### Dependencies
+
+| Token / Service        | Source                                                 | Optional | Purpose                                                                 |
+| ---------------------- | ------------------------------------------------------ | -------- | ----------------------------------------------------------------------- |
+| `ElementRef`           | `@angular/core`                                        | No       | Query `[data-settings-section="..."]` element for scroll & focus        |
+| `DestroyRef`           | `@angular/core`                                        | No       | Clean up highlight timeout and `afterOpened()` subscription             |
+| `WINDOW`               | `@core/tokens/browser-tokens`                          | No       | SSR-safe `matchMedia('(prefers-reduced-motion: reduce)')` check         |
+| `MAT_DIALOG_DATA`      | `@angular/material/dialog`                             | Yes      | Optional `{ section }` target to scroll, focus, and highlight on open   |
+| `MatDialogRef`         | `@angular/material/dialog`                             | Yes      | Re-assert section focus after dialog open animation (`afterOpened()`)   |
+| `ColorModeService`     | `@core/services/color-mode/color-mode.service`         | No       | Read and update `light` / `dark` / `system` color mode                  |
+| `TextSizeService`      | `@core/services/text-size/text-size.service`           | No       | Read and update `small` / `default` / `large` text size                 |
+| `LanguageService`      | `@core/services/language/language.service`             | No       | Translations, `supportedLanguages`, `isMultiLanguage`, `{lang}` code    |
+| `CookieConsentService` | `@core/services/cookie-consent/cookie-consent.service` | No       | `enabled`, `showDecline`, `learnMorePath`, `isAnalyticsAllowed`, setter |
+
+## 3. Public API
+
+- `export type SettingsDialogSection = 'color-mode' | 'text-size' | 'language' | 'cookies'`
+- `export interface SettingsDialogData { readonly section?: SettingsDialogSection }`
+- `export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000`
+- `export class SettingsDialogComponent` (selector: `app-settings-dialog`)
+
+## 4. Required Translation Keys
+
+| Key                                         | Used For                                                  |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `settings.title`                            | Dialog `<h2 mat-dialog-title>` heading                    |
+| `appearance.settings.title`                 | Appearance & language section heading                     |
+| `appearance.settings.close`                 | Close icon button `aria-label`                            |
+| `appearance.colorMode.label`                | Color mode group heading                                  |
+| `appearance.colorMode.description`          | Color mode helper description                             |
+| `appearance.colorMode.{light,dark,system}`  | Color mode button labels                                  |
+| `appearance.textSize.label`                 | Text size group heading & slider `aria-label`             |
+| `appearance.textSize.description`           | Text size helper description                              |
+| `appearance.textSize.{small,default,large}` | Text size slider stop labels & `aria-valuetext`           |
+| `appearance.language`                       | Language group heading                                    |
+| `appearance.language.description`           | Language helper description                               |
+| `cookieConsent.title`                       | Cookie preferences section heading                        |
+| `cookieConsent.analytics.label`             | Analytics cookies heading & slide-toggle accessible label |
+| `cookieConsent.analytics.description`       | Analytics cookies description & slide-toggle description  |
+| `cookieConsent.learnMore`                   | Privacy & Cookie Policy link text                         |
+| `common.opensInNewTab`                      | Visually-hidden hint for external `learnMorePath` links   |
+
+## 5. Usage Examples
+
+### Opening Directly via `MatDialog` (Lazy-Loaded)
+
+```ts
+import { inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import type {
+  SettingsDialogData,
+  SettingsDialogSection
+} from '@shared/components/settings-dialog/settings-dialog.component';
+
+const dialog = inject(MatDialog);
+
+async function openSettings(section?: SettingsDialogSection): Promise<void> {
+  const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
+  const data: SettingsDialogData | undefined = section ? { section } : undefined;
+
+  dialog.open(SettingsDialogComponent, {
+    width: 'min(480px, 92vw)',
+    autoFocus: section ? false : 'first-tabbable',
+    ...(data ? { data } : {})
+  });
+}
+
+// Examples:
+await openSettings(); // Default open
+await openSettings('language'); // Scrolls to, focuses, and highlights Language for 2s
+await openSettings('cookies'); // Scrolls to, focuses, and highlights Analytics cookies for 2s
+```
+
+### Opening via `StarterLayoutComponent`
+
+`StarterLayoutComponent` exposes `openSettingsDialog(section?: SettingsDialogSection)` which uses the same lazy-loading and `autoFocus` pattern.
