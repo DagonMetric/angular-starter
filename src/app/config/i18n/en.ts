@@ -43,6 +43,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.footerPrivacy': 'Privacy Policy',
   'nav.terms': 'Terms',
   'nav.footerTerms': 'Terms of Service',
+  'nav.footerCookiePreferences': 'Cookie Preferences',
 
   'appearance.settings.title': 'Appearance & language',
   'appearance.settings.close': 'Close settings',

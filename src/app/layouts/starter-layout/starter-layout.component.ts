@@ -20,9 +20,11 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import {
+  ActivatedRoute,
   NavigationCancel,
   NavigationEnd,
   NavigationError,
+  type ParamMap,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -60,7 +62,13 @@ import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switch
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
-import type { SettingsDialogSection } from '@shared/components/settings-dialog/settings-dialog.component';
+import {
+  SETTINGS_DIALOG_QUERY_PARAM,
+  SETTINGS_DIALOG_QUERY_VALUE,
+  SETTINGS_DIALOG_SECTION_QUERY_PARAM,
+  type SettingsDialogSection,
+  isSettingsDialogSection
+} from '@shared/components/settings-dialog/settings-dialog.models';
 
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 
@@ -104,6 +112,7 @@ export class StarterLayoutComponent {
   private readonly document = inject(DOCUMENT);
   private readonly win = inject(WINDOW);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly siteConfig = inject(SITE_CONFIG);
@@ -351,7 +360,25 @@ export class StarterLayoutComponent {
   protected readonly hasFooterMeta = computed(
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
-  protected readonly hasFooterNav = computed(() => this.footerLinks().length > 0);
+  protected readonly currentPathname = signal(this.extractPathname(this.router.url));
+
+  protected readonly visibleFooterLinks = computed(() =>
+    this.footerLinks().filter((item) => {
+      const queryParams = this.extractQueryParams(item.path);
+      if (queryParams?.[SETTINGS_DIALOG_QUERY_PARAM]?.toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE) {
+        const section = queryParams[SETTINGS_DIALOG_SECTION_QUERY_PARAM]?.toLowerCase();
+        if (section === 'cookies') {
+          return this.cookieConsentService.enabled;
+        }
+        if (section === 'language') {
+          return this.languageService.isMultiLanguage;
+        }
+      }
+      return true;
+    })
+  );
+
+  protected readonly hasFooterNav = computed(() => this.visibleFooterLinks().length > 0);
   protected readonly hasFooterLanguagePicker = computed(
     () => this.effectiveShowFooterLanguagePicker() && this.languageService.isMultiLanguage
   );
@@ -476,6 +503,16 @@ export class StarterLayoutComponent {
 
       runMeasure();
 
+      const navPathSub = this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe((event) => {
+          this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
+        });
+
+      const dialogQuerySub = this.route.queryParamMap.subscribe((params) => {
+        this.handleSettingsDialogQueryParams(params);
+      });
+
       if ('fonts' in this.document) {
         void this.document.fonts.ready.then(() => {
           scheduleRafMeasure();
@@ -483,6 +520,8 @@ export class StarterLayoutComponent {
       }
 
       this.destroyRef.onDestroy(() => {
+        navPathSub.unsubscribe();
+        dialogQuerySub.unsubscribe();
         resizeObserver?.disconnect();
         resizeObserver = null;
         if (!hasResizeObserver) {
@@ -635,13 +674,73 @@ export class StarterLayoutComponent {
     }
   }
 
-  protected async openSettingsDialog(section?: SettingsDialogSection): Promise<void> {
+  protected isQueryOnlyPath(path: string): boolean {
+    return path.trim().startsWith('?');
+  }
+
+  protected parseQueryParams(path: string): Partial<Record<string, string>> {
+    return this.extractQueryParams(path) ?? {};
+  }
+
+  async openSettingsDialog(section?: SettingsDialogSection): Promise<void> {
     const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
+    if (
+      Array.isArray(this.dialog.openDialogs) &&
+      this.dialog.openDialogs.some((ref) => ref.componentInstance instanceof SettingsDialogComponent)
+    ) {
+      return;
+    }
     this.dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
       autoFocus: section ? false : 'first-tabbable',
       ...(section ? { data: { section } } : {})
     });
+  }
+
+  private handleSettingsDialogQueryParams(params: ParamMap): void {
+    const openDialog = params.get(SETTINGS_DIALOG_QUERY_PARAM)?.trim().toLowerCase();
+    if (openDialog !== SETTINGS_DIALOG_QUERY_VALUE) {
+      return;
+    }
+
+    const rawSection = params.get(SETTINGS_DIALOG_SECTION_QUERY_PARAM)?.trim().toLowerCase();
+    const section = isSettingsDialogSection(rawSection) ? rawSection : undefined;
+
+    const urlTree = this.router.parseUrl(this.router.url);
+    urlTree.queryParams = Object.fromEntries(
+      Object.entries(urlTree.queryParams).filter(
+        ([key]) => key !== SETTINGS_DIALOG_QUERY_PARAM && key !== SETTINGS_DIALOG_SECTION_QUERY_PARAM
+      )
+    );
+    void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+
+    void this.openSettingsDialog(section);
+  }
+
+  private extractPathname(url: string): string {
+    const trimmed = url.trim();
+    const splitIndex = trimmed.search(/[?#]/);
+    const pathname = splitIndex === -1 ? trimmed : trimmed.slice(0, splitIndex);
+    return pathname || '/';
+  }
+
+  private extractQueryParams(path: string): Partial<Record<string, string>> | null {
+    const queryIndex = path.indexOf('?');
+    if (queryIndex === -1) {
+      return null;
+    }
+    const afterQuestion = path.slice(queryIndex + 1);
+    const hashIndex = afterQuestion.indexOf('#');
+    const rawQuery = hashIndex === -1 ? afterQuestion : afterQuestion.slice(0, hashIndex);
+    if (!rawQuery) {
+      return null;
+    }
+
+    const params: Record<string, string> = {};
+    for (const [key, value] of new URLSearchParams(rawQuery)) {
+      params[key] = value;
+    }
+    return params;
   }
 
   private observeBrandTitle(observer: ResizeObserver): void {

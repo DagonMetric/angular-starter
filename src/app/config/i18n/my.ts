@@ -43,6 +43,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'nav.footerPrivacy': 'ကိုယ်ရေးအချက်အလက် မူဝါဒ',
   'nav.terms': 'စည်းကမ်းချက်များ',
   'nav.footerTerms': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
+  'nav.footerCookiePreferences': 'ကွတ်ကီး ရွေးချယ်မှုများ',
 
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',
   'appearance.settings.close': 'ဆက်တင် ပိတ်ရန်',

@@ -1,6 +1,7 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { LanguageService } from '@core/services/language/language.service';
@@ -11,6 +12,9 @@ import { SettingsDialogComponent } from '@shared/components/settings-dialog/sett
 
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 import { StarterLayoutComponent } from './starter-layout.component';
+
+@Component({ selector: 'app-test-dummy-child', template: '<p>Child</p>' })
+class DummyChildComponent {}
 
 const createTestSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -709,5 +713,85 @@ describe('StarterLayoutComponent', () => {
     expect(sourceEl?.getAttribute('height')).toBe('32');
     expect(pictureImg?.getAttribute('loading')).toBe('eager');
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+  });
+
+  it('opens SettingsDialogComponent focused on cookies section via footer query-param link and cleans up query params', async () => {
+    const openDialogSpy = vi.fn();
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([
+          {
+            path: '',
+            component: StarterLayoutComponent,
+            children: [{ path: 'about', component: DummyChildComponent }]
+          }
+        ]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: '/privacy',
+            position: 'right',
+            useInverseColorMode: true
+          },
+          layout: {
+            ...createTestSiteConfig().layout,
+            useContentContainer: true,
+            footer: {
+              showFooter: true,
+              showLogo: false,
+              useWordMarkLogo: true,
+              logoColorMode: 'original',
+              showCopyright: false,
+              showLanguagePicker: false,
+              links: [
+                { labelKey: 'nav.footerPrivacy', path: '/privacy' },
+                { labelKey: 'nav.footerCookiePreferences', path: '?open-dialog=settings&dialog-section=cookies' }
+              ]
+            }
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav',
+            'nav.footerPrivacy': 'Privacy Policy',
+            'nav.footerCookiePreferences': 'Cookie Preferences'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null },
+        { provide: MatDialog, useValue: { open: openDialogSpy, openDialogs: [] } }
+      ]
+    });
+
+    const harness = await RouterTestingHarness.create('/about?keep=1#top');
+    const router = TestBed.inject(Router);
+    const el = harness.routeNativeElement;
+    const cookieLink = Array.from(
+      el?.querySelectorAll<HTMLAnchorElement>('footer.site-footer a.site-footer__link') ?? []
+    ).find((link) => link.textContent.trim() === 'Cookie Preferences');
+    expect(cookieLink).not.toBeNull();
+    expect(cookieLink?.getAttribute('rel')).toBe('nofollow');
+    expect(cookieLink?.getAttribute('href')).toContain('/about?');
+    expect(cookieLink?.getAttribute('href')).toContain('open-dialog=settings');
+    expect(cookieLink?.getAttribute('href')).toContain('dialog-section=cookies');
+
+    cookieLink?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
+      width: 'min(480px, 92vw)',
+      autoFocus: false,
+      data: { section: 'cookies' }
+    });
+    expect(router.url).toBe('/about?keep=1#top');
   });
 });

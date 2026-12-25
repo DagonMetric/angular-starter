@@ -326,7 +326,7 @@
 
         @if (hasFooterNav()) {
           <nav class="site-footer__nav no-print" [attr.aria-label]="footerNavLabel()">
-            @for (item of footerLinks(); track `${item.labelKey}:${item.path}`) {
+            @for (item of visibleFooterLinks(); track `${item.labelKey}:${item.path}`) {
               @if (item.external) {
                 <a
                   class="site-footer__link site-footer__link--external"
@@ -337,6 +337,17 @@
                   <span>{{ languageService.translate(item.labelKey, footerTranslationParams()) }}</span>
                   <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
                   <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
+                </a>
+              } @else if (isQueryOnlyPath(item.path)) {
+                <a
+                  class="site-footer__link"
+                  [routerLink]="currentPathname()"
+                  [queryParams]="parseQueryParams(item.path)"
+                  queryParamsHandling="merge"
+                  preserveFragment
+                  rel="nofollow"
+                >
+                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
                 </a>
               } @else {
                 <a

@@ -87,6 +87,10 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
         {
           labelKey: 'nav.footerTerms',
           path: '/terms'
+        },
+        {
+          labelKey: 'nav.footerCookiePreferences',
+          path: '?open-dialog=settings&dialog-section=cookies'
         }
       ]
     }

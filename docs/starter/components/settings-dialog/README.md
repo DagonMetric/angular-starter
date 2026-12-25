@@ -29,7 +29,8 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
 
 ```text
 src/app/shared/components/settings-dialog/
-└── settings-dialog.component.ts  # SettingsDialogSection, SettingsDialogData, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS, SettingsDialogComponent
+├── settings-dialog.models.ts    # SETTINGS_DIALOG_SECTIONS, SettingsDialogSection, SettingsDialogData, query param constants & type guard
+└── settings-dialog.component.ts # SettingsDialogComponent (also re-exports models)
 ```
 
 Tests live in:
@@ -53,9 +54,14 @@ Tests live in:
 
 ## 3. Public API
 
-- `export type SettingsDialogSection = 'color-mode' | 'text-size' | 'language' | 'cookies'`
+- `export const SETTINGS_DIALOG_SECTIONS = ['color-mode', 'text-size', 'language', 'cookies'] as const`
+- `export type SettingsDialogSection = (typeof SETTINGS_DIALOG_SECTIONS)[number]`
 - `export interface SettingsDialogData { readonly section?: SettingsDialogSection }`
 - `export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000`
+- `export const SETTINGS_DIALOG_QUERY_PARAM = 'open-dialog'`
+- `export const SETTINGS_DIALOG_QUERY_VALUE = 'settings'`
+- `export const SETTINGS_DIALOG_SECTION_QUERY_PARAM = 'dialog-section'`
+- `export function isSettingsDialogSection(value: unknown): value is SettingsDialogSection`
 - `export class SettingsDialogComponent` (selector: `app-settings-dialog`)
 
 ## 4. Required Translation Keys
@@ -110,6 +116,7 @@ await openSettings('language'); // Scrolls to, focuses, and highlights Language 
 await openSettings('cookies'); // Scrolls to, focuses, and highlights Analytics cookies for 2s
 ```
 
-### Opening via `StarterLayoutComponent`
+### Opening via `StarterLayoutComponent` or URL Query Parameters
 
-`StarterLayoutComponent` exposes `openSettingsDialog(section?: SettingsDialogSection)` which uses the same lazy-loading and `autoFocus` pattern.
+- Programmatically: `StarterLayoutComponent` exposes `openSettingsDialog(section?: SettingsDialogSection)` using the same lazy-loading and `autoFocus` pattern.
+- Via URL / Links on any route: navigate to `?open-dialog=settings` or `?open-dialog=settings&dialog-section=<color-mode|text-size|language|cookies>` (for example, `/?open-dialog=settings&dialog-section=cookies` or a footer link with `path: '?open-dialog=settings&dialog-section=cookies'`). `StarterLayoutComponent` opens `SettingsDialogComponent` focused on the requested section and cleans up `open-dialog` and `dialog-section` from the URL (`replaceUrl: true`, preserving the active route, other query params, and `#fragment`).

@@ -67,10 +67,24 @@ const safeUrlPathSchema = z
     }
   );
 
+const safeLinkPathSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (val) =>
+      (val.startsWith('/') && !val.startsWith('//') && !val.startsWith('/\\')) ||
+      (val.startsWith('?') && val.length > 1) ||
+      /^https?:\/\//i.test(val),
+    {
+      error: 'path must be an app-relative path starting with "/", a query string starting with "?", or an http(s) URL'
+    }
+  );
+
 export const siteNavItemSchema = z.object({
   id: z.string().min(1),
   labelKey: z.string().min(1),
-  path: safeUrlPathSchema,
+  path: safeLinkPathSchema,
   icon: z.string().min(1).optional(),
   exact: z.boolean().optional(),
   external: z.boolean().optional(),
@@ -79,7 +93,7 @@ export const siteNavItemSchema = z.object({
 
 export const siteFooterLinkSchema = z.object({
   labelKey: z.string().min(1),
-  path: safeUrlPathSchema,
+  path: safeLinkPathSchema,
   external: z.boolean().optional()
 });
 

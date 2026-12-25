@@ -16,12 +16,17 @@ Generate the reusable, brand-agnostic Angular v22+ Material 3 `SettingsDialogCom
 - Reusable layer rule: never import from `@config/*`, `@layouts/*`, or `/pages/`.
 - Style exclusively with `--mat-sys-*` and `--app-*` CSS custom properties; preserve zero CLS and `prefers-reduced-motion` support.
 
-### Exported Types & Constants
+### Exported Types & Constants (`settings-dialog.models.ts`, re-exported from `settings-dialog.component.ts`)
 
-1. `export type SettingsDialogSection = 'color-mode' | 'text-size' | 'language' | 'cookies'`
-2. `export interface SettingsDialogData { readonly section?: SettingsDialogSection }`
-3. `export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000`
-4. `export class SettingsDialogComponent` (`selector: 'app-settings-dialog'`)
+1. `export const SETTINGS_DIALOG_SECTIONS = ['color-mode', 'text-size', 'language', 'cookies'] as const`
+2. `export type SettingsDialogSection = (typeof SETTINGS_DIALOG_SECTIONS)[number]`
+3. `export interface SettingsDialogData { readonly section?: SettingsDialogSection }`
+4. `export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000`
+5. `export const SETTINGS_DIALOG_QUERY_PARAM = 'open-dialog'`
+6. `export const SETTINGS_DIALOG_QUERY_VALUE = 'settings'`
+7. `export const SETTINGS_DIALOG_SECTION_QUERY_PARAM = 'dialog-section'`
+8. `export function isSettingsDialogSection(value: unknown): value is SettingsDialogSection`
+9. `export class SettingsDialogComponent` (`selector: 'app-settings-dialog'`)
 
 ### Component Behavior & Template
 

@@ -24,13 +24,22 @@ import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.mo
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 
-export type SettingsDialogSection = 'color-mode' | 'text-size' | 'language' | 'cookies';
+import {
+  SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS,
+  type SettingsDialogData,
+  type SettingsDialogSection
+} from './settings-dialog.models';
 
-export interface SettingsDialogData {
-  readonly section?: SettingsDialogSection;
-}
-
-export const SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS = 2000;
+export {
+  SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS,
+  SETTINGS_DIALOG_QUERY_PARAM,
+  SETTINGS_DIALOG_QUERY_VALUE,
+  SETTINGS_DIALOG_SECTIONS,
+  SETTINGS_DIALOG_SECTION_QUERY_PARAM,
+  type SettingsDialogData,
+  type SettingsDialogSection,
+  isSettingsDialogSection
+} from './settings-dialog.models';
 
 const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   light: 'light_mode',
