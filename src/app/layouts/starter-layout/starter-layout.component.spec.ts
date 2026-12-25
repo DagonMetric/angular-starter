@@ -64,6 +64,7 @@ const createTestSiteConfig = (): SiteConfig => ({
     },
     footer: {
       showFooter: true,
+      showDivider: true,
       showLogo: false,
       useWordMarkLogo: false,
       logoColorMode: 'original',
@@ -457,6 +458,16 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
 
+    // Footer divider toggles via input and StarterLayoutConfigService
+    expect(el.querySelector('.site-footer__divider')).not.toBeNull();
+    expect(el.querySelector('.site-footer__divider')?.getAttribute('aria-hidden')).toBe('true');
+    fixture.componentRef.setInput('showFooterDivider', false);
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__divider')).toBeNull();
+    fixture.componentRef.setInput('showFooterDivider', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__divider')).not.toBeNull();
+
     // Suppress empty <footer> landmark when all footer sections are hidden/empty
     fixture.componentRef.setInput('showFooterLogo', false);
     fixture.componentRef.setInput('showCopyright', false);
@@ -741,6 +752,7 @@ describe('StarterLayoutComponent', () => {
             useContentContainer: true,
             footer: {
               showFooter: true,
+              showDivider: true,
               showLogo: false,
               useWordMarkLogo: true,
               logoColorMode: 'original',

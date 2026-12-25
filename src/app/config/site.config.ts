@@ -70,6 +70,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     },
     footer: {
       showFooter: true,
+      showDivider: true,
       showLogo: true,
       useWordMarkLogo: true,
       logoColorMode: 'monochrome',

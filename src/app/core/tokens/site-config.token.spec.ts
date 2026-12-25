@@ -54,6 +54,7 @@ const createValidSiteConfig = (): SiteConfig => ({
     },
     footer: {
       showFooter: true,
+      showDivider: true,
       showLogo: false,
       useWordMarkLogo: false,
       logoColorMode: 'original',
@@ -407,6 +408,7 @@ describe('site-config.token', () => {
           useContentContainer: true,
           footer: {
             showFooter: true,
+            showDivider: true,
             showLogo: false,
             useWordMarkLogo: true,
             logoColorMode: 'original',
@@ -426,6 +428,7 @@ describe('site-config.token', () => {
           useContentContainer: true,
           footer: {
             showFooter: true,
+            showDivider: true,
             showLogo: false,
             useWordMarkLogo: true,
             logoColorMode: 'original',

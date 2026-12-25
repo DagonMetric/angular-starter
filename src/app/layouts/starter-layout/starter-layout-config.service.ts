@@ -34,6 +34,7 @@ export interface StarterLayoutOverrides {
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: boolean;
   readonly showFooter?: boolean;
+  readonly showFooterDivider?: boolean;
   readonly showFooterLogo?: boolean;
   readonly footerUseWordMarkLogo?: boolean;
   readonly footerLogoColorMode?: FooterLogoColorMode;
@@ -73,6 +74,7 @@ export class StarterLayoutConfigService {
       this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,
     secondaryToolbarSticky: this.siteConfig.layout?.secondaryToolbar?.sticky ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.sticky,
     showFooter: this.siteConfig.layout?.footer?.showFooter ?? DEFAULT_FOOTER_CONFIG.showFooter,
+    showFooterDivider: this.siteConfig.layout?.footer?.showDivider ?? DEFAULT_FOOTER_CONFIG.showDivider,
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,
     footerUseWordMarkLogo: this.siteConfig.layout?.footer?.useWordMarkLogo ?? DEFAULT_FOOTER_CONFIG.useWordMarkLogo,
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,

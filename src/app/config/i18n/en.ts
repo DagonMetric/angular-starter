@@ -101,6 +101,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.footer.heading': 'Footer',
   'pages.home.layoutAdjustments.footer.logoColorMode': 'Logo color mode',
   'pages.home.layoutAdjustments.footer.showFooter': 'Show footer',
+  'pages.home.layoutAdjustments.footer.showDivider': 'Show divider',
   'pages.home.layoutAdjustments.footer.showLogo': 'Show logo',
   'pages.home.layoutAdjustments.footer.useWordMarkLogo': 'Use wordmark logo',
   'pages.home.layoutAdjustments.footer.showCopyright': 'Show copyright',

@@ -209,6 +209,9 @@ export class StarterLayoutComponent {
   readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
     transform: (v) => v ?? this.footerConfig.showFooter
   });
+  readonly showFooterDivider = input<boolean, boolean | undefined>(this.footerConfig.showDivider, {
+    transform: (v) => v ?? this.footerConfig.showDivider
+  });
   readonly showFooterLogo = input<boolean, boolean | undefined>(this.footerConfig.showLogo, {
     transform: (v) => v ?? this.footerConfig.showLogo
   });
@@ -327,6 +330,9 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveShowFooter = computed(
     () => this.layoutConfigService.overrides().showFooter ?? this.showFooter()
+  );
+  protected readonly effectiveShowFooterDivider = computed(
+    () => this.layoutConfigService.overrides().showFooterDivider ?? this.showFooterDivider()
   );
   protected readonly effectiveShowFooterLogo = computed(
     () => this.layoutConfigService.overrides().showFooterLogo ?? this.showFooterLogo()

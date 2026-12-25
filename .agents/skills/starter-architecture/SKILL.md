@@ -44,7 +44,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 
-1. Edit `layout` (`useContentContainer`, `logo`, `wordMarkLogo`), `layout.topNavigation` (`showNavIn`, `showNavIcons`, `textColorMode`, `navLinks`), `layout.topToolbar` (`brandPosition`, `navPosition`, `sticky`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `logoColorMode`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`navPosition`, `sticky`), and `layout.footer` (`showFooter`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `links`) in `src/app/config/site.config.ts`.
+1. Edit `layout` (`useContentContainer`, `logo`, `wordMarkLogo`), `layout.topNavigation` (`showNavIn`, `showNavIcons`, `textColorMode`, `navLinks`), `layout.topToolbar` (`brandPosition`, `navPosition`, `sticky`, `useWordMarkLogo`, `useCompactLogoOnMobile`, `logoColorMode`, `titleMobileMode`, picker visibility toggles, `showMoreMenu`), `layout.secondaryToolbar` (`navPosition`, `sticky`), and `layout.footer` (`showFooter`, `showDivider`, `showLogo`, `useWordMarkLogo`, `logoColorMode`, `showCopyright`, `showLanguagePicker`, `links`) in `src/app/config/site.config.ts`.
 2. In the upstream starter repo, update `docs/starter/layouts/README.md` whenever extending `StarterLayoutComponent`, `TopNavigationConfig`, `TopToolbarConfig`, `SecondaryToolbarConfig`, or `SiteFooterConfig`, and keep documented starter component specs under `docs/starter/components/<name>/{README,test-spec,ai-prompt}.md` synchronized.
 
 ## Recipe 4: Add or Remove a Language Locale

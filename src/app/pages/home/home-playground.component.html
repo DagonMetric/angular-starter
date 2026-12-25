@@ -436,6 +436,13 @@
         </mat-slide-toggle>
         <mat-slide-toggle
           [disabled]="!layoutConfig.effective().showFooter"
+          [checked]="layoutConfig.effective().showFooterDivider"
+          (change)="updateLayout({ showFooterDivider: $event.checked })"
+        >
+          {{ languageService.translate('pages.home.layoutAdjustments.footer.showDivider') }}
+        </mat-slide-toggle>
+        <mat-slide-toggle
+          [disabled]="!layoutConfig.effective().showFooter"
           [checked]="layoutConfig.effective().showFooterLogo"
           (change)="updateLayout({ showFooterLogo: $event.checked })"
         >

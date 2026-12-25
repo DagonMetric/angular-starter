@@ -101,6 +101,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.layoutAdjustments.footer.heading': 'အောက်ခြေ (Footer)',
   'pages.home.layoutAdjustments.footer.logoColorMode': 'လိုဂို အရောင်မုဒ်',
   'pages.home.layoutAdjustments.footer.showFooter': 'Footer ပြမည်',
+  'pages.home.layoutAdjustments.footer.showDivider': 'မျဉ်းခွဲ ပြမည်',
   'pages.home.layoutAdjustments.footer.showLogo': 'လိုဂို ပြမည်',
   'pages.home.layoutAdjustments.footer.useWordMarkLogo': 'Wordmark လိုဂို သုံးမည်',
   'pages.home.layoutAdjustments.footer.showCopyright': 'မူပိုင်ခွင့် ပြမည်',
