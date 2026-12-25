@@ -107,6 +107,7 @@ export type SeoPageOptions = SeoTitleInput &
     path: string;
     canonicalPath?: string;
     appendBrandTitle?: boolean;
+    appendOrganizationName?: boolean;
     noIndex?: boolean;
     robots?: string;
     includeHreflang?: boolean;

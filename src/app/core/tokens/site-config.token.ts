@@ -159,6 +159,7 @@ export const siteConfigSchema = z
     titleKey: z.string().min(1),
     shortTitleKey: z.string().min(1).optional(),
     titleSeparator: z.string().trim().min(1).optional(),
+    appendOrganizationNameToTitle: z.boolean().optional(),
     descriptionKey: z.string().min(1),
     organizationNameKey: z.string().min(1),
     organizationType: siteOrganizationTypeSchema.optional(),

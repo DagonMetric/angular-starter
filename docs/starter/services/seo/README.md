@@ -4,10 +4,10 @@ Reusable, SSR-safe Angular v22+ service managing localized and dynamic `<title>`
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `contactTelephone`, `address`, `searchUrlTemplate`, `twitterSite`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
+1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `appendOrganizationNameToTitle`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `contactTelephone`, `address`, `searchUrlTemplate`, `twitterSite`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
 2. **Localized & Dynamic Metadata**:
    - Accepts either i18n keys (`titleKey` / `descriptionKey`, translated via `LanguageService.translate()`) or literal dynamic strings (`title` / `description`, ideal for CMS/blog/product pages).
-   - Formats `<title>` as `${pageTitle} ${titleSeparator} ${brandName}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`) when `options.appendBrandTitle !== false` and `pageTitle` is non-empty and differs from `brandName`; otherwise uses `pageTitle || brandName`.
+   - Formats `<title>` by joining non-empty deduplicated segments (`pageTitle`, `brandName` when `options.appendBrandTitle !== false`, and `organizationName` when `options.appendOrganizationName ?? siteConfig.appendOrganizationNameToTitle === true`) with `${titleSeparator}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`).
    - Updates `<meta name="description">`, or removes it when empty/whitespace.
 3. **Open Graph & Twitter Cards**:
    - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:locale:alternate`, `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`), `article:*` meta tags, and `twitter:card` / `twitter:site` / `twitter:creator`.
@@ -166,6 +166,7 @@ export type SeoPageOptions = SeoTitleInput &
     path: string;
     canonicalPath?: string;
     appendBrandTitle?: boolean;
+    appendOrganizationName?: boolean;
     noIndex?: boolean;
     robots?: string;
     includeHreflang?: boolean;

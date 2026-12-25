@@ -59,10 +59,26 @@ export class SeoService {
 
     const titleSeparator = this.siteConfig.titleSeparator?.trim() || '|';
     const shouldAppendBrand = options.appendBrandTitle !== false;
-    const fullTitle =
-      pageTitle && shouldAppendBrand && brandName && pageTitle !== brandName
-        ? `${pageTitle} ${titleSeparator} ${brandName}`
-        : pageTitle || brandName;
+    const shouldAppendOrganization =
+      options.appendOrganizationName ?? this.siteConfig.appendOrganizationNameToTitle === true;
+    const organizationName = this.languageService.hasTranslation(this.siteConfig.organizationNameKey)
+      ? this.languageService.translate(this.siteConfig.organizationNameKey).trim()
+      : '';
+
+    const titleParts: string[] = [];
+    if (pageTitle) {
+      titleParts.push(pageTitle);
+    }
+    if (shouldAppendBrand && brandName && !titleParts.includes(brandName)) {
+      titleParts.push(brandName);
+    }
+    if (titleParts.length === 0 && brandName) {
+      titleParts.push(brandName);
+    }
+    if (shouldAppendOrganization && organizationName && !titleParts.includes(organizationName)) {
+      titleParts.push(organizationName);
+    }
+    const fullTitle = titleParts.join(` ${titleSeparator} `);
     const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
     const normalizedPath = this.normalizeRoutePath(options.path);
     const activeLocalizedUrl = this.languageService.localizeUrl(normalizedPath);

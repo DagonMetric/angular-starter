@@ -999,4 +999,51 @@ describe('SeoService', () => {
     expect(singleLangDoc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
     expect(singleLangDoc.head.querySelectorAll('meta[property="og:locale:alternate"]').length).toBe(0);
   });
+
+  it('appends organizationName to HTML title when appendOrganizationNameToTitle is enabled and deduplicates segments', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            titleSeparator: '-',
+            appendOrganizationNameToTitle: true
+          })
+        ),
+        provideTranslations({
+          en: {
+            'site.title': 'Privacy & Terms',
+            'site.organizationName': 'DagonMetric',
+            'pages.privacy.title': 'Privacy Policy'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const title = TestBed.inject(Title);
+
+    seo.updatePageMeta({
+      titleKey: 'site.title',
+      description: 'Portal overview',
+      path: '/'
+    });
+    expect(title.getTitle()).toBe('Privacy & Terms - DagonMetric');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.privacy.title',
+      description: 'Privacy policy',
+      path: '/privacy'
+    });
+    expect(title.getTitle()).toBe('Privacy Policy - Privacy & Terms - DagonMetric');
+
+    seo.updatePageMeta({
+      titleKey: 'pages.privacy.title',
+      description: 'Privacy policy',
+      path: '/privacy',
+      appendOrganizationName: false
+    });
+    expect(title.getTitle()).toBe('Privacy Policy - Privacy & Terms');
+  });
 });
