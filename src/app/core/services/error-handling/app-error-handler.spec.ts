@@ -1,5 +1,6 @@
 import { ErrorHandler, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 
 import { type LogEntry, provideLogSink } from '@core/services/logger/logger.models';
 import { LoggerService } from '@core/services/logger/logger.service';
@@ -8,7 +9,13 @@ import { NotificationService } from '@core/services/notification/notification.se
 import { NAVIGATOR, WINDOW } from '@core/tokens/browser-tokens';
 
 import { AppErrorHandler, provideAppErrorHandler } from './app-error-handler';
-import { errorToString, isChunkLoadError, provideErrorHandlingConfig, unwrapError } from './error-handling.models';
+import {
+  DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+  errorToString,
+  isChunkLoadError,
+  provideErrorHandlingConfig,
+  unwrapError
+} from './error-handling.models';
 
 describe('AppErrorHandler', () => {
   afterEach(() => {
@@ -70,8 +77,9 @@ describe('AppErrorHandler', () => {
     expect(captured.length).toBe(1);
   });
 
-  it('prompts reload once via NotificationService and reloads window on online chunk load error', () => {
+  it('prompts update reload once via NotificationService when server is reachable on chunk load error', async () => {
     const reloadSpy = vi.fn();
+    const fetchSpy = vi.fn(() => Promise.resolve({ status: 200 }));
     let capturedOptions: NotificationOptions | undefined;
     const showKeySpy = vi.fn((_key: string, options?: NotificationOptions) => {
       capturedOptions = options;
@@ -81,7 +89,13 @@ describe('AppErrorHandler', () => {
     TestBed.configureTestingModule({
       providers: [
         provideAppErrorHandler(),
-        { provide: WINDOW, useValue: { location: { reload: reloadSpy } } },
+        {
+          provide: WINDOW,
+          useValue: {
+            location: { href: 'https://app.test/', reload: reloadSpy },
+            fetch: fetchSpy
+          }
+        },
         { provide: NAVIGATOR, useValue: { onLine: true } },
         { provide: NotificationService, useValue: { showKey: showKeySpy } }
       ]
@@ -92,10 +106,21 @@ describe('AppErrorHandler', () => {
 
     const chunkError = new TypeError('Failed to fetch dynamically imported module: https://app.test/chunk-ABCD1234.js');
     errorHandler.handleError(chunkError);
-    // Second concurrent chunk failure should not spam duplicate snackbars
+    // Second concurrent chunk failure should not spam duplicate probes or snackbars
     errorHandler.handleError(chunkError);
 
-    expect(showKeySpy).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      expect(showKeySpy).toHaveBeenCalledTimes(1);
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://app.test/',
+      expect.objectContaining({
+        method: 'HEAD',
+        cache: 'no-store'
+      })
+    );
     expect(showKeySpy).toHaveBeenCalledWith(
       'common.updateAvailable',
       expect.objectContaining({
@@ -104,29 +129,135 @@ describe('AppErrorHandler', () => {
         actionLabelKey: 'common.reload'
       })
     );
-    expect(logger.events().some((e) => e.name === 'chunk_load_error')).toBe(true);
+    expect(logger.events().some((e) => e.name === 'chunk_load_error' && e.params['server_reachable'] === true)).toBe(
+      true
+    );
 
     capturedOptions?.onAction?.();
     expect(reloadSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('suppresses chunk reload prompt when offline, on SSR, or disabled via provideErrorHandlingConfig', () => {
-    const showKeySpy = vi.fn(() => null);
-    const chunkError = new TypeError('Importing a module script failed.');
+  it('shows connection error notification when browser is offline or server is unreachable and resets on dismiss', async () => {
+    const chunkError = new TypeError('Failed to fetch dynamically imported module: http://localhost:4200/chunk-1.js');
 
-    // Case 1: Offline browser
+    // Case 1: Stopped dev server / network failure (navigator.onLine === true, fetch rejects)
+    const dismissed$ = new Subject<void>();
+    const fetchRejectSpy = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')));
+    const showKeySpy = vi.fn(() => ({ afterDismissed: () => dismissed$.asObservable() }));
+
     TestBed.configureTestingModule({
       providers: [
         provideAppErrorHandler(),
-        { provide: NAVIGATOR, useValue: { onLine: false } },
+        {
+          provide: WINDOW,
+          useValue: {
+            location: { href: 'http://localhost:4200/', reload: vi.fn() },
+            fetch: fetchRejectSpy
+          }
+        },
+        { provide: NAVIGATOR, useValue: { onLine: true } },
         { provide: NotificationService, useValue: { showKey: showKeySpy } }
       ]
     });
-    TestBed.inject(ErrorHandler).handleError(chunkError);
-    expect(showKeySpy).not.toHaveBeenCalled();
 
-    // Case 2: Server platform (SSR)
+    const errorHandler = TestBed.inject(ErrorHandler);
+    const logger = TestBed.inject(LoggerService);
+
+    errorHandler.handleError(chunkError);
+
+    await vi.waitFor(() => {
+      expect(showKeySpy).toHaveBeenCalledTimes(1);
+    });
+
+    expect(showKeySpy).toHaveBeenCalledWith(
+      'common.connectionError',
+      expect.objectContaining({
+        kind: 'error',
+        durationMs: DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+        actionLabelKey: 'common.reload'
+      })
+    );
+    expect(logger.events().some((e) => e.name === 'chunk_load_error' && e.params['server_reachable'] === false)).toBe(
+      true
+    );
+
+    // Dismissing the snackbar re-enables prompting on future failures
+    dismissed$.next();
+    errorHandler.handleError(chunkError);
+    await vi.waitFor(() => {
+      expect(showKeySpy).toHaveBeenCalledTimes(2);
+    });
+
+    // Case 2: Browser reports offline (skips fetch probe)
     TestBed.resetTestingModule();
+    const skippedFetchSpy = vi.fn(() => Promise.resolve({ status: 200 }));
+    const offlineShowKeySpy = vi.fn(() => null);
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppErrorHandler(),
+        {
+          provide: WINDOW,
+          useValue: {
+            location: { href: 'https://app.test/', reload: vi.fn() },
+            fetch: skippedFetchSpy
+          }
+        },
+        { provide: NAVIGATOR, useValue: { onLine: false } },
+        { provide: NotificationService, useValue: { showKey: offlineShowKeySpy } }
+      ]
+    });
+
+    TestBed.inject(ErrorHandler).handleError(chunkError);
+    await vi.waitFor(() => {
+      expect(offlineShowKeySpy).toHaveBeenCalledTimes(1);
+    });
+    expect(skippedFetchSpy).not.toHaveBeenCalled();
+    expect(offlineShowKeySpy).toHaveBeenCalledWith(
+      'common.connectionError',
+      expect.objectContaining({
+        kind: 'error',
+        durationMs: DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+        actionLabelKey: 'common.reload'
+      })
+    );
+
+    // Case 3: Server returns 5xx error (e.g., 503 Service Unavailable)
+    TestBed.resetTestingModule();
+    const serverErrorShowKeySpy = vi.fn(() => null);
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppErrorHandler(),
+        {
+          provide: WINDOW,
+          useValue: {
+            location: { href: 'https://app.test/', reload: vi.fn() },
+            fetch: vi.fn(() => Promise.resolve({ status: 503 }))
+          }
+        },
+        { provide: NAVIGATOR, useValue: { onLine: true } },
+        { provide: NotificationService, useValue: { showKey: serverErrorShowKeySpy } }
+      ]
+    });
+
+    TestBed.inject(ErrorHandler).handleError(chunkError);
+    await vi.waitFor(() => {
+      expect(serverErrorShowKeySpy).toHaveBeenCalledTimes(1);
+    });
+    expect(serverErrorShowKeySpy).toHaveBeenCalledWith(
+      'common.connectionError',
+      expect.objectContaining({
+        kind: 'error',
+        durationMs: DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+        actionLabelKey: 'common.reload'
+      })
+    );
+  });
+
+  it('suppresses chunk reload prompt on SSR or when disabled via provideErrorHandlingConfig', () => {
+    const showKeySpy = vi.fn(() => null);
+    const chunkError = new TypeError('Importing a module script failed.');
+
+    // Case 1: Server platform (SSR)
     TestBed.configureTestingModule({
       providers: [
         provideAppErrorHandler(),
@@ -138,7 +269,7 @@ describe('AppErrorHandler', () => {
     TestBed.inject(ErrorHandler).handleError(chunkError);
     expect(showKeySpy).not.toHaveBeenCalled();
 
-    // Case 3: Explicitly disabled via provideErrorHandlingConfig
+    // Case 2: Explicitly disabled via provideErrorHandlingConfig
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [

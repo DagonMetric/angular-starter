@@ -13,6 +13,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.loadingPage': 'စာမျက်နှာ ဖွင့်နေသည်',
   'common.updateAvailable': 'ဗားရှင်းအသစ် ရရှိပါပြီ။ အပ်ဒိတ်လုပ်ရန် ပြန်လည်ဖွင့်ပါ။',
   'common.updateFailed': 'အပ်ဒိတ်လုပ်ရာတွင် အမှားဖြစ်ပွားပါသည်။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပါ။',
+  'common.connectionError': 'ဆာဗာနှင့် ချိတ်ဆက်၍မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
   'common.reload': 'ပြန်ဖွင့်ရန်',
   'common.moreOptions': 'နောက်ထပ် ရွေးချယ်စရာများ',
   'common.opensInNewTab': 'တက်ဘ်အသစ်တွင် ဖွင့်မည်',

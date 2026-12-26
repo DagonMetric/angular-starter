@@ -13,6 +13,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.loadingPage': 'Loading page',
   'common.updateAvailable': 'A new version is available. Reload to update.',
   'common.updateFailed': 'An error occurred while updating. Please reload.',
+  'common.connectionError': 'Unable to reach the server. Check your connection and try again.',
   'common.reload': 'Reload',
   'common.moreOptions': 'More options',
   'common.opensInNewTab': 'opens in a new tab',

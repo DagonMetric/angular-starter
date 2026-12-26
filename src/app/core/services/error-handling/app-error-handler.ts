@@ -17,6 +17,9 @@ import { NAVIGATOR, WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_CHUNK_ERROR_MESSAGE_KEY,
   DEFAULT_CHUNK_RELOAD_ACTION_KEY,
+  DEFAULT_OFFLINE_ERROR_MESSAGE_KEY,
+  DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+  DEFAULT_REACHABILITY_TIMEOUT_MS,
   ERROR_HANDLING_CONFIG,
   type ErrorHandlingConfig,
   errorToString,
@@ -32,7 +35,7 @@ export class AppErrorHandler extends ErrorHandler {
   private readonly logger = inject(LoggerService);
   private readonly config = inject(ERROR_HANDLING_CONFIG, { optional: true });
 
-  private chunkReloadPrompted = false;
+  private chunkPromptActive = false;
 
   override handleError(error: unknown): void {
     this.logger.fatal(errorToString(error), {
@@ -43,24 +46,90 @@ export class AppErrorHandler extends ErrorHandler {
     if (
       isPlatformBrowser(this.platformId) &&
       this.config?.notifyOnChunkError !== false &&
-      this.navigatorRef?.onLine !== false &&
-      !this.chunkReloadPrompted &&
+      !this.chunkPromptActive &&
       isChunkLoadError(error)
     ) {
-      this.chunkReloadPrompted = true;
-      this.logger.trackEvent({ name: 'chunk_load_error' });
+      this.chunkPromptActive = true;
+      void this.handleChunkLoadError().catch(() => {
+        this.chunkPromptActive = false;
+      });
+    }
+  }
 
-      this.injector
-        .get(NotificationService, null)
-        ?.showKey(this.config?.chunkErrorMessageKey ?? DEFAULT_CHUNK_ERROR_MESSAGE_KEY, {
-          kind: 'info',
-          durationMs: 0,
-          actionLabelKey: this.config?.reloadActionKey ?? DEFAULT_CHUNK_RELOAD_ACTION_KEY,
-          onAction: () => {
-            this.chunkReloadPrompted = false;
-            this.windowRef?.location.reload();
-          }
-        });
+  private async handleChunkLoadError(): Promise<void> {
+    const serverReachable = await this.isServerReachable();
+
+    this.logger.trackEvent({
+      name: 'chunk_load_error',
+      params: { server_reachable: serverReachable }
+    });
+
+    const notification = this.injector.get(NotificationService, null);
+    if (!notification) {
+      this.chunkPromptActive = false;
+      return;
+    }
+
+    const messageKey = serverReachable
+      ? (this.config?.chunkErrorMessageKey ?? DEFAULT_CHUNK_ERROR_MESSAGE_KEY)
+      : (this.config?.offlineErrorMessageKey ?? DEFAULT_OFFLINE_ERROR_MESSAGE_KEY);
+
+    const ref = notification.showKey(messageKey, {
+      kind: serverReachable ? 'info' : 'error',
+      durationMs: serverReachable ? 0 : DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS,
+      actionLabelKey: this.config?.reloadActionKey ?? DEFAULT_CHUNK_RELOAD_ACTION_KEY,
+      onAction: () => {
+        this.chunkPromptActive = false;
+        this.windowRef?.location.reload();
+      }
+    });
+
+    if (ref && typeof ref.afterDismissed === 'function') {
+      ref.afterDismissed().subscribe(() => {
+        this.chunkPromptActive = false;
+      });
+    }
+  }
+
+  private async isServerReachable(): Promise<boolean> {
+    if (this.navigatorRef?.onLine === false) {
+      return false;
+    }
+
+    const windowRef = this.windowRef;
+    const probeUrl = windowRef?.location.href;
+    if (!windowRef || typeof windowRef.fetch !== 'function' || !probeUrl) {
+      return false;
+    }
+
+    const timeoutMs =
+      typeof this.config?.reachabilityTimeoutMs === 'number' &&
+      Number.isFinite(this.config.reachabilityTimeoutMs) &&
+      this.config.reachabilityTimeoutMs > 0
+        ? this.config.reachabilityTimeoutMs
+        : DEFAULT_REACHABILITY_TIMEOUT_MS;
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
+    const timeoutId =
+      controller && typeof windowRef.setTimeout === 'function'
+        ? windowRef.setTimeout(() => {
+            controller.abort();
+          }, timeoutMs)
+        : undefined;
+
+    try {
+      const response = await windowRef.fetch(probeUrl, {
+        method: 'HEAD',
+        cache: 'no-store',
+        ...(controller ? { signal: controller.signal } : {})
+      });
+      return response.status < 500;
+    } catch {
+      return false;
+    } finally {
+      if (timeoutId !== undefined && typeof windowRef.clearTimeout === 'function') {
+        windowRef.clearTimeout(timeoutId);
+      }
     }
   }
 }

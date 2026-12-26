@@ -1,15 +1,22 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 
 export const DEFAULT_CHUNK_ERROR_MESSAGE_KEY = 'common.updateAvailable';
+export const DEFAULT_OFFLINE_ERROR_MESSAGE_KEY = 'common.connectionError';
 export const DEFAULT_CHUNK_RELOAD_ACTION_KEY = 'common.reload';
+export const DEFAULT_REACHABILITY_TIMEOUT_MS = 3000;
+export const DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS = 6000;
 
 export interface ErrorHandlingConfig {
-  /** Show a reload notification when a lazy chunk or dynamic module import fails while online. Defaults to `true`. */
+  /** Show a notification when a lazy chunk or dynamic module import fails. Defaults to `true`. */
   readonly notifyOnChunkError?: boolean;
-  /** Translation key for the stale chunk reload prompt. Defaults to `'common.updateAvailable'`. */
+  /** Translation key for the stale chunk reload prompt when the server is reachable. Defaults to `'common.updateAvailable'`. */
   readonly chunkErrorMessageKey?: string;
+  /** Translation key when a lazy chunk fails because the browser is offline or the server is unreachable. Defaults to `'common.connectionError'`. */
+  readonly offlineErrorMessageKey?: string;
   /** Translation key for the reload action button. Defaults to `'common.reload'`. */
   readonly reloadActionKey?: string;
+  /** Timeout in milliseconds for the same-origin reachability probe on chunk load errors. Defaults to `3000`. */
+  readonly reachabilityTimeoutMs?: number;
 }
 
 export const ERROR_HANDLING_CONFIG = new InjectionToken<ErrorHandlingConfig>('ERROR_HANDLING_CONFIG');
