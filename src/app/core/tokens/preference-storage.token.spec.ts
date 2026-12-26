@@ -39,9 +39,12 @@ describe('preference-storage helpers', () => {
     expect(parseCookieHeader(null, 'app:color-mode')).toBeNull();
   });
 
-  it('serializes preference cookie with Lax SameSite and Path=/', () => {
+  it('serializes preference cookie with Lax SameSite, Path=/, and optional Secure flag', () => {
     expect(serializePreferenceCookie('app:color-mode', 'dark', 3600)).toBe(
       'app%3Acolor-mode=dark; Path=/; Max-Age=3600; SameSite=Lax'
+    );
+    expect(serializePreferenceCookie('app:color-mode', 'dark', 3600, true)).toBe(
+      'app%3Acolor-mode=dark; Path=/; Max-Age=3600; SameSite=Lax; Secure'
     );
   });
 });

@@ -18,7 +18,7 @@ src/
 │   └── pages/               # [Project-Specific] Routed feature/example pages (Home, About, Privacy, Terms, NotFound)
 ├── environments/            # [Project-Specific] Build-time environment values
 └── server/
-    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, redirects, SEO files)
+    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, compression, error handler, redirects, SEO files)
 
 docs/
 ├── project/                 # [Project-Specific] Product PRD, ADRs, team status/roadmap, session handoffs
@@ -74,7 +74,7 @@ Configure clean path aliases in `tsconfig.json` so imports remain readable and e
 
 ## 4. Configuration & White-Label DI (`src/app/config/`)
 
-All project-specific settings are provided once at bootstrap in `app.config.ts` and validated at startup by the canonical Zod schema in [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts):
+All project-specific settings are provided once at bootstrap in `app.config.ts` (with SSR runtime `SITE_URL` / `ALLOW_SEARCH_INDEXING` overrides via `provideServerSiteConfig()` in `app.config.server.ts`) and validated at startup by the canonical Zod schema in [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (configured with `z.config({ jitless: true })` for strict zero-`eval` CSP):
 
 - **Identity, Environment & SEO**: `appId` (surfaced on `AboutPage` and wired with `environment.appVersion` into `LOGGER_CONFIG.defaultEventProperties`), `siteUrl` (from `environment.siteUrl`, overridable via `SITE_URL`; see [site-url-guide.md](../guides/site-url-guide.md)), `allowSearchIndexing` (from `environment.allowSearchIndexing`, overridable via `ALLOW_SEARCH_INDEXING`; see [search-indexing-guide.md](../guides/search-indexing-guide.md)), and localized identity/Open Graph/JSON-LD metadata (`titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `ogImage*`, `twitterSite`, `contact*`, `address`, `searchUrlTemplate`; see [SeoService](../services/seo/README.md)).
 - **Storage**: `storagePrefix` (e.g., `app:` — namespaced across `ColorModeService`, `TextSizeService`, `LanguageService`, and `CookieConsentService` so keys never collide or hardcode a company name).
@@ -86,7 +86,7 @@ All project-specific settings are provided once at bootstrap in `app.config.ts` 
 
 Each reusable core service lives in its own self-contained folder under `src/app/core/services/<service-name>/` with co-located models, implementation, and specs (`<service-name>.models.ts`, `<service-name>.service.ts`, `<service-name>.service.spec.ts`) and a matching 1-to-1 specification folder under `docs/starter/services/<service-name>/`.
 
-- **Canonical Service Catalog (12 services) & Shared Tokens**: See [docs/starter/services/README.md](../services/README.md).
+- **Canonical Service Catalog (13 services) & Shared Tokens**: See [docs/starter/services/README.md](../services/README.md).
 - **Canonical Starter Components**: See [docs/starter/components/README.md](../components/README.md).
 - **Canonical Master Layouts**: See [docs/starter/layouts/README.md](../layouts/README.md).
 
@@ -101,6 +101,6 @@ Each reusable core service lives in its own self-contained folder under `src/app
 ## 6. SSR & Server Architecture (`src/server/`)
 
 - `src/server.ts` serves the Angular SSR application via Express 5 (including `GET /healthz`).
-- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce and runtime `allowedHosts` / `X-Robots-Tag`), cache control, configurable redirects, and dynamic SEO files (`/robots.txt` & `/sitemap.xml`).
+- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce, CORP, expanded `Permissions-Policy`, and runtime `allowedHosts` / `X-Robots-Tag`), cache control, zero-dependency Brotli/Gzip compression, production-safe 500 error handling, configurable redirects (including trailing-slash and optional `canonicalHost`), and dynamic SEO files (`/robots.txt` & `/sitemap.xml`).
 - Prerendered static routes and server 404 routes are configured in `src/app/app.routes.server.ts`.
 - **Canonical Spec**: See [ssr-and-deployment.md](./ssr-and-deployment.md) for rendering mode presets, PWA setup, security headers, caching rules, and deployment targets.

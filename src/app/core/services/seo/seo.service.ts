@@ -89,7 +89,7 @@ export class SeoService {
       normalizedPath,
       defaultSelfCanonicalHref
     );
-    const ogLocale = this.languageService.intlLocale().replace(/-/g, '_');
+    const ogLocale = this.formatOpenGraphLocale(this.languageService.intlLocale());
 
     this.title.setTitle(fullTitle);
     if (description) {
@@ -170,8 +170,10 @@ export class SeoService {
         ? Array.from(
             new Set(
               this.siteConfig.supportedLanguages
-                .map((lang) => (lang.intlLocale?.trim() || lang.hreflang?.trim() || lang.code).replace(/-/g, '_'))
-                .filter((locale) => locale !== ogLocale)
+                .map((lang) =>
+                  this.formatOpenGraphLocale(lang.intlLocale?.trim() || lang.hreflang?.trim() || lang.code)
+                )
+                .filter((locale) => Boolean(locale) && locale !== ogLocale)
             )
           )
         : [];
@@ -241,6 +243,16 @@ export class SeoService {
       primaryImageId: `${canonicalHref}#primaryimage`,
       breadcrumbId: `${canonicalHref}#breadcrumb`
     };
+  }
+
+  private formatOpenGraphLocale(rawLocale: string): string {
+    const trimmed = rawLocale.trim();
+    if (!trimmed) {
+      return '';
+    }
+
+    // Strip BCP-47 Unicode/transformed/private extensions (e.g., '-u-nu-mymr') so og:locale stays valid (e.g., 'my_MM')
+    return trimmed.split(/-(?:u|t|x)-/i, 1)[0].replace(/-/g, '_');
   }
 
   private normalizeRoutePath(path: string): string {

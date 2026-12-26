@@ -23,10 +23,10 @@ Follow these patterns whenever extending this repository or any project cloned f
    - Class name must end with `Page`; selector `app-<name>-page`.
    - Call `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` (or literal `title`/`description` for dynamic content) inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
-   - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps) and lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables).
+   - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps), lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables, `minmax(min(..., 100%), 1fr)` on CSS grids for 320px large-text reflow), and use `@defer (on idle; hydrate on viewport)` for heavy below-the-fold interactive UI.
 2. Add translation keys in every dictionary under `src/app/config/i18n/` (use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`/`"app"` when copy refers to the site/app itself; see `SITE_CONFIG.siteTerm` and `SITE_CONFIG.siteTermLabel`).
 3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
-4. Register all localized static paths (`'<name>'` and `'<lang>/<name>'` for each non-default locale) in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts` with `RenderMode.Prerender`, and add indexable routes to `public/sitemap.xml`.
+4. Register all localized static paths (`'<name>'` and `'<lang>/<name>'` for each non-default locale) in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts` with `RenderMode.Prerender`, add indexable routes to `public/sitemap.xml`, and run `npm run sync:seo-files` to sync `<lastmod>` and verify route coverage.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
 6. If the page uses any new Material Symbols icon (`<mat-icon>`), run `npm run sync:icons-font` so the self-hosted subsetted icon font stays in sync.
 
@@ -61,10 +61,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 - **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`; `postbuild:static` automatically runs `npm run sync:firebase-csp`).
 - **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
 - **Domain, Allowed Hosts & Search Indexing**:
-  - Set production `siteUrl` in `src/environments/environment.production.ts` (matching `angular.json` `security.allowedHosts`) and keep `public/robots.txt` + `public/sitemap.xml` synced via `npm run sync:seo-files` (auto-run on `prebuild*`).
-  - Override per-environment at build/runtime with `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` (see `docs/starter/guides/site-url-guide.md` and `docs/starter/guides/search-indexing-guide.md`).
-- **Appearance & PWA Sync**:
-  - Theme surface/background colors (`src/app/styles/_theme.scss`) and appearance storage/query defaults sync automatically via `npm run sync:appearance-init`.
+  - Set production `siteUrl` in `src/environments/environment.production.ts` (matching `angular.json` `security.allowedHosts`) and keep `public/robots.txt` + `public/sitemap.xml` (`<lastmod>` + route coverage) synced via `npm run sync:seo-files` (auto-run on `prebuild*`).
+  - Override per-environment at build/runtime with `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` (runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` flow into SSR `SITE_CONFIG` via `REQUEST_CONTEXT` + `provideServerSiteConfig()`; see `docs/starter/guides/site-url-guide.md` and `docs/starter/guides/search-indexing-guide.md`).
+- **Appearance, Font Preload, CSP & PWA Sync**:
+  - Theme surface/background colors (`src/app/styles/_theme.scss`) and inline anti-FOUC `<script nonce="__CSP_NONCE__">` in `src/index.html` sync automatically via `npm run sync:appearance-init`; `scripts/build-app.mjs` injects built critical-font `<link rel="preload" as="font">` links automatically; and `postbuild:static` runs `npm run sync:firebase-csp` to sync inline script SHA-256 hashes and analytics CSP origins into `firebase.json`.
   - `SITE_CONFIG.pwa` (`true | false`) + `npm run sync:pwa` manages `public/manifest.webmanifest` and `<head>` PWA tags in `src/index.html`; for offline caching, add `@angular/pwa` and guard `SwUpdate` calls with `isPlatformBrowser`.
 
 ## Recipe 6: Rebrand, Sync & Release a Derived Project

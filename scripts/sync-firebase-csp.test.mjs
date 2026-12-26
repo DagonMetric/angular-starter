@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  detectProductionAnalyticsFlags,
   extractInlineScriptHashesFromHtml,
   hashInlineScript,
   isExecutableInlineScript,
@@ -110,6 +111,32 @@ describe('sync-firebase-csp script', () => {
       const savedCsp = saved.hosting.headers[0].headers[0].value;
       assert.ok(savedCsp.includes(hashInlineScript('window.__home=1;')));
       assert.ok(savedCsp.includes(hashInlineScript('window.__about=2;')));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('syncs analytics CSP origins dynamically from environment.production.ts', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'sync-firebase-csp-analytics-'));
+    try {
+      const envDir = join(tempDir, 'src', 'environments');
+      mkdirSync(envDir, { recursive: true });
+      writeFileSync(
+        join(envDir, 'environment.production.ts'),
+        'export const environment = { gtagMeasurementId: null, firebaseConfig: null };\n',
+        'utf8'
+      );
+
+      const flags = detectProductionAnalyticsFlags(tempDir);
+      assert.deepEqual(flags, { enableGtag: false, enableFirebaseAnalytics: false });
+
+      const csp =
+        "default-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://firebaseinstallations.googleapis.com";
+      const cleaned = updateCspScriptSrcHashes(csp, ["'sha256-abc='"], flags);
+      assert.equal(
+        cleaned,
+        "default-src 'self'; script-src 'self' 'sha256-abc='; img-src 'self' data:; connect-src 'self'"
+      );
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

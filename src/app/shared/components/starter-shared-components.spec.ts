@@ -94,24 +94,35 @@ describe('Shared UI Components', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders ColorModeSwitcherComponent, LanguageSwitcherComponent, and TextSizeSwitcherComponent with aria-labels', () => {
+  it('renders ColorModeSwitcherComponent, LanguageSwitcherComponent, and TextSizeSwitcherComponent with aria-labels and menuitemradio options', () => {
     const colorFixture = TestBed.createComponent(ColorModeSwitcherComponent);
     colorFixture.detectChanges();
-    expect((colorFixture.nativeElement as HTMLElement).querySelector('button')?.getAttribute('aria-label')).toBe(
-      'Color mode'
-    );
+    const colorBtn = (colorFixture.nativeElement as HTMLElement).querySelector('button');
+    expect(colorBtn?.getAttribute('aria-label')).toBe('Color mode');
+    colorBtn?.click();
+    colorFixture.detectChanges();
+    const colorItems = Array.from(document.querySelectorAll<HTMLButtonElement>('button[role="menuitemradio"]'));
+    expect(colorItems.length).toBe(3);
+    expect(colorItems.filter((item) => item.getAttribute('aria-checked') === 'true').length).toBe(1);
+    colorFixture.destroy();
 
     const langFixture = TestBed.createComponent(LanguageSwitcherComponent);
     langFixture.detectChanges();
     expect((langFixture.nativeElement as HTMLElement).querySelector('button')?.getAttribute('aria-label')).toBe(
       'Language'
     );
+    langFixture.destroy();
 
     const textFixture = TestBed.createComponent(TextSizeSwitcherComponent);
     textFixture.detectChanges();
-    expect((textFixture.nativeElement as HTMLElement).querySelector('button')?.getAttribute('aria-label')).toBe(
-      'Text size'
-    );
+    const textBtn = (textFixture.nativeElement as HTMLElement).querySelector('button');
+    expect(textBtn?.getAttribute('aria-label')).toBe('Text size');
+    textBtn?.click();
+    textFixture.detectChanges();
+    const textItems = Array.from(document.querySelectorAll<HTMLButtonElement>('button[role="menuitemradio"]'));
+    expect(textItems.length).toBe(3);
+    expect(textItems.filter((item) => item.getAttribute('aria-checked') === 'true').length).toBe(1);
+    textFixture.destroy();
   });
 
   it('renders LanguageSwitcherComponent select variant with active native label, WCAG 2.5.3 aria-label, menuitemradio options, and scroll/focus restoration', () => {

@@ -36,8 +36,8 @@ npm run verify:docs-sync
 2. **AST Exported API & Public Member Contracts**: Every exported class, interface, type, const, function, public signal/method, and `inject(...)` dependency in `src/app/core/services/<name>/*.ts` must be documented in both `README.md` and `ai-prompt.md`.
 3. **Unit Test Matrix Count**: The number of `it(...)` tests in `<name>.service.spec.ts` must match the numbered test rows in `docs/starter/services/<name>/test-spec.md`.
 4. **Anti-FOUC, SEO, PWA, Allowed Hosts & Icon Font Sync**:
-   - Anti-FOUC script (`public/appearance-init-<HASH>.js`), `src/index.html`, and query param constants (`COLOR_MODE_QUERY_PARAM`, `TEXT_SIZE_QUERY_PARAM`) stay in sync (`npm run sync:appearance-init`).
-   - `public/robots.txt` and `public/sitemap.xml` match production `siteUrl` (`npm run sync:seo-files`), and `angular.json` `security.allowedHosts` includes the production `siteUrl` hostname.
+   - Inline anti-FOUC `<script nonce="__CSP_NONCE__">` block (`<!-- appearance-init:start -->`…`<!-- appearance-init:end -->` in `src/index.html`, with zero legacy `public/appearance-init*.js` files) and query param constants (`COLOR_MODE_QUERY_PARAM`, `TEXT_SIZE_QUERY_PARAM`) stay in sync (`npm run sync:appearance-init`).
+   - `public/robots.txt` and `public/sitemap.xml` match production `siteUrl`, `<lastmod>` (`releaseDate`), and indexable routes in `src/app/app.routes.server.ts` (`npm run sync:seo-files`), and `angular.json` `security.allowedHosts` includes the production `siteUrl` hostname.
    - `public/manifest.webmanifest` and `src/index.html` PWA tags match `SITE_CONFIG.pwa` (`npm run sync:pwa`).
    - Self-hosted Material Symbols icon font and manifest cover all icons used under `src/app/` (`npm run sync:icons-font`).
 5. **Project-Wide Links, Anchors, File Paths, Versions, Scripts & Routes**:

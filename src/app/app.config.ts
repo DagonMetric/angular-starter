@@ -40,6 +40,7 @@ import { createConsoleLogSink } from '@core/services/logger/providers/console-lo
 //   provideFirebaseAnalyticsLogger
 // } from '@core/services/logger/providers/firebase-analytics-logger.sink';
 import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
+import { RouteAnnouncerService } from '@core/services/route-announcer/route-announcer.service';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
@@ -157,6 +158,9 @@ export const appConfig: ApplicationConfig = {
 
       // Initialize automatic page view tracking on router navigations
       inject(ScreenTrackingService);
+
+      // Initialize screen reader route title announcements on SPA navigations
+      inject(RouteAnnouncerService);
     })
   ]
 };

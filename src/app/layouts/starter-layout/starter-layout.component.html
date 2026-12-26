@@ -94,7 +94,9 @@
           <app-language-switcher />
         }
         @if (effectiveShowColorModePicker()) {
-          <app-color-mode-switcher />
+          @defer (on immediate) {
+            <app-color-mode-switcher />
+          }
         }
 
         @if (effectiveShowMoreMenu()) {

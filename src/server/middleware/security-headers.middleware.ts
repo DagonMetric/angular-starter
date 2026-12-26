@@ -6,6 +6,14 @@ export interface ContentSecurityPolicyOptions {
   readonly nonce?: string;
   readonly upgradeInsecureRequests?: boolean;
   readonly isDev?: boolean;
+  /** Keep legacy CSP1/2 fallback tokens (`https: 'unsafe-inline'`) alongside `'nonce-...' 'strict-dynamic'`. Defaults to `true`. */
+  readonly legacyScriptFallback?: boolean;
+  /** Emit Trusted Types directives (`require-trusted-types-for 'script'`). Defaults to `false`. */
+  readonly trustedTypes?: boolean;
+  /** Trusted Types policy allowlist when `trustedTypes` is `true`. */
+  readonly trustedTypesPolicies?: readonly string[];
+  /** Optional `report-to` endpoint group name (paired with `Reporting-Endpoints`). */
+  readonly reportTo?: string;
   readonly scriptSrc?: readonly string[];
   readonly styleSrc?: readonly string[];
   readonly fontSrc?: readonly string[];
@@ -18,6 +26,14 @@ export interface ContentSecurityPolicyOptions {
 export interface SecurityHeadersMiddlewareOptions {
   readonly isDev?: boolean;
   readonly allowSearchIndexing?: boolean;
+  /** Emit `Content-Security-Policy-Report-Only` instead of enforcing `Content-Security-Policy`. Defaults to `false`. */
+  readonly reportOnly?: boolean;
+  /** Optional `Reporting-Endpoints` header value (e.g. `csp-endpoint="https://reports.example.com/csp"`). */
+  readonly reportingEndpoints?: string;
+  /** Emit `Cross-Origin-Resource-Policy` header (`'same-origin'` by default, or `false` to omit). */
+  readonly crossOriginResourcePolicy?: 'same-origin' | 'same-site' | 'cross-origin' | false;
+  /** Append `; preload` to `Strict-Transport-Security`. Defaults to `false`. */
+  readonly hstsPreload?: boolean;
   readonly csp?: Omit<ContentSecurityPolicyOptions, 'nonce' | 'upgradeInsecureRequests' | 'isDev'>;
 }
 
@@ -68,12 +84,25 @@ export function applyCspNonceToHtml(html: string, nonce: string): string {
 }
 
 export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions = {}): string {
-  const { nonce, upgradeInsecureRequests = false, isDev = false } = options;
+  const {
+    nonce,
+    upgradeInsecureRequests = false,
+    isDev = false,
+    legacyScriptFallback = true,
+    trustedTypes = false,
+    trustedTypesPolicies,
+    reportTo
+  } = options;
 
   const scriptSrc = isDev
     ? ["'self'", "'unsafe-inline'", "'unsafe-eval'", ...(options.scriptSrc ?? [])]
     : nonce
-      ? [`'nonce-${nonce}'`, "'strict-dynamic'", 'https:', "'unsafe-inline'", ...(options.scriptSrc ?? [])]
+      ? [
+          `'nonce-${nonce}'`,
+          "'strict-dynamic'",
+          ...(legacyScriptFallback ? ['https:', "'unsafe-inline'"] : []),
+          ...(options.scriptSrc ?? [])
+        ]
       : ["'self'", ...(options.scriptSrc ?? [])];
 
   const extraStyles = options.styleSrc ?? [];
@@ -107,6 +136,16 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
     "manifest-src 'self'",
     `worker-src ${workerSrc.join(' ')}`
   );
+
+  if (!isDev && trustedTypes) {
+    const policies = trustedTypesPolicies?.length ? trustedTypesPolicies : ['angular', 'angular#bundler', 'goog#html'];
+    directives.push(`trusted-types ${policies.join(' ')}`);
+    directives.push("require-trusted-types-for 'script'");
+  }
+
+  if (reportTo?.trim()) {
+    directives.push(`report-to ${reportTo.trim()}`);
+  }
 
   if (upgradeInsecureRequests) {
     directives.push('upgrade-insecure-requests');
@@ -168,10 +207,24 @@ export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewa
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     res.setHeader(
-      'Content-Security-Policy',
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()'
+    );
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+
+    const corp = options.crossOriginResourcePolicy ?? 'same-origin';
+    if (corp !== false) {
+      res.setHeader('Cross-Origin-Resource-Policy', corp);
+    }
+
+    if (options.reportingEndpoints?.trim()) {
+      res.setHeader('Reporting-Endpoints', options.reportingEndpoints.trim());
+    }
+
+    const cspHeaderName = options.reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+    res.setHeader(
+      cspHeaderName,
       buildContentSecurityPolicy({
         ...options.csp,
         nonce,
@@ -181,7 +234,10 @@ export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewa
     );
 
     if (isHttps) {
-      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      res.setHeader(
+        'Strict-Transport-Security',
+        `max-age=31536000; includeSubDomains${options.hstsPreload ? '; preload' : ''}`
+      );
     }
 
     if (options.allowSearchIndexing === false) {

@@ -35,7 +35,7 @@
   </div>
 </section>
 
-@defer (on idle) {
+@defer (on idle; hydrate on viewport) {
   <app-home-playground />
 } @placeholder {
   <div class="playground-placeholder no-print" aria-hidden="true"></div>

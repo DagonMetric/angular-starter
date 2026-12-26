@@ -5,6 +5,14 @@ import {
   isHashedStaticAsset,
   setStaticAssetCacheHeaders
 } from './cache-control.middleware';
+import {
+  compressBuffer,
+  createVaryAcceptEncodingMiddleware,
+  isCompressibleContentType,
+  selectCompressionEncoding,
+  shouldCompressResponse
+} from './compression.middleware';
+import { createErrorHandlerMiddleware } from './error-handler.middleware';
 import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
@@ -37,6 +45,7 @@ function createMockResponse(): {
 
   const res = {
     locals: {},
+    headersSent: false,
     getHeader: (name: string) => headers.get(name.toLowerCase()),
     setHeader: (name: string, value: string) => {
       headers.set(name.toLowerCase(), value);
@@ -50,6 +59,10 @@ function createMockResponse(): {
     },
     send: (body: string) => {
       sent = { status: statusCode, body };
+      return res;
+    },
+    json: (body: unknown) => {
+      sent = { status: statusCode, body: JSON.stringify(body) };
       return res;
     }
   } as unknown as Response;
@@ -70,13 +83,23 @@ function createMockRequest(options: {
   originalUrl?: string;
   secure?: boolean;
   forwardedProto?: string;
+  host?: string;
+  forwardedHost?: string;
+  accept?: string;
 }): Request {
+  const headerMap: Record<string, string | undefined> = {
+    'x-forwarded-proto': options.forwardedProto,
+    host: options.host,
+    'x-forwarded-host': options.forwardedHost,
+    accept: options.accept
+  };
+
   return {
     method: options.method ?? 'GET',
     path: options.path ?? '/',
     originalUrl: options.originalUrl ?? options.path ?? '/',
     secure: options.secure ?? false,
-    get: (header: string) => (header.toLowerCase() === 'x-forwarded-proto' ? options.forwardedProto : undefined)
+    get: (header: string) => headerMap[header.toLowerCase()]
   } as unknown as Request;
 }
 
@@ -315,5 +338,106 @@ describe('Express SSR middleware', () => {
     middleware(createMockRequest({ path: '/about' }), otherRes.res, otherNext);
     expect(otherNext).toHaveBeenCalledTimes(1);
     expect(otherRes.sent).toBeNull();
+  });
+
+  it('redirects www alias host to canonicalHost when configured while ignoring localhost', () => {
+    const middleware = createRedirectsMiddleware([], { canonicalHost: 'example.com' });
+
+    const wwwRes = createMockResponse();
+    const next1 = vi.fn() as unknown as NextFunction;
+    middleware(
+      createMockRequest({
+        host: 'www.example.com',
+        forwardedProto: 'https',
+        path: '/about/',
+        originalUrl: '/about/?ref=nav'
+      }),
+      wwwRes.res,
+      next1
+    );
+    expect(wwwRes.redirectCalls).toEqual([{ status: 301, url: 'https://example.com/about?ref=nav' }]);
+    expect(next1).not.toHaveBeenCalled();
+
+    const apexRes = createMockResponse();
+    const next2 = vi.fn() as unknown as NextFunction;
+    middleware(createMockRequest({ host: 'example.com', path: '/about' }), apexRes.res, next2);
+    expect(apexRes.redirectCalls).toEqual([]);
+    expect(next2).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports Trusted Types, strict modern script-src, report-only CSP, CORP, and HSTS preload options', () => {
+    const strictCsp = buildContentSecurityPolicy({
+      nonce: 'abc123',
+      legacyScriptFallback: false,
+      trustedTypes: true,
+      reportTo: 'csp-endpoint'
+    });
+    expect(strictCsp).toContain("script-src 'nonce-abc123' 'strict-dynamic';");
+    expect(strictCsp).toContain('trusted-types angular angular#bundler goog#html');
+    expect(strictCsp).toContain("require-trusted-types-for 'script'");
+    expect(strictCsp).toContain('report-to csp-endpoint');
+
+    const { res, headers } = createMockResponse();
+    const next = vi.fn() as unknown as NextFunction;
+    createSecurityHeadersMiddleware({
+      reportOnly: true,
+      reportingEndpoints: 'csp-endpoint="https://reports.example.test/csp"',
+      hstsPreload: true,
+      crossOriginResourcePolicy: 'same-origin'
+    })(createMockRequest({ forwardedProto: 'https' }), res, next);
+
+    expect(headers.get('content-security-policy')).toBeUndefined();
+    expect(headers.get('content-security-policy-report-only')).toContain("'nonce-");
+    expect(headers.get('reporting-endpoints')).toBe('csp-endpoint="https://reports.example.test/csp"');
+    expect(headers.get('cross-origin-resource-policy')).toBe('same-origin');
+    expect(headers.get('strict-transport-security')).toBe('max-age=31536000; includeSubDomains; preload');
+    expect(headers.get('permissions-policy')).toContain('payment=()');
+  });
+
+  it('selects Brotli/Gzip encodings, compresses buffers, and appends Vary: Accept-Encoding', () => {
+    expect(selectCompressionEncoding('gzip, deflate, br')).toBe('br');
+    expect(selectCompressionEncoding('gzip, deflate')).toBe('gzip');
+    expect(selectCompressionEncoding('br;q=0, gzip')).toBe('gzip');
+    expect(selectCompressionEncoding(undefined)).toBeNull();
+
+    expect(isCompressibleContentType('text/html; charset=utf-8')).toBe(true);
+    expect(isCompressibleContentType('image/png')).toBe(false);
+    expect(shouldCompressResponse('text/html', 2048)).toBe(true);
+    expect(shouldCompressResponse('text/html', 256)).toBe(false);
+
+    const payload = Buffer.from('<html><body>' + 'hello world '.repeat(200) + '</body></html>', 'utf8');
+    expect(compressBuffer(payload, 'br').byteLength).toBeLessThan(payload.byteLength);
+    expect(compressBuffer(payload, 'gzip').byteLength).toBeLessThan(payload.byteLength);
+
+    const { res, headers } = createMockResponse();
+    const next = vi.fn() as unknown as NextFunction;
+    createVaryAcceptEncodingMiddleware()(createMockRequest({}), res, next);
+    expect(headers.get('vary')).toBe('Accept-Encoding');
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles unhandled SSR errors safely without leaking stack traces in production', () => {
+    const onError = vi.fn();
+    const prodHandler = createErrorHandlerMiddleware({ isDev: false, onError });
+    const prodRes = createMockResponse();
+    const next = vi.fn() as unknown as NextFunction;
+
+    prodHandler(new Error('DB secret failed'), createMockRequest({}), prodRes.res, next);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(prodRes.headers.get('cache-control')).toBe('no-store');
+    expect(prodRes.sent).toEqual({ status: 500, body: 'Internal Server Error' });
+
+    const devHandler = createErrorHandlerMiddleware({ isDev: true });
+    const jsonRes = createMockResponse();
+    devHandler(
+      Object.assign(new Error('Validation failed'), { status: 400 }),
+      createMockRequest({ accept: 'application/json' }),
+      jsonRes.res,
+      next
+    );
+    expect(jsonRes.sent).toEqual({
+      status: 400,
+      body: JSON.stringify({ error: 'Validation failed', status: 400 })
+    });
   });
 });

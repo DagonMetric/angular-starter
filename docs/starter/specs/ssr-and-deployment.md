@@ -33,7 +33,7 @@ PWA is **orthogonal** to rendering mode—it works cleanly with Hybrid SSR, Full
   - Toggle `pwa: true | false` (default `false`, plus optional `shortTitleKey`) in `src/app/config/site.config.ts`.
   - When `pwa: true`, `npm run sync:pwa` (runs automatically on `prebuild*`, `prewatch`, `init:project`, and is checked by `npm run verify:docs-sync`) keeps `public/manifest.webmanifest` (`name`, `short_name`, `description`, `theme_color`, `background_color`) and the `<!-- pwa:start -->` ... `<!-- pwa:end -->` HTML tags in `src/index.html` (`<link rel="manifest" href="/manifest.webmanifest" />`, `<meta name="apple-mobile-web-app-title" />`) synchronized with `SITE_CONFIG` (`titleKey`, optional `shortTitleKey`, `descriptionKey`), `src/app/styles/_theme.scss` (surface/background colors), and the default language i18n dictionary.
   - When `pwa: false`, `npm run sync:pwa` removes `public/manifest.webmanifest` and strips the managed PWA HTML tags from `src/index.html` while preserving regular browser favicons (including `<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />` for iOS/macOS Safari bookmarks and home screen icons), `<meta name="color-scheme">`, and `<meta name="theme-color">`.
-  - Regular light/dark `<meta name="theme-color">` tags and `public/appearance-init-<HASH>.js` are synced directly from `src/app/styles/_theme.scss` via `npm run sync:appearance-init`.
+  - Regular light/dark `<meta name="theme-color">` tags and the inline anti-FOUC `<script nonce="__CSP_NONCE__">` block in `src/index.html` are synced directly from `src/app/styles/_theme.scss` via `npm run sync:appearance-init`.
 - **Enabling Offline Caching & Service Worker (`@angular/service-worker`)**:
   1. Run `ng add @angular/pwa` (or install `@angular/service-worker` and add `ngsw-config.json`).
   2. Register `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })` and `provideAppUpdateAdapter(() => inject(SwUpdate))` in `src/app/app.config.ts`, then call `inject(AppUpdateService).start()` inside `provideAppInitializer(...)`.
@@ -47,25 +47,30 @@ Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`).
 ```text
 src/server/
 └── middleware/
-    ├── security-headers.middleware.ts   # Hardened HTTP response headers & Web Crypto CSP nonce
+    ├── security-headers.middleware.ts   # Hardened HTTP response headers, CORP, optional Trusted Types & Web Crypto CSP nonce
     ├── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
-    ├── redirects.middleware.ts          # Configurable 301/302 URL alias & trailing-slash canonical redirects
+    ├── compression.middleware.ts        # Zero-dependency Brotli/Gzip compression & Vary: Accept-Encoding helpers
+    ├── error-handler.middleware.ts      # Production-safe Express 4-arg 500 handler (no stack-trace leakage, no-store)
+    ├── redirects.middleware.ts          # Configurable 301/302 URL alias, trailing-slash & optional canonicalHost (www) redirects
     ├── seo-files.middleware.ts          # Serves /robots.txt and /sitemap.xml synced to active siteUrl / SITE_URL
     └── starter-server-middleware.spec.ts # Unit tests for starter Express SSR middleware
 ```
 
 ### Security Headers Baseline
 
+- `X-Powered-By`: disabled via `app.disable('x-powered-by')` in `src/server.ts`.
 - `Content-Security-Policy`:
-  - **Hybrid SSR / Full SSR (Express 5)**: Per-request cryptographic nonce (`'nonce-<random>' 'strict-dynamic'`) via `security-headers.middleware.ts` and `<app-root ngCspNonce="__CSP_NONCE__">` in `src/index.html` (replaces `__CSP_NONCE__` on HTML responses; enforces `style-src-elem` nonce + `style-src-attr 'unsafe-inline'` for Angular Material/CDK, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `upgrade-insecure-requests` on HTTPS).
-  - **Static SSG / Pure SPA (`npm run build:static`, `npm run build:spa`)**: Enforced via the HTTP `Content-Security-Policy` header in `firebase.json`. Because prerendered HTML files include Angular's Hydration Event Replay inline bootstrap scripts (`ng-event-dispatch-contract` and `window.__jsaction_bootstrap(...)`) without a Node SSR server to inject per-request nonces, `postbuild:static` automatically runs `npm run sync:firebase-csp` (`scripts/sync-firebase-csp.mjs`) to collect the exact `'sha256-...'` hashes of all executable inline scripts across `dist/app/browser/**/*.html` and keep `firebase.json`'s `script-src` allowlist synchronized without relaxing to `'unsafe-inline'` (and for pure CSR projects that remove the `server` entry in `angular.json`, Angular's `security.autoCsp: true` can additionally be enabled).
+  - **Hybrid SSR / Full SSR (Express 5)**: Per-request cryptographic nonce (`'nonce-<random>' 'strict-dynamic'`) via `security-headers.middleware.ts` and `<app-root ngCspNonce="__CSP_NONCE__">` in `src/index.html` (replaces `__CSP_NONCE__` on HTML responses including the inline anti-FOUC script; enforces `style-src-elem` nonce + `style-src-attr 'unsafe-inline'` for Angular Material/CDK, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `upgrade-insecure-requests` on HTTPS; supports opt-in `trustedTypes`, `reportOnly`, `reportingEndpoints`, `legacyScriptFallback: false`, and `hstsPreload`).
+  - **Static SSG / Pure SPA (`npm run build:static`, `npm run build:spa`)**: Enforced via the HTTP `Content-Security-Policy` header in `firebase.json`. Because prerendered HTML files include Angular's Hydration Event Replay inline bootstrap scripts and the inline anti-FOUC script without a Node SSR server to inject per-request nonces, `postbuild:static` automatically runs `npm run sync:firebase-csp` (`scripts/sync-firebase-csp.mjs`) to collect exact `'sha256-...'` hashes across `dist/app/browser/**/*.html` and synchronize Google/Firebase Analytics allowlist origins from `src/environments/environment.production.ts` without relaxing to `'unsafe-inline'`.
+  - **Why `styles.inlineCritical` stays `false`**: Angular CLI critical CSS inlining rewrites stylesheet links to `<link media="print" onload="this.media='all'">`, which is blocked by strict nonce/hash CSP without `'unsafe-inline'` and can flash M3 `light-dark()` surfaces; instead, `scripts/build-app.mjs` injects `<link rel="preload" as="font" type="font/woff2" crossorigin>` for built hashed critical fonts and `scripts/sync-appearance-init.mjs` inlines the ~1 KB anti-FOUC script directly into `src/index.html` with `nonce="__CSP_NONCE__"`.
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
-- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()`
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
-- `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses)
-- `X-Robots-Tag: noindex, nofollow` (automatically emitted on all SSR responses when `SITE_CONFIG_VALUE.allowSearchIndexing` is `false` or overridden at runtime via `ALLOW_SEARCH_INDEXING=false`; build-time `ALLOW_SEARCH_INDEXING=false` via `scripts/build-app.mjs` also injects `noindex, nofollow` into SSR, Prerendered SSG, and SPA bundles via `--define`)
+- `Cross-Origin-Resource-Policy: same-origin`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses; optional `; preload` via `hstsPreload: true`)
+- `X-Robots-Tag: noindex, nofollow` (automatically emitted on all SSR responses when `SITE_CONFIG_VALUE.allowSearchIndexing` is `false` or overridden at runtime via `ALLOW_SEARCH_INDEXING=false`; runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` are also forwarded via `REQUEST_CONTEXT` into `provideServerSiteConfig(SITE_CONFIG_VALUE)` in `src/app/app.config.server.ts` so SSR HTML canonical, hreflang, OG, JSON-LD, and `<meta name="robots">` match runtime Express headers)
 - `angular.json` `security.allowedHosts` & runtime `NG_ALLOWED_HOSTS` (SSR only — not used by Classic Firebase Hosting):
   - `build.options.security.allowedHosts` contains only the exact production domain (no shared multi-tenant wildcards such as `*.hosted.app` / `*.run.app` and no `localhost` / `127.0.0.1`).
   - `build.configurations.development.security.allowedHosts` adds `localhost` and `127.0.0.1` for local dev builds.
@@ -76,7 +81,7 @@ _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, e
 
 ### Caching Strategy
 
-- **Hashed static bundles** (`*-[8-char-hash].*` with `outputHashing: "all"`, including generated `appearance-init-<HASH>.js`): `Cache-Control: public, max-age=31536000, immutable`
+- **Hashed static bundles** (`*-[8-char-hash].*` with `outputHashing: "all"`): `Cache-Control: public, max-age=31536000, immutable`
 - **Unhashed static files** (`manifest.webmanifest`, `robots.txt`, `sitemap.xml`): `Cache-Control: public, max-age=0, must-revalidate`
 - **Nonce-injected HTML / SSR responses**: `Cache-Control: private, no-store` (with `ETag` stripped) so shared CDNs such as Firebase App Hosting / Cloud CDN never serve cached HTML bodies with stale CSP nonces alongside freshly generated response headers
 
@@ -86,7 +91,7 @@ _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, e
 - Guard browser-only effects (`matchMedia` listeners, `SwUpdate`) with `isPlatformBrowser` or `afterNextRender`.
 - **SSR-First, Zero-Flicker**: Keep initial SSR/prerendered content deterministic between server and client hydration — avoid post-hydration swaps (`afterNextRender`) that visibly rewrite rendered text (e.g., render build/release timestamps in explicit `UTC` rather than flashing UTC → browser local time).
 - **Zero-CLS Layout Stability**: Lock layout geometry from first paint using intrinsic image dimensions (`NgOptimizedImage`), `table-layout: fixed` with explicit column widths on info/data tables, and reserved space for dynamic UI so content never shifts on refresh, hydration, font load, or locale switch.
-- Keep the generated anti-FOUC script (`public/appearance-init-<HASH>.js`, loaded with `nonce="__CSP_NONCE__"` in `src/index.html`) synchronized via `npm run sync:appearance-init` (runs automatically on `prebuild*` / `prewatch` and verified by `npm run verify:docs-sync`).
+- Keep the inline anti-FOUC `<script nonce="__CSP_NONCE__">` block (`<!-- appearance-init:start -->` ... `<!-- appearance-init:end -->` in `src/index.html`) synchronized via `npm run sync:appearance-init` (runs automatically on `prebuild*` / `prewatch` and verified by `npm run verify:docs-sync`, eliminating cold-load external script round-trips while keeping strict nonce/hash CSP).
 
 ## 5. Build, Verification & Deployment
 

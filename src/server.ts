@@ -11,6 +11,13 @@ import { join } from 'node:path';
 import { SITE_CONFIG_VALUE } from './app/config/site.config';
 import { environment } from './environments/environment';
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './server/middleware/cache-control.middleware';
+import {
+  compressBuffer,
+  createVaryAcceptEncodingMiddleware,
+  selectCompressionEncoding,
+  shouldCompressResponse
+} from './server/middleware/compression.middleware';
+import { createErrorHandlerMiddleware } from './server/middleware/error-handler.middleware';
 import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
 import {
   applyCspNonceToHtml,
@@ -29,6 +36,7 @@ const siteUrl = resolveRuntimeSiteUrl(SITE_CONFIG_VALUE.siteUrl, process.env['SI
 const allowedHosts = resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS']);
 
 const app = express();
+app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine({ allowedHosts });
 
 const analyticsCsp = buildAnalyticsCspAllowlist({
@@ -46,8 +54,9 @@ const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
 );
 
 /**
- * Reusable security headers (including per-request nonce-based CSP) for all responses
+ * Reusable security headers (including per-request nonce-based CSP) and Vary header for all responses
  */
+app.use(createVaryAcceptEncodingMiddleware());
 app.use(
   createSecurityHeadersMiddleware({
     isDev: isDevMode(),
@@ -101,7 +110,7 @@ app.use(htmlCacheControlMiddleware);
  */
 app.use((req, res, next) => {
   angularApp
-    .handle(req)
+    .handle(req, { siteUrl, allowSearchIndexing })
     .then(async (response) => {
       if (!response) {
         next();
@@ -127,6 +136,25 @@ app.use((req, res, next) => {
           })
         );
 
+        const rawBuffer = Buffer.from(html, 'utf8');
+        const encoding =
+          !isDevMode() && shouldCompressResponse(contentType, rawBuffer.byteLength)
+            ? selectCompressionEncoding(req.get('accept-encoding'))
+            : null;
+
+        if (encoding) {
+          const compressed = compressBuffer(rawBuffer, encoding);
+          headers.set('Content-Encoding', encoding);
+          headers.set('Content-Length', String(compressed.byteLength));
+          headers.set('Vary', 'Accept-Encoding');
+          res.status(response.status);
+          headers.forEach((value, key) => {
+            res.setHeader(key, value);
+          });
+          res.end(compressed);
+          return;
+        }
+
         const nonceResponse = new Response(html, {
           status: response.status,
           statusText: response.statusText,
@@ -139,6 +167,19 @@ app.use((req, res, next) => {
     })
     .catch(next);
 });
+
+/**
+ * Custom production-safe Express error handler (no stack-trace leakage, `Cache-Control: no-store`)
+ */
+app.use(
+  createErrorHandlerMiddleware({
+    isDev: isDevMode(),
+    onError: (error, req) => {
+      // eslint-disable-next-line no-console
+      console.error(`[SSR] Unhandled error on ${req.method} ${req.originalUrl}:`, error);
+    }
+  })
+);
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.

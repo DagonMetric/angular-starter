@@ -20,7 +20,7 @@
 
 .preference-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: var(--app-space-4);
 }
 
@@ -93,7 +93,7 @@
 .site-term-groups,
 .layout-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--app-space-4);
 }
 

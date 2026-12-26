@@ -113,11 +113,54 @@ export function collectInlineScriptHashes(distDir = DEFAULT_DIST_DIR) {
   return [...hashes].sort();
 }
 
+const ANALYTICS_SCRIPT_ORIGINS = new Set(['https://www.googletagmanager.com']);
+const ANALYTICS_IMG_ORIGINS = new Set(['https://*.google-analytics.com', 'https://*.googletagmanager.com']);
+const ANALYTICS_CONNECT_ORIGINS = new Set([
+  'https://*.google-analytics.com',
+  'https://*.analytics.google.com',
+  'https://*.googletagmanager.com',
+  'https://firebaseinstallations.googleapis.com',
+  'https://firebase.googleapis.com'
+]);
+
+function stripTsComments(source) {
+  return source.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) =>
+    m.startsWith('//') || m.startsWith('/*') ? '' : m
+  );
+}
+
 /**
- * Replaces `'sha256-...'` tokens inside the `script-src` directive of a CSP header string
- * while preserving all other directives and tokens (such as `'self'` and allowlisted origins).
+ * Detects whether GA4 (`gtagMeasurementId`) and/or Firebase Analytics (`firebaseConfig`)
+ * are enabled in `src/environments/environment.production.ts`.
  */
-export function updateCspScriptSrcHashes(cspValue, hashes) {
+export function detectProductionAnalyticsFlags(rootDir = ROOT) {
+  const prodEnvPath = join(rootDir, 'src', 'environments', 'environment.production.ts');
+  if (!existsSync(prodEnvPath)) {
+    return null;
+  }
+
+  const clean = stripTsComments(readFileSync(prodEnvPath, 'utf8'));
+  const gtagMatch = /\bgtagMeasurementId\s*:\s*['"]([^'"]+)['"]/.exec(clean);
+  const enableGtag = Boolean(gtagMatch?.[1]?.trim());
+
+  const firebaseBlockMatch = /\bfirebaseConfig\s*:\s*\{([\s\S]*?)\}/.exec(clean);
+  let enableFirebaseAnalytics = false;
+  if (firebaseBlockMatch?.[1]) {
+    const body = firebaseBlockMatch[1];
+    const hasApiKey = /\bapiKey\s*:\s*['"][^'"]+['"]/.test(body);
+    const hasAppId = /\bappId\s*:\s*['"][^'"]+['"]/.test(body);
+    const hasMeasurementId = /\bmeasurementId\s*:\s*['"][^'"]+['"]/.test(body);
+    enableFirebaseAnalytics = hasApiKey && hasAppId && hasMeasurementId;
+  }
+
+  return { enableGtag, enableFirebaseAnalytics };
+}
+
+/**
+ * Replaces `'sha256-...'` tokens inside `script-src` and optionally synchronizes
+ * Google/Firebase Analytics allowlist origins across `script-src`, `img-src`, and `connect-src`.
+ */
+export function updateCspScriptSrcHashes(cspValue, hashes, analyticsFlags = null) {
   const directives = cspValue
     .split(';')
     .map((part) => part.trim())
@@ -125,16 +168,52 @@ export function updateCspScriptSrcHashes(cspValue, hashes) {
 
   let foundScriptSrc = false;
 
+  const needsGoogleAnalytics = analyticsFlags
+    ? Boolean(analyticsFlags.enableGtag || analyticsFlags.enableFirebaseAnalytics)
+    : null;
+  const needsFirebase = analyticsFlags ? Boolean(analyticsFlags.enableFirebaseAnalytics) : null;
+
   const updatedDirectives = directives.map((directive) => {
     const tokens = directive.split(/\s+/).filter(Boolean);
-    if (tokens[0]?.toLowerCase() !== 'script-src') {
-      return directive;
+    const name = tokens[0]?.toLowerCase();
+
+    if (name === 'script-src') {
+      foundScriptSrc = true;
+      let preserved = tokens.slice(1).filter((token) => !SHA256_TOKEN_REGEX.test(token));
+      if (needsGoogleAnalytics !== null) {
+        preserved = preserved.filter((token) => !ANALYTICS_SCRIPT_ORIGINS.has(token));
+        if (needsGoogleAnalytics) {
+          preserved.push('https://www.googletagmanager.com');
+        }
+      }
+      const uniqueHashes = [...new Set(hashes)].sort();
+      return ['script-src', ...preserved, ...uniqueHashes].join(' ');
     }
 
-    foundScriptSrc = true;
-    const preserved = tokens.slice(1).filter((token) => !SHA256_TOKEN_REGEX.test(token));
-    const uniqueHashes = [...new Set(hashes)].sort();
-    return ['script-src', ...preserved, ...uniqueHashes].join(' ');
+    if (name === 'img-src' && needsGoogleAnalytics !== null) {
+      const preserved = tokens.slice(1).filter((token) => !ANALYTICS_IMG_ORIGINS.has(token));
+      if (needsGoogleAnalytics) {
+        preserved.push('https://*.google-analytics.com', 'https://*.googletagmanager.com');
+      }
+      return ['img-src', ...preserved].join(' ');
+    }
+
+    if (name === 'connect-src' && needsGoogleAnalytics !== null) {
+      const preserved = tokens.slice(1).filter((token) => !ANALYTICS_CONNECT_ORIGINS.has(token));
+      if (needsGoogleAnalytics) {
+        preserved.push(
+          'https://*.google-analytics.com',
+          'https://*.analytics.google.com',
+          'https://*.googletagmanager.com'
+        );
+      }
+      if (needsFirebase) {
+        preserved.push('https://firebaseinstallations.googleapis.com', 'https://firebase.googleapis.com');
+      }
+      return ['connect-src', ...preserved].join(' ');
+    }
+
+    return directive;
   });
 
   if (!foundScriptSrc) {
@@ -158,6 +237,10 @@ export function syncFirebaseCsp(options = {}) {
   }
 
   const hashes = collectInlineScriptHashes(distDir);
+  const analyticsFlags =
+    options.analyticsFlags !== undefined
+      ? options.analyticsFlags
+      : detectProductionAnalyticsFlags(dirname(firebaseJsonPath));
   const rawFirebaseJson = readFileSync(firebaseJsonPath, 'utf8');
   const parsed = JSON.parse(rawFirebaseJson);
 
@@ -176,7 +259,7 @@ export function syncFirebaseCsp(options = {}) {
   }
 
   const currentCsp = cspHeader.value;
-  const updatedCsp = updateCspScriptSrcHashes(currentCsp, hashes);
+  const updatedCsp = updateCspScriptSrcHashes(currentCsp, hashes, analyticsFlags);
   const changed = currentCsp !== updatedCsp;
 
   if (changed && !check) {

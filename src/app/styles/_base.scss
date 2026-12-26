@@ -168,3 +168,14 @@ html[data-color-mode='dark'] {
     animation: none !important;
   }
 }
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .skip-link:focus-visible {
+    border: 2px solid Highlight;
+  }
+}

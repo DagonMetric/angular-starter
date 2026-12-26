@@ -188,6 +188,12 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
         animation: none;
       }
     }
+
+    @media (forced-colors: active) {
+      .cookie-consent {
+        border: 2px solid CanvasText;
+      }
+    }
   `
 })
 export class CookieConsentComponent {

@@ -47,4 +47,44 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     await page.goto('/does-not-exist?color-mode=light', { waitUntil: 'networkidle' });
     await expectNoAccessibilityViolations(page);
   });
+
+  test('Skip-to-content link moves keyboard focus to #main-content and Settings dialog restores focus on Escape', async ({
+    page
+  }) => {
+    await page.goto('/?color-mode=light', { waitUntil: 'networkidle' });
+
+    await page.keyboard.press('Tab');
+    const skipLink = page.locator('a.skip-link');
+    await expect(skipLink).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main-content')).toBeFocused();
+
+    const moreTrigger = page.getByRole('button', { name: 'More options' });
+    await moreTrigger.click();
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(moreTrigger).toBeFocused();
+  });
+
+  test('Cookie consent banner passes WCAG 2.2 AA + best-practice when visible', async ({ page }) => {
+    await page.goto('/?color-mode=dark', { waitUntil: 'networkidle' });
+    const banner = page.locator('aside.cookie-consent');
+    await expect(banner).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('Reflows cleanly at 320px width with large text size without horizontal overflow (WCAG 1.4.10)', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/?text-size=large&color-mode=light', { waitUntil: 'networkidle' });
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expectNoAccessibilityViolations(page);
+  });
 });

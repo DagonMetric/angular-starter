@@ -18,6 +18,8 @@
     "src/app/styles/_text-size.scss",
     "src/app/styles/_tokens.scss",
     "src/server/middleware/cache-control.middleware.ts",
+    "src/server/middleware/compression.middleware.ts",
+    "src/server/middleware/error-handler.middleware.ts",
     "src/server/middleware/redirects.middleware.ts",
     "src/server/middleware/security-headers.middleware.ts",
     "src/server/middleware/seo-files.middleware.ts",

@@ -32,8 +32,8 @@
 
 ### 3.4 Reusable Core Services
 
-- Provide reusable, single-responsibility, SSR-safe core services with co-located models, unit tests, and deterministic AI regeneration specs covering state, PWA updates, appearance, cookie consent, i18n, logging/analytics, error handling, notifications, screen tracking, scroll spy, and SEO.
-- **Canonical Spec**: [docs/starter/services/README.md](../starter/services/README.md) (complete 12-service catalog and shared tokens).
+- Provide reusable, single-responsibility, SSR-safe core services with co-located models, unit tests, and deterministic AI regeneration specs covering state, PWA updates, appearance, cookie consent, i18n, logging/analytics, error handling, notifications, route announcements, screen tracking, scroll spy, and SEO.
+- **Canonical Spec**: [docs/starter/services/README.md](../starter/services/README.md) (complete 13-service catalog and shared tokens).
 
 ### 3.5 Example Pages
 
@@ -50,9 +50,11 @@ Include reference pages under `src/app/pages/` demonstrating layouts, i18n, lega
 - **Flexible Rendering & App Modes**: Support **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, **Pure SPA (CSR)**, and **PWA** via build configurations without changing application code. See [ssr-and-deployment.md](../starter/specs/ssr-and-deployment.md).
 - **SSR & Prerendering Safety**: All services, layouts, and pages must render cleanly on the server without direct browser global access. Static routes are registered in `src/app/app.routes.server.ts`.
 - **SEO**: Every routed page sets an accurate `<title>`, meta description, semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), and single `<h1>` heading hierarchy.
-- **Accessibility (WCAG AA)**: Pass automated AXE checks, maintain AA color contrast across both light and dark modes, support full keyboard navigation, and provide visible focus indicators and proper ARIA attributes.
+- **Performance & Core Web Vitals**: Minimize cold-load blocking latency (inline anti-FOUC script, built critical-font preloads, Angular v22 Incremental Hydration via `@defer`, deferred optional chrome) and maintain zero CLS (`CLS < 0.05`) across desktop and mobile.
+- **Accessibility (WCAG 2.2 AA)**: Pass real-browser Axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`) checks in light/dark modes, support full keyboard navigation, `LiveAnnouncer` SPA route announcements, `320px` + large-text reflow (WCAG 1.4.10), finite animations (WCAG 2.2.2), and `forced-colors: active` contrast.
+- **CSP & Security**: Enforce strict nonce-based SSR CSP and SHA-256 static CSP with zero `eval` / inline violation reports (`z.config({ jitless: true })`), hardened response headers (`X-Powered-By` disabled, CORP, COOP, expanded `Permissions-Policy`), and `Secure` preference cookies on HTTPS.
 - **Print Support**: Clean print stylesheet hiding non-essential chrome (drawers, interactive controls) and preserving readable typography.
-- **Quality Gates**: Must pass `npm run verify:docs-sync` (including `starter-sync.lock.json` drift checks in derived projects), `npm run lint`, `npm run prettier:check`, `npm run test:scripts`, `npm test`, and `npm run build`.
+- **Quality Gates**: Must pass `npm run verify:docs-sync` (including `starter-sync.lock.json` drift checks in derived projects), `npm run lint`, `npm run prettier:check`, `npm run test:scripts`, `npm test`, `npm run build`, `npm run build:static`, and `npm run e2e`.
 
 ## 5. Future Extensibility (Planned / Out of Initial Scope)
 

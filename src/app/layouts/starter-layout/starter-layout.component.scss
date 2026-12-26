@@ -185,7 +185,8 @@
   &--marquee-active {
     .brand-link__name {
       will-change: transform;
-      animation: app-brand-marquee var(--app-brand-marquee-duration, 5s) ease-in-out infinite alternate;
+      // Finite 2-cycle marquee satisfies WCAG 2.2 SC 2.2.2 (Pause, Stop, Hide) on mobile touch screens
+      animation: app-brand-marquee var(--app-brand-marquee-duration, 5s) ease-in-out 2 alternate;
     }
 
     &:hover .brand-link__name,

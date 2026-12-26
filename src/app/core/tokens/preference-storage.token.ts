@@ -55,9 +55,10 @@ export function parseCookieHeader(cookieHeader: string | null | undefined, key: 
 export function serializePreferenceCookie(
   key: string,
   value: string,
-  maxAgeSeconds = DEFAULT_COOKIE_MAX_AGE_SECONDS
+  maxAgeSeconds = DEFAULT_COOKIE_MAX_AGE_SECONDS,
+  secure = false
 ): string {
-  return `${encodeURIComponent(key)}=${encodeURIComponent(value)}; Path=/; Max-Age=${String(maxAgeSeconds)}; SameSite=Lax`;
+  return `${encodeURIComponent(key)}=${encodeURIComponent(value)}; Path=/; Max-Age=${String(maxAgeSeconds)}; SameSite=Lax${secure ? '; Secure' : ''}`;
 }
 
 export const PREFERENCE_STORAGE = new InjectionToken<PreferenceStorage>('PREFERENCE_STORAGE', {
@@ -105,7 +106,8 @@ export const PREFERENCE_STORAGE = new InjectionToken<PreferenceStorage>('PREFERE
         }
 
         try {
-          document.cookie = serializePreferenceCookie(key, value);
+          const isHttps = document.location.protocol === 'https:';
+          document.cookie = serializePreferenceCookie(key, value, DEFAULT_COOKIE_MAX_AGE_SECONDS, isHttps);
         } catch {
           // Ignore cookie write errors
         }
@@ -120,7 +122,8 @@ export const PREFERENCE_STORAGE = new InjectionToken<PreferenceStorage>('PREFERE
         }
 
         try {
-          document.cookie = serializePreferenceCookie(key, '', 0);
+          const isHttps = document.location.protocol === 'https:';
+          document.cookie = serializePreferenceCookie(key, '', 0, isHttps);
         } catch {
           // Ignore cookie write errors
         }

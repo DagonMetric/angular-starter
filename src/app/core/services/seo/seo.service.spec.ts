@@ -1046,4 +1046,51 @@ describe('SeoService', () => {
     });
     expect(title.getTitle()).toBe('Privacy Policy - Privacy & Terms');
   });
+
+  it('strips BCP-47 Unicode extensions from intlLocale when formatting og:locale and og:locale:alternate', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            supportedLanguages: [
+              { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+              {
+                code: 'my',
+                nativeLabel: 'မြန်မာ',
+                englishLabel: 'Myanmar',
+                dir: 'ltr',
+                intlLocale: 'my-MM-u-nu-mymr'
+              }
+            ]
+          })
+        ),
+        provideTranslations({
+          en: { 'site.title': 'Starter App', 'pages.home.title': 'Home' },
+          my: { 'site.title': 'စတင်အက်ပ်', 'pages.home.title': 'ပင်မစာမျက်နှာ' }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    const doc = TestBed.inject(DOCUMENT);
+    const lang = TestBed.inject(LanguageService);
+
+    seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'Home', path: '/' });
+    expect(meta.getTag('property="og:locale"')?.content).toBe('en_US');
+    const enAlternates = Array.from(doc.head.querySelectorAll('meta[property="og:locale:alternate"]')).map((el) =>
+      el.getAttribute('content')
+    );
+    expect(enAlternates).toEqual(['my_MM']);
+
+    lang.setLanguage('my', { navigate: false });
+    seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'ပင်မ', path: '/' });
+    expect(meta.getTag('property="og:locale"')?.content).toBe('my_MM');
+    const myAlternates = Array.from(doc.head.querySelectorAll('meta[property="og:locale:alternate"]')).map((el) =>
+      el.getAttribute('content')
+    );
+    expect(myAlternates).toEqual(['en_US']);
+  });
 });

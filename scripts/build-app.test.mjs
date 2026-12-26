@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -9,6 +9,8 @@ import {
   SITE_URL_DEFINE_KEY,
   buildNgBuildArgs,
   extractBuildConfiguration,
+  findCriticalFontPreloadHrefs,
+  injectCriticalFontPreloads,
   parseBooleanEnv,
   parseUrlEnv,
   resolveEffectiveBuildSiteUrl
@@ -124,6 +126,47 @@ describe('build-app script', () => {
         resolveEffectiveBuildSiteUrl(['--configuration', 'production,static'], {}, tempDir),
         'https://fixture.example.com'
       );
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('finds built critical fonts and idempotently injects preload links into built HTML files', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-font-preload-test-'));
+    try {
+      const mediaDir = join(tempDir, 'media');
+      const aboutDir = join(tempDir, 'about');
+      mkdirSync(mediaDir, { recursive: true });
+      mkdirSync(aboutDir, { recursive: true });
+
+      writeFileSync(join(mediaDir, 'material-symbols-outlined-ABCD1234.woff2'), 'font');
+      writeFileSync(join(mediaDir, 'inter-latin-400-normal-EFGH5678.woff2'), 'font');
+      writeFileSync(join(mediaDir, 'inter-latin-700-normal-ZZZZ9999.woff2'), 'font');
+
+      writeFileSync(join(tempDir, 'index.html'), '<html><head><title>Home</title></head><body></body></html>');
+      writeFileSync(join(aboutDir, 'index.html'), '<html><head><title>About</title></head><body></body></html>');
+
+      assert.deepEqual(findCriticalFontPreloadHrefs(tempDir), [
+        '/media/inter-latin-400-normal-EFGH5678.woff2',
+        '/media/material-symbols-outlined-ABCD1234.woff2'
+      ]);
+
+      const first = injectCriticalFontPreloads(tempDir);
+      assert.equal(first.updatedHtmlFiles, 2);
+      const html = readFileSync(join(tempDir, 'index.html'), 'utf8');
+      assert.ok(
+        html.includes(
+          '<link rel="preload" href="/media/material-symbols-outlined-ABCD1234.woff2" as="font" type="font/woff2" crossorigin>'
+        )
+      );
+      assert.ok(
+        html.includes(
+          '<link rel="preload" href="/media/inter-latin-400-normal-EFGH5678.woff2" as="font" type="font/woff2" crossorigin>'
+        )
+      );
+
+      const second = injectCriticalFontPreloads(tempDir);
+      assert.equal(second.updatedHtmlFiles, 0);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

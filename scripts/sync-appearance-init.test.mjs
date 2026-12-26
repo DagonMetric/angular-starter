@@ -105,16 +105,23 @@ describe('sync-appearance-init generator', () => {
     }
   });
 
-  it('generates a hashed file, removes stale files, and updates src/index.html', () => {
+  it('inlines the anti-FOUC script into src/index.html, removes legacy public files, and passes --check', () => {
     const tempDir = createTempProject();
     try {
+      writeFixture(tempDir, 'public/appearance-init-DEADBEEF.js', '// stale\n');
+
       const result = syncAppearanceInit(tempDir);
       assert.match(result.fileName, /^appearance-init-[0-9A-F]{8}\.js$/);
       assert.equal(result.hash, computeAppearanceInitHash(result.content));
-      assert.deepEqual(findAppearanceInitFiles(join(tempDir, 'public')), [result.fileName]);
+      assert.deepEqual(findAppearanceInitFiles(join(tempDir, 'public')), []);
+      assert.deepEqual(result.removedFiles, ['appearance-init-DEADBEEF.js']);
 
       const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
-      assert.ok(indexHtml.includes(`<script src="/${result.fileName}" nonce="__CSP_NONCE__"></script>`));
+      assert.ok(indexHtml.includes('<!-- appearance-init:start -->'));
+      assert.ok(indexHtml.includes('<script nonce="__CSP_NONCE__">'));
+      assert.ok(indexHtml.includes("resolvePreference(['light', 'dark', 'system'], 'color-mode', 'app:color-mode')"));
+      assert.ok(indexHtml.includes('<!-- appearance-init:end -->'));
+      assert.ok(!indexHtml.includes('src="/appearance-init'));
 
       // Second run should be a complete no-op and pass --check
       const checkResult = syncAppearanceInit(tempDir, { check: true });
@@ -125,7 +132,7 @@ describe('sync-appearance-init generator', () => {
     }
   });
 
-  it('regenerates with a new hash when storagePrefix, queryParam, or provider overrides change', () => {
+  it('updates inline script in src/index.html when storagePrefix, queryParam, or provider overrides change', () => {
     const tempDir = createTempProject();
     try {
       const initial = syncAppearanceInit(tempDir);
@@ -161,23 +168,18 @@ describe('sync-appearance-init generator', () => {
       // Regenerate
       const updated = syncAppearanceInit(tempDir);
       assert.notEqual(updated.hash, initial.hash);
-      assert.notEqual(updated.fileName, initial.fileName);
-      assert.equal(existsSync(join(tempDir, 'public', initial.fileName)), false);
-      assert.equal(existsSync(join(tempDir, 'public', updated.fileName)), true);
-
-      const generatedJs = readFileSync(join(tempDir, 'public', updated.fileName), 'utf8');
-      assert.ok(generatedJs.includes("resolvePreference(['light', 'dark', 'system'], 'theme', 'custom:theme')"));
-      assert.ok(!generatedJs.includes('meta[name="color-scheme"]'));
-      assert.ok(generatedJs.includes("resolvePreference(['small', 'default', 'large'], 'font', 'acme:text-size')"));
+      assert.equal(existsSync(join(tempDir, 'public', updated.fileName)), false);
 
       const indexHtml = readFileSync(join(tempDir, 'src', 'index.html'), 'utf8');
-      assert.ok(indexHtml.includes(`<script src="/${updated.fileName}" nonce="__CSP_NONCE__"></script>`));
+      assert.ok(indexHtml.includes("resolvePreference(['light', 'dark', 'system'], 'theme', 'custom:theme')"));
+      assert.ok(!indexHtml.includes('meta[name="color-scheme"]'));
+      assert.ok(indexHtml.includes("resolvePreference(['small', 'default', 'large'], 'font', 'acme:text-size')"));
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
 
-  it('syncs _theme.scss surface color changes to appearance-init and src/index.html', () => {
+  it('syncs _theme.scss surface color changes to inline appearance-init and src/index.html', () => {
     const tempDir = createTempProject();
     try {
       const themeScssPath = join(tempDir, 'src', 'app', 'styles', '_theme.scss');
@@ -202,12 +204,10 @@ describe('sync-appearance-init generator', () => {
       assert.ok(
         indexHtml.includes('<meta name="theme-color" content="#0a0b0c" media="(prefers-color-scheme: dark)" />')
       );
-
-      const generatedJs = readFileSync(join(tempDir, 'public', updated.fileName), 'utf8');
-      assert.ok(generatedJs.includes("lightThemeMeta.setAttribute('data-theme-color', '#112233')"));
-      assert.ok(generatedJs.includes("darkThemeMeta.setAttribute('data-theme-color', '#0a0b0c')"));
-      assert.ok(generatedJs.includes("colorMode === 'dark' ? '#0a0b0c' : '#112233'"));
-      assert.ok(generatedJs.includes("colorMode === 'light' ? '#112233' : '#0a0b0c'"));
+      assert.ok(indexHtml.includes("lightThemeMeta.setAttribute('data-theme-color', '#112233')"));
+      assert.ok(indexHtml.includes("darkThemeMeta.setAttribute('data-theme-color', '#0a0b0c')"));
+      assert.ok(indexHtml.includes("colorMode === 'dark' ? '#0a0b0c' : '#112233'"));
+      assert.ok(indexHtml.includes("colorMode === 'light' ? '#112233' : '#0a0b0c'"));
 
       const checkAfter = syncAppearanceInit(tempDir, { check: true });
       assert.equal(checkAfter.inSync, true);

@@ -165,8 +165,94 @@ export function rewriteSitemapXmlSiteUrl(content, siteUrl) {
 }
 
 /**
+ * Extracts UTC date (`YYYY-MM-DD`) from `releaseDate` in `src/environments/environment.base.ts`.
+ * @param {string} [rootDir]
+ * @returns {string | null}
+ */
+export function resolveReleaseLastModDate(rootDir = DEFAULT_ROOT) {
+  const envBasePath = join(rootDir, 'src', 'environments', 'environment.base.ts');
+  if (!existsSync(envBasePath)) {
+    return null;
+  }
+
+  const source = stripTsComments(readFileSync(envBasePath, 'utf8'));
+  const match = /\breleaseDate\s*:\s*['"](\d{4}-\d{2}-\d{2})T/.exec(source);
+  return match?.[1] ?? null;
+}
+
+/**
+ * Extracts indexable route paths from `src/app/app.routes.server.ts`
+ * (excluding wildcard `**`, `404`, and parameterized `:param` routes).
+ * @param {string} [rootDir]
+ * @returns {string[]}
+ */
+export function extractIndexableServerRoutePaths(rootDir = DEFAULT_ROOT) {
+  const serverRoutesPath = join(rootDir, 'src', 'app', 'app.routes.server.ts');
+  if (!existsSync(serverRoutesPath)) {
+    return [];
+  }
+
+  const source = stripTsComments(readFileSync(serverRoutesPath, 'utf8'));
+  /** @type {string[]} */
+  const paths = [];
+
+  for (const match of source.matchAll(/\bpath\s*:\s*['"]([^'"]*)['"]/g)) {
+    const rawPath = match[1].trim();
+    if (rawPath.includes('*') || rawPath.includes(':') || rawPath === '404' || rawPath.endsWith('/404')) {
+      continue;
+    }
+
+    const normalized = rawPath ? `/${rawPath.replace(/^\/+|\/+$/g, '')}` : '/';
+    paths.push(normalized);
+  }
+
+  return [...new Set(paths)].sort();
+}
+
+/**
+ * Updates or inserts `<lastmod>YYYY-MM-DD</lastmod>` directly after `<loc>...</loc>`
+ * inside every `<url>` entry of `sitemap.xml`.
+ * @param {string} content
+ * @param {string | null | undefined} lastModDate
+ * @returns {string}
+ */
+export function syncSitemapLastMod(content, lastModDate) {
+  if (!lastModDate || !/^\d{4}-\d{2}-\d{2}$/.test(lastModDate)) {
+    return content;
+  }
+
+  return content.replace(/<url>([\s\S]*?)<\/url>/gi, (block) => {
+    if (/<lastmod>[^<]*<\/lastmod>/i.test(block)) {
+      return block.replace(/<lastmod>[^<]*<\/lastmod>/i, `<lastmod>${lastModDate}</lastmod>`);
+    }
+    return block.replace(/([ \t]*)(<loc>[^<]*<\/loc>)/i, `$1$2\n$1<lastmod>${lastModDate}</lastmod>`);
+  });
+}
+
+/**
+ * Extracts normalized pathname entries from `<loc>` elements in `sitemap.xml`.
+ * @param {string} content
+ * @returns {Set<string>}
+ */
+export function extractSitemapPaths(content) {
+  /** @type {Set<string>} */
+  const paths = new Set();
+  for (const match of content.matchAll(/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/gi)) {
+    try {
+      const parsed = new URL(match[1]);
+      const normalized = parsed.pathname === '/' ? '/' : parsed.pathname.replace(/\/+$/, '');
+      paths.add(normalized);
+    } catch {
+      // Ignore malformed URLs
+    }
+  }
+  return paths;
+}
+
+/**
  * Synchronizes `robots.txt` and `sitemap.xml` inside `targetDir` (defaults to `public/`)
- * with the resolved or explicitly provided `siteUrl`.
+ * with the resolved or explicitly provided `siteUrl` and optional `<lastmod>` date,
+ * and checks that all indexable routes in `app.routes.server.ts` exist in `sitemap.xml`.
  * @param {string} [rootDir]
  * @param {{
  *   targetDir?: string;
@@ -187,6 +273,8 @@ export function syncSeoFiles(rootDir = DEFAULT_ROOT, options = {}) {
   const siteUrl = options.siteUrl
     ? normalizeSiteUrl(options.siteUrl)
     : resolveEnvironmentSiteUrl(rootDir, options.configuration);
+  const lastModDate = resolveReleaseLastModDate(rootDir);
+  const indexableRoutes = extractIndexableServerRoutePaths(rootDir);
   const check = Boolean(options.check);
   const dryRun = Boolean(options.dryRun);
 
@@ -198,13 +286,13 @@ export function syncSeoFiles(rootDir = DEFAULT_ROOT, options = {}) {
   const targets = [
     {
       name: 'robots.txt',
-      rewrite: rewriteRobotsTxtSiteUrl,
+      rewrite: (content) => rewriteRobotsTxtSiteUrl(content, siteUrl),
       issueMessage: (relPath) => `${relPath} Sitemap URL does not match siteUrl ('${siteUrl}').`
     },
     {
       name: 'sitemap.xml',
-      rewrite: rewriteSitemapXmlSiteUrl,
-      issueMessage: (relPath) => `${relPath} URLs do not match siteUrl ('${siteUrl}').`
+      rewrite: (content) => syncSitemapLastMod(rewriteSitemapXmlSiteUrl(content, siteUrl), lastModDate),
+      issueMessage: (relPath) => `${relPath} URLs or <lastmod> are out of sync with siteUrl ('${siteUrl}').`
     }
   ];
 
@@ -216,7 +304,7 @@ export function syncSeoFiles(rootDir = DEFAULT_ROOT, options = {}) {
 
     const relPath = relative(rootDir, filePath).replaceAll('\\', '/');
     const before = readFileSync(filePath, 'utf8');
-    const after = target.rewrite(before, siteUrl);
+    const after = target.rewrite(before);
 
     if (after !== before) {
       issues.push(target.issueMessage(relPath));
@@ -224,6 +312,15 @@ export function syncSeoFiles(rootDir = DEFAULT_ROOT, options = {}) {
         writeFileSync(filePath, after, 'utf8');
       }
       updatedFiles.push(relPath);
+    }
+
+    if (target.name === 'sitemap.xml' && indexableRoutes.length > 0) {
+      const sitemapPaths = extractSitemapPaths(check || dryRun ? before : after);
+      for (const routePath of indexableRoutes) {
+        if (!sitemapPaths.has(routePath)) {
+          issues.push(`${relPath} is missing indexable route "${routePath}" defined in src/app/app.routes.server.ts.`);
+        }
+      }
     }
   }
 

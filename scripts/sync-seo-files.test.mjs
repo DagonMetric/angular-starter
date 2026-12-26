@@ -5,11 +5,13 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  extractIndexableServerRoutePaths,
   normalizeSiteUrl,
   resolveEnvironmentSiteUrl,
   rewriteRobotsTxtSiteUrl,
   rewriteSitemapXmlSiteUrl,
-  syncSeoFiles
+  syncSeoFiles,
+  syncSitemapLastMod
 } from './sync-seo-files.mjs';
 
 function createTempWorkspace(options = {}) {
@@ -161,6 +163,51 @@ describe('sync-seo-files script', () => {
         readFileSync(join(rootDir, 'public', 'robots.txt'), 'utf8'),
         /https:\/\/prod\.example\.com\/sitemap\.xml/
       );
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('syncs <lastmod> from releaseDate and reports missing indexable routes from app.routes.server.ts', () => {
+    const rootDir = createTempWorkspace({
+      prodSiteUrl: 'https://prod.example.com',
+      robotsSiteUrl: 'https://prod.example.com',
+      sitemapSiteUrl: 'https://prod.example.com'
+    });
+    try {
+      writeFileSync(
+        join(rootDir, 'src', 'environments', 'environment.base.ts'),
+        `export const BASE_ENVIRONMENT = {\n  releaseDate: '2026-12-26T00:00:00Z',\n  siteUrl: resolveSiteUrl('http://localhost:4200')\n};\n`,
+        'utf8'
+      );
+      const appDir = join(rootDir, 'src', 'app');
+      mkdirSync(appDir, { recursive: true });
+      writeFileSync(
+        join(appDir, 'app.routes.server.ts'),
+        [
+          'export const serverRoutes = [',
+          "  { path: '' },",
+          "  { path: 'about' },",
+          "  { path: 'privacy' },",
+          "  { path: '404' },",
+          "  { path: '**' }",
+          '];',
+          ''
+        ].join('\n'),
+        'utf8'
+      );
+
+      assert.deepEqual(extractIndexableServerRoutePaths(rootDir), ['/', '/about', '/privacy']);
+      assert.ok(
+        syncSitemapLastMod('<url>\n  <loc>https://prod.example.com/</loc>\n</url>', '2026-12-26').includes(
+          '<lastmod>2026-12-26</lastmod>'
+        )
+      );
+
+      const synced = syncSeoFiles(rootDir);
+      assert.equal(synced.inSync, false);
+      assert.ok(synced.issues.some((msg) => msg.includes('missing indexable route "/privacy"')));
+      assert.ok(readFileSync(join(rootDir, 'public', 'sitemap.xml'), 'utf8').includes('<lastmod>2026-12-26</lastmod>'));
     } finally {
       rmSync(rootDir, { recursive: true, force: true });
     }

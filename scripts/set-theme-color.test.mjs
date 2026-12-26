@@ -189,10 +189,10 @@ describe('applyThemeColorToDir', () => {
       );
 
       const appearanceFiles = findAppearanceInitFiles(join(tempDir, 'public'));
-      assert.equal(appearanceFiles.length, 1);
-      const appearanceJs = readFileSync(join(tempDir, 'public', appearanceFiles[0]), 'utf8');
-      assert.match(appearanceJs, new RegExp(result.lightThemeColor ?? ''));
-      assert.match(appearanceJs, new RegExp(result.darkThemeColor ?? ''));
+      assert.equal(appearanceFiles.length, 0);
+      assert.ok(indexHtml.includes('<!-- appearance-init:start -->'));
+      assert.match(indexHtml, new RegExp(result.lightThemeColor ?? ''));
+      assert.match(indexHtml, new RegExp(result.darkThemeColor ?? ''));
 
       const manifest = JSON.parse(readFileSync(join(tempDir, 'public/manifest.webmanifest'), 'utf8'));
       assert.equal(manifest.theme_color, result.lightThemeColor);

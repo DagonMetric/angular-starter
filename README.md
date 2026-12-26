@@ -21,7 +21,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([ui-ux-design-system.md](./docs/starter/specs/ui-ux-design-system.md)).
 - **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `SITE_CONFIG.layout` ([layouts/](./docs/starter/layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([i18n.md](./docs/starter/specs/i18n.md)).
-- **Core Services**: 12 reusable, SSR-safe core services with co-located models, unit tests, and specs ([services/](./docs/starter/services/README.md)).
+- **Core Services**: 13 reusable, SSR-safe core services with co-located models, unit tests, and specs ([services/](./docs/starter/services/README.md)).
 - **Example Pages**: Reference **Home**, **About**, **Privacy**, **Terms**, and **404 Not Found** pages.
 
 ## Tech Stack
@@ -60,7 +60,7 @@ The project is structured so that cloning the template for a new application pri
 │   │   └── pages/           # Project-specific routed pages (Home, About, Privacy, Terms, NotFound, feature pages)
 │   ├── environments/        # Environment-specific configuration
 │   └── server/
-│       └── middleware/      # Reusable Express SSR middleware (security headers, caching, redirects)
+│       └── middleware/      # Reusable Express SSR middleware (security headers, caching, compression, error handler, redirects, SEO files)
 ├── AGENTS.md                # Project-specific AI context & pointer to docs/starter/AGENTS.starter.md
 ├── angular.json             # Angular CLI & SSR build configuration
 ├── eslint.config.js         # ESLint & Angular ESLint rules
@@ -71,22 +71,22 @@ The project is structured so that cloning the template for a new application pri
 
 ### Reusable Layers Overview
 
-| Layer                                      | Responsibility                                                                                            | Reusability Strategy                                                                   |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod            |
-| **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                             |
-| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`StarterLayoutComponent`) with topbar, settings dialog, and footer     | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides |
-| **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties           |
-| **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project                      |
-| **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, and redirects                        |
-| **Tooling & AI (`.agents/`, `AGENTS.md`)** | Coding standards, lint/format rules, and agent skills                                                     | Generic Angular rules live in portable skills; project specifics stay isolated         |
+| Layer                                      | Responsibility                                                                                            | Reusability Strategy                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod                             |
+| **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                                              |
+| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`StarterLayoutComponent`) with topbar, settings dialog, and footer     | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides                  |
+| **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties                            |
+| **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project                                       |
+| **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, compression, error handling, redirects, and SEO files |
+| **Tooling & AI (`.agents/`, `AGENTS.md`)** | Coding standards, lint/format rules, and agent skills                                                     | Generic Angular rules live in portable skills; project specifics stay isolated                          |
 
 ## Documentation
 
 Documentation is split cleanly into project-owned and starter-owned directories, each with its own single-source-of-truth index (see **[`docs/README.md`](./docs/README.md)**):
 
 - **[`docs/project/`](./docs/project/README.md)** _(Project-owned — never overwritten by starter sync)_: Product PRD, project ADRs, live status & roadmap, and session handoffs.
-- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_: Reusable AI rules (`AGENTS.starter.md`), technical specs, all 12 core service specs, starter component specs, master layout contract, operational guides, and templates.
+- **[`docs/starter/`](./docs/starter/README.md)** _(Starter-owned — synced via `npm run sync:starter`)_: Reusable AI rules (`AGENTS.starter.md`), technical specs, all 13 core service specs, starter component specs, master layout contract, operational guides, and templates.
 
 ## Reusing This Template for a New Project
 
@@ -129,11 +129,11 @@ npm install
 | `npm run lint`                 | Run ESLint across TypeScript and HTML templates                                                                      |
 | `npm run prettier:check`       | Check formatting with Prettier                                                                                       |
 | `npm run prettier:write`       | Format all files with Prettier                                                                                       |
-| `npm run sync:appearance-init` | Regenerate hashed `public/appearance-init-<HASH>.js` from TS config/services and sync `index.html`                   |
-| `npm run sync:firebase-csp`    | Sync SHA-256 hashes of prerendered Hydration Event Replay inline scripts into `firebase.json` CSP                    |
+| `npm run sync:appearance-init` | Sync inline anti-FOUC `<script nonce="__CSP_NONCE__">` and theme-color meta tags in `src/index.html`                 |
+| `npm run sync:firebase-csp`    | Sync SHA-256 hashes of all prerendered inline scripts & analytics origins into `firebase.json` CSP                   |
 | `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                                  |
 | `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`                   |
-| `npm run sync:seo-files`       | Sync `public/robots.txt` and `public/sitemap.xml` URLs with `environment.siteUrl`                                    |
+| `npm run sync:seo-files`       | Sync `public/robots.txt`, `public/sitemap.xml` (`siteUrl` + `<lastmod>`), and verify indexable server routes         |
 | `npm run sync:starter`         | Config-driven mirror sync (`starter-sync.config.json`) & offline drift check (`--check`) from `angular-starter`      |
 | `npm run theme:color`          | Generate & apply M3 primary/tertiary palettes from hex or built-in names and sync all theme color files              |
 | `npm run init:project`         | Interactive or flag-driven CLI to rebrand the cloned starter into a new project                                      |

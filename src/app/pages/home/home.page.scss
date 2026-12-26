@@ -24,6 +24,15 @@
 
   table {
     width: 100%;
+    table-layout: fixed;
+  }
+
+  .mat-column-property {
+    width: clamp(160px, 42%, 280px);
+  }
+
+  .mat-column-value {
+    overflow-wrap: anywhere;
   }
 }
 

@@ -55,19 +55,41 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - Do NOT use the `@HostBinding` and `@HostListener` decorators; put host bindings inside the `host` object of `@Component` or `@Directive`.
 - Use `NgOptimizedImage` for all static images (not applicable to inline base64 images).
 
-## SSR, Prerendering & SEO
+## SEO, Performance, SSR, Accessibility & CSP Best Practices (Mandatory)
 
-- Keep all components and services SSR-safe: never access `window`, `document`, `localStorage`, or `navigator` directly during server rendering. Reuse the tokens in `src/app/core/tokens/browser-tokens.ts` (`WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR`), Angular's `DOCUMENT` token, `isPlatformBrowser`, or `afterNextRender`.
-- **SSR-First, Zero-Flicker & Zero-CLS**: Design every SSR/prerendered view so server HTML and hydrated browser output match identically on first paint without visual flicker or layout shifts:
-  - Keep initial rendered text and markup deterministic across server and client (e.g., format timestamps in explicit `UTC` on SSR/prerendered pages rather than flashing UTC → browser local time via `afterNextRender`; avoid client-only initial markup swaps, `Math.random()`, or unguarded timezone-dependent formatting).
-  - Prevent CLS across first paint, hydration, font loading, and language switches by providing intrinsic dimensions on images (`NgOptimizedImage`), using `table-layout: fixed` with explicit column widths on info/data tables, and reserving space for dynamic regions.
-- Register static routes for prerendering in `src/app/app.routes.server.ts`.
-- Ensure every routed page sets an accurate `<title>` and SEO meta description, uses semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), maintains a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`), and supports clean print styling.
+Every page, component, service, layout, stylesheet, and Express middleware written or modified by developers or AI agents MUST be optimized across all five pillars (detailed specs live in [`docs/starter/specs/`](./specs/README.md)):
 
-## Accessibility Requirements
+### SSR & Incremental Hydration
 
-- Must pass all AXE checks.
-- Must follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+- Keep all components and services SSR-safe: never access `window`, `document`, `localStorage`, or `navigator` directly during server rendering. Reuse `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` (`src/app/core/tokens/browser-tokens.ts`), Angular's `DOCUMENT` token, `isPlatformBrowser`, or `afterNextRender`.
+- **Zero-Flicker & Deterministic SSR**: Server HTML and hydrated browser output must match identically on first paint (e.g., format SSR timestamps in explicit `UTC` rather than flashing UTC → local time via `afterNextRender`; avoid `Math.random()`, unguarded timezone formatting, or client-only initial DOM swaps).
+- **Angular v22+ Hydration**: `provideClientHydration()` enables Incremental Hydration and Event Replay by default (never add deprecated `withIncrementalHydration()` or deprecated `withFetch()`). Use `@defer (on idle; hydrate on viewport)` (or `hydrate on interaction`) for heavy below-the-fold interactive sections so they SSR cleanly without hydrating JS prematurely, and defer non-critical client-only overlays behind `@defer (when isBrowser)`.
+- **Runtime SSR Parity**: Forward runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` overrides from `src/server.ts` into `provideServerSiteConfig()` (`src/app/app.config.server.ts`) via `REQUEST_CONTEXT` so SSR HTML metadata always matches runtime Express headers. Use production-safe Express error handling (`error-handler.middleware.ts`, no stack traces, `Cache-Control: no-store`) and Brotli/Gzip compression (`compression.middleware.ts`, without emitting `ETag` on nonce-injected HTML).
+
+### Performance & Core Web Vitals (LCP, INP, CLS)
+
+- **Zero-CLS Layout Stability**: Provide intrinsic `width`/`height` via `NgOptimizedImage` (and `priority` on the above-the-fold LCP image; `loading="eager"` on small chrome logos), use `table-layout: fixed` with explicit column widths on data/info tables, use `minmax(min(<size>, 100%), 1fr)` on CSS grids so `320px` viewports with large text never overflow, and size `@defer` `@placeholder` blocks to match rendered height.
+- **Fast First Paint (FCP/LCP)**: Keep the anti-FOUC script inlined in `src/index.html` (`npm run sync:appearance-init`) with `nonce="__CSP_NONCE__"` to avoid an extra cold-load blocking RTT, let `scripts/build-app.mjs` inject `<link rel="preload" as="font" type="font/woff2" crossorigin>` for built critical fonts, and keep `styles.inlineCritical: false` (critical CSS inlining emits CSP-blocked `onload` handlers and can flash M3 `light-dark()` surfaces).
+- **Lean Bundles**: Lazy-load feature routes, on-demand dialogs (`import(...)`), optional topbar controls (`@defer`), and large non-default i18n dictionaries (`provideTranslationLoader`). Keep self-hosted fonts (`font-display: optional` for text, subsetted `material-symbols-outlined.woff2` via `npm run sync:icons-font`) and stay within `angular.json` bundle budgets.
+
+### SEO
+
+- Every routed page must call `SeoService.updatePageMeta(...)` reactively on `languageService.language()` with an accurate `<title>`, meta description, canonical path, Open Graph, and connected JSON-LD `@graph` (or `noIndex: true`, `openGraph: false`, `jsonLd: false` on error/404 pages).
+- Maintain semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), a single `<h1>`, logical heading order (`h1` → `h2` → `h3`), `rel="nofollow"` on preference/dialog query-param links, and clean print styling (`.no-print`).
+- Strip BCP-47 Unicode/private extensions (e.g., `-u-nu-mymr`) when formatting Open Graph `og:locale` / `og:locale:alternate` (`my_MM`, never `my_MM_u_nu_mymr`).
+- Register all static/localized routes in `src/app/app.routes.server.ts`, `src/app/app.routes.server.static.ts`, and `public/sitemap.xml`, and keep `robots.txt` (`Allow: /` even when `noindex` is active) and `sitemap.xml` (`<lastmod>` + route coverage) synchronized via `npm run sync:seo-files`.
+
+### Accessibility (WCAG 2.2 AA)
+
+- Must pass all automated Axe checks (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`) across light and dark modes in real browsers (`npm run e2e`).
+- **Screen Readers & ARIA**: Announce SPA route title transitions via `RouteAnnouncerService` (`LiveAnnouncer`); use `role="menuitemradio"` + `[attr.aria-checked]` + `<mat-menu [aria-label]>` for exclusive menu selectors; mark decorative icons `aria-hidden="true"`; add screen-reader `(opens in a new tab)` hints on external `target="_blank"` links; use `[aria-label]` on `mat-dialog-close` buttons (because `MatDialogClose` binds `[attr.aria-label]` from its `aria-label` input).
+- **Keyboard, Reflow, Motion & Contrast**: Support Skip-to-main-content focus transfer, dialog `Escape` focus restoration, WCAG 2.2 ≥ 24×24px minimum target sizes, WCAG 1.4.10 zero horizontal overflow at `320px` with `text-size=large`, WCAG 2.2.2 finite/pausable animations (`prefers-reduced-motion: reduce`), and Windows High Contrast fallbacks (`@media (forced-colors: active)`).
+
+### CSP & Security
+
+- **Strict Nonce / Hash CSP**: Never add `'unsafe-inline'` scripts, `'unsafe-eval'`, `eval()`, `new Function()`, or inline HTML event handlers (`onclick=`, `onload=`). Keep Zod v4 in `z.config({ jitless: true })` mode so strict CSP never emits `script-src: eval` violations.
+- **SSR & Static Parity**: SSR uses per-request Web Crypto nonces (`security-headers.middleware.ts`, `Cache-Control: private, no-store`, no `ETag`); Static SSG syncs exact inline script SHA-256 hashes and production analytics origins into `firebase.json` via `npm run sync:firebase-csp`.
+- **Hardened Transport & Headers**: Disable `X-Powered-By`, set `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, expanded `Permissions-Policy`, HSTS on HTTPS, and `; Secure` on preference cookies over HTTPS. Validate all configured URLs (`safeUrlPathSchema`) and hostnames (`allowedHosts` / `NG_ALLOWED_HOSTS`).
 
 ## Components
 

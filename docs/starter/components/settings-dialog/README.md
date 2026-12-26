@@ -20,10 +20,10 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
    - Accepts optional `MAT_DIALOG_DATA` (`SettingsDialogData`: `{ section?: SettingsDialogSection }`).
    - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`tabindex="-1"`, `preventScroll: true`, re-asserting focus on `MatDialogRef.afterOpened()` so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
    - Clears any pending highlight timer and subscriptions on `DestroyRef.onDestroy`.
-5. **White-Label, SSR & Accessibility (WCAG 2.1 AA)**:
-   - Zero hardcoded brand names or `@config/*` imports; styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties.
+5. **White-Label, SSR & Accessibility (WCAG 2.2 AA)**:
+   - Zero hardcoded brand names or `@config/*` imports; styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties with `@media (forced-colors: active)` fallbacks for selected pill toggles, highlighted sections, and active slider stops.
    - Guards `window.matchMedia` via `WINDOW` token and runs DOM scroll/focus only inside `afterNextRender`.
-   - Passes Axe WCAG AA checks (`src/app/accessibility.spec.ts`).
+   - Passes Axe WCAG 2.2 AA + best-practice checks (`src/app/accessibility.spec.ts` and `e2e/accessibility.spec.ts`).
 
 ## 2. Architecture & File Layout
 

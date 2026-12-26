@@ -2,8 +2,9 @@
 # See https://firebase.google.com/docs/app-hosting/configure
 runConfig:
   cpu: 1
-  memoryMiB: 256
+  memoryMiB: 512
   concurrency: 80
+  # Set minInstances: 1 in latency-sensitive production deployments to eliminate SSR cold starts
   minInstances: 0
   maxInstances: 2
 

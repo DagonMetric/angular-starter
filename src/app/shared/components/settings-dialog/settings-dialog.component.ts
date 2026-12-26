@@ -511,6 +511,23 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
         transition: none;
       }
     }
+
+    @media (forced-colors: active) {
+      .settings-dialog__toggle-btn--selected {
+        border: 2px solid Highlight;
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+
+      .settings-dialog__group--highlighted {
+        border-color: Highlight;
+      }
+
+      .settings-dialog__slider-stop--active {
+        outline: 1px solid Highlight;
+      }
+    }
   `
 })
 export class SettingsDialogComponent {

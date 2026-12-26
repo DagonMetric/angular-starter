@@ -1,6 +1,13 @@
+import { REQUEST_CONTEXT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { SITE_CONFIG, type SiteConfig, provideSiteConfig, validateSiteConfig } from './site-config.token';
+import {
+  SITE_CONFIG,
+  type SiteConfig,
+  provideServerSiteConfig,
+  provideSiteConfig,
+  validateSiteConfig
+} from './site-config.token';
 
 const createValidSiteConfig = (): SiteConfig => ({
   siteUrl: 'https://example.test',
@@ -491,5 +498,35 @@ describe('site-config.token', () => {
         }
       })
     ).toThrow(/path/);
+  });
+
+  it('overrides SITE_CONFIG siteUrl and allowSearchIndexing from SSR REQUEST_CONTEXT via provideServerSiteConfig()', () => {
+    const config = createValidSiteConfig();
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideServerSiteConfig(config),
+        {
+          provide: REQUEST_CONTEXT,
+          useValue: {
+            siteUrl: 'https://staging.example.test///',
+            allowSearchIndexing: false
+          }
+        }
+      ]
+    });
+
+    const injected = TestBed.inject(SITE_CONFIG);
+    expect(injected.siteUrl).toBe('https://staging.example.test');
+    expect(injected.allowSearchIndexing).toBe(false);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideServerSiteConfig(config)]
+    });
+
+    const fallback = TestBed.inject(SITE_CONFIG);
+    expect(fallback.siteUrl).toBe(config.siteUrl);
+    expect(fallback.allowSearchIndexing).toBe(config.allowSearchIndexing);
   });
 });

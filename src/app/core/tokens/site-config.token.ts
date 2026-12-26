@@ -1,5 +1,14 @@
-import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
+import {
+  type EnvironmentProviders,
+  InjectionToken,
+  REQUEST_CONTEXT,
+  inject,
+  makeEnvironmentProviders
+} from '@angular/core';
 import { z } from 'zod';
+
+// Disable Zod v4 JIT (`new Function`) so strict CSP without `'unsafe-eval'` never emits securitypolicyviolation events
+z.config({ jitless: true });
 
 export const siteTermSchema = z.enum(['app', 'website']);
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
@@ -303,6 +312,29 @@ export function validateSiteConfig(config: SiteConfig): SiteConfig {
   return siteConfigSchema.parse(config);
 }
 
+export interface ServerSiteConfigContext {
+  readonly siteUrl?: string;
+  readonly allowSearchIndexing?: boolean;
+}
+
+function normalizeServerSiteUrl(rawUrl: unknown): string | undefined {
+  if (typeof rawUrl !== 'string') {
+    return undefined;
+  }
+
+  const normalized = rawUrl.trim().replace(/\/+$/, '');
+  if (!normalized) {
+    return undefined;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? normalized : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function provideSiteConfig(config: SiteConfig): EnvironmentProviders {
   const validatedConfig = validateSiteConfig(config);
 
@@ -310,6 +342,41 @@ export function provideSiteConfig(config: SiteConfig): EnvironmentProviders {
     {
       provide: SITE_CONFIG,
       useValue: validatedConfig
+    }
+  ]);
+}
+
+/**
+ * Overrides `SITE_CONFIG` during SSR requests with runtime `siteUrl` and
+ * `allowSearchIndexing` values passed via `REQUEST_CONTEXT` from `src/server.ts`.
+ * Falls back cleanly to the validated build-time `config` during prerendering.
+ */
+export function provideServerSiteConfig(config: SiteConfig): EnvironmentProviders {
+  const validatedConfig = validateSiteConfig(config);
+
+  return makeEnvironmentProviders([
+    {
+      provide: SITE_CONFIG,
+      useFactory: (): SiteConfig => {
+        const ctx = inject(REQUEST_CONTEXT, { optional: true }) as ServerSiteConfigContext | null;
+        if (!ctx || typeof ctx !== 'object') {
+          return validatedConfig;
+        }
+
+        const runtimeSiteUrl = normalizeServerSiteUrl(ctx.siteUrl);
+        const runtimeAllowSearchIndexing =
+          typeof ctx.allowSearchIndexing === 'boolean' ? ctx.allowSearchIndexing : undefined;
+
+        if (runtimeSiteUrl === undefined && runtimeAllowSearchIndexing === undefined) {
+          return validatedConfig;
+        }
+
+        return {
+          ...validatedConfig,
+          ...(runtimeSiteUrl !== undefined ? { siteUrl: runtimeSiteUrl } : {}),
+          ...(runtimeAllowSearchIndexing !== undefined ? { allowSearchIndexing: runtimeAllowSearchIndexing } : {})
+        };
+      }
     }
   ]);
 }

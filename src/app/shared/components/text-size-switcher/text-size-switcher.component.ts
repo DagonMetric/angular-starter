@@ -22,12 +22,13 @@ import { TextSizeService } from '@core/services/text-size/text-size.service';
       <mat-icon aria-hidden="true">format_size</mat-icon>
     </button>
 
-    <mat-menu #textSizeMenu="matMenu">
+    <mat-menu #textSizeMenu="matMenu" [aria-label]="languageService.translate('appearance.textSize.label')">
       @for (size of sizes; track size) {
         <button
           type="button"
           mat-menu-item
-          [attr.aria-current]="textSizeService.textSize() === size ? 'true' : null"
+          role="menuitemradio"
+          [attr.aria-checked]="textSizeService.textSize() === size ? 'true' : 'false'"
           (click)="textSizeService.setTextSize(size)"
         >
           @if (textSizeService.textSize() === size) {

@@ -21,7 +21,7 @@ The canonical site origin is controlled by `siteUrl` in environment configuratio
 - **SEO Metadata (`SeoService`)**: builds `<link rel="canonical">`, `<link rel="prev">` / `<link rel="next">`, `<link rel="alternate" hreflang="...">`, `<meta property="og:url">`, `<meta property="og:image">`, and connected JSON-LD `@graph` URLs from `SITE_CONFIG.siteUrl`.
 - **Analytics Fallback (`ScreenTrackingService`)**: uses `SITE_CONFIG.siteUrl` as the fallback origin when constructing `page_location`.
 - **Static Crawl Files (`public/robots.txt`, `public/sitemap.xml`)**: validated by `npm run verify:docs-sync` against the default production `siteUrl` in `src/environments/environment.production.ts` and rewritten at runtime by `seo-files.middleware.ts` when `SITE_URL` is overridden on SSR deployments.
-- **SSR Host Allowlist (`src/server.ts`)**: `resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS'])` automatically extracts the hostname from the active `siteUrl` (including runtime `SITE_URL` overrides) and merges it with `NG_ALLOWED_HOSTS` and `angular.json` (`security.allowedHosts`) for `AngularNodeAppEngine`.
+- **SSR Runtime Sync (`src/server.ts` → `app.config.server.ts`)**: `src/server.ts` forwards runtime `siteUrl` via `REQUEST_CONTEXT` into `provideServerSiteConfig(SITE_CONFIG_VALUE)` so SSR-rendered canonical, `hreflang`, Open Graph, and JSON-LD URLs match runtime `/robots.txt`, `/sitemap.xml`, and `AngularNodeAppEngine` `allowedHosts` even when the same container image is promoted across environments without rebuilding.
 
 ### Precedence Order
 
@@ -114,7 +114,7 @@ env:
       - RUNTIME
 ```
 
-`SITE_URL` is evaluated at build time (`BUILD`) via Angular CLI `--define` (for prerendered HTML and the SSR bundle) and at runtime (`RUNTIME`) by `src/server.ts` (for `/robots.txt`, `/sitemap.xml`, and `AngularNodeAppEngine`'s `allowedHosts`). `NG_ALLOWED_HOSTS` adds any additional exact hostnames (such as the backend's default `.hosted.app` domain) without opening shared wildcards like `*.hosted.app`.
+`SITE_URL` is evaluated at build time (`BUILD`) via Angular CLI `--define` (for prerendered HTML and the SSR bundle) and at runtime (`RUNTIME`) by `src/server.ts` (for `/robots.txt`, `/sitemap.xml`, `AngularNodeAppEngine`'s `allowedHosts`, and SSR `SITE_CONFIG` via `REQUEST_CONTEXT` / `provideServerSiteConfig()`). `NG_ALLOWED_HOSTS` adds any additional exact hostnames (such as the backend's default `.hosted.app` domain) without opening shared wildcards like `*.hosted.app`.
 
 ---
 

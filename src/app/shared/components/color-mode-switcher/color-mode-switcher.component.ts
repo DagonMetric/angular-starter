@@ -28,12 +28,13 @@ const MODE_ICONS: Record<ColorMode, string> = {
       <mat-icon aria-hidden="true">{{ activeIcon() }}</mat-icon>
     </button>
 
-    <mat-menu #colorModeMenu="matMenu">
+    <mat-menu #colorModeMenu="matMenu" [aria-label]="languageService.translate('appearance.colorMode.label')">
       @for (mode of modes; track mode) {
         <button
           type="button"
           mat-menu-item
-          [attr.aria-current]="colorModeService.mode() === mode ? 'true' : null"
+          role="menuitemradio"
+          [attr.aria-checked]="colorModeService.mode() === mode ? 'true' : 'false'"
           (click)="colorModeService.setMode(mode)"
         >
           <mat-icon aria-hidden="true">{{ colorModeService.mode() === mode ? 'check' : modeIcons[mode] }}</mat-icon>

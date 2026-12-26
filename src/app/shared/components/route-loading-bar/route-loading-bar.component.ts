@@ -60,6 +60,17 @@ export const ROUTE_LOADING_BAR_DELAY_MS = 30;
         animation: none;
       }
     }
+
+    @media (forced-colors: active) {
+      .route-loading-bar {
+        background-color: Canvas;
+        border-bottom: 1px solid CanvasText;
+      }
+
+      .route-loading-bar__indicator {
+        background-color: Highlight;
+      }
+    }
   `
 })
 export class RouteLoadingBarComponent {

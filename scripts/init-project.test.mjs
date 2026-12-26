@@ -265,15 +265,14 @@ describe('init-project CLI helpers', () => {
       assert.match(prodEnv, /gtagMeasurementId: null/);
 
       const appearanceFiles = findAppearanceInitFiles(join(tempDir, 'public'));
-      assert.equal(appearanceFiles.length, 1);
-      assert.match(appearanceFiles[0], /^appearance-init-[0-9A-F]{8}\.js$/);
-      const appearanceInit = readFileSync(join(tempDir, 'public', appearanceFiles[0]), 'utf8');
-      assert.match(appearanceInit, /'acme:color-mode'/);
-      assert.match(appearanceInit, /'acme:text-size'/);
+      assert.equal(appearanceFiles.length, 0);
 
       const indexHtml = readFileSync(join(tempDir, 'src/index.html'), 'utf8');
       assert.ok(indexHtml.includes('<title>Acme &amp; Co Portal</title>'));
-      assert.ok(indexHtml.includes(`<script src="/${appearanceFiles[0]}" nonce="__CSP_NONCE__"></script>`));
+      assert.ok(indexHtml.includes('<!-- appearance-init:start -->'));
+      assert.ok(indexHtml.includes('<script nonce="__CSP_NONCE__">'));
+      assert.match(indexHtml, /'acme:color-mode'/);
+      assert.match(indexHtml, /'acme:text-size'/);
 
       const enI18n = readFileSync(join(tempDir, 'src/app/config/i18n/en.ts'), 'utf8');
       assert.match(enI18n, /'site\.title': 'Acme & Co Portal'/);
