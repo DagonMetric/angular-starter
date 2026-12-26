@@ -1,11 +1,11 @@
 import type { TranslationDictionary } from '@core/services/language/language.models';
 
 export const MY_TRANSLATIONS: TranslationDictionary = {
-  'site.title': 'အန်ဂူလာ စတာတာ',
+  'site.title': 'အန်ဂူလာ စတက်တာ',
   'site.description':
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
   'site.organizationName': 'ဒဂုန်မက်ထရစ်',
-  'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
+  'site.logoAlt': 'အန်ဂူလာ စတက်တာ လိုဂို',
   'site.term.website': 'ဝဘ်ဆိုဒ်',
   'site.term.app': 'အက်ပ်',
 

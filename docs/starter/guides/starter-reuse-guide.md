@@ -42,7 +42,7 @@ The CLI automatically:
 | `site.description` (EN / MY)      | `README.md`, `src/app/config/i18n/en.ts`, `src/app/config/i18n/my.ts` (also synced to `public/manifest.webmanifest` when `pwa: true`)                                                                                |
 | `angular-starter.dagonmetric.dev` | `angular.json` (`security.allowedHosts`), `src/app/config/site.config.ts` (`appId`, overridable via `--app-id`), `src/environments/environment.production.ts` (`siteUrl`), `public/robots.txt`, `public/sitemap.xml` |
 | `DagonMetric`                     | `package.json` (`author`), `src/app/config/` (brand/footer metadata)                                                                                                                                                 |
-| `အန်ဂူလာ စတာတာ`                     | `src/app/config/i18n/my.ts`                                                                                                                                                                                          |
+| `အန်ဂူလာ စတက်တာ`                   | `src/app/config/i18n/my.ts`                                                                                                                                                                                          |
 
 ## 3. Configure Brand, Navigation & Defaults
 
