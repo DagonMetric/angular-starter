@@ -34,6 +34,7 @@
     >
       <div
         class="topbar__brand"
+        [class.topbar__brand--empty]="!hasToolbarLeftBrand() && !hasBesideContentBrand()"
         [class.topbar__brand--logo-only]="!showTitleInToolbarLeft() && !showTitleInBesideContent()"
       >
         @if (hasToolbarLeftBrand()) {
