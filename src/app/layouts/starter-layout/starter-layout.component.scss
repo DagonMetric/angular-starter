@@ -101,7 +101,7 @@
     border-bottom-color: var(--_hdr-border);
   }
 
-  &--contained-grid {
+  &--contained-grid:not(&--has-beside-brand) {
     padding-inline: var(--app-container-padding-inline);
   }
 
@@ -535,11 +535,12 @@
 
 @include m.respond-above(m.$breakpoint-tablet) {
   .topbar:not(.topbar--contained-grid),
+  .topbar--contained-grid.topbar--has-beside-brand,
   .secondary-toolbar__inner {
     padding-inline: 16px;
   }
 
-  .topbar--contained-grid,
+  .topbar--contained-grid:not(.topbar--has-beside-brand),
   .secondary-toolbar__inner--contained,
   .layout-main:not(.layout-main--full-bleed) {
     padding-inline: var(--app-container-padding-inline-tablet);
@@ -625,7 +626,7 @@
 @mixin topbar-grid-flex-vars {
   --_g-d: flex;
   --_g-gap: 8px;
-  --_g-pad: var(--app-container-padding-inline-tablet);
+  --_g-pad: 16px;
   --_g-w: auto;
   --_g-bp: 0;
   --_g-np: 0;
@@ -647,7 +648,6 @@
 
 @include m.respond-above(m.$breakpoint-desktop) {
   .topbar:not(.topbar--contained-grid) {
-    gap: 12px;
     justify-content: space-between;
 
     .topbar__brand {

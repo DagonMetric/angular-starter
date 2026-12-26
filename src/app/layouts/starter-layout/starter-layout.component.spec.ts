@@ -679,7 +679,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('header.layout-header mat-toolbar.secondary-toolbar')).not.toBeNull();
   });
 
-  it('falls back beside-content-container and cross-content-container brand to content-container-left when gutter space is insufficient', () => {
+  it('falls back beside-content-container and cross-content-container brand to toolbar-left with adjacent nav when gutter space is insufficient', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
@@ -723,7 +723,8 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
 
     // At 1440px, gutter is (1440 - 1200) / 2 - 24 = 96px.
-    // beside-content-container needs logo (32) + gap (8) + title (140) = 180px -> falls back to content-container-left.
+    // beside-content-container needs logo (32) + gap (8) + title (140) = 180px -> falls back to toolbar-left with adjacent nav.
+    fixture.componentRef.setInput('topToolbarNavPosition', 'content-container-right');
     if (topbarEl && titleEl) {
       Object.defineProperty(topbarEl, 'clientWidth', { value: 1440, configurable: true });
       Object.defineProperty(titleEl, 'scrollWidth', { value: 140, configurable: true });
@@ -731,13 +732,17 @@ describe('StarterLayoutComponent', () => {
       fixture.detectChanges();
     }
 
-    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
-    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    expect(el.querySelector('nav.topbar__nav--content-container-left')).not.toBeNull();
 
     // cross-content-container with 32px logo fits inside 96px gutter at 1440px -> stays cross-content-container without wide-brand class.
     fixture.componentRef.setInput('brandPosition', 'cross-content-container');
     fixture.detectChanges();
+    expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.topbar--has-wide-beside-brand')).toBeNull();
@@ -759,7 +764,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
 
-    // An extra-wide 180px wordmark exceeds the 144px gutter at 1536px -> falls back to content-container-left.
+    // An extra-wide 180px wordmark exceeds the 144px gutter at 1536px -> falls back to toolbar-left with adjacent nav.
     fixture.componentRef.setInput('wordMarkLogo', {
       path: '/images/wordmark-logo-22h.svg',
       altKey: 'site.logoAlt',
@@ -767,10 +772,13 @@ describe('StarterLayoutComponent', () => {
       height: 22
     });
     fixture.detectChanges();
-    expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
-    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left')).toBeNull();
+    expect(el.querySelector('.topbar--contained-grid')).toBeNull();
     expect(el.querySelector('.topbar--has-wide-beside-brand')).toBeNull();
+    expect(el.querySelector('nav.topbar__nav--content-container-left')).not.toBeNull();
 
     // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> and loading="eager".
     fixture.componentRef.setInput('useCompactLogoOnMobile', true);
@@ -1128,7 +1136,7 @@ describe('StarterLayoutComponent', () => {
       window.dispatchEvent(new Event('resize'));
       fixture.detectChanges();
     }
-    expect(el.querySelector('.brand-link--content-container-left')).not.toBeNull();
+    expect(el.querySelector('.brand-link--toolbar-left')).not.toBeNull();
 
     // Hide title via StarterLayoutConfigService override -> beside-content-container now fits 32px logo in 96px gutter
     layoutConfigService.patch({ showTitle: false });

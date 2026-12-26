@@ -299,15 +299,17 @@ export class StarterLayoutComponent {
     }
     return this.layoutConfigService.overrides().brandPosition ?? this.brandPosition();
   });
-  protected readonly effectiveBrandPosition = computed<TopToolbarBrandPosition>(() => {
+  protected readonly isBesideBrandFallback = computed(() => {
     const configured = this.configuredBrandPosition();
-    if (
-      (configured === 'beside-content-container' || configured === 'cross-content-container') &&
-      !this.besideBrandFits()
-    ) {
-      return 'content-container-left';
+    return (
+      (configured === 'beside-content-container' || configured === 'cross-content-container') && !this.besideBrandFits()
+    );
+  });
+  protected readonly effectiveBrandPosition = computed<TopToolbarBrandPosition>(() => {
+    if (this.isBesideBrandFallback()) {
+      return 'toolbar-left';
     }
-    return configured;
+    return this.configuredBrandPosition();
   });
   protected readonly effectiveUseWordMarkLogo = computed(
     () => this.layoutConfigService.overrides().useWordMarkLogo ?? this.useWordMarkLogo()
@@ -331,7 +333,7 @@ export class StarterLayoutComponent {
     () => this.layoutConfigService.overrides().showNavIn ?? this.showNavIn()
   );
   protected readonly effectiveTopNavPosition = computed<TopToolbarNavPosition>(() => {
-    if (!this.effectiveUseContentContainer()) {
+    if (!this.effectiveUseContentContainer() || this.isBesideBrandFallback()) {
       return 'content-container-left';
     }
     return this.layoutConfigService.overrides().topToolbarNavPosition ?? this.topToolbarNavPosition();
@@ -513,7 +515,7 @@ export class StarterLayoutComponent {
   );
 
   protected readonly useContainedGrid = computed(() => {
-    if (!this.effectiveUseContentContainer()) {
+    if (!this.effectiveUseContentContainer() || this.isBesideBrandFallback()) {
       return false;
     }
 
