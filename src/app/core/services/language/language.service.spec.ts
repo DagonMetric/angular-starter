@@ -974,7 +974,7 @@ describe('LanguageService', () => {
             'alerts.count.other': '{{formattedCount}} alerts on this {{siteTerm}}'
           },
           my: {
-            'site.term.website': 'ဝဘ်ဆိုဒ်',
+            'site.term.website': 'ဝက်ဘ်ဆိုက်',
             'site.term.app': 'အက်ပ်',
             'terms.lead': 'ဤ{{siteTerm}}ကို အသုံးပြုခြင်းဖြင့် သဘောတူပါသည်။'
           }
@@ -1000,8 +1000,8 @@ describe('LanguageService', () => {
     expect(websiteService.siteTerm()).toBe('website');
 
     websiteService.setLanguage('my', { navigate: false, persist: false });
-    expect(websiteService.siteTermLabel()).toBe('ဝဘ်ဆိုဒ်');
-    expect(websiteService.translate('terms.lead')).toBe('ဤဝဘ်ဆိုဒ်ကို အသုံးပြုခြင်းဖြင့် သဘောတူပါသည်။');
+    expect(websiteService.siteTermLabel()).toBe('ဝက်ဘ်ဆိုက်');
+    expect(websiteService.translate('terms.lead')).toBe('ဤဝက်ဘ်ဆိုက်ကို အသုံးပြုခြင်းဖြင့် သဘောတူပါသည်။');
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

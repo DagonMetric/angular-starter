@@ -66,24 +66,25 @@ Tests live in:
 
 ## 4. Required Translation Keys
 
-| Key                                         | Used For                                                  |
-| ------------------------------------------- | --------------------------------------------------------- |
-| `settings.title`                            | Dialog `<h2 mat-dialog-title>` heading                    |
-| `appearance.settings.title`                 | Appearance & language section heading                     |
-| `appearance.settings.close`                 | Close icon button `aria-label`                            |
-| `appearance.colorMode.label`                | Color mode group heading                                  |
-| `appearance.colorMode.description`          | Color mode helper description                             |
-| `appearance.colorMode.{light,dark,system}`  | Color mode button labels                                  |
-| `appearance.textSize.label`                 | Text size group heading & slider `aria-label`             |
-| `appearance.textSize.description`           | Text size helper description                              |
-| `appearance.textSize.{small,default,large}` | Text size slider stop labels & `aria-valuetext`           |
-| `appearance.language`                       | Language group heading                                    |
-| `appearance.language.description`           | Language helper description                               |
-| `cookieConsent.title`                       | Cookie preferences section heading                        |
-| `cookieConsent.analytics.label`             | Analytics cookies heading & slide-toggle accessible label |
-| `cookieConsent.analytics.description`       | Analytics cookies description & slide-toggle description  |
-| `cookieConsent.learnMore`                   | Privacy & Cookie Policy link text                         |
-| `common.opensInNewTab`                      | Visually-hidden hint for external `learnMorePath` links   |
+| Key                                         | Used For                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `settings.title`                            | Dialog `<h2 mat-dialog-title>` heading when `siteTerm === 'app'` (and fallback)     |
+| `settings.siteTitle`                        | Dialog `<h2 mat-dialog-title>` heading when `siteTerm === 'website'` (optional key) |
+| `appearance.settings.title`                 | Appearance & language section heading                                               |
+| `appearance.settings.close`                 | Close icon button `aria-label`                                                      |
+| `appearance.colorMode.label`                | Color mode group heading                                                            |
+| `appearance.colorMode.description`          | Color mode helper description                                                       |
+| `appearance.colorMode.{light,dark,system}`  | Color mode button labels                                                            |
+| `appearance.textSize.label`                 | Text size group heading & slider `aria-label`                                       |
+| `appearance.textSize.description`           | Text size helper description                                                        |
+| `appearance.textSize.{small,default,large}` | Text size slider stop labels & `aria-valuetext`                                     |
+| `appearance.language`                       | Language group heading                                                              |
+| `appearance.language.description`           | Language helper description                                                         |
+| `cookieConsent.title`                       | Cookie preferences section heading                                                  |
+| `cookieConsent.analytics.label`             | Analytics cookies heading & slide-toggle accessible label                           |
+| `cookieConsent.analytics.description`       | Analytics cookies description & slide-toggle description                            |
+| `cookieConsent.learnMore`                   | Privacy & Cookie Policy link text                                                   |
+| `common.opensInNewTab`                      | Visually-hidden hint for external `learnMorePath` links                             |
 
 ## 5. Usage Examples
 

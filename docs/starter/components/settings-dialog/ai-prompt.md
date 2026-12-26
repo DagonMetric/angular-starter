@@ -31,7 +31,7 @@ Generate the reusable, brand-agnostic Angular v22+ Material 3 `SettingsDialogCom
 ### Component Behavior & Template
 
 1. **Injections**: `ElementRef<HTMLElement>`, `DestroyRef`, `WINDOW`, optional `MAT_DIALOG_DATA` (`SettingsDialogData | null`), optional `MatDialogRef<SettingsDialogComponent>`, `ColorModeService`, `TextSizeService`, `LanguageService`, and `CookieConsentService`.
-2. **Header**: Flex row with `<h2 mat-dialog-title>` (`settings.title`) and close `<button mat-icon-button mat-dialog-close>` (`close` icon, `appearance.settings.close` `aria-label`), followed by `<mat-divider />`.
+2. **Header**: Flex row with `<h2 mat-dialog-title>` (resolving `settings.siteTitle` when `languageService.siteTerm() === 'website'` and the translation exists, otherwise `settings.title`) and close `<button mat-icon-button mat-dialog-close>` (`close` icon, `appearance.settings.close` `aria-label`), followed by `<mat-divider />`.
 3. **Body (`<mat-dialog-content class="settings-dialog__body">`)**:
    - **Appearance & language section** (`appearance.settings.title`):
      - `data-settings-section="color-mode"`: `palette` icon, heading/description, horizontal pill buttons for `COLOR_MODES` with active `check` icon and `aria-pressed`.

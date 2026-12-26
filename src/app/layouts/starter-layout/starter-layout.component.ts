@@ -436,7 +436,13 @@ export class StarterLayoutComponent {
   protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
   protected readonly primaryNavLabel = computed(() => this.languageService.translate('nav.primary'));
   protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
-  protected readonly settingsMenuLabel = computed(() => this.languageService.translate('settings.title'));
+  protected readonly settingsMenuLabel = computed(() => {
+    const key =
+      this.languageService.siteTerm() === 'website' && this.languageService.hasTranslation('settings.siteTitle')
+        ? 'settings.siteTitle'
+        : 'settings.title';
+    return this.languageService.translate(key);
+  });
   protected readonly formattedCurrentYear = computed(() =>
     this.languageService.formatNumber(this.currentYear, { useGrouping: false })
   );

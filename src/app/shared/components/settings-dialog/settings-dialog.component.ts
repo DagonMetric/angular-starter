@@ -549,7 +549,13 @@ export class SettingsDialogComponent {
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
   protected readonly highlightedSection = signal<SettingsDialogSection | null>(null);
 
-  protected readonly title = computed(() => this.languageService.translate('settings.title'));
+  protected readonly title = computed(() => {
+    const key =
+      this.languageService.siteTerm() === 'website' && this.languageService.hasTranslation('settings.siteTitle')
+        ? 'settings.siteTitle'
+        : 'settings.title';
+    return this.languageService.translate(key);
+  });
 
   protected readonly isLearnMoreExternal: boolean = (() => {
     const raw = this.cookieConsentService.learnMorePath?.trim();

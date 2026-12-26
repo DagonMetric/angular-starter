@@ -4,9 +4,9 @@ test.describe('Appearance, Language & Responsive Layout', () => {
   test('updates and persists color mode, text size, and language via Settings dialog', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Open overflow menu -> Settings dialog
+    // Open overflow menu -> Site settings dialog
     await page.getByRole('button', { name: 'More options' }).click();
-    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    await page.getByRole('menuitem', { name: 'Site settings' }).click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

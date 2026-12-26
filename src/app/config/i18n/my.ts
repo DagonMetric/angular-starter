@@ -6,7 +6,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
   'site.organizationName': 'ဒဂုန်မက်ထရစ်',
   'site.logoAlt': 'အန်ဂူလာ စတက်တာ လိုဂို',
-  'site.term.website': 'ဝဘ်ဆိုဒ်',
+  'site.term.website': 'ဝက်ဘ်ဆိုက်',
   'site.term.app': 'အက်ပ်',
 
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
@@ -24,6 +24,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'common.copyright': '© {{year}}',
 
   'settings.title': 'ဆက်တင်များ',
+  'settings.siteTitle': 'ဆိုက် ဆက်တင်များ',
 
   'cookieConsent.title': 'ကွတ်ကီး ရွေးချယ်မှုများ',
   'cookieConsent.message':
@@ -78,7 +79,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.queryLinks.presetDarkLargeMy': 'မြန်မာ + အမှောင် + အကြီး',
   'pages.home.queryLinks.presetLightSmallEn': 'အင်္ဂလိပ် + အလင်း + အသေး',
   'pages.home.queryLinks.presetDefaults': 'မူလအတိုင်း ပြန်ထားရန်',
-  'pages.home.siteTerm.heading': 'ဝဘ်ဆိုဒ် / အက်ပ် အခေါ်အဝေါ်',
+  'pages.home.siteTerm.heading': 'ဝက်ဘ်ဆိုက် / အက်ပ် အခေါ်အဝေါ်',
   'pages.home.siteTerm.reset': 'မူလအခေါ်အဝေါ် ပြန်ထားရန်',
   'pages.home.siteTerm.selectorHeading': 'အခေါ်အဝေါ် ရွေးချယ်ရန် (siteTerm)',
   'pages.home.siteTerm.previewHeading': '{{siteTerm}} ဥပမာ ပြသမှု',

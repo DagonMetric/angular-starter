@@ -53,6 +53,7 @@ describe('Shared UI Components', () => {
             'common.loadingPage': 'Loading page',
             'common.copyright': '© {{year}} {{organization}}',
             'settings.title': 'Settings',
+            'settings.siteTitle': 'Site settings',
             'nav.footer': 'Footer navigation',
             'nav.home': 'Home',
             'nav.external': 'Docs',
@@ -188,7 +189,16 @@ describe('Shared UI Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Settings');
+    const titleEl = el.querySelector('.settings-dialog__title');
+    expect(titleEl?.textContent.trim()).toBe('Site settings');
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setSiteTerm('app');
+    fixture.detectChanges();
+    expect(titleEl?.textContent.trim()).toBe('Settings');
+    languageService.resetSiteTerm();
+    fixture.detectChanges();
+
     expect(el.textContent).toContain('Appearance & language');
     expect(el.textContent).toContain('Choose your theme.');
     expect(el.textContent).toContain('Adjust text scale.');

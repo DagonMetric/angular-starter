@@ -24,6 +24,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'common.copyright': '© {{year}}',
 
   'settings.title': 'Settings',
+  'settings.siteTitle': 'Site settings',
 
   'cookieConsent.title': 'Cookie preferences',
   'cookieConsent.message':

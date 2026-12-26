@@ -27,7 +27,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     test(`Settings dialog passes WCAG 2.2 AA + best-practice in ${mode} mode`, async ({ page }) => {
       await page.goto(`/?color-mode=${mode}`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'More options' }).click();
-      await page.getByRole('menuitem', { name: 'Settings' }).click();
+      await page.getByRole('menuitem', { name: 'Site settings' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
 
       await expectNoAccessibilityViolations(page);
@@ -62,7 +62,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
 
     const moreTrigger = page.getByRole('button', { name: 'More options' });
     await moreTrigger.click();
-    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    await page.getByRole('menuitem', { name: 'Site settings' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
 
     await page.keyboard.press('Escape');

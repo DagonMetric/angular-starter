@@ -153,6 +153,7 @@ describe('StarterLayoutComponent', () => {
             'common.moreOptions': 'More options',
             'common.opensInNewTab': 'opens in a new tab',
             'settings.title': 'Settings',
+            'settings.siteTitle': 'Site settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
@@ -295,7 +296,13 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
 
     const settingsBtn = document.querySelector<HTMLButtonElement>('button[mat-menu-item]');
+    expect(settingsBtn?.textContent).toContain('Site settings');
+    TestBed.inject(LanguageService).setSiteTerm('app');
+    fixture.detectChanges();
     expect(settingsBtn?.textContent).toContain('Settings');
+    expect(settingsBtn?.textContent).not.toContain('Site settings');
+    TestBed.inject(LanguageService).resetSiteTerm();
+    fixture.detectChanges();
     settingsBtn?.click();
     await vi.waitFor(() => {
       expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
@@ -332,6 +339,7 @@ describe('StarterLayoutComponent', () => {
             'common.skipToContent': 'Skip to content',
             'common.moreOptions': 'More options',
             'settings.title': 'Settings',
+            'settings.siteTitle': 'Site settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
@@ -549,6 +557,7 @@ describe('StarterLayoutComponent', () => {
             'common.moreOptions': 'More options',
             'common.opensInNewTab': 'opens in a new tab',
             'settings.title': 'Settings',
+            'settings.siteTitle': 'Site settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
@@ -664,6 +673,7 @@ describe('StarterLayoutComponent', () => {
             'common.skipToContent': 'Skip to content',
             'common.moreOptions': 'More options',
             'settings.title': 'Settings',
+            'settings.siteTitle': 'Site settings',
             'nav.primary': 'Primary nav',
             'nav.home': 'Home',
             'nav.about': 'About',
