@@ -404,7 +404,9 @@ export class StarterLayoutComponent {
   protected readonly hasFooterMeta = computed(
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
-  protected readonly currentPathname = signal(this.extractPathname(this.router.url));
+  protected readonly currentPathname = signal(
+    this.extractPathname(this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url)
+  );
 
   protected readonly visibleFooterLinks = computed(() =>
     this.footerLinks().filter((item) => {
@@ -758,7 +760,7 @@ export class StarterLayoutComponent {
 
       this.handleSettingsDialogUrl(this.router.url);
 
-      if ('fonts' in this.document) {
+      if ('fonts' in this.document && this.document.fonts.status !== 'loaded') {
         void this.document.fonts.ready.then(() => {
           if (!this.destroyRef.destroyed && this.needsLayoutMeasure()) {
             scheduleRafMeasure();
@@ -814,7 +816,7 @@ export class StarterLayoutComponent {
     }
 
     event.preventDefault();
-    mainEl.focus();
+    mainEl.focus({ preventScroll: true });
     if (typeof mainEl.scrollIntoView === 'function') {
       mainEl.scrollIntoView({ block: 'start' });
     }

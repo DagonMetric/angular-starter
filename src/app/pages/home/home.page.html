@@ -77,7 +77,7 @@
               [fragment]="item.id"
               queryParamsHandling="preserve"
               [attr.aria-current]="activeTocId() === item.id ? 'location' : null"
-              (click)="onTocLinkClick(item.id)"
+              (click)="onTocLinkClick($event, item.id)"
             >
               {{ item.label }}
             </a>

@@ -283,6 +283,9 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('showNavIn', 'none');
     fixture.componentRef.setInput('showLanguagePicker', true);
     fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     expect(el.querySelector('.topbar--contained-grid')).toBeNull();
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__name-wrap--mobile-ellipsis')).not.toBeNull();
@@ -294,6 +297,9 @@ describe('StarterLayoutComponent', () => {
     const moreBtn = el.querySelector<HTMLButtonElement>('button.topbar__more-trigger');
     moreBtn?.click();
     fixture.detectChanges();
+
+    const moreMenuEl = document.querySelector<HTMLElement>('.mat-mdc-menu-panel[role="menu"]');
+    expect(moreMenuEl?.getAttribute('aria-label')).toBe('More options');
 
     const settingsBtn = document.querySelector<HTMLButtonElement>('button[mat-menu-item]');
     expect(settingsBtn?.textContent).toContain('Site settings');
@@ -364,7 +370,7 @@ describe('StarterLayoutComponent', () => {
     expect(el?.querySelector('button.topbar__more-trigger')).not.toBeNull();
   });
 
-  it('renders configurable footer with copyright, links, language picker, and visibility toggle', () => {
+  it('renders configurable footer with copyright, links, language picker, and visibility toggle', async () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
@@ -396,6 +402,10 @@ describe('StarterLayoutComponent', () => {
     });
 
     const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
@@ -498,6 +508,10 @@ describe('StarterLayoutComponent', () => {
 
     // Footer renders when only language picker is visible
     fixture.componentRef.setInput('showFooterLanguagePicker', true);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
     expect(el.querySelector('.site-footer__language app-language-switcher button')).not.toBeNull();

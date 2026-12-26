@@ -272,7 +272,18 @@ export class HomePage {
     });
   }
 
-  protected onTocLinkClick(sectionId: string): void {
+  protected onTocLinkClick(event: MouseEvent, sectionId: string): void {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
     this.activeTocId.set(sectionId);
     if (!isPlatformBrowser(this.platformId)) {
       return;

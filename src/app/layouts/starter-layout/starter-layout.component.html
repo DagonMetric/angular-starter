@@ -1,4 +1,10 @@
-<a class="skip-link" [routerLink]="[]" fragment="main-content" (click)="skipToMainContent($event)">
+<a
+  class="skip-link"
+  [routerLink]="[]"
+  fragment="main-content"
+  queryParamsHandling="preserve"
+  (click)="skipToMainContent($event)"
+>
   {{ skipToContentLabel() }}
 </a>
 
@@ -93,11 +99,17 @@
 
       <div class="topbar__actions">
         @if (effectiveShowLanguagePicker() && languageService.isMultiLanguage) {
-          <app-language-switcher />
+          @defer (on immediate; hydrate on idle; hydrate on interaction) {
+            <app-language-switcher />
+          } @placeholder {
+            <span class="topbar__action-placeholder" aria-hidden="true"></span>
+          }
         }
         @if (effectiveShowColorModePicker()) {
-          @defer (on immediate) {
+          @defer (on immediate; hydrate on idle; hydrate on interaction) {
             <app-color-mode-switcher />
+          } @placeholder {
+            <span class="topbar__action-placeholder" aria-hidden="true"></span>
           }
         }
 
@@ -113,7 +125,7 @@
             <mat-icon aria-hidden="true">more_vert</mat-icon>
           </button>
 
-          <mat-menu #topbarMoreMenu="matMenu" xPosition="before">
+          <mat-menu #topbarMoreMenu="matMenu" xPosition="before" [aria-label]="moreOptionsLabel()">
             <button type="button" mat-menu-item (click)="openSettingsDialog()">
               <mat-icon aria-hidden="true">settings</mat-icon>
               <span>{{ settingsMenuLabel() }}</span>
@@ -388,7 +400,11 @@
 
         @if (hasFooterLanguagePicker()) {
           <div class="site-footer__language no-print">
-            <app-language-switcher variant="select" [preserveScroll]="true" />
+            @defer (on idle; hydrate on viewport) {
+              <app-language-switcher variant="select" [preserveScroll]="true" />
+            } @placeholder {
+              <span class="site-footer__language-placeholder" aria-hidden="true"></span>
+            }
           </div>
         }
       </div>
