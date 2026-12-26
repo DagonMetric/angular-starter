@@ -1,5 +1,6 @@
 $breakpoint-tablet: 600px;
 $breakpoint-desktop: 1440px;
+$breakpoint-wide-desktop: 1536px;
 
 @mixin respond-above($breakpoint) {
   @media (min-width: $breakpoint) {
@@ -27,4 +28,31 @@ $breakpoint-desktop: 1440px;
   @include respond-above($breakpoint-tablet) {
     padding-inline: var(--app-container-padding-inline-tablet);
   }
+}
+
+/// 3-column page grid aligned 1:1 with `StarterLayoutComponent`'s centered content container
+/// (`--app-content-max-width`) for routes opting into `data: { fullBleedMain: true }`.
+///
+/// - Below `$breakpoint`: standard single-column flow.
+/// - At `>= $breakpoint`: 3-column grid (`[start gutter] | [content container] | [end gutter]`)
+///   so main content sits in column 2 (pixel-aligned with topbar, secondary toolbar, and footer)
+///   and sticky sidebars/TOCs can sit in column 1 or column 3.
+@mixin beside-content-grid($breakpoint: $breakpoint-wide-desktop) {
+  width: 100%;
+
+  @media (min-width: $breakpoint) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--app-content-max-width)) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/// Sticky aside/TOC panel positioned cleanly below `StarterLayoutComponent`'s dynamic sticky header offset.
+@mixin sticky-beside-panel($max-width: 240px) {
+  position: sticky;
+  top: var(--app-scroll-margin-top);
+  max-height: calc(100dvh - var(--app-scroll-margin-top) - var(--app-space-4));
+  overflow-y: auto;
+  width: 100%;
+  max-width: $max-width;
 }

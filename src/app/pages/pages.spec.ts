@@ -62,6 +62,21 @@ describe('Routed Page Components', () => {
     expect(title.getTitle()).toContain('Home');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_CONFIG_VALUE.siteUrl}/`);
 
+    const tocNav = el.querySelector('nav.home-toc');
+    expect(tocNav).not.toBeNull();
+    expect(tocNav?.querySelector('#home-toc-heading')?.textContent.trim()).toBe('On this page');
+    const tocHrefs = Array.from(tocNav?.querySelectorAll<HTMLAnchorElement>('a.home-toc__link') ?? []).map((link) =>
+      link.getAttribute('href')
+    );
+    expect(tocHrefs).toEqual([
+      '/#playground-heading',
+      '/#preferences-heading',
+      '/#site-term-heading',
+      '/#layout-adjustments-heading',
+      '/#app-state-heading',
+      '/#app-info-heading'
+    ]);
+
     const headerCells = Array.from(el.querySelectorAll('section.state-section th[mat-header-cell]')).map((cell) =>
       cell.textContent.trim()
     );

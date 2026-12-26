@@ -73,6 +73,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.stateSection.columns.value': 'Current Value',
   'pages.home.stateSection.rows.resolvedColorMode': 'Resolved color mode',
   'pages.home.infoSection.heading': 'Application Information',
+  'pages.home.toc.heading': 'On this page',
   'pages.home.playground.heading': 'Playground',
   'pages.home.preferences.heading': 'Language & Appearance',
   'pages.home.preferences.buttons': 'Buttons',

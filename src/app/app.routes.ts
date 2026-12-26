@@ -6,6 +6,7 @@ const localizedPageRoutes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    data: { fullBleedMain: true },
     loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage)
   },
   {

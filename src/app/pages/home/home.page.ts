@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Component, DestroyRef, PLATFORM_ID, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import {
   MatCell,
@@ -12,6 +13,7 @@ import {
   MatRowDef,
   MatTable
 } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 
 import type { ColorModeSliceState, LanguageSliceState } from '@config/app-state.config';
 import { AppStateService } from '@core/services/app-state/app-state.service';
@@ -37,6 +39,21 @@ interface AppInfoTableRow {
   readonly value: string;
 }
 
+interface HomeTocItem {
+  readonly id: string;
+  readonly label: string;
+  readonly level: 2 | 3;
+}
+
+const HOME_TOC_ENTRIES: readonly { readonly id: string; readonly labelKey: string; readonly level: 2 | 3 }[] = [
+  { id: 'playground-heading', labelKey: 'pages.home.playground.heading', level: 2 },
+  { id: 'preferences-heading', labelKey: 'pages.home.preferences.heading', level: 3 },
+  { id: 'site-term-heading', labelKey: 'pages.home.siteTerm.heading', level: 3 },
+  { id: 'layout-adjustments-heading', labelKey: 'pages.home.layoutAdjustments.heading', level: 3 },
+  { id: 'app-state-heading', labelKey: 'pages.home.stateSection.heading', level: 2 },
+  { id: 'app-info-heading', labelKey: 'pages.home.infoSection.heading', level: 2 }
+];
+
 const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   light: 'light_mode',
   dark: 'dark_mode',
@@ -57,17 +74,23 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
     MatHeaderRow,
     MatRowDef,
     MatRow,
+    RouterLink,
     HomePlaygroundComponent
   ],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss'
 })
 export class HomePage {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly seoService = inject(SeoService);
 
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly appState = inject(AppStateService);
   protected readonly languageService = inject(LanguageService);
+
+  protected readonly activeTocId = signal('');
 
   private readonly languageSlice = this.appState.selectSlice<LanguageSliceState>('language');
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
@@ -80,6 +103,20 @@ export class HomePage {
   protected readonly releaseDate = environment.releaseDate;
   protected readonly isProduction = environment.production;
   protected readonly displayedColumns: readonly string[] = ['property', 'value'];
+
+  protected readonly tocHeading = computed(() => {
+    this.language();
+    return this.languageService.translate('pages.home.toc.heading');
+  });
+
+  protected readonly tocItems = computed<readonly HomeTocItem[]>(() => {
+    this.language();
+    return HOME_TOC_ENTRIES.map((entry) => ({
+      id: entry.id,
+      label: this.languageService.translate(entry.labelKey),
+      level: entry.level
+    }));
+  });
 
   protected readonly infoRows = computed<readonly AppInfoTableRow[]>(() => {
     this.language();
@@ -167,5 +204,76 @@ export class HomePage {
         path: '/'
       });
     });
+
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') {
+        return;
+      }
+
+      const observed = new Set<Element>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && entry.target.id) {
+              this.activeTocId.set(entry.target.id);
+              break;
+            }
+          }
+        },
+        {
+          rootMargin: '-120px 0px -65% 0px',
+          threshold: 0
+        }
+      );
+
+      const observeHeadings = (): void => {
+        for (const item of HOME_TOC_ENTRIES) {
+          const headingEl = this.document.getElementById(item.id);
+          if (headingEl && !observed.has(headingEl)) {
+            observed.add(headingEl);
+            observer.observe(headingEl);
+          }
+        }
+      };
+
+      observeHeadings();
+
+      // Re-check once after idle hydration when deferred playground headings mount in CSR
+      let mutationObserver: MutationObserver | null = null;
+      if (observed.size < HOME_TOC_ENTRIES.length && typeof MutationObserver !== 'undefined') {
+        const mainEl = this.document.getElementById('main-content');
+        if (mainEl) {
+          mutationObserver = new MutationObserver(() => {
+            observeHeadings();
+            if (observed.size >= HOME_TOC_ENTRIES.length) {
+              mutationObserver?.disconnect();
+              mutationObserver = null;
+            }
+          });
+          mutationObserver.observe(mainEl, { childList: true, subtree: true });
+        }
+      }
+
+      this.destroyRef.onDestroy(() => {
+        observer.disconnect();
+        mutationObserver?.disconnect();
+      });
+    });
+  }
+
+  protected onTocLinkClick(sectionId: string): void {
+    this.activeTocId.set(sectionId);
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    const headingEl = this.document.getElementById(sectionId);
+    if (headingEl && typeof headingEl.scrollIntoView === 'function') {
+      headingEl.scrollIntoView({ block: 'start' });
+    }
   }
 }

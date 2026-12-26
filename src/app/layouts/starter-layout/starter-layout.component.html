@@ -1,5 +1,5 @@
 <a class="skip-link" [routerLink]="[]" fragment="main-content" (click)="skipToMainContent($event)">
-  {{ languageService.translate('common.skipToContent') }}
+  {{ skipToContentLabel() }}
 </a>
 
 @defer (when isBrowser) {
@@ -8,6 +8,7 @@
 
 <div
   class="layout-shell"
+  [class.layout-shell--fluid]="!effectiveUseContentContainer()"
   [class.layout-shell--no-sticky-header]="!effectiveTopToolbarSticky() && !hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-secondary-only]="!effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-both]="effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
@@ -18,6 +19,7 @@
       class="topbar"
       [class.topbar--contained-grid]="useContainedGrid()"
       [class.topbar--has-beside-brand]="hasBesideContentBrand()"
+      [class.topbar--has-wide-beside-brand]="hasWideBesideBrand()"
       [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
       [class.topbar--with-non-sticky-secondary]="
@@ -105,7 +107,7 @@
             mat-icon-button
             class="topbar__more-trigger"
             [matMenuTriggerFor]="topbarMoreMenu"
-            [attr.aria-label]="languageService.translate('common.moreOptions')"
+            [attr.aria-label]="moreOptionsLabel()"
             (menuOpened)="prefetchSettingsDialog()"
           >
             <mat-icon aria-hidden="true">more_vert</mat-icon>
@@ -163,7 +165,7 @@
             [ngSrc]="brandLogo.path"
             [width]="brandLogo.width"
             [height]="brandLogo.height"
-            [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
+            [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
             loading="eager"
           />
         </picture>
@@ -174,7 +176,7 @@
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"
-          [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
+          [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
           loading="eager"
         />
       } @else {
@@ -184,7 +186,7 @@
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"
           [height]="brandLogo.height"
-          [alt]="hasAdjacentTitle ? '' : languageService.translate(brandLogo.altKey)"
+          [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
           loading="eager"
         />
       }
@@ -198,34 +200,28 @@
       [class.topbar__nav--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
       [attr.aria-label]="primaryNavLabel()"
     >
-      @for (item of navLinks(); track item.id) {
+      @for (item of resolvedNavLinks(); track item.id) {
         @if (item.external) {
-          <a
-            mat-button
-            class="topbar__nav-link"
-            [href]="resolveExternalUrl(item.path)"
-            target="_blank"
-            [attr.rel]="getExternalNavRel(item.rel)"
-          >
+          <a mat-button class="topbar__nav-link" [href]="item.href" target="_blank" [attr.rel]="item.rel">
             @if (effectiveShowNavIcons() && item.icon) {
               <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             }
-            <span>{{ languageService.translate(item.labelKey) }}</span>
+            <span>{{ item.label }}</span>
             <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
           </a>
         } @else {
           <a
             mat-button
             class="topbar__nav-link"
-            [routerLink]="item.path | localizedRoute: languageService.language()"
+            [routerLink]="item.localizedPath"
             routerLinkActive="topbar__nav-link--active"
             ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
           >
             @if (effectiveShowNavIcons() && item.icon) {
               <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             }
-            <span>{{ languageService.translate(item.labelKey) }}</span>
+            <span>{{ item.label }}</span>
           </a>
         }
       }
@@ -247,32 +243,27 @@
         "
       >
         <nav class="secondary-toolbar__nav" [attr.aria-label]="primaryNavLabel()">
-          @for (item of navLinks(); track item.id) {
+          @for (item of resolvedNavLinks(); track item.id) {
             @if (item.external) {
-              <a
-                class="secondary-toolbar__tab"
-                [href]="resolveExternalUrl(item.path)"
-                target="_blank"
-                [attr.rel]="getExternalNavRel(item.rel)"
-              >
+              <a class="secondary-toolbar__tab" [href]="item.href" target="_blank" [attr.rel]="item.rel">
                 @if (effectiveShowNavIcons() && item.icon) {
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                 }
-                <span>{{ languageService.translate(item.labelKey) }}</span>
+                <span>{{ item.label }}</span>
                 <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
               </a>
             } @else {
               <a
                 class="secondary-toolbar__tab"
-                [routerLink]="item.path | localizedRoute: languageService.language()"
+                [routerLink]="item.localizedPath"
                 routerLinkActive="secondary-toolbar__tab--active"
                 ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
               >
                 @if (effectiveShowNavIcons() && item.icon) {
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
                 }
-                <span>{{ languageService.translate(item.labelKey) }}</span>
+                <span>{{ item.label }}</span>
               </a>
             }
           }
@@ -285,7 +276,8 @@
     #mainContent
     id="main-content"
     class="layout-main"
-    [class.layout-main--contained]="effectiveUseContentContainer()"
+    [class.layout-main--contained]="isMainContained()"
+    [class.layout-main--full-bleed]="effectiveFullBleedMain()"
     tabindex="-1"
   >
     <router-outlet />
@@ -330,7 +322,7 @@
                       [ngSrc]="brandLogo.path"
                       [width]="brandLogo.width"
                       [height]="brandLogo.height"
-                      [alt]="languageService.translate(brandLogo.altKey)"
+                      [alt]="footerLogoAlt()"
                     />
                   } @else {
                     <img
@@ -339,7 +331,7 @@
                       [ngSrc]="brandLogo.path"
                       [width]="brandLogo.width"
                       [height]="brandLogo.height"
-                      [alt]="languageService.translate(brandLogo.altKey)"
+                      [alt]="footerLogoAlt()"
                     />
                   }
                 </a>
@@ -353,23 +345,23 @@
 
         @if (hasFooterNav()) {
           <nav class="site-footer__nav no-print" [attr.aria-label]="footerNavLabel()">
-            @for (item of visibleFooterLinks(); track `${item.labelKey}:${item.path}`) {
-              @if (item.external) {
+            @for (item of resolvedFooterLinks(); track item.trackKey) {
+              @if (item.kind === 'external') {
                 <a
                   class="site-footer__link site-footer__link--external"
-                  [href]="resolveExternalUrl(item.path)"
+                  [href]="item.href"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{{ languageService.translate(item.labelKey, footerTranslationParams()) }}</span>
+                  <span>{{ item.label }}</span>
                   <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
                   <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
                 </a>
-              } @else if (isQueryOnlyPath(item.path)) {
+              } @else if (item.kind === 'query') {
                 <a
                   class="site-footer__link"
                   [routerLink]="currentPathname()"
-                  [queryParams]="parseQueryParams(item.path)"
+                  [queryParams]="item.queryParams"
                   queryParamsHandling="merge"
                   preserveFragment
                   rel="nofollow"
@@ -377,17 +369,17 @@
                   (focus)="prefetchQueryLinkDialog(item.path)"
                   (click)="onFooterQueryLinkClick($event, item.path)"
                 >
-                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
+                  {{ item.label }}
                 </a>
               } @else {
                 <a
                   class="site-footer__link"
-                  [routerLink]="item.path | localizedRoute: languageService.language()"
+                  [routerLink]="item.localizedPath"
                   routerLinkActive="site-footer__link--active"
                   ariaCurrentWhenActive="page"
-                  [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+                  [routerLinkActiveOptions]="{ exact: item.exact }"
                 >
-                  {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
+                  {{ item.label }}
                 </a>
               }
             }

@@ -719,19 +719,42 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
 
-    // cross-content-container with 32px logo fits inside 96px gutter -> stays cross-content-container.
+    // cross-content-container with 32px logo fits inside 96px gutter at 1440px -> stays cross-content-container without wide-brand class.
     fixture.componentRef.setInput('brandPosition', 'cross-content-container');
     fixture.detectChanges();
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('.topbar--has-wide-beside-brand')).toBeNull();
 
-    // Switching to 128px wordmark logo exceeds 96px gutter -> falls back to content-container-left.
+    // Switching to 128px wordmark logo activates the 1536px wide-brand breakpoint so 1440px keeps SSR flex DOM with zero hydration CLS.
     fixture.componentRef.setInput('useWordMarkLogo', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar--has-wide-beside-brand')).not.toBeNull();
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+    expect(el.querySelector('picture.brand-link__picture')).toBeNull();
+
+    // At 1536px, gutter is (1536 - 1200) / 2 - 24 = 144px, so 128px wordmark fits in the 3-column grid without fallback.
+    if (topbarEl) {
+      Object.defineProperty(topbarEl, 'clientWidth', { value: 1536, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+    }
+    expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
+    expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
+
+    // An extra-wide 180px wordmark exceeds the 144px gutter at 1536px -> falls back to content-container-left.
+    fixture.componentRef.setInput('wordMarkLogo', {
+      path: '/images/wordmark-logo-22h.svg',
+      altKey: 'site.logoAlt',
+      width: 180,
+      height: 22
+    });
     fixture.detectChanges();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')).toBeNull();
-    expect(el.querySelector('picture.brand-link__picture')).toBeNull();
+    expect(el.querySelector('.topbar--has-wide-beside-brand')).toBeNull();
 
     // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> and loading="eager".
     fixture.componentRef.setInput('useCompactLogoOnMobile', true);
@@ -746,6 +769,88 @@ describe('StarterLayoutComponent', () => {
     expect(sourceEl?.getAttribute('height')).toBe('32');
     expect(pictureImg?.getAttribute('loading')).toBe('eager');
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+  });
+
+  it('detaches ResizeObserver when neither beside-brand nor marquee layout measurement is needed', () => {
+    const observeSpy = vi.fn();
+    const unobserveSpy = vi.fn();
+    const disconnectSpy = vi.fn();
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    class MockResizeObserver {
+      observe = observeSpy;
+      unobserve = unobserveSpy;
+      disconnect = disconnectSpy;
+    }
+
+    Object.defineProperty(globalThis, 'ResizeObserver', {
+      value: MockResizeObserver,
+      configurable: true,
+      writable: true
+    });
+
+    try {
+      TestBed.configureTestingModule({
+        imports: [StarterLayoutComponent],
+        providers: [
+          provideRouter([]),
+          provideSiteConfig({
+            ...createTestSiteConfig(),
+            layout: {
+              ...createTestSiteConfig().layout,
+              useContentContainer: true,
+              topToolbar: {
+                brandPosition: 'content-container-left',
+                navPosition: 'content-container-left',
+                sticky: true,
+                useWordMarkLogo: false,
+                useCompactLogoOnMobile: false,
+                logoColorMode: 'original',
+                titleMobileMode: 'ellipsis',
+                showLanguagePicker: false,
+                showColorModePicker: false,
+                showMoreMenu: true
+              }
+            }
+          }),
+          provideTranslations({
+            en: {
+              'site.title': 'Starter App',
+              'site.logoAlt': 'Logo',
+              'site.organizationName': 'Example Org',
+              'common.skipToContent': 'Skip to content',
+              'common.moreOptions': 'More options',
+              'settings.title': 'Settings',
+              'nav.primary': 'Primary nav',
+              'nav.home': 'Home'
+            }
+          }),
+          { provide: LOCAL_STORAGE, useValue: null }
+        ]
+      });
+
+      const fixture = TestBed.createComponent(StarterLayoutComponent);
+      fixture.detectChanges();
+
+      // Neither beside-brand nor marquee is active -> no elements are observed
+      expect(observeSpy).not.toHaveBeenCalled();
+
+      // Enabling marquee observes only the brand title wrap & text elements (not topbar)
+      fixture.componentRef.setInput('titleMobileMode', 'marquee');
+      fixture.detectChanges();
+      expect(observeSpy).toHaveBeenCalledTimes(2);
+
+      // Switching back to ellipsis disconnects the observer
+      fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
+      fixture.detectChanges();
+      expect(disconnectSpy).toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(globalThis, 'ResizeObserver', {
+        value: originalResizeObserver,
+        configurable: true,
+        writable: true
+      });
+    }
   });
 
   it('opens SettingsDialogComponent focused on cookies section via footer query-param link and cleans up query params', async () => {
@@ -886,5 +991,72 @@ describe('StarterLayoutComponent', () => {
     await fixture.componentInstance.openSettingsDialog('cookies');
     expect(openDialogSpy).not.toHaveBeenCalled();
     expect(focusSectionSpy).toHaveBeenCalledWith('cookies');
+  });
+
+  it('toggles main full-bleed mode from route data while keeping topbar and footer contained', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(
+          [
+            {
+              path: '',
+              component: StarterLayoutComponent,
+              children: [
+                { path: '', pathMatch: 'full', component: DummyChildComponent, data: { fullBleedMain: true } },
+                { path: 'contained', component: DummyChildComponent },
+                {
+                  path: 'docs',
+                  data: { fullBleedMain: true },
+                  children: [
+                    { path: 'guide', component: DummyChildComponent },
+                    { path: 'narrow', component: DummyChildComponent, data: { fullBleedMain: false } }
+                  ]
+                }
+              ]
+            }
+          ],
+          withComponentInputBinding()
+        ),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.footerAbout': 'About {{organization}}',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const harness = await RouterTestingHarness.create('/');
+    const el = harness.routeNativeElement;
+    expect(el?.querySelector('main.layout-main--full-bleed')).not.toBeNull();
+    expect(el?.querySelector('main.layout-main--contained')).toBeNull();
+    expect(el?.querySelector('.topbar--contained-grid')).not.toBeNull();
+    expect(el?.querySelector('.site-footer__inner--contained')).not.toBeNull();
+
+    await harness.navigateByUrl('/contained');
+    expect(el?.querySelector('main.layout-main--contained')).not.toBeNull();
+    expect(el?.querySelector('main.layout-main--full-bleed')).toBeNull();
+
+    // Descendant route inherits parent fullBleedMain: true
+    await harness.navigateByUrl('/docs/guide');
+    expect(el?.querySelector('main.layout-main--full-bleed')).not.toBeNull();
+    expect(el?.querySelector('main.layout-main--contained')).toBeNull();
+
+    // Child route can explicitly opt back into contained main with fullBleedMain: false
+    await harness.navigateByUrl('/docs/narrow');
+    expect(el?.querySelector('main.layout-main--contained')).not.toBeNull();
+    expect(el?.querySelector('main.layout-main--full-bleed')).toBeNull();
   });
 });

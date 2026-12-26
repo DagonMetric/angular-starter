@@ -18,12 +18,20 @@ import type { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ActivatedRoute,
+  type ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
 import { filter } from 'rxjs';
 
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
-import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_FOOTER_CONFIG,
@@ -65,12 +73,47 @@ import { StarterLayoutConfigService } from './starter-layout-config.service';
 const MARQUEE_EDGE_BUFFER_PX = 4;
 const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
 const BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1440;
+const WIDE_BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1536;
 const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
+const BESIDE_BRAND_COMPACT_GUTTER_PX =
+  (BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX - DEFAULT_CONTENT_MAX_WIDTH_PX) / 2 - BESIDE_BRAND_GUTTER_BUFFER_PX;
 const BRAND_GAP_PX = 8;
+
+export interface StarterLayoutRouteData {
+  /**
+   * Removes `StarterLayoutComponent`'s `<main>` max-width and horizontal padding constraints for this route
+   * (and its descendant routes unless overridden with `false`) while keeping topbar, secondary toolbar,
+   * and footer aligned to `useContentContainer`. Pair with `@include m.beside-content-grid` for sticky TOCs
+   * or sidebars beside `--app-content-max-width`, or for full-bleed hero bands.
+   */
+  readonly fullBleedMain?: boolean;
+}
 
 interface SettingsDialogDeps {
   readonly MatDialog: typeof MatDialog;
   readonly SettingsDialogComponent: typeof SettingsDialogComponent;
+}
+
+interface ResolvedNavItem {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: string;
+  readonly external: boolean;
+  readonly href: string;
+  readonly rel: string;
+  readonly localizedPath: string;
+  readonly exact: boolean;
+}
+
+interface ResolvedFooterLink {
+  readonly trackKey: string;
+  readonly label: string;
+  readonly path: string;
+  readonly kind: 'external' | 'query' | 'internal';
+  readonly href: string;
+  readonly localizedPath: string;
+  readonly queryParams: Partial<Record<string, string>>;
+  readonly exact: boolean;
 }
 
 @Component({
@@ -88,7 +131,6 @@ interface SettingsDialogDeps {
     MatMenuItem,
     MatMenuTrigger,
     MatToolbar,
-    LocalizedRoutePipe,
     LanguageSwitcherComponent,
     ColorModeSwitcherComponent,
     RouteLoadingBarComponent,
@@ -103,6 +145,7 @@ export class StarterLayoutComponent {
   private readonly document = inject(DOCUMENT);
   private readonly win = inject(WINDOW);
   private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly siteConfig = inject(SITE_CONFIG);
@@ -135,6 +178,9 @@ export class StarterLayoutComponent {
 
   readonly useContentContainer = input<boolean, boolean | undefined>(this.defaultUseContentContainer, {
     transform: (v) => v ?? this.defaultUseContentContainer
+  });
+  readonly fullBleedMain = input<boolean, boolean | undefined>(false, {
+    transform: (v) => v ?? false
   });
   readonly showNavIn = input<TopNavLocation, TopNavLocation | undefined>(this.topNavigationConfig.showNavIn, {
     transform: (v) => v ?? this.topNavigationConfig.showNavIn
@@ -229,6 +275,7 @@ export class StarterLayoutComponent {
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
 
   private readonly besideBrandFits = signal(true);
+  private readonly routeFullBleedMain = signal(this.resolveRouteFullBleedMain());
   private cachedContentMaxWidth: number | null = null;
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
@@ -238,6 +285,10 @@ export class StarterLayoutComponent {
 
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
+  );
+  protected readonly effectiveFullBleedMain = computed(() => this.fullBleedMain() || this.routeFullBleedMain());
+  protected readonly isMainContained = computed(
+    () => this.effectiveUseContentContainer() && !this.effectiveFullBleedMain()
   );
   protected readonly configuredBrandPosition = computed<TopToolbarBrandPosition>(() => {
     if (!this.effectiveUseContentContainer()) {
@@ -399,6 +450,31 @@ export class StarterLayoutComponent {
   protected readonly hasBesideContentBrand = computed(
     () => this.showLogoInBesideContent() || this.showTitleInBesideContent()
   );
+  protected readonly configuredHasWideBesideBrand = computed(() => {
+    const configured = this.configuredBrandPosition();
+    if (
+      !this.effectiveUseContentContainer() ||
+      (configured !== 'beside-content-container' && configured !== 'cross-content-container')
+    ) {
+      return false;
+    }
+    const logoWidth = this.hasVisibleLogo() ? (this.activeTopToolbarLogo()?.width ?? 0) : 0;
+    return logoWidth > BESIDE_BRAND_COMPACT_GUTTER_PX;
+  });
+  protected readonly hasWideBesideBrand = computed(
+    () => this.hasBesideContentBrand() && this.configuredHasWideBesideBrand()
+  );
+  protected readonly needsBesideBrandMeasure = computed(() => {
+    if (!this.effectiveUseContentContainer()) {
+      return false;
+    }
+    const configured = this.configuredBrandPosition();
+    return configured === 'beside-content-container' || configured === 'cross-content-container';
+  });
+  protected readonly needsTitleMarqueeMeasure = computed(() => this.effectiveTitleMobileMode() === 'marquee');
+  protected readonly needsLayoutMeasure = computed(
+    () => this.needsBesideBrandMeasure() || this.needsTitleMarqueeMeasure()
+  );
   protected readonly showLogoInContentContainerLeft = computed(
     () => this.hasVisibleLogo() && this.effectiveBrandPosition() === 'content-container-left'
   );
@@ -432,9 +508,19 @@ export class StarterLayoutComponent {
 
   protected readonly homeRoute = computed(() => this.languageService.localizePath('/'));
   protected readonly siteTitle = computed(() => this.languageService.translate(this.siteConfig.titleKey));
+  protected readonly skipToContentLabel = computed(() => this.languageService.translate('common.skipToContent'));
+  protected readonly moreOptionsLabel = computed(() => this.languageService.translate('common.moreOptions'));
   protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
   protected readonly primaryNavLabel = computed(() => this.languageService.translate('nav.primary'));
   protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
+  protected readonly topToolbarLogoAlt = computed(() => {
+    const logo = this.activeTopToolbarLogo();
+    return logo ? this.languageService.translate(logo.altKey) : '';
+  });
+  protected readonly footerLogoAlt = computed(() => {
+    const logo = this.activeFooterLogo();
+    return logo ? this.languageService.translate(logo.altKey) : '';
+  });
   protected readonly settingsMenuLabel = computed(() => {
     const key =
       this.languageService.siteTerm() === 'website' && this.languageService.hasTranslation('settings.siteTitle')
@@ -454,13 +540,92 @@ export class StarterLayoutComponent {
       organization: this.footerTranslationParams().organization
     })
   );
+  protected readonly resolvedNavLinks = computed<readonly ResolvedNavItem[]>(() => {
+    const lang = this.languageService.language();
+    return this.navLinks().map((item) => {
+      const external = Boolean(item.external);
+      return {
+        id: item.id,
+        label: this.languageService.translate(item.labelKey),
+        icon: item.icon,
+        external,
+        href: external ? this.resolveExternalUrl(item.path, lang) : '',
+        rel: external ? this.getExternalNavRel(item.rel) : '',
+        localizedPath: external ? '' : this.languageService.localizePath(item.path, lang),
+        exact: item.exact ?? false
+      };
+    });
+  });
+  protected readonly resolvedFooterLinks = computed<readonly ResolvedFooterLink[]>(() => {
+    const lang = this.languageService.language();
+    const params = this.footerTranslationParams();
+    return this.visibleFooterLinks().map((item) => {
+      const label = this.languageService.translate(item.labelKey, params);
+      const trackKey = `${item.labelKey}:${item.path}`;
+      if (item.external) {
+        return {
+          trackKey,
+          label,
+          path: item.path,
+          kind: 'external',
+          href: this.resolveExternalUrl(item.path, lang),
+          localizedPath: '',
+          queryParams: {},
+          exact: false
+        };
+      }
+      if (this.isQueryOnlyPath(item.path)) {
+        return {
+          trackKey,
+          label,
+          path: item.path,
+          kind: 'query',
+          href: '',
+          localizedPath: '',
+          queryParams: this.extractQueryParams(item.path) ?? {},
+          exact: false
+        };
+      }
+      return {
+        trackKey,
+        label,
+        path: item.path,
+        kind: 'internal',
+        href: '',
+        localizedPath: this.languageService.localizePath(item.path, lang),
+        queryParams: {},
+        exact: item.path === '/'
+      };
+    });
+  });
 
   constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((event) => {
+        this.routeFullBleedMain.set(this.resolveRouteFullBleedMain());
+        this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
+        if (this.isBrowser) {
+          this.handleSettingsDialogUrl(event.urlAfterRedirects);
+        }
+      });
+
     if (!this.isBrowser) {
       return;
     }
 
+    let isInitialized = false;
     let resizeObserver: ResizeObserver | null = null;
+    let hasResizeListener = false;
+    let observedTopbar: HTMLElement | null = null;
+    let observedWrap: HTMLElement | null = null;
+    let observedText: HTMLElement | null = null;
+    let lastObservedTopbarWidth = -1;
+    let lastObservedWrapWidth = -1;
+    let lastObservedTextWidth = -1;
     let rafId: number | null = null;
 
     const runMeasure = (): void => {
@@ -474,6 +639,10 @@ export class StarterLayoutComponent {
     };
 
     const scheduleRafMeasure = (): void => {
+      if (!this.needsLayoutMeasure()) {
+        return;
+      }
+
       if (this.win && typeof this.win.requestAnimationFrame === 'function') {
         if (rafId !== null) {
           this.win.cancelAnimationFrame(rafId);
@@ -489,40 +658,120 @@ export class StarterLayoutComponent {
       }
     };
 
-    afterNextRender(() => {
-      const hasResizeObserver = typeof ResizeObserver !== 'undefined';
-      if (hasResizeObserver) {
-        resizeObserver = new ResizeObserver(() => {
-          scheduleRafMeasure();
+    const readEntryWidth = (entry: ResizeObserverEntry): number => {
+      const firstBox = entry.borderBoxSize.at(0);
+      return firstBox ? firstBox.inlineSize : entry.contentRect.width;
+    };
+
+    const syncObservers = (): void => {
+      const nextTopbar = this.needsBesideBrandMeasure()
+        ? ((this.topbarRef()?.nativeElement as HTMLElement | undefined) ?? null)
+        : null;
+      const nextWrap = this.needsTitleMarqueeMeasure() ? (this.brandTitleWrap()?.nativeElement ?? null) : null;
+      const nextText = this.needsTitleMarqueeMeasure() ? (this.brandTitleText()?.nativeElement ?? null) : null;
+      const hasTargets = Boolean(nextTopbar || nextWrap || nextText);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        if (!hasTargets) {
+          resizeObserver?.disconnect();
+          observedTopbar = null;
+          observedWrap = null;
+          observedText = null;
+          lastObservedTopbarWidth = -1;
+          lastObservedWrapWidth = -1;
+          lastObservedTextWidth = -1;
+          return;
+        }
+
+        resizeObserver ??= new ResizeObserver((entries) => {
+          let widthChanged = false;
+          for (const entry of entries) {
+            const width = readEntryWidth(entry);
+            if (entry.target === observedTopbar) {
+              if (lastObservedTopbarWidth !== -1 && Math.abs(width - lastObservedTopbarWidth) >= 0.5) {
+                widthChanged = true;
+              }
+              lastObservedTopbarWidth = width;
+            } else if (entry.target === observedWrap) {
+              if (lastObservedWrapWidth !== -1 && Math.abs(width - lastObservedWrapWidth) >= 0.5) {
+                widthChanged = true;
+              }
+              lastObservedWrapWidth = width;
+            } else if (entry.target === observedText) {
+              if (lastObservedTextWidth !== -1 && Math.abs(width - lastObservedTextWidth) >= 0.5) {
+                widthChanged = true;
+              }
+              lastObservedTextWidth = width;
+            }
+          }
+
+          if (widthChanged) {
+            scheduleRafMeasure();
+          }
         });
-        this.observeBrandTitle(resizeObserver);
-      } else {
+
+        if (observedTopbar !== nextTopbar) {
+          if (observedTopbar) {
+            resizeObserver.unobserve(observedTopbar);
+          }
+          observedTopbar = nextTopbar;
+          lastObservedTopbarWidth = -1;
+          if (observedTopbar) {
+            resizeObserver.observe(observedTopbar);
+          }
+        }
+
+        if (observedWrap !== nextWrap) {
+          if (observedWrap) {
+            resizeObserver.unobserve(observedWrap);
+          }
+          observedWrap = nextWrap;
+          lastObservedWrapWidth = -1;
+          if (observedWrap) {
+            resizeObserver.observe(observedWrap);
+          }
+        }
+
+        if (observedText !== nextText) {
+          if (observedText) {
+            resizeObserver.unobserve(observedText);
+          }
+          observedText = nextText;
+          lastObservedTextWidth = -1;
+          if (observedText) {
+            resizeObserver.observe(observedText);
+          }
+        }
+      } else if (hasTargets && !hasResizeListener) {
         this.win?.addEventListener('resize', runMeasure, { passive: true });
+        hasResizeListener = true;
+      } else if (!hasTargets && hasResizeListener) {
+        this.win?.removeEventListener('resize', runMeasure);
+        hasResizeListener = false;
       }
+    };
 
+    afterNextRender(() => {
+      isInitialized = true;
+      syncObservers();
       runMeasure();
-
-      const navPathSub = this.router.events
-        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-        .subscribe((event) => {
-          this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
-          this.handleSettingsDialogUrl(event.urlAfterRedirects);
-        });
 
       this.handleSettingsDialogUrl(this.router.url);
 
       if ('fonts' in this.document) {
         void this.document.fonts.ready.then(() => {
-          scheduleRafMeasure();
+          if (!this.destroyRef.destroyed && this.needsLayoutMeasure()) {
+            scheduleRafMeasure();
+          }
         });
       }
 
       this.destroyRef.onDestroy(() => {
-        navPathSub.unsubscribe();
         resizeObserver?.disconnect();
         resizeObserver = null;
-        if (!hasResizeObserver) {
+        if (hasResizeListener) {
           this.win?.removeEventListener('resize', runMeasure);
+          hasResizeListener = false;
         }
         if (rafId !== null) {
           this.win?.cancelAnimationFrame(rafId);
@@ -532,7 +781,7 @@ export class StarterLayoutComponent {
     });
 
     effect(() => {
-      // Re-measure whenever language, layout inputs, or title elements change
+      // Re-sync observers and re-measure when layout inputs, language, or title elements change
       this.languageService.language();
       this.activeTopToolbarLogo();
       this.configuredBrandPosition();
@@ -544,14 +793,16 @@ export class StarterLayoutComponent {
       this.effectiveShowLanguagePicker();
       this.effectiveShowColorModePicker();
       this.effectiveShowMoreMenu();
-      const wrap = this.brandTitleWrap();
-      const text = this.brandTitleText();
+      this.needsBesideBrandMeasure();
+      this.needsTitleMarqueeMeasure();
+      this.brandTitleWrap();
+      this.brandTitleText();
 
-      if (resizeObserver && wrap && text) {
-        resizeObserver.disconnect();
-        this.observeBrandTitle(resizeObserver);
+      if (!isInitialized) {
+        return;
       }
 
+      syncObservers();
       runMeasure();
     });
   }
@@ -569,14 +820,14 @@ export class StarterLayoutComponent {
     }
   }
 
-  protected resolveExternalUrl(url: string): string {
+  private resolveExternalUrl(url: string, lang: string): string {
     if (!url.includes('{lang}')) {
       return url;
     }
-    return url.replaceAll('{lang}', encodeURIComponent(this.languageService.language()));
+    return url.replaceAll('{lang}', encodeURIComponent(lang));
   }
 
-  protected getExternalNavRel(rel?: string): string {
+  private getExternalNavRel(rel?: string): string {
     const tokens = new Set(['noopener', 'noreferrer']);
     if (rel) {
       for (const token of rel.trim().split(/\s+/)) {
@@ -588,12 +839,8 @@ export class StarterLayoutComponent {
     return Array.from(tokens).join(' ');
   }
 
-  protected isQueryOnlyPath(path: string): boolean {
+  private isQueryOnlyPath(path: string): boolean {
     return path.trim().startsWith('?');
-  }
-
-  protected parseQueryParams(path: string): Partial<Record<string, string>> {
-    return this.extractQueryParams(path) ?? {};
   }
 
   protected prefetchSettingsDialog(): void {
@@ -704,6 +951,18 @@ export class StarterLayoutComponent {
     void this.openSettingsDialog(section);
   }
 
+  private resolveRouteFullBleedMain(): boolean {
+    let current: ActivatedRouteSnapshot | null = this.activatedRoute?.snapshot ?? null;
+    let fullBleed = false;
+    while (current) {
+      if (typeof current.data['fullBleedMain'] === 'boolean') {
+        fullBleed = current.data['fullBleedMain'];
+      }
+      current = current.firstChild;
+    }
+    return fullBleed;
+  }
+
   private extractPathname(url: string): string {
     const trimmed = url.trim();
     const splitIndex = trimmed.search(/[?#]/);
@@ -730,31 +989,13 @@ export class StarterLayoutComponent {
     return params;
   }
 
-  private observeBrandTitle(observer: ResizeObserver): void {
-    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
-    const wrapEl = this.brandTitleWrap()?.nativeElement;
-    const textEl = this.brandTitleText()?.nativeElement;
-    if (topbarEl) {
-      observer.observe(topbarEl);
-    }
-    if (wrapEl) {
-      observer.observe(wrapEl);
-    }
-    if (textEl) {
-      observer.observe(textEl);
-    }
-  }
-
   private measureBesideBrandFit(): void {
-    const configured = this.configuredBrandPosition();
-    if (
-      !this.effectiveUseContentContainer() ||
-      (configured !== 'beside-content-container' && configured !== 'cross-content-container')
-    ) {
+    if (!this.needsBesideBrandMeasure()) {
       this.besideBrandFits.set(true);
       return;
     }
 
+    const configured = this.configuredBrandPosition();
     const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
     const topbarWidth = topbarEl ? Math.floor(topbarEl.getBoundingClientRect().width || topbarEl.clientWidth) : 0;
     if (topbarWidth <= 0) {
@@ -763,8 +1004,11 @@ export class StarterLayoutComponent {
     }
 
     const contentMaxWidth = this.getContentMaxWidth();
-    // Below the desktop beside-brand 3-column grid breakpoint (1440px), topbar renders as a single flex row so SSR/hydration stay identical without re-mounting brand DOM or shifting laptops.
-    if (topbarWidth < Math.max(contentMaxWidth, BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX)) {
+    const desktopGridMinWidth = this.configuredHasWideBesideBrand()
+      ? WIDE_BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX
+      : BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX;
+    // Below the desktop beside-brand 3-column grid breakpoint (1440px, or 1536px for wide logos), topbar stays a single flex row so SSR/hydration stay identical with zero CLS.
+    if (topbarWidth < Math.max(contentMaxWidth, desktopGridMinWidth)) {
       this.besideBrandFits.set(true);
       return;
     }
@@ -812,7 +1056,7 @@ export class StarterLayoutComponent {
     const wrapEl = this.brandTitleWrap()?.nativeElement;
     const textEl = this.brandTitleText()?.nativeElement;
 
-    if (this.effectiveTitleMobileMode() !== 'marquee' || !wrapEl || !textEl) {
+    if (!this.needsTitleMarqueeMeasure() || !wrapEl || !textEl) {
       if (this.lastMarqueeOverflow !== 0) {
         this.lastMarqueeOverflow = 0;
         this.lastMarqueeDir = '';

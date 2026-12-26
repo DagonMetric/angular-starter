@@ -29,6 +29,10 @@ a {
   text-underline-offset: 2px;
 }
 
+[id] {
+  scroll-margin-top: var(--app-scroll-margin-top);
+}
+
 :focus-visible {
   @include m.focus-ring;
 }
