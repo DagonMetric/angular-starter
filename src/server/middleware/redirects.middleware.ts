@@ -63,8 +63,7 @@ export function createRedirectsMiddleware(rules: readonly RedirectRule[], option
       const wwwHost = canonicalHost.startsWith('www.') ? canonicalHost.slice(4) : `www.${canonicalHost}`;
       if (requestHost && requestHost === wwwHost && !req.path.startsWith('//')) {
         const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
-        const protocol =
-          forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : req.secure ? 'https' : 'https';
+        const protocol = forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : 'https';
         const destinationPath =
           stripTrailingSlash && req.path.length > 1 && req.path.endsWith('/') && !hasFileExtension(req.path)
             ? normalizePath(req.path)

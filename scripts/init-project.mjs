@@ -414,13 +414,13 @@ export function applyRebrandToDir(rootDir, options) {
     }
   }
 
-  // 5. Regenerate hashed public/appearance-init-<HASH>.js and update src/index.html script reference
+  // 5. Sync inline anti-FOUC script in src/index.html and clean up any legacy public/appearance-init*.js files
   const appearanceResult = syncAppearanceInit(rootDir, {
     dryRun: options.dryRun,
     storagePrefixOverride: options.storagePrefix
   });
-  if (appearanceResult.wroteScript || appearanceResult.removedFiles.length > 0) {
-    updatedFiles.push(`public/${appearanceResult.fileName}`);
+  for (const stale of appearanceResult.removedFiles) {
+    updatedFiles.push(`public/${stale} (removed)`);
   }
   if (appearanceResult.updatedIndexHtml && !updatedFiles.includes('src/index.html')) {
     updatedFiles.push('src/index.html');

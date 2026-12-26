@@ -8,14 +8,14 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
 2. The script updates version strings across:
    - `package.json` (`version`)
    - `package-lock.json` (`version` and `packages[""].version`)
-   - `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`, rendered on the About page)
+   - `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`, rendered on the Home page)
    - `docs/project/team-context/status.md` (`Current Version / Baseline` and `Last Updated`)
 3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 4. Pushing a `v*` tag triggers `.github/workflows/release.yml`, which:
    - Checks out full git history (`fetch-depth: 0`) and re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
    - Generates structured release notes via `scripts/generate-release-notes.mjs` (custom highlights from the annotated tag message or an automatic summary, breaking changes, categorized Conventional Commits since the previous tag, and the `Full Changelog` compare link)
    - Creates the GitHub Release from the generated `release-notes.md` (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
-   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: static`, `skip_checks: true`) when Actions variable `DEPLOY_FIREBASE_HOSTING` is `true` or `1`, and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) when `DEPLOY_FIREBASE_APP_HOSTING` is `true` or `1` (in parallel)
+   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: vars.FIREBASE_HOSTING_BUILD_MODE || 'static'`, `skip_checks: true`) when Actions variable `DEPLOY_FIREBASE_HOSTING` is `true` or `1`, and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) when `DEPLOY_FIREBASE_APP_HOSTING` is `true` or `1` (in parallel)
 
 ## 2. Prerequisites (One-Time CI/CD Setup)
 

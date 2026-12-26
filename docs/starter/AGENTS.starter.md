@@ -25,7 +25,7 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - `src/app/shared/` — Pure reusable UI components, directives, and pipes driven by `input()` / `model()` and CSS custom properties.
 - `src/app/styles/` — Reusable SCSS design system (tokens, theme bridge, mixins, base, print; configured in `stylePreprocessorOptions.includePaths`).
 - `src/app/pages/` — Project-specific routed page components.
-- `src/server/middleware/` — Reusable Express SSR middleware (security headers, caching, redirects, SEO files).
+- `src/server/middleware/` — Reusable Express SSR middleware (security headers, caching, compression, error handler, redirects, SEO files).
 - `docs/project/` — Project-specific documentation (`prd.md`, `decisions/`, `team-context/`, `handoffs/`).
 - `docs/starter/` — Starter-owned reference documentation (`AGENTS.starter.md`, `specs/`, `services/`, `components/`, `layouts/`, `guides/`, `templates/`).
 - `scripts/` — Starter-owned build, sync, and release scripts (`scripts/*.mjs`); place project-specific scripts and tests under `scripts/<project-slug>/` (unscoped package name or project folder name).

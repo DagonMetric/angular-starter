@@ -10,9 +10,13 @@ async function expectNoAccessibilityViolations(page: Page, includeSelector?: str
   }
   const results = await builder.analyze();
 
-  const summary = results.violations.map(
-    (v) => `${v.id} (${v.impact ?? 'unknown'}): ${v.help} [${String(v.nodes.length)} node(s)]`
-  );
+  const summary = results.violations.map((v) => {
+    const targets = v.nodes
+      .map((n) => n.target.join(' '))
+      .slice(0, 3)
+      .join(', ');
+    return `${v.id} (${v.impact ?? 'unknown'}): ${v.help} [${String(v.nodes.length)} node(s): ${targets}]`;
+  });
   expect(summary).toEqual([]);
 }
 
@@ -35,6 +39,8 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect(dialog).toHaveAttribute('aria-modal', 'true');
+      await expect(page.locator('.mat-mdc-menu-panel')).toHaveCount(0);
+      await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 
       await expectNoAccessibilityViolations(page);
     });
@@ -44,6 +50,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
       await page.getByRole('combobox', { name: 'Show nav in' }).click();
       await page.getByRole('option', { name: 'secondaryToolbar' }).click();
       await expect(page.locator('mat-toolbar.secondary-toolbar')).toBeVisible();
+      await expect(page.locator('.mat-mdc-select-panel')).toHaveCount(0);
 
       await expectNoAccessibilityViolations(page);
     });
@@ -80,6 +87,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     await page.goto('/?color-mode=dark', { waitUntil: 'networkidle' });
     const banner = page.locator('aside.cookie-consent');
     await expect(banner).toBeVisible();
+    await banner.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     await expectNoAccessibilityViolations(page);
   });
 

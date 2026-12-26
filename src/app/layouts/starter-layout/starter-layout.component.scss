@@ -198,11 +198,14 @@
       animation: app-brand-marquee var(--app-brand-marquee-duration, 5s) ease-in-out 2 alternate;
     }
 
-    &:hover .brand-link__name,
-    .brand-link:focus-visible & .brand-link__name {
+    &:hover .brand-link__name {
       animation-play-state: paused;
     }
   }
+}
+
+.brand-link:focus-visible .brand-link__name {
+  animation-play-state: paused;
 }
 
 .brand-link__name {
@@ -527,6 +530,9 @@
 .site-footer__inner--contained {
   max-width: var(--app-content-max-width);
   margin-inline: auto;
+}
+
+.secondary-toolbar__inner--contained {
   padding-inline: var(--app-container-padding-inline);
 }
 
@@ -605,15 +611,12 @@
     padding-inline: var(--_g-pad);
 
     .topbar__brand {
-      flex: 0 2 auto;
       width: var(--_g-w);
-
-      &:not(.topbar__brand--empty) {
-        padding-inline: var(--_g-bp);
-      }
+      padding-inline: var(--_g-bp);
 
       &--empty {
         display: block;
+        padding-inline: 0;
       }
     }
 

@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Appearance, Language & Responsive Layout', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(
+      /^https:\/\/(.*\.)?(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|firebaseinstallations\.googleapis\.com|firebase\.googleapis\.com)\//,
+      async (route) => {
+        const url = route.request().url();
+        if (url.includes('googletagmanager.com')) {
+          await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+          return;
+        }
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      }
+    );
+  });
+
   test('updates and persists color mode, text size, and language via Settings dialog', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 

@@ -634,6 +634,61 @@ describe('Shared UI Components', () => {
     expect(link?.getAttribute('href')).toBe('/my/privacy#cookies-and-similar-technologies');
   });
 
+  it('renders CookieConsentComponent external learnMorePath with {lang} interpolation, target="_blank", and screen-reader hint', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: 'https://example.org/{lang}/cookies',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'common.opensInNewTab': 'opens in a new tab',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.message': 'We use cookies.',
+            'cookieConsent.learnMore': 'Learn more',
+            'cookieConsent.accept': 'Accept',
+            'cookieConsent.decline': 'Decline'
+          },
+          my: {
+            'common.opensInNewTab': 'တက်ဘ်အသစ်တွင် ဖွင့်မည်',
+            'cookieConsent.title': 'ကွတ်ကီး ရွေးချယ်မှုများ',
+            'cookieConsent.message': 'ကွတ်ကီးများ အသုံးပြုပါသည်။',
+            'cookieConsent.learnMore': 'ပိုမိုလေ့လာရန်',
+            'cookieConsent.accept': 'လက်ခံသည်',
+            'cookieConsent.decline': 'ငြင်းပယ်သည်'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(CookieConsentComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLAnchorElement>('a.cookie-consent__link--external');
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute('href')).toBe('https://example.org/en/cookies');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link?.querySelector('.visually-hidden')?.textContent).toContain('opens in a new tab');
+
+    const languageService = TestBed.inject(LanguageService);
+    languageService.setLanguage('my');
+    fixture.detectChanges();
+
+    expect(link?.getAttribute('href')).toBe('https://example.org/my/cookies');
+  });
+
   it('shows RouteLoadingBarComponent only after perceptual delay during active navigation and hides on completion', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {

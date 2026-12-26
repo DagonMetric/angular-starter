@@ -30,7 +30,18 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
             <mat-icon class="cookie-consent__icon" aria-hidden="true">cookie</mat-icon>
             <p class="cookie-consent__message">
               {{ languageService.translate(messageKey()) }}
-              @if (resolvedLearnMoreRoutePath(); as routePath) {
+              @if (isLearnMoreExternal() && resolvedLearnMoreExternalUrl(); as externalUrl) {
+                <a
+                  class="cookie-consent__link cookie-consent__link--external"
+                  [href]="externalUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ languageService.translate('cookieConsent.learnMore') }}</span>
+                  <mat-icon class="cookie-consent__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+                </a>
+              } @else if (resolvedLearnMoreRoutePath(); as routePath) {
                 <a
                   class="cookie-consent__link"
                   [routerLink]="routePath | localizedRoute: languageService.language()"
@@ -151,9 +162,22 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
       font-weight: 500;
       text-decoration: underline;
 
+      &--external {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
       .cookie-consent--inverse & {
         color: var(--mat-sys-inverse-primary);
       }
+    }
+
+    .cookie-consent__external-icon {
+      font-size: 0.875rem;
+      width: 0.875rem;
+      height: 0.875rem;
+      line-height: 0.875rem;
     }
 
     .cookie-consent__actions {
@@ -215,9 +239,25 @@ export class CookieConsentComponent {
     this.learnMorePath() !== undefined ? (this.learnMorePath() ?? null) : this.cookieConsentService.learnMorePath
   );
 
+  protected readonly isLearnMoreExternal = computed(() => {
+    const raw = this.resolvedLearnMorePath()?.trim();
+    return Boolean(raw && /^https?:\/\//i.test(raw));
+  });
+
+  protected readonly resolvedLearnMoreExternalUrl = computed<string | null>(() => {
+    const raw = this.resolvedLearnMorePath()?.trim();
+    if (!raw || !this.isLearnMoreExternal()) {
+      return null;
+    }
+    if (!raw.includes('{lang}')) {
+      return raw;
+    }
+    return raw.replaceAll('{lang}', encodeURIComponent(this.languageService.language()));
+  });
+
   protected readonly resolvedLearnMoreRoutePath = computed(() => {
     const raw = this.resolvedLearnMorePath()?.trim();
-    if (!raw) {
+    if (!raw || this.isLearnMoreExternal()) {
       return null;
     }
     const hashIndex = raw.indexOf('#');
@@ -227,7 +267,7 @@ export class CookieConsentComponent {
 
   protected readonly resolvedLearnMoreFragment = computed(() => {
     const raw = this.resolvedLearnMorePath()?.trim();
-    if (!raw) {
+    if (!raw || this.isLearnMoreExternal()) {
       return undefined;
     }
     const hashIndex = raw.indexOf('#');
