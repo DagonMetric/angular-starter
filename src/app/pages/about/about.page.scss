@@ -6,25 +6,3 @@
 .about-article__header {
   margin-bottom: var(--app-space-5);
 }
-
-.table-container {
-  overflow-x: auto;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--app-radius-md);
-  background-color: var(--mat-sys-surface);
-
-  table {
-    width: 100%;
-    table-layout: fixed;
-  }
-}
-
-.about-cell__label {
-  width: clamp(144px, 36%, 224px);
-  font-weight: 500;
-  text-align: start;
-}
-
-.about-cell__value {
-  overflow-wrap: anywhere;
-}

@@ -39,8 +39,8 @@
 
 Include reference pages under `src/app/pages/` demonstrating layouts, i18n, legal/consent UX, and appearance controls:
 
-- **Home Page** (`/`, `/my`) — Landing showcase demonstrating layout adjustments, M3 components, language switching, color mode, and text size.
-- **About Page** (`/about`, `/my/about`) — Concise application metadata table (title, app ID, version, UTC release date, build mode).
+- **Home Page** (`/`, `/my`) — Landing showcase demonstrating language & appearance controls, site terminology, layout adjustments, application state data, and application information (title, app ID, version, UTC release date, build mode).
+- **About Page** (`/about`, `/my/about`) — Minimal localized placeholder page (`<h1>` heading and `AboutPage` SEO metadata) ready for project-specific overview copy.
 - **Privacy & Cookie Policy Page** (`/privacy`, `/my/privacy`) — Localized privacy/cookie policy with interactive cookie consent controls.
 - **Terms of Service Page** (`/terms`, `/my/terms`) — Localized terms of service page.
 - **404 Not Found Page** (`/404`, `/my/404`, and wildcard fallback) — Accessible error page with navigation back to Home and proper HTTP 404 status in SSR.

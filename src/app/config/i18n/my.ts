@@ -72,6 +72,8 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.stateSection.columns.property': 'အခြေအနေ အမျိုးအစား',
   'pages.home.stateSection.columns.value': 'လက်ရှိတန်ဖိုး',
   'pages.home.stateSection.rows.resolvedColorMode': 'အမှန်တကယ် အရောင်မုဒ်',
+  'pages.home.infoSection.heading': 'အက်ပ်လီကေးရှင်း အချက်အလက်',
+  'pages.home.playground.heading': 'စမ်းသပ်ခန်း (Playground)',
   'pages.home.preferences.heading': 'ဘာသာစကားနှင့် အသွင်အပြင်',
   'pages.home.preferences.buttons': 'ခလုတ်များ',
   'pages.home.preferences.links': 'လင့်ခ်များ',

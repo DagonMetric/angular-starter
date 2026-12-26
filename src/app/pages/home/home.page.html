@@ -3,6 +3,12 @@
   <p class="hero__lead">{{ languageService.translate('pages.home.lead') }}</p>
 </section>
 
+@defer (on idle; hydrate on viewport) {
+  <app-home-playground />
+} @placeholder {
+  <div class="playground-placeholder no-print" aria-hidden="true"></div>
+}
+
 <section class="state-section" aria-labelledby="app-state-heading">
   <h2 id="app-state-heading" class="section-heading">
     {{ languageService.translate('pages.home.stateSection.heading') }}
@@ -35,8 +41,22 @@
   </div>
 </section>
 
-@defer (on idle; hydrate on viewport) {
-  <app-home-playground />
-} @placeholder {
-  <div class="playground-placeholder no-print" aria-hidden="true"></div>
-}
+<section class="info-section" aria-labelledby="app-info-heading">
+  <h2 id="app-info-heading" class="section-heading">
+    {{ languageService.translate('pages.home.infoSection.heading') }}
+  </h2>
+
+  <div class="table-container">
+    <table mat-table [dataSource]="infoRows()" aria-labelledby="app-info-heading">
+      <ng-container matColumnDef="property">
+        <th scope="row" mat-cell *matCellDef="let row" class="info-cell__label">{{ row.property }}</th>
+      </ng-container>
+
+      <ng-container matColumnDef="value">
+        <td mat-cell *matCellDef="let row" class="info-cell__value">{{ row.value }}</td>
+      </ng-container>
+
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+</section>

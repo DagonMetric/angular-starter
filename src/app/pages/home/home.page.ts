@@ -21,11 +21,18 @@ import { SeoService } from '@core/services/seo/seo.service';
 import type { TextSize } from '@core/services/text-size/text-size.models';
 import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
+import { environment } from '../../../environments/environment';
 import { HomePlaygroundComponent } from './home-playground.component';
 
 interface AppStateTableRow {
   readonly id: string;
   readonly icon: string;
+  readonly property: string;
+  readonly value: string;
+}
+
+interface AppInfoTableRow {
+  readonly id: string;
   readonly property: string;
   readonly value: string;
 }
@@ -69,7 +76,50 @@ export class HomePage {
   protected readonly language = computed(() => this.languageSlice()?.code ?? this.siteConfig.defaultLanguage);
   protected readonly textSize = computed<TextSize>(() => this.textSizeSlice() ?? this.siteConfig.defaultTextSize);
 
+  protected readonly appVersion = environment.appVersion;
+  protected readonly releaseDate = environment.releaseDate;
+  protected readonly isProduction = environment.production;
   protected readonly displayedColumns: readonly string[] = ['property', 'value'];
+
+  protected readonly infoRows = computed<readonly AppInfoTableRow[]>(() => {
+    this.language();
+
+    return [
+      {
+        id: 'title',
+        property: this.languageService.translate('common.title'),
+        value: this.languageService.translate(this.siteConfig.titleKey)
+      },
+      ...(this.siteConfig.appId
+        ? [
+            {
+              id: 'appId',
+              property: this.languageService.translate('common.appId'),
+              value: this.siteConfig.appId
+            }
+          ]
+        : []),
+      {
+        id: 'version',
+        property: this.languageService.translate('common.version'),
+        value: `v${this.appVersion}`
+      },
+      {
+        id: 'releaseDate',
+        property: this.languageService.translate('common.releaseDate'),
+        value: `${this.languageService.formatDate(this.releaseDate, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          timeZone: 'UTC'
+        })} UTC`
+      },
+      {
+        id: 'build',
+        property: this.languageService.translate('common.build'),
+        value: this.isProduction ? 'Production' : 'Development'
+      }
+    ];
+  });
 
   protected readonly stateRows = computed<readonly AppStateTableRow[]>(() => {
     const languageState = this.languageSlice();

@@ -62,9 +62,42 @@ describe('Routed Page Components', () => {
     expect(title.getTitle()).toContain('Home');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_CONFIG_VALUE.siteUrl}/`);
 
-    const headerCells = Array.from(el.querySelectorAll('th[mat-header-cell]')).map((cell) => cell.textContent.trim());
+    const headerCells = Array.from(el.querySelectorAll('section.state-section th[mat-header-cell]')).map((cell) =>
+      cell.textContent.trim()
+    );
     expect(headerCells).toEqual(['State Property', 'Current Value']);
-    expect(el.textContent).not.toContain(`v${environment.appVersion}`);
+
+    const playgroundSection = el.querySelector('section.playground-section');
+    expect(playgroundSection).not.toBeNull();
+    expect(playgroundSection?.querySelector('#playground-heading')?.textContent.trim()).toBe('Playground');
+    expect(playgroundSection?.querySelector('section.preferences-section')).not.toBeNull();
+    expect(playgroundSection?.querySelector('section.site-term-section')).not.toBeNull();
+    expect(playgroundSection?.querySelector('section.layout-adjustments-section')).not.toBeNull();
+
+    const sections = Array.from(el.querySelectorAll('section'));
+    const playgroundIndex = sections.findIndex((s) => s.classList.contains('playground-section'));
+    const stateIndex = sections.findIndex((s) => s.classList.contains('state-section'));
+    const infoIndex = sections.findIndex((s) => s.classList.contains('info-section'));
+    expect(playgroundIndex).toBeGreaterThan(-1);
+    expect(stateIndex).toBeGreaterThan(playgroundIndex);
+    expect(infoIndex).toBeGreaterThan(stateIndex);
+
+    const infoSection = el.querySelector('section.info-section');
+    expect(infoSection?.querySelector('#app-info-heading')?.textContent.trim()).toBe('Application Information');
+    const infoRowHeaders = Array.from(infoSection?.querySelectorAll('th[scope="row"][mat-cell]') ?? []).map((cell) =>
+      cell.textContent.trim()
+    );
+    const infoValues = Array.from(infoSection?.querySelectorAll('td[mat-cell]') ?? []).map((cell) =>
+      cell.textContent.trim()
+    );
+    expect(infoRowHeaders).toEqual(['Title', 'App ID', 'Version', 'Release date', 'Build']);
+    expect(infoValues.slice(0, 3)).toEqual([
+      'Angular Starter',
+      'angular-starter.dagonmetric.dev',
+      `v${environment.appVersion}`
+    ]);
+    expect(infoValues[3]).toContain('UTC');
+    expect(infoValues[4]).toBe(environment.production ? 'Production' : 'Development');
 
     expect(el.querySelectorAll('section.preferences-section').length).toBe(1);
     expect(el.querySelector('.section-description')).toBeNull();
@@ -197,20 +230,7 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/about`
     );
-    const headerRows = el.querySelectorAll('tr[mat-header-row]');
-    expect(headerRows.length).toBe(0);
-    const rowHeaders = Array.from(el.querySelectorAll('th[scope="row"][mat-cell]')).map((cell) =>
-      cell.textContent.trim()
-    );
-    const values = Array.from(el.querySelectorAll('td[mat-cell]')).map((cell) => cell.textContent.trim());
-    expect(rowHeaders).toEqual(['Title', 'App ID', 'Version', 'Release date', 'Build']);
-    expect(values.slice(0, 3)).toEqual([
-      'Angular Starter',
-      'angular-starter.dagonmetric.dev',
-      `v${environment.appVersion}`
-    ]);
-    expect(values[3]).toContain('UTC');
-    expect(values[4]).toBe(environment.production ? 'Production' : 'Development');
+    expect(el.querySelector('table')).toBeNull();
     expect(el.querySelector('a')).toBeNull();
   });
 
