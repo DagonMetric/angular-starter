@@ -30,11 +30,12 @@ describe('release script helpers', () => {
     assert.equal(normalizeCliNotes('- Item 1\\n- Item 2'), '- Item 1\n- Item 2');
   });
 
-  it('updates package.json, package-lock.json, environment.base.ts, and status.md', () => {
+  it('updates package.json, package-lock.json, environment.base.ts, status.md, and public/sitemap.xml', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-release-'));
     try {
       mkdirSync(join(tempDir, 'src', 'environments'), { recursive: true });
       mkdirSync(join(tempDir, 'docs', 'project', 'team-context'), { recursive: true });
+      mkdirSync(join(tempDir, 'public'), { recursive: true });
 
       writeFileSync(join(tempDir, 'package.json'), '{\n  "name": "angular-starter",\n  "version": "0.2.3"\n}\n');
       writeFileSync(
@@ -49,13 +50,17 @@ describe('release script helpers', () => {
         join(tempDir, 'docs', 'project', 'team-context', 'status.md'),
         '> **Last Updated**: 2026-12-19\n> **Current Version / Baseline**: `v0.2.3` (`angular-starter`)\n'
       );
+      writeFileSync(
+        join(tempDir, 'public', 'sitemap.xml'),
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset>\n  <url>\n    <loc>https://example.test/</loc>\n    <lastmod>2026-12-19</lastmod>\n  </url>\n</urlset>\n'
+      );
 
       const dryResult = applyReleaseVersionToDir(tempDir, '0.2.4', {
         dryRun: true,
         date: '2026-12-20',
         releaseDate: '2026-12-20T09:15:00Z'
       });
-      assert.equal(dryResult.updatedFiles.length, 4);
+      assert.equal(dryResult.updatedFiles.length, 5);
       assert.match(readFileSync(join(tempDir, 'package.json'), 'utf8'), /"0\.2\.3"/);
 
       const result = applyReleaseVersionToDir(tempDir, '0.2.4', {
@@ -67,7 +72,8 @@ describe('release script helpers', () => {
         'package.json',
         'package-lock.json',
         'src/environments/environment.base.ts',
-        'docs/project/team-context/status.md'
+        'docs/project/team-context/status.md',
+        'public/sitemap.xml'
       ]);
 
       const pkg = JSON.parse(readFileSync(join(tempDir, 'package.json'), 'utf8'));
@@ -83,6 +89,9 @@ describe('release script helpers', () => {
       const statusMd = readFileSync(join(tempDir, 'docs', 'project', 'team-context', 'status.md'), 'utf8');
       assert.match(statusMd, /`v0\.2\.4`/);
       assert.match(statusMd, /2026-12-20/);
+
+      const sitemapXml = readFileSync(join(tempDir, 'public', 'sitemap.xml'), 'utf8');
+      assert.match(sitemapXml, /<lastmod>2026-12-20<\/lastmod>/);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

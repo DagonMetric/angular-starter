@@ -159,7 +159,7 @@ Follow the Angular commit message standard: `<type>(<optional-scope>): <imperati
 Always use the release script (`scripts/release.mjs`) instead of bumping versions or creating release tags manually (see [release-guide.md](./guides/release-guide.md) for all flags, manual fallback, and CI/CD release pipeline details, and [environment-variables-guide.md](./guides/environment-variables-guide.md) for Actions variables/secrets):
 
 - Run `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` from a clean `main` branch.
-- The script synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`), and `docs/project/team-context/status.md`, runs verification, commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes to `origin` (triggering `.github/workflows/release.yml`).
+- The script synchronizes `package.json`, `package-lock.json`, `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`), `docs/project/team-context/status.md`, and `public/sitemap.xml` (`<lastmod>`), runs verification, commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes to `origin` (triggering `.github/workflows/release.yml`).
 - `npm run verify:docs-sync` enforces that `src/environments/environment.base.ts` (`appVersion`) always matches `package.json` (`version`) and that `releaseDate` is a valid UTC ISO-8601 timestamp.
 
 ## Optional Dev Notes Capture (With Confirmation)

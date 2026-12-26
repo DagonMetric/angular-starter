@@ -5,6 +5,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { syncSitemapLastMod } from './sync-seo-files.mjs';
+
 const SEMVER_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 
 /**
@@ -144,6 +146,8 @@ export function applyReleaseVersionToDir(rootDir, nextVersion, options = {}) {
     next = next.replace(/(\*\*Last Updated\*\*:\s*)\d{4}-\d{2}-\d{2}/, `$1${dateStr}`);
     return next;
   });
+
+  updateFile('public/sitemap.xml', (content) => syncSitemapLastMod(content, dateStr));
 
   return { updatedFiles };
 }

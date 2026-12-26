@@ -10,6 +10,7 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
    - `package-lock.json` (`version` and `packages[""].version`)
    - `src/environments/environment.base.ts` (`appVersion` and UTC `releaseDate`, rendered on the Home page)
    - `docs/project/team-context/status.md` (`Current Version / Baseline` and `Last Updated`)
+   - `public/sitemap.xml` (`<lastmod>` synced to the release UTC date)
 3. The script runs verification (`verify:docs-sync`, `lint`, `prettier:check`, `test:scripts`, `test`), commits `chore(release): v<version>`, creates annotated tag `v<version>`, and pushes the branch and tag to `origin`.
 4. Pushing a `v*` tag triggers `.github/workflows/release.yml`, which:
    - Checks out full git history (`fetch-depth: 0`) and re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
