@@ -24,6 +24,8 @@
       #topbar
       class="topbar"
       [class.topbar--contained-grid]="useContainedGrid()"
+      [class.topbar--toolbar-left-brand]="hasToolbarLeftBrand()"
+      [class.topbar--content-left-brand]="effectiveBrandPosition() === 'content-container-left'"
       [class.topbar--has-beside-brand]="hasBesideContentBrand()"
       [class.topbar--has-wide-beside-brand]="hasWideBesideBrand()"
       [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"

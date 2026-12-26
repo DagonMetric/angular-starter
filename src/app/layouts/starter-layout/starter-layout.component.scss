@@ -101,7 +101,7 @@
     border-bottom-color: var(--_hdr-border);
   }
 
-  &--contained-grid:not(&--has-beside-brand) {
+  &--content-left-brand {
     padding-inline: var(--app-container-padding-inline);
   }
 
@@ -534,13 +534,12 @@
 }
 
 @include m.respond-above(m.$breakpoint-tablet) {
-  .topbar:not(.topbar--contained-grid),
-  .topbar--has-beside-brand,
+  .topbar,
   .secondary-toolbar__inner {
     padding-inline: 16px;
   }
 
-  .topbar--contained-grid:not(.topbar--has-beside-brand),
+  .topbar--content-left-brand,
   .secondary-toolbar__inner--contained,
   .layout-main:not(.layout-main--full-bleed) {
     padding-inline: var(--app-container-padding-inline-tablet);
@@ -623,6 +622,10 @@
       margin-inline-start: var(--_g-am);
       padding-inline-end: var(--_g-ap);
     }
+  }
+
+  .topbar--toolbar-left-brand {
+    --_g-np: 0 8px;
   }
 }
 

@@ -780,6 +780,23 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.topbar--has-wide-beside-brand')).toBeNull();
     expect(el.querySelector('nav.topbar__nav--content-container-left')).not.toBeNull();
 
+    // Scrollbar boundary check: when window.innerWidth is 1536px (CSS @media active) but topbarEl.clientWidth is 1521px (15px scrollbar),
+    // measureBesideBrandFit still uses viewportWidth >= 1536 so overflowing beside-content-container stays in toolbar-left without jumping.
+    const originalInnerWidth = window.innerWidth;
+    try {
+      Object.defineProperty(window, 'innerWidth', { value: 1536, configurable: true });
+      if (topbarEl) {
+        Object.defineProperty(topbarEl, 'clientWidth', { value: 1521, configurable: true });
+      }
+      fixture.componentRef.setInput('brandPosition', 'beside-content-container');
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+      expect(el.querySelector('.brand-link--toolbar-left')).not.toBeNull();
+      expect(el.querySelector('.topbar--contained-grid')).toBeNull();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: originalInnerWidth, configurable: true });
+    }
+
     // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> and loading="eager".
     fixture.componentRef.setInput('useCompactLogoOnMobile', true);
     fixture.componentRef.setInput('logoColorMode', 'monochrome');

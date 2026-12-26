@@ -728,7 +728,8 @@ export class StarterLayoutComponent {
           }
 
           if (widthChanged) {
-            scheduleRafMeasure();
+            // Run before paint in the same frame so CSS @media transitions never flash an intermediate frame
+            runMeasure();
           }
         });
 
@@ -1030,9 +1031,10 @@ export class StarterLayoutComponent {
     const desktopGridMinWidth = this.configuredHasWideBesideBrand()
       ? WIDE_BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX
       : BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX;
-    // Below the desktop beside-brand 3-column grid breakpoint (1440px, or 1536px for wide logos), topbar stays a single flex row so SSR/hydration stay identical with zero CLS.
-    if (topbarWidth < Math.max(contentMaxWidth, desktopGridMinWidth)) {
-      this.besideBrandFits.set(true);
+    // Compare against viewport width (including vertical scrollbar, matching CSS @media queries) so
+    // the 15px scrollbar band right above 1440px/1536px never desyncs CSS grid from JS measurement.
+    const viewportWidth = Math.max(topbarWidth, this.win?.innerWidth ?? 0);
+    if (viewportWidth < Math.max(contentMaxWidth, desktopGridMinWidth)) {
       return;
     }
 
