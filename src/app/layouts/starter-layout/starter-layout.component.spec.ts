@@ -53,6 +53,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       useWordMarkLogo: false,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
+      showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,
@@ -137,6 +138,7 @@ describe('StarterLayoutComponent', () => {
               useWordMarkLogo: false,
               useCompactLogoOnMobile: false,
               logoColorMode: 'original',
+              showTitle: true,
               titleMobileMode: 'marquee',
               showLanguagePicker: false,
               showColorModePicker: true,
@@ -820,6 +822,7 @@ describe('StarterLayoutComponent', () => {
                 useWordMarkLogo: false,
                 useCompactLogoOnMobile: false,
                 logoColorMode: 'original',
+                showTitle: true,
                 titleMobileMode: 'ellipsis',
                 showLanguagePicker: false,
                 showColorModePicker: false,
@@ -856,6 +859,17 @@ describe('StarterLayoutComponent', () => {
 
       // Switching back to ellipsis disconnects the observer
       fixture.componentRef.setInput('titleMobileMode', 'ellipsis');
+      fixture.detectChanges();
+      expect(disconnectSpy).toHaveBeenCalled();
+
+      // Re-enabling marquee then hiding the title also disconnects the observer
+      observeSpy.mockClear();
+      disconnectSpy.mockClear();
+      fixture.componentRef.setInput('titleMobileMode', 'marquee');
+      fixture.detectChanges();
+      expect(observeSpy).toHaveBeenCalledTimes(2);
+
+      fixture.componentRef.setInput('showTitle', false);
       fixture.detectChanges();
       expect(disconnectSpy).toHaveBeenCalled();
     } finally {
@@ -1072,5 +1086,140 @@ describe('StarterLayoutComponent', () => {
     await harness.navigateByUrl('/docs/narrow');
     expect(el?.querySelector('main.layout-main--contained')).not.toBeNull();
     expect(el?.querySelector('main.layout-main--full-bleed')).toBeNull();
+  });
+
+  it('supports logo-only topToolbar.showTitle: false with accessible alt text, brand positions, and no-logo fallback', () => {
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Starter App',
+            'site.emptyAlt': '   ',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    const layoutConfigService = TestBed.inject(StarterLayoutConfigService);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const topbarEl = el.querySelector<HTMLElement>('mat-toolbar.topbar');
+    const initialTitleEl = el.querySelector<HTMLElement>('.brand-link__name');
+
+    // Cache a wide title at 1440px in beside-content-container so we verify showTitle: false ignores stale title width
+    if (topbarEl && initialTitleEl) {
+      Object.defineProperty(topbarEl, 'clientWidth', { value: 1440, configurable: true });
+      Object.defineProperty(initialTitleEl, 'scrollWidth', { value: 140, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+    }
+    expect(el.querySelector('.brand-link--content-container-left')).not.toBeNull();
+
+    // Hide title via StarterLayoutConfigService override -> beside-content-container now fits 32px logo in 96px gutter
+    layoutConfigService.patch({ showTitle: false });
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__name')).toBeNull();
+    const besideLink = el.querySelector<HTMLAnchorElement>('.brand-link--beside-content-container');
+    expect(besideLink).not.toBeNull();
+    expect(besideLink?.getAttribute('aria-hidden')).toBeNull();
+    expect(besideLink?.getAttribute('tabindex')).toBeNull();
+    expect(besideLink?.querySelector<HTMLImageElement>('img.brand-link__logo')?.getAttribute('alt')).toBe(
+      'Starter App'
+    );
+    expect(el.querySelector('.topbar__brand--logo-only')).not.toBeNull();
+
+    // cross-content-container with showTitle: false promotes the beside logo to the sole focusable Home link
+    fixture.componentRef.setInput('brandPosition', 'cross-content-container');
+    fixture.detectChanges();
+    const crossLink = el.querySelector<HTMLAnchorElement>('.brand-link--beside-content-container');
+    expect(crossLink).not.toBeNull();
+    expect(crossLink?.getAttribute('aria-hidden')).toBeNull();
+    expect(crossLink?.getAttribute('tabindex')).toBeNull();
+    expect(crossLink?.querySelector<HTMLImageElement>('img.brand-link__logo')?.getAttribute('alt')).toBe('Starter App');
+    expect(el.querySelector('.brand-link--content-container-left')).toBeNull();
+
+    // content-container-left and toolbar-left also render logo-only with non-empty alt text
+    fixture.componentRef.setInput('brandPosition', 'content-container-left');
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__name')).toBeNull();
+    expect(
+      el
+        .querySelector<HTMLImageElement>('.brand-link--content-container-left img.brand-link__logo')
+        ?.getAttribute('alt')
+    ).toBe('Starter App');
+
+    fixture.componentRef.setInput('brandPosition', 'toolbar-left');
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__name')).toBeNull();
+    expect(
+      el.querySelector<HTMLImageElement>('.brand-link--toolbar-left img.brand-link__logo')?.getAttribute('alt')
+    ).toBe('Starter App');
+
+    // Empty logo.altKey translation falls back to siteTitle so logo-only Home link never loses its accessible name
+    fixture.componentRef.setInput('logo', {
+      path: '/icons/favicon.svg',
+      altKey: 'site.emptyAlt',
+      width: 32,
+      height: 32
+    });
+    fixture.detectChanges();
+    expect(
+      el.querySelector<HTMLImageElement>('.brand-link--toolbar-left img.brand-link__logo')?.getAttribute('alt')
+    ).toBe('Starter App');
+
+    // When no logo is configured at all, showTitle: false safely falls back to rendering the site title
+    TestBed.resetTestingModule();
+    const configWithoutLogos = createTestSiteConfig();
+    const baseLayout = configWithoutLogos.layout;
+    const baseTopToolbar = baseLayout?.topToolbar;
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig({
+          ...configWithoutLogos,
+          layout: {
+            ...baseLayout,
+            useContentContainer: true,
+            logo: undefined,
+            wordMarkLogo: undefined,
+            ...(baseTopToolbar ? { topToolbar: { ...baseTopToolbar, showTitle: false } } : {})
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const noLogoFixture = TestBed.createComponent(StarterLayoutComponent);
+    noLogoFixture.detectChanges();
+    const noLogoEl = noLogoFixture.nativeElement as HTMLElement;
+    expect(noLogoEl.querySelector('.brand-link__logo')).toBeNull();
+    expect(noLogoEl.querySelector('.brand-link__name')?.textContent.trim()).toBe('Starter App');
   });
 });

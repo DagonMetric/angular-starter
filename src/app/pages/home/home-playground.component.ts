@@ -99,6 +99,7 @@ export class HomePlaygroundComponent {
     'content-container-left'
   ];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
+  protected readonly hasBrandLogo = Boolean(this.siteConfig.layout?.logo || this.siteConfig.layout?.wordMarkLogo);
 
   protected readonly defaultQueryParams = {
     [this.languageService.queryParam]: this.siteConfig.defaultLanguage,

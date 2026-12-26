@@ -64,6 +64,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       useWordMarkLogo: true,
       useCompactLogoOnMobile: false,
       logoColorMode: 'original',
+      showTitle: true,
       titleMobileMode: 'marquee',
       showLanguagePicker: false,
       showColorModePicker: false,

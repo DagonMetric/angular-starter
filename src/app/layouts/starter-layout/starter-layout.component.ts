@@ -222,6 +222,9 @@ export class StarterLayoutComponent {
   readonly logoColorMode = input<LogoColorMode, LogoColorMode | undefined>(this.topToolbarConfig.logoColorMode, {
     transform: (v) => v ?? this.topToolbarConfig.logoColorMode
   });
+  readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
+    transform: (v) => v ?? this.topToolbarConfig.showTitle
+  });
   readonly titleMobileMode = input<TopToolbarTitleMobileMode, TopToolbarTitleMobileMode | undefined>(
     this.topToolbarConfig.titleMobileMode,
     { transform: (v) => v ?? this.topToolbarConfig.titleMobileMode }
@@ -317,6 +320,9 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveTextColorMode = computed(
     () => this.layoutConfigService.overrides().textColorMode ?? this.textColorMode()
+  );
+  protected readonly configuredShowTitle = computed(
+    () => this.layoutConfigService.overrides().showTitle ?? this.showTitle()
   );
   protected readonly effectiveTitleMobileMode = computed(
     () => this.layoutConfigService.overrides().titleMobileMode ?? this.titleMobileMode()
@@ -433,10 +439,13 @@ export class StarterLayoutComponent {
   );
 
   protected readonly hasVisibleLogo = computed(() => Boolean(this.activeTopToolbarLogo()));
+  protected readonly effectiveShowTitle = computed(() => this.configuredShowTitle() || !this.hasVisibleLogo());
   protected readonly showLogoInToolbarLeft = computed(
     () => this.hasVisibleLogo() && this.effectiveBrandPosition() === 'toolbar-left'
   );
-  protected readonly showTitleInToolbarLeft = computed(() => this.effectiveBrandPosition() === 'toolbar-left');
+  protected readonly showTitleInToolbarLeft = computed(
+    () => this.effectiveShowTitle() && this.effectiveBrandPosition() === 'toolbar-left'
+  );
   protected readonly hasToolbarLeftBrand = computed(
     () => this.showLogoInToolbarLeft() || this.showTitleInToolbarLeft()
   );
@@ -447,7 +456,7 @@ export class StarterLayoutComponent {
         this.effectiveBrandPosition() === 'cross-content-container')
   );
   protected readonly showTitleInBesideContent = computed(
-    () => this.effectiveBrandPosition() === 'beside-content-container'
+    () => this.effectiveShowTitle() && this.effectiveBrandPosition() === 'beside-content-container'
   );
   protected readonly hasBesideContentBrand = computed(
     () => this.showLogoInBesideContent() || this.showTitleInBesideContent()
@@ -473,7 +482,9 @@ export class StarterLayoutComponent {
     const configured = this.configuredBrandPosition();
     return configured === 'beside-content-container' || configured === 'cross-content-container';
   });
-  protected readonly needsTitleMarqueeMeasure = computed(() => this.effectiveTitleMobileMode() === 'marquee');
+  protected readonly needsTitleMarqueeMeasure = computed(
+    () => this.effectiveShowTitle() && this.effectiveTitleMobileMode() === 'marquee'
+  );
   protected readonly needsLayoutMeasure = computed(
     () => this.needsBesideBrandMeasure() || this.needsTitleMarqueeMeasure()
   );
@@ -482,8 +493,9 @@ export class StarterLayoutComponent {
   );
   protected readonly showTitleInContentContainerLeft = computed(
     () =>
-      this.effectiveBrandPosition() === 'content-container-left' ||
-      this.effectiveBrandPosition() === 'cross-content-container'
+      this.effectiveShowTitle() &&
+      (this.effectiveBrandPosition() === 'content-container-left' ||
+        this.effectiveBrandPosition() === 'cross-content-container')
   );
   protected readonly hasContentContainerLeftBrand = computed(
     () => this.showLogoInContentContainerLeft() || this.showTitleInContentContainerLeft()
@@ -517,11 +529,17 @@ export class StarterLayoutComponent {
   protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
   protected readonly topToolbarLogoAlt = computed(() => {
     const logo = this.activeTopToolbarLogo();
-    return logo ? this.languageService.translate(logo.altKey) : '';
+    if (!logo) {
+      return '';
+    }
+    return this.languageService.translate(logo.altKey).trim() || this.siteTitle();
   });
   protected readonly footerLogoAlt = computed(() => {
     const logo = this.activeFooterLogo();
-    return logo ? this.languageService.translate(logo.altKey) : '';
+    if (!logo) {
+      return '';
+    }
+    return this.languageService.translate(logo.altKey).trim() || this.siteTitle();
   });
   protected readonly settingsMenuLabel = computed(() => {
     const key =
@@ -787,6 +805,7 @@ export class StarterLayoutComponent {
       this.languageService.language();
       this.activeTopToolbarLogo();
       this.configuredBrandPosition();
+      this.effectiveShowTitle();
       this.effectiveTitleMobileMode();
       this.effectiveUseContentContainer();
       this.effectiveShowNavIn();
@@ -1020,7 +1039,7 @@ export class StarterLayoutComponent {
     const logoWidth = this.hasVisibleLogo() ? (this.activeTopToolbarLogo()?.width ?? 0) : 0;
     let requiredWidth = logoWidth;
 
-    if (configured === 'beside-content-container') {
+    if (configured === 'beside-content-container' && this.effectiveShowTitle()) {
       const currentLang = this.languageService.language();
       if (this.lastMeasuredTitleLang !== currentLang) {
         this.lastMeasuredTitleLang = currentLang;
