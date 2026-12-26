@@ -71,6 +71,10 @@
   }
 }
 
+.layout-shell--sticky-secondary-only .topbar {
+  background-color: var(--_hdr-bg);
+}
+
 .topbar,
 .secondary-toolbar {
   min-height: 0;
@@ -277,6 +281,8 @@
 
   &--sticky-solo {
     background-color: var(--_hdr-bg);
+    // Clip upward box-shadow blur so it does not bleed onto the non-sticky topbar above while scrolling out
+    clip-path: inset(0 0 -24px 0);
   }
 
   &--text-muted {
