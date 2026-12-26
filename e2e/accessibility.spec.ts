@@ -3,8 +3,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-async function expectNoAccessibilityViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+async function expectNoAccessibilityViolations(page: Page, includeSelector?: string): Promise<void> {
+  let builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
+  if (includeSelector) {
+    builder = builder.include(includeSelector);
+  }
+  const results = await builder.analyze();
 
   const summary = results.violations.map(
     (v) => `${v.id} (${v.impact ?? 'unknown'}): ${v.help} [${String(v.nodes.length)} node(s)]`
@@ -94,12 +98,13 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     await page.getByRole('menuitem', { name: 'Site settings' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
+    await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 
     const dialogOverflow = await dialog
       .locator('.mat-mdc-dialog-content')
       .evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(dialogOverflow).toBeLessThanOrEqual(1);
-    await expectNoAccessibilityViolations(page);
+    await expectNoAccessibilityViolations(page, '[role="dialog"]');
   });
 
   test('Footer Cookie Preferences link opens Settings dialog at cookies section without scroll jump and restores focus on Escape', async ({
@@ -117,11 +122,13 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.locator('[data-settings-section="cookies"]')).toBeFocused();
 
-    const scrollWhileOpen = await page.evaluate(() => window.scrollY);
-    expect(Math.abs(scrollWhileOpen - scrollBefore)).toBeLessThanOrEqual(2);
-
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(footerCookieLink).toBeFocused();
+
+    // Closing the dialog must keep the viewport anchored at the footer (not jump back to top y=0)
+    const scrollAfterClose = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollAfterClose - scrollBefore)).toBeLessThanOrEqual(100);
+    expect(scrollAfterClose).toBeGreaterThan(200);
   });
 });

@@ -375,6 +375,7 @@
 }
 
 .site-footer {
+  contain: layout style;
   background-color: var(--mat-sys-surface);
   padding-block: 24px;
 
