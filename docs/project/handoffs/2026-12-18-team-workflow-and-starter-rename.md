@@ -23,7 +23,7 @@ Established a reusable Shared Project Knowledge Base, Persistent Agent Rules, an
 - `docs/` — Reorganized into `01-specs/`..`07-guides/`, added `docs/README.md`, deduplicated cross-doc content, and added bidirectional spec/service/layout links.
 - `.agents/skills/team-workflow/SKILL.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`, `README.md` — Wired shared team workflow and verifier maintenance rules.
 - `scripts/verify-docs-sync.mjs` — Added Suite 8 (`verifyMasterLayoutsAndTeamKnowledgeBase()`).
-- `package.json`, `package-lock.json`, `angular.json`, `src/index.html`, `src/app/config/**`, `public/**` — Renamed project to `Angular Starter` / `angular-starter` / `angular-starter.dagonmetric.dev` (and Myanmar localized title `အန်ဂူလာ စတာတာ`).
+- `package.json`, `package-lock.json`, `angular.json`, `src/index.html`, `src/app/config/**`, `public/**` — Renamed project to `Angular Starter` / `angular-starter` / `angular-starter.dagonmetric.dev` (and Myanmar localized title `အန်ဂူလာ စတက်တာ`).
 
 ## 4. Verification Status
 

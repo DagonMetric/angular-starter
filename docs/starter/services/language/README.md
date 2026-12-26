@@ -2,7 +2,7 @@
 
 Reusable, SSR-safe Angular v22+ internationalization service managing the active locale signal, multi-strategy SEO & SPA routing (`'prefix-except-default' | 'prefix-always' | 'query-param' | 'none'`), eager and lazy/async translation dictionary loading (`TRANSLATION_LOADER` / `provideTranslationLoader`), CLDR pluralization (`translatePlural`), bounded-cache `Intl` formatters (`formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, `formatList`), `<html lang>` / `<html dir>` & Angular CDK `Directionality` RTL synchronization, SSR `Accept-Language` & browser `NAVIGATOR` negotiation, `LocalizedRoutePipe`, and `LocalizedRouteReuseStrategy`.
 
-> **Related i18n Spec**: See [i18n.md](../../specs/i18n.md) for supported locales, routing strategy selection across website types, dictionary conventions, and SEO `hreflang` rules.
+> **Related i18n Spec**: See [i18n.md](../../specs/i18n.md) for supported locales, routing strategy selection across website types, dictionary conventions, SEO `hreflang` rules, and the canonical English → Myanmar (`en` → `my`) translation rules (SSOT).
 
 ## 1. Requirements
 

@@ -116,7 +116,7 @@ function createTempProjectCopy() {
     [
       'export const MY_TRANSLATIONS = {',
       "  'site.title': 'အန်ဂူလာ စတက်တာ',",
-      "  'site.description': 'စတာတာ ဖော်ပြချက်။',",
+      "  'site.description': 'စတက်တာ ဖော်ပြချက်။',",
       "  'site.organizationName': 'DagonMetric',",
       "  'site.logoAlt': 'အန်ဂူလာ စတက်တာ'",
       '};',

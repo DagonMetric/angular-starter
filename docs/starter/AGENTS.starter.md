@@ -115,10 +115,14 @@ Every page, component, service, layout, stylesheet, and Express middleware writt
 ## Localization & Site Terminology (`siteTerm`)
 
 - **Check `SITE_CONFIG.siteTerm` Before Generating Copy**: Before writing or updating user-facing copy, legal pages (Privacy/Terms), cookie consent text, SEO descriptions, onboarding text, or product docs, check `siteTerm` (`'website' | 'app'`, default `'website'`) and `siteTermLabel` (`{ websiteNameKey, appNameKey }`) in `src/app/config/site.config.ts`.
-- **Use `{{siteTerm}}` in Localized Dictionaries**: In `src/app/config/i18n/*.ts`, use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`, `"site"`, `"app"`, or `"application"` whenever copy refers generically to the product itself. `LanguageService.translate()` and `translatePlural()` resolve `{{siteTerm}}` automatically from `SITE_CONFIG.siteTerm` + `SITE_CONFIG.siteTermLabel` (e.g., `'website'` / `'app'` in English and `'ဝက်ဘ်ဆိုက်'` / `'အက်ပ်'` in Myanmar).
+- **Use `{{siteTerm}}` in Localized Dictionaries**: In `src/app/config/i18n/*.ts` and co-located `*.i18n.ts`, use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`, `"site"`, `"app"`, or `"application"` whenever copy refers generically to the product itself. `LanguageService.translate()` and `translatePlural()` resolve `{{siteTerm}}` automatically from `SITE_CONFIG.siteTerm` + `SITE_CONFIG.siteTermLabel` (e.g., `'website'` / `'app'` in English and `'ဝက်ဘ်ဆိုက်'` / `'အက်ပ်'` in Myanmar).
 - **Grammar-Safe Phrasing**: In English strings, pair `{{siteTerm}}` with determiners that work for both `"website"` and `"app"` — such as `"this {{siteTerm}}"`, `"the {{siteTerm}}"`, or `"our {{siteTerm}}"` — and **never** write `"a {{siteTerm}}"` (which produces `"a app"`). In Myanmar, `"ဤ{{siteTerm}}"` / `"{{siteTerm}}"` works cleanly for both `'ဝက်ဘ်ဆိုက်'` and `'အက်ပ်'`.
-- **Myanmar Terminology Spelling Standard**: In Myanmar (`my`) translations and copy, always translate **"Website"** as **`ဝက်ဘ်ဆိုက်`** (never `ဝဘ်ဆိုဒ်`) and **"Site"** as **`ဆိုက်`** (never `ဝဘ်ဆိုဒ်` or `ဆိုဒ်`), e.g. `"Site settings"` → `"ဆိုက် ဆက်တင်များ"`.
 - **Static Prose Consistency**: When writing non-i18n prose (e.g., `README.md`, `docs/project/prd.md`, release notes, or static copy), consistently refer to the product according to the configured `SITE_CONFIG.siteTerm` (`website` vs `app`).
+
+### English-to-Myanmar Translation Rules
+
+- **Single Source of Truth (SSOT)**: Before writing, translating, or reviewing any Myanmar (`my`) dictionaries (`src/app/config/i18n/my.ts`, `*.i18n.ts`), UI copy, tests, or documentation, consult and strictly follow the canonical glossary and constraints in [English-to-Myanmar Translation Rules (`docs/starter/specs/i18n.md`)](./specs/i18n.md#6-english-to-myanmar-translation-rules-ssot).
+- **Mandatory Rules & Maintenance**: Always enforce the SSOT glossary (including `Angular Starter` → `အန်ဂူလာ စတက်တာ`, `Website` → `ဝက်ဘ်ဆိုက်` — never `ဝဘ်ဆိုဒ်`, `Site` → `ဆိုက်` — never `ဆိုဒ်`, and standard Unicode — never Zawgyi). Add or update all future `en` → `my` terminology rules in `docs/starter/specs/i18n.md` only so terminology stays in one place.
 
 ## Services & Reusability (White-Label Architecture)
 
