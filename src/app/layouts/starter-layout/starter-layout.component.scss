@@ -534,6 +534,7 @@
 }
 
 @include m.respond-above(m.$breakpoint-tablet) {
+  .topbar:not(.topbar--contained-grid),
   .secondary-toolbar__inner {
     padding-inline: 16px;
   }
@@ -647,7 +648,6 @@
 @include m.respond-above(m.$breakpoint-desktop) {
   .topbar:not(.topbar--contained-grid) {
     gap: 12px;
-    padding-inline: 16px;
     justify-content: space-between;
 
     .topbar__brand {
