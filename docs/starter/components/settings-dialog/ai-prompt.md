@@ -14,7 +14,8 @@ Generate the reusable, brand-agnostic Angular v22+ Material 3 `SettingsDialogCom
 - TypeScript strict mode, inline type imports (`import { type Foo }`), `sort-imports` with `ignoreDeclarationSort: true`, no `console.*`, no `any`.
 - Prettier formatting: `printWidth: 120`, `tabWidth: 2`, `singleQuote: true`, `trailingComma: 'none'`, `endOfLine: 'lf'`.
 - Reusable layer rule: never import from `@config/*`, `@layouts/*`, or `/pages/`.
-- Style exclusively with `--mat-sys-*` and `--app-*` CSS custom properties; preserve zero CLS and `prefers-reduced-motion` support.
+- Do NOT import `@angular/material/select` or `@angular/material/form-field`; reuse `LanguageSwitcherComponent` (`variant="select"`) when `supportedLanguages.length > 2`.
+- Style exclusively with `--mat-sys-*` and `--app-*` CSS custom properties; preserve zero CLS, `320px` + `text-size=large` WCAG 1.4.10 reflow, `prefers-reduced-motion`, and `@media (forced-colors: active)` support.
 
 ### Exported Types & Constants (`settings-dialog.models.ts`, re-exported from `settings-dialog.component.ts`)
 
@@ -26,25 +27,28 @@ Generate the reusable, brand-agnostic Angular v22+ Material 3 `SettingsDialogCom
 6. `export const SETTINGS_DIALOG_QUERY_VALUE = 'settings'`
 7. `export const SETTINGS_DIALOG_SECTION_QUERY_PARAM = 'dialog-section'`
 8. `export function isSettingsDialogSection(value: unknown): value is SettingsDialogSection`
-9. `export class SettingsDialogComponent` (`selector: 'app-settings-dialog'`)
+9. `export class SettingsDialogComponent` (`selector: 'app-settings-dialog'`) with public `focusSection(section: SettingsDialogSection): void`.
 
 ### Component Behavior & Template
 
 1. **Injections**: `ElementRef<HTMLElement>`, `DestroyRef`, `WINDOW`, optional `MAT_DIALOG_DATA` (`SettingsDialogData | null`), optional `MatDialogRef<SettingsDialogComponent>`, `ColorModeService`, `TextSizeService`, `LanguageService`, and `CookieConsentService`.
-2. **Header**: Flex row with `<h2 mat-dialog-title>` (resolving `settings.siteTitle` when `languageService.siteTerm() === 'website'` and the translation exists, otherwise `settings.title`) and close `<button mat-icon-button mat-dialog-close>` (`close` icon, `appearance.settings.close` `aria-label`), followed by `<mat-divider />`.
-3. **Body (`<mat-dialog-content class="settings-dialog__body">`)**:
+2. **Per-Instance IDs & Memoized Labels**:
+   - Build a deterministic, SSR-safe `idPrefix` from `dialogRef?.id || \`settings-dialog-${String(++nextSettingsDialogInstanceId)}\``and derive all section/heading/description IDs from`ids`.
+   - Memoize all template strings in `labels = computed(...)` plus `colorModeOptions = computed(...)` and `textSizeOptions = computed(...)` so control interactions never re-run redundant `translate()` calls.
+3. **Header**: Flex row with `<h2 mat-dialog-title>` (resolving `settings.siteTitle` when `languageService.siteTerm() === 'website'` and the translation exists, otherwise `settings.title`) and close `<button mat-icon-button mat-dialog-close>` (`close` icon, `[aria-label]="labels().close"`), followed by `<mat-divider />`.
+4. **Body (`<mat-dialog-content class="settings-dialog__body">`)**:
    - **Appearance & language section** (`appearance.settings.title`):
-     - `data-settings-section="color-mode"`: `palette` icon, heading/description, horizontal pill buttons for `COLOR_MODES` with active `check` icon and `aria-pressed`.
-     - `data-settings-section="text-size"`: `format_size` icon, heading/description, `<mat-slider showTickMarks>` (`0..2`) + 3 clickable `.settings-dialog__slider-stop` buttons.
-     - `data-settings-section="language"` (only when `languageService.isMultiLanguage`): `language` icon, heading/description, outlined `<mat-select>` when `supportedLanguages.length > 2`, otherwise horizontal pill toggle buttons.
+     - `data-settings-section="color-mode"` (`role="group"`, `tabindex="-1"`, `[attr.aria-labelledby]="ids.colorModeHeading"`): `palette` icon, heading/description, horizontal wrap-safe pill buttons for `colorModeOptions()` with active `check` icon and `aria-pressed`.
+     - `data-settings-section="text-size"` (`role="group"`, `tabindex="-1"`, `[attr.aria-labelledby]="ids.textSizeHeading"`): `format_size` icon, heading/description, centered `<mat-slider showTickMarks [displayWith]="formatTextSizeThumb">` (`0..2`, `<input matSliderThumb [value]="textSizeIndex()" [attr.aria-label]="labels().textSizeLabel" [attr.aria-valuetext]="currentTextSizeLabel()" [attr.aria-describedby]="ids.textSizeDesc">`) + `role="group"` of 3 clickable `.settings-dialog__slider-stop` buttons (`min-height: 2.5rem; min-width: 2.75rem`).
+     - `data-settings-section="language"` (only when `languageService.isMultiLanguage`, with `[attr.aria-busy]="languageService.isLoading() ? 'true' : null"`): `language` icon, heading/description, `<app-language-switcher class="settings-dialog__language-switcher" variant="select" [fullWidth]="true" [ariaDescribedBy]="ids.languageDesc" />` when `supportedLanguages.length > 2`, otherwise horizontal pill toggle buttons with `<span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span>`.
    - **Cookie preferences section** (only when `cookieConsentService.enabled`, preceded by `<mat-divider />`):
-     - `data-settings-section="cookies"`: flex row (`.settings-dialog__toggle-row`) pairing `cookie` icon + `cookieConsent.analytics.label` heading with `<mat-slide-toggle class="settings-dialog__cookie-toggle">` bound to `[checked]="cookieConsentService.isAnalyticsAllowed()"`, `[disabled]="!cookieConsentService.showDecline"`, `aria-labelledby="settings-dialog-cookie-consent-heading"`, `aria-describedby="settings-dialog-cookie-consent-desc"`, and `(change)="onCookieConsentToggle($event.checked)"`.
+     - `data-settings-section="cookies"` (`role="group"`, `tabindex="-1"`, `[attr.aria-labelledby]="ids.cookieConsentHeading"`): wrap-safe flex row (`.settings-dialog__toggle-row`) pairing `cookie` icon + `cookieConsent.analytics.label` heading with `<mat-slide-toggle class="settings-dialog__cookie-toggle">` bound to `[checked]="cookieConsentService.isAnalyticsAllowed()"`, `[disabled]="!cookieConsentService.showDecline"`, `[aria-labelledby]="ids.cookieConsentHeading"`, `[aria-describedby]="ids.cookieConsentDesc"`, and `(change)="onCookieConsentToggle($event.checked)"`.
      - Description paragraph with `cookieConsent.analytics.description` and conditional `learnMorePath` link:
-       - If `/^https?:\/\//i.test(raw)`: interpolate `{lang}` with `encodeURIComponent(languageService.language())`, render `<a class="settings-dialog__link settings-dialog__link--external" [href]="externalUrl" target="_blank" rel="noopener noreferrer">` (NO `mat-dialog-close`), `open_in_new` `<mat-icon class="settings-dialog__external-icon" aria-hidden="true">`, and `<span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>`.
+       - If `/^https?:\/\//i.test(raw)`: interpolate `{lang}` with `encodeURIComponent(languageService.language())`, render `<a class="settings-dialog__link settings-dialog__link--external" [href]="externalUrl" target="_blank" rel="noopener noreferrer">` (NO `mat-dialog-close`), `open_in_new` `<mat-icon class="settings-dialog__external-icon" aria-hidden="true">`, and `<span class="visually-hidden">&#32;({{ labels().opensInNewTab }})</span>`.
        - Otherwise: split `#fragment`, render `<a class="settings-dialog__link" mat-dialog-close [routerLink]="routePath | localizedRoute: languageService.language()" [fragment]="learnMoreFragment">`.
-4. **Section Scroll, Focus & Highlight**:
-   - Every `.settings-dialog__group` has `tabindex="-1"`, `data-settings-section="<section>"`, `[class.settings-dialog__group--highlighted]="highlightedSection() === '<section>'"`, and pre-allocated transparent `2px` border + balanced padding/negative margin with `400ms ease-out` transition (disabled under `prefers-reduced-motion: reduce`) for zero-CLS highlight fade-out.
-   - When `dialogData?.section` is provided, in `afterNextRender`: find `[data-settings-section="${section}"]`, set `highlightedSection.set(section)`, call `scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' })`, call `focus({ preventScroll: true })`, re-focus on `dialogRef.afterOpened()` (cleaned up via `destroyRef`), and clear `highlightedSection` after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`), clearing the timeout in `destroyRef.onDestroy`.
+5. **Section Scroll, Focus & Highlight (`focusSection`)**:
+   - Every `.settings-dialog__group` has `role="group"`, `tabindex="-1"`, `data-settings-section="<section>"`, `[attr.aria-labelledby]`, `[class.settings-dialog__group--highlighted]="highlightedSection() === '<section>'"`, and pre-allocated transparent `2px` border + positive padding (no negative horizontal margin clipping inside `overflow-x: hidden`) with `400ms ease-out` `border-color`/`background-color` transition (disabled under `prefers-reduced-motion: reduce`) for zero-CLS highlight fade-out.
+   - When `dialogData?.section` is provided, in `afterNextRender` invoke `this.focusSection(targetSection)`: find `[data-settings-section="${section}"]`, set `highlightedSection.set(section)`, call `scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' })`, call `focus({ preventScroll: true })`, re-focus on `dialogRef.afterOpened()`, and clear `highlightedSection` after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`), clearing the timeout and `afterOpened()` subscription in `destroyRef.onDestroy`.
 
 ### Tests
 

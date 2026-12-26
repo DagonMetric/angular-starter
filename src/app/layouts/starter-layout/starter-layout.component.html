@@ -106,6 +106,7 @@
             class="topbar__more-trigger"
             [matMenuTriggerFor]="topbarMoreMenu"
             [attr.aria-label]="languageService.translate('common.moreOptions')"
+            (menuOpened)="prefetchSettingsDialog()"
           >
             <mat-icon aria-hidden="true">more_vert</mat-icon>
           </button>
@@ -372,6 +373,9 @@
                   queryParamsHandling="merge"
                   preserveFragment
                   rel="nofollow"
+                  (pointerenter)="prefetchQueryLinkDialog(item.path)"
+                  (focus)="prefetchQueryLinkDialog(item.path)"
+                  (click)="onFooterQueryLinkClick($event, item.path)"
                 >
                   {{ languageService.translate(item.labelKey, footerTranslationParams()) }}
                 </a>

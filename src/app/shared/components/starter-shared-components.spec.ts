@@ -205,7 +205,13 @@ describe('Shared UI Components', () => {
     expect(el.textContent).toContain('Select your preferred display language.');
     expect(el.querySelector('mat-slider')).not.toBeNull();
     expect(el.querySelectorAll('.settings-dialog__slider-stop').length).toBe(3);
+    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('role')).toBe('group');
+    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(el.querySelector('app-language-switcher')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
+
+    const sliderInput = el.querySelector<HTMLInputElement>('input[matSliderThumb]');
+    expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Default');
 
     const toggleButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
     const darkBtn = toggleButtons.find((btn) => btn.textContent.includes('Dark'));
@@ -220,15 +226,17 @@ describe('Shared UI Components', () => {
     smallStop?.click();
     fixture.detectChanges();
     expect(TestBed.inject(TextSizeService).textSize()).toBe('small');
+    expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Small');
 
     const myBtn = toggleButtons.find((btn) => btn.textContent.includes('မြန်မာ'));
+    expect(myBtn?.querySelector('span[lang="my"]')?.textContent.trim()).toBe('မြန်မာ');
     myBtn?.click();
     fixture.detectChanges();
     expect(TestBed.inject(LanguageService).language()).toBe('my');
     expect(myBtn?.querySelector('.settings-dialog__check-icon')?.textContent.trim()).toBe('check');
   });
 
-  it('renders mat-select for language in SettingsDialogComponent when more than 2 languages are configured', () => {
+  it('renders LanguageSwitcherComponent select variant in SettingsDialogComponent when more than 2 languages are configured', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -258,7 +266,15 @@ describe('Shared UI Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('mat-select')).not.toBeNull();
+    expect(el.querySelector('mat-select')).toBeNull();
+    const switcher = el.querySelector('app-language-switcher');
+    expect(switcher).not.toBeNull();
+    const triggerBtn = switcher?.querySelector<HTMLButtonElement>('button.language-switcher__select--full-width');
+    expect(triggerBtn).not.toBeNull();
+    expect(triggerBtn?.getAttribute('aria-label')).toBe('Language: English');
+    const descId = triggerBtn?.getAttribute('aria-describedby');
+    expect(descId).toBeTruthy();
+    expect(el.querySelector(`#${descId ?? ''}`)?.textContent.trim()).toBe('Select your preferred display language.');
   });
 
   it('hides language picker and settings language group when only a single language is configured', () => {
@@ -288,7 +304,7 @@ describe('Shared UI Components', () => {
 
     const dialogFixture = TestBed.createComponent(SettingsDialogComponent);
     dialogFixture.detectChanges();
-    expect((dialogFixture.nativeElement as HTMLElement).querySelector('#settings-dialog-language-heading')).toBeNull();
+    expect((dialogFixture.nativeElement as HTMLElement).querySelector('[data-settings-section="language"]')).toBeNull();
   });
 
   it('renders CookieConsentComponent after hydration, persists acceptance, hides banner, and tracks accept_cookies', async () => {
@@ -531,6 +547,8 @@ describe('Shared UI Components', () => {
       const el = fixture.nativeElement as HTMLElement;
       const languageGroup = el.querySelector<HTMLElement>('[data-settings-section="language"]');
       expect(languageGroup).not.toBeNull();
+      expect(languageGroup?.getAttribute('role')).toBe('group');
+      expect(languageGroup?.getAttribute('aria-labelledby')).toBeTruthy();
       expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(true);
       expect(document.activeElement).toBe(languageGroup);
 
@@ -541,6 +559,13 @@ describe('Shared UI Components', () => {
       vi.advanceTimersByTime(1);
       fixture.detectChanges();
       expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(false);
+
+      // Re-targeting via public focusSection() focuses and highlights the requested section
+      const colorModeGroup = el.querySelector<HTMLElement>('[data-settings-section="color-mode"]');
+      fixture.componentInstance.focusSection('color-mode');
+      fixture.detectChanges();
+      expect(colorModeGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(true);
+      expect(document.activeElement).toBe(colorModeGroup);
     } finally {
       vi.useRealTimers();
     }

@@ -307,6 +307,10 @@ describe('StarterLayoutComponent', () => {
     await vi.waitFor(() => {
       expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
         width: 'min(480px, 92vw)',
+        maxWidth: '92vw',
+        maxHeight: '90dvh',
+        ariaModal: true,
+        panelClass: 'no-print',
         autoFocus: 'dialog'
       });
     });
@@ -815,13 +819,72 @@ describe('StarterLayoutComponent', () => {
     expect(cookieLink?.getAttribute('href')).toContain('dialog-section=cookies');
 
     cookieLink?.click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
-      width: 'min(480px, 92vw)',
-      autoFocus: false,
-      data: { section: 'cookies' }
+    await vi.waitFor(() => {
+      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
+        width: 'min(480px, 92vw)',
+        maxWidth: '92vw',
+        maxHeight: '90dvh',
+        ariaModal: true,
+        panelClass: 'no-print',
+        autoFocus: false,
+        data: { section: 'cookies' }
+      });
     });
     expect(router.url).toBe('/about?keep=1#top');
+
+    // Deep-link navigation via URL query params also opens the dialog and cleans up the URL
+    openDialogSpy.mockClear();
+    await router.navigateByUrl('/about?keep=1&open-dialog=settings&dialog-section=language#top');
+    await vi.waitFor(() => {
+      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
+        width: 'min(480px, 92vw)',
+        maxWidth: '92vw',
+        maxHeight: '90dvh',
+        ariaModal: true,
+        panelClass: 'no-print',
+        autoFocus: false,
+        data: { section: 'language' }
+      });
+      expect(router.url).toBe('/about?keep=1#top');
+    });
+  });
+
+  it('re-focuses the target section instead of opening a duplicate SettingsDialogComponent when already open', async () => {
+    const openDialogSpy = vi.fn();
+    const focusSectionSpy = vi.fn();
+    const existingDialogInstance = Object.create(SettingsDialogComponent.prototype) as SettingsDialogComponent;
+    existingDialogInstance.focusSection = focusSectionSpy;
+
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([{ path: '', component: StarterLayoutComponent }]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null },
+        {
+          provide: MatDialog,
+          useValue: { open: openDialogSpy, openDialogs: [{ componentInstance: existingDialogInstance }] }
+        }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.detectChanges();
+
+    await fixture.componentInstance.openSettingsDialog('cookies');
+    expect(openDialogSpy).not.toHaveBeenCalled();
+    expect(focusSectionSpy).toHaveBeenCalledWith('cookies');
   });
 });

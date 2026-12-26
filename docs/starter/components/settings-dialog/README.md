@@ -1,27 +1,28 @@
 # SettingsDialogComponent
 
-Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-dialog`) that provides unified user preference controls for **Color Mode**, **Text Size**, **Language**, and optional **Analytics Cookie Consent**, with programmatic section targeting (scroll, focus, and 2-second fade highlight) via `MAT_DIALOG_DATA`.
+Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-dialog`) that provides unified user preference controls for **Color Mode**, **Text Size**, **Language**, and optional **Analytics Cookie Consent**, with programmatic section targeting (scroll, focus, and 2-second fade highlight) via `MAT_DIALOG_DATA` or `focusSection()`.
 
 ## 1. Requirements
 
 1. **Unified Appearance & Language Controls**:
    - **Color Mode (`color-mode`)**: Horizontal pill toggle buttons for `COLOR_MODES` (`light`, `dark`, `system`) with active `check` icon and `aria-pressed` state via `ColorModeService`.
-   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks`) synced with clickable icon stops (`small`, `default`, `large`) via `TextSizeService`.
-   - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons when `supportedLanguages.length <= 2`, and switches automatically to an outlined `<mat-select>` when `supportedLanguages.length > 2`.
+   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks` + `[displayWith]="formatTextSizeThumb"` so localized `aria-valuetext` stays synchronized with slider movement and live language switches) paired with a `role="group"` of clickable icon stops (`small`, `default`, `large`) via `TextSizeService`.
+   - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons (with WCAG 3.1.2 `[attr.lang]="lang.code"` on each native label) when `supportedLanguages.length <= 2`, and reuses the lightweight `<app-language-switcher variant="select" [fullWidth]="true" [ariaDescribedBy]="ids.languageDesc" />` when `supportedLanguages.length > 2` (keeping `@angular/material/select` and `@angular/material/form-field` out of the settings dialog chunk). Exposes `[attr.aria-busy]` while `LanguageService.isLoading()` is active.
 2. **Analytics Cookie Consent Toggle (`cookies`)**:
    - Shown only when `CookieConsentService.enabled` is `true` (separated by `<mat-divider />`).
-   - Uses a Material 3 `<mat-slide-toggle>` aligned with the section heading (`aria-labelledby` + `aria-describedby`) instead of separate Accept / Decline buttons.
+   - Uses a Material 3 `<mat-slide-toggle>` aligned with the section heading (`[aria-labelledby]` + `[aria-describedby]`) instead of separate Accept / Decline buttons.
    - Reflects `cookieConsentService.isAnalyticsAllowed()`, sets `'accepted'` / `'declined'` on toggle, and disables the switch when `cookieConsentService.showDecline` is `false`.
 3. **Internal & External Privacy / Cookie Policy Link**:
    - Reads `CookieConsentService.learnMorePath`.
    - **External URL (`http://` or `https://`)**: Interpolates optional `{lang}` placeholders with `encodeURIComponent(languageService.language())`, renders with an `open_in_new` external link icon and visually-hidden `(opens in a new tab)` hint, and opens in a new tab (`target="_blank" rel="noopener noreferrer"`) **without closing the dialog**.
    - **Internal Route**: Splits optional `#fragment` without URL-encoding `#`, localizes the path via `LocalizedRoutePipe`, and includes `mat-dialog-close` so navigating closes the dialog cleanly.
 4. **Section Scroll, Focus & 2-Second Fade Highlight**:
-   - Accepts optional `MAT_DIALOG_DATA` (`SettingsDialogData`: `{ section?: SettingsDialogSection }`).
-   - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`tabindex="-1"`, `preventScroll: true`, re-asserting focus on `MatDialogRef.afterOpened()` so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
+   - Accepts optional `MAT_DIALOG_DATA` (`SettingsDialogData`: `{ section?: SettingsDialogSection }`) and exposes public `focusSection(section: SettingsDialogSection)` so callers can also re-target an already-open dialog.
+   - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group (`role="group"`, `[attr.aria-labelledby]`, `tabindex="-1"`) into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`preventScroll: true`, re-asserting focus on `MatDialogRef.afterOpened()` so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
    - Clears any pending highlight timer and subscriptions on `DestroyRef.onDestroy`.
-5. **White-Label, SSR & Accessibility (WCAG 2.2 AA)**:
-   - Zero hardcoded brand names or `@config/*` imports; styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties with `@media (forced-colors: active)` fallbacks for selected pill toggles, highlighted sections, and active slider stops.
+5. **White-Label, Performance, SSR & Accessibility (WCAG 2.2 AA)**:
+   - Zero hardcoded brand names or `@config/*` imports; memoizes template labels and option arrays via `computed()` so control interactions avoid redundant `translate()` calls; generates deterministic, SSR-safe per-instance ARIA IDs (`dialogRef?.id` or incrementing counter).
+   - Styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties with mobile (`< 600px`) compact padding, wrap-safe toggle buttons/rows for `320px` + `text-size=large` reflow (WCAG 1.4.10), symmetric LTR/RTL slider alignment (`margin-inline: auto`), WCAG 2.2 touch target minimums on slider stops, and `@media (forced-colors: active)` fallbacks.
    - Guards `window.matchMedia` via `WINDOW` token and runs DOM scroll/focus only inside `afterNextRender`.
    - Passes Axe WCAG 2.2 AA + best-practice checks (`src/app/accessibility.spec.ts` and `e2e/accessibility.spec.ts`).
 
@@ -63,6 +64,7 @@ Tests live in:
 - `export const SETTINGS_DIALOG_SECTION_QUERY_PARAM = 'dialog-section'`
 - `export function isSettingsDialogSection(value: unknown): value is SettingsDialogSection`
 - `export class SettingsDialogComponent` (selector: `app-settings-dialog`)
+  - `focusSection(section: SettingsDialogSection): void` — scrolls to, focuses, and highlights a section for `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`).
 
 ## 4. Required Translation Keys
 
@@ -88,24 +90,31 @@ Tests live in:
 
 ## 5. Usage Examples
 
-### Opening Directly via `MatDialog` (Lazy-Loaded)
+### Opening Directly via Lazy-Loaded `MatDialog`
 
 ```ts
-import { inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Injector, inject } from '@angular/core';
 import type {
   SettingsDialogData,
   SettingsDialogSection
-} from '@shared/components/settings-dialog/settings-dialog.component';
+} from '@shared/components/settings-dialog/settings-dialog.models';
 
-const dialog = inject(MatDialog);
+const injector = inject(Injector);
 
 async function openSettings(section?: SettingsDialogSection): Promise<void> {
-  const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
+  const [{ MatDialog }, { SettingsDialogComponent }] = await Promise.all([
+    import('@angular/material/dialog'),
+    import('@shared/components/settings-dialog/settings-dialog.component')
+  ]);
+  const dialog = injector.get(MatDialog);
   const data: SettingsDialogData | undefined = section ? { section } : undefined;
 
   dialog.open(SettingsDialogComponent, {
     width: 'min(480px, 92vw)',
+    maxWidth: '92vw',
+    maxHeight: '90dvh',
+    ariaModal: true,
+    panelClass: 'no-print',
     autoFocus: section ? false : 'dialog',
     ...(data ? { data } : {})
   });
@@ -119,5 +128,5 @@ await openSettings('cookies'); // Scrolls to, focuses, and highlights Analytics 
 
 ### Opening via `StarterLayoutComponent` or URL Query Parameters
 
-- Programmatically: `StarterLayoutComponent` exposes `openSettingsDialog(section?: SettingsDialogSection)` using the same lazy-loading and `autoFocus` pattern.
-- Via URL / Links on any route: navigate to `?open-dialog=settings` or `?open-dialog=settings&dialog-section=<color-mode|text-size|language|cookies>` (for example, `/?open-dialog=settings&dialog-section=cookies` or a footer link with `path: '?open-dialog=settings&dialog-section=cookies'`). `StarterLayoutComponent` opens `SettingsDialogComponent` focused on the requested section and cleans up `open-dialog` and `dialog-section` from the URL (`replaceUrl: true`, preserving the active route, other query params, and `#fragment`).
+- Programmatically: `StarterLayoutComponent` exposes `openSettingsDialog(section?: SettingsDialogSection)` (SSR-safe, lazy-loading both `MatDialog` and `SettingsDialogComponent`, prefetching on menu open / footer link hover-focus, and re-focusing via `focusSection()` if already open).
+- Via URL / Links on any route: navigate to `?open-dialog=settings` or `?open-dialog=settings&dialog-section=<color-mode|text-size|language|cookies>` (for example, `/?open-dialog=settings&dialog-section=cookies` or a footer link with `path: '?open-dialog=settings&dialog-section=cookies'`). Unmodified clicks on footer settings links open the dialog directly without triggering router navigation or scroll jumps; deep-link navigations clean up `open-dialog` and `dialog-section` via `replaceUrl: true`, `scroll: 'manual'`, and `focusReset: 'manual'` while preserving the active route, other query params, and `#fragment`.

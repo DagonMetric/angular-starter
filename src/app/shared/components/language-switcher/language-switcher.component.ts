@@ -15,6 +15,9 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
 @Component({
   selector: 'app-language-switcher',
   imports: [MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip],
+  host: {
+    '[class.language-switcher--full-width]': 'fullWidth()'
+  },
   template: `
     @if (languageService.isMultiLanguage) {
       @if (variant() === 'select') {
@@ -24,8 +27,11 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
           type="button"
           mat-stroked-button
           class="language-switcher__select"
+          [class.language-switcher__select--full-width]="fullWidth()"
           [matMenuTriggerFor]="langMenu"
           [attr.aria-label]="selectAriaLabel()"
+          [attr.aria-describedby]="ariaDescribedBy()"
+          [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
         >
           <mat-icon class="language-switcher__leading-icon" aria-hidden="true">language</mat-icon>
           <span class="language-switcher__label" [attr.lang]="activeLanguage().code">{{
@@ -48,6 +54,8 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
           [matMenuTriggerFor]="langMenu"
           [matTooltip]="languageLabel()"
           [attr.aria-label]="languageLabel()"
+          [attr.aria-describedby]="ariaDescribedBy()"
+          [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
         >
           <mat-icon aria-hidden="true">language</mat-icon>
         </button>
@@ -80,6 +88,11 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
       align-items: center;
     }
 
+    :host(.language-switcher--full-width) {
+      display: flex;
+      width: 100%;
+    }
+
     .language-switcher__select {
       --mat-button-outlined-container-height: 36px;
       --mat-button-outlined-container-shape: var(--app-radius-sm);
@@ -91,6 +104,17 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
       --mat-button-outlined-label-text-color: var(--mat-sys-on-surface);
       --mat-button-outlined-outline-color: var(--mat-sys-outline);
       --mat-button-outlined-state-layer-color: var(--mat-sys-on-surface);
+    }
+
+    .language-switcher__select--full-width {
+      width: 100%;
+      justify-content: flex-start;
+      --mat-button-outlined-container-height: 40px;
+      --mat-button-outlined-container-shape: var(--app-radius-md);
+
+      .language-switcher__chevron {
+        margin-inline-start: auto;
+      }
     }
 
     .language-switcher__leading-icon,
@@ -124,6 +148,8 @@ export class LanguageSwitcherComponent {
 
   readonly variant = input<LanguageSwitcherVariant>('icon');
   readonly preserveScroll = input(false);
+  readonly fullWidth = input(false);
+  readonly ariaDescribedBy = input<string | null>(null);
 
   private readonly triggerButtonRef = viewChild('triggerButton', { read: ElementRef });
 

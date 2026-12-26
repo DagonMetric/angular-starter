@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   afterNextRender,
   computed,
@@ -13,19 +14,11 @@ import {
   viewChild
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
+import type { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
-import {
-  ActivatedRoute,
-  NavigationEnd,
-  type ParamMap,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-  RouterOutlet
-} from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
@@ -58,6 +51,7 @@ import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switch
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
+import type { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 import {
   SETTINGS_DIALOG_QUERY_PARAM,
   SETTINGS_DIALOG_QUERY_VALUE,
@@ -73,6 +67,11 @@ const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
 const BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1440;
 const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
 const BRAND_GAP_PX = 8;
+
+interface SettingsDialogDeps {
+  readonly MatDialog: typeof MatDialog;
+  readonly SettingsDialogComponent: typeof SettingsDialogComponent;
+}
 
 @Component({
   selector: 'app-starter-layout',
@@ -99,12 +98,11 @@ const BRAND_GAP_PX = 8;
   styleUrl: './starter-layout.component.scss'
 })
 export class StarterLayoutComponent {
-  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
   private readonly win = inject(WINDOW);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly siteConfig = inject(SITE_CONFIG);
@@ -236,6 +234,7 @@ export class StarterLayoutComponent {
   private lastMeasuredTitleLang = '';
   private lastMarqueeOverflow = 0;
   private lastMarqueeDir = '';
+  private settingsDialogDepsPromise: Promise<SettingsDialogDeps> | null = null;
 
   protected readonly effectiveUseContentContainer = computed(
     () => this.layoutConfigService.overrides().useContentContainer ?? this.useContentContainer()
@@ -507,11 +506,10 @@ export class StarterLayoutComponent {
         .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
         .subscribe((event) => {
           this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
+          this.handleSettingsDialogUrl(event.urlAfterRedirects);
         });
 
-      const dialogQuerySub = this.route.queryParamMap.subscribe((params) => {
-        this.handleSettingsDialogQueryParams(params);
-      });
+      this.handleSettingsDialogUrl(this.router.url);
 
       if ('fonts' in this.document) {
         void this.document.fonts.ready.then(() => {
@@ -521,7 +519,6 @@ export class StarterLayoutComponent {
 
       this.destroyRef.onDestroy(() => {
         navPathSub.unsubscribe();
-        dialogQuerySub.unsubscribe();
         resizeObserver?.disconnect();
         resizeObserver = null;
         if (!hasResizeObserver) {
@@ -599,37 +596,106 @@ export class StarterLayoutComponent {
     return this.extractQueryParams(path) ?? {};
   }
 
-  async openSettingsDialog(section?: SettingsDialogSection): Promise<void> {
-    const { SettingsDialogComponent } = await import('@shared/components/settings-dialog/settings-dialog.component');
+  protected prefetchSettingsDialog(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    void this.loadSettingsDialogDeps().catch(() => undefined);
+  }
+
+  protected prefetchQueryLinkDialog(path: string): void {
+    const queryParams = this.extractQueryParams(path);
+    if (queryParams?.[SETTINGS_DIALOG_QUERY_PARAM]?.trim().toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE) {
+      this.prefetchSettingsDialog();
+    }
+  }
+
+  protected onFooterQueryLinkClick(event: MouseEvent, path: string): void {
     if (
-      Array.isArray(this.dialog.openDialogs) &&
-      this.dialog.openDialogs.some((ref) => ref.componentInstance instanceof SettingsDialogComponent)
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
     ) {
       return;
     }
-    this.dialog.open(SettingsDialogComponent, {
+
+    const queryParams = this.extractQueryParams(path);
+    if (queryParams?.[SETTINGS_DIALOG_QUERY_PARAM]?.trim().toLowerCase() !== SETTINGS_DIALOG_QUERY_VALUE) {
+      return;
+    }
+
+    event.preventDefault();
+    const rawSection = queryParams[SETTINGS_DIALOG_SECTION_QUERY_PARAM]?.trim().toLowerCase();
+    const section = isSettingsDialogSection(rawSection) ? rawSection : undefined;
+    void this.openSettingsDialog(section);
+  }
+
+  async openSettingsDialog(section?: SettingsDialogSection): Promise<void> {
+    if (!this.isBrowser) {
+      return;
+    }
+
+    const { MatDialog, SettingsDialogComponent } = await this.loadSettingsDialogDeps();
+    const dialog = this.injector.get(MatDialog);
+    const existingRef = Array.isArray(dialog.openDialogs)
+      ? dialog.openDialogs.find((ref) => ref.componentInstance instanceof SettingsDialogComponent)
+      : undefined;
+
+    if (existingRef) {
+      if (section) {
+        (existingRef.componentInstance as SettingsDialogComponent).focusSection(section);
+      }
+      return;
+    }
+
+    dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
+      maxWidth: '92vw',
+      maxHeight: '90dvh',
+      ariaModal: true,
+      panelClass: 'no-print',
       autoFocus: section ? false : 'dialog',
       ...(section ? { data: { section } } : {})
     });
   }
 
-  private handleSettingsDialogQueryParams(params: ParamMap): void {
-    const openDialog = params.get(SETTINGS_DIALOG_QUERY_PARAM)?.trim().toLowerCase();
-    if (openDialog !== SETTINGS_DIALOG_QUERY_VALUE) {
+  private loadSettingsDialogDeps(): Promise<SettingsDialogDeps> {
+    this.settingsDialogDepsPromise ??= Promise.all([
+      import('@angular/material/dialog'),
+      import('@shared/components/settings-dialog/settings-dialog.component')
+    ])
+      .then(([dialogModule, settingsModule]) => ({
+        MatDialog: dialogModule.MatDialog,
+        SettingsDialogComponent: settingsModule.SettingsDialogComponent
+      }))
+      .catch((error: unknown) => {
+        this.settingsDialogDepsPromise = null;
+        throw error;
+      });
+    return this.settingsDialogDepsPromise;
+  }
+
+  private handleSettingsDialogUrl(url: string): void {
+    const urlTree = this.router.parseUrl(url);
+    const rawOpenDialog: unknown = urlTree.queryParams[SETTINGS_DIALOG_QUERY_PARAM];
+    const openDialogParam = typeof rawOpenDialog === 'string' ? rawOpenDialog : null;
+    if (openDialogParam?.trim().toLowerCase() !== SETTINGS_DIALOG_QUERY_VALUE) {
       return;
     }
 
-    const rawSection = params.get(SETTINGS_DIALOG_SECTION_QUERY_PARAM)?.trim().toLowerCase();
+    const rawSectionParam: unknown = urlTree.queryParams[SETTINGS_DIALOG_SECTION_QUERY_PARAM];
+    const rawSection = typeof rawSectionParam === 'string' ? rawSectionParam.trim().toLowerCase() : undefined;
     const section = isSettingsDialogSection(rawSection) ? rawSection : undefined;
 
-    const urlTree = this.router.parseUrl(this.router.url);
     urlTree.queryParams = Object.fromEntries(
       Object.entries(urlTree.queryParams).filter(
         ([key]) => key !== SETTINGS_DIALOG_QUERY_PARAM && key !== SETTINGS_DIALOG_SECTION_QUERY_PARAM
       )
     );
-    void this.router.navigateByUrl(urlTree, { replaceUrl: true });
+    void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
 
     void this.openSettingsDialog(section);
   }

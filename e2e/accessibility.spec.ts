@@ -28,7 +28,9 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
       await page.goto(`/?color-mode=${mode}`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'More options' }).click();
       await page.getByRole('menuitem', { name: 'Site settings' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveAttribute('aria-modal', 'true');
 
       await expectNoAccessibilityViolations(page);
     });
@@ -86,5 +88,40 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await expectNoAccessibilityViolations(page);
+
+    // Also verify Settings dialog reflows cleanly at 320px with large text size
+    await page.getByRole('button', { name: 'More options' }).click();
+    await page.getByRole('menuitem', { name: 'Site settings' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    const dialogOverflow = await dialog
+      .locator('.mat-mdc-dialog-content')
+      .evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(dialogOverflow).toBeLessThanOrEqual(1);
+    await expectNoAccessibilityViolations(page);
+  });
+
+  test('Footer Cookie Preferences link opens Settings dialog at cookies section without scroll jump and restores focus on Escape', async ({
+    page
+  }) => {
+    await page.goto('/?color-mode=light', { waitUntil: 'networkidle' });
+
+    const footerCookieLink = page.locator('footer.site-footer').getByRole('link', { name: 'Cookie Preferences' });
+    await footerCookieLink.scrollIntoViewIfNeeded();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+
+    await footerCookieLink.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expect(dialog.locator('[data-settings-section="cookies"]')).toBeFocused();
+
+    const scrollWhileOpen = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollWhileOpen - scrollBefore)).toBeLessThanOrEqual(2);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(footerCookieLink).toBeFocused();
   });
 });

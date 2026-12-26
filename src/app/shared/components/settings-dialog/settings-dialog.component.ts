@@ -8,9 +8,7 @@ import {
   MatDialogTitle
 } from '@angular/material/dialog';
 import { MatDivider } from '@angular/material/divider';
-import { MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatOption, MatSelect } from '@angular/material/select';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { RouterLink } from '@angular/router';
@@ -23,6 +21,7 @@ import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 
 import {
   SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS,
@@ -53,6 +52,8 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
   large: 'text_increase'
 };
 
+let nextSettingsDialogInstanceId = 0;
+
 @Component({
   selector: 'app-settings-dialog',
   imports: [
@@ -61,27 +62,20 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     MatDialogClose,
     MatIconButton,
     MatDivider,
-    MatFormField,
     MatIcon,
-    MatSelect,
-    MatOption,
     MatSlideToggle,
     MatSlider,
     MatSliderThumb,
     RouterLink,
-    LocalizedRoutePipe
+    LocalizedRoutePipe,
+    LanguageSwitcherComponent
   ],
   template: `
     <div class="settings-dialog__header">
       <h2 mat-dialog-title class="settings-dialog__title">
         {{ title() }}
       </h2>
-      <button
-        type="button"
-        mat-icon-button
-        mat-dialog-close
-        [aria-label]="languageService.translate('appearance.settings.close')"
-      >
+      <button type="button" mat-icon-button mat-dialog-close [aria-label]="labels().close">
         <mat-icon aria-hidden="true">close</mat-icon>
       </button>
     </div>
@@ -89,44 +83,46 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     <mat-divider />
 
     <mat-dialog-content class="settings-dialog__body">
-      <section class="settings-dialog__section" aria-labelledby="settings-appearance-language-heading">
-        <h3 id="settings-appearance-language-heading" class="settings-dialog__section-title">
-          {{ languageService.translate('appearance.settings.title') }}
+      <section class="settings-dialog__section" [attr.aria-labelledby]="ids.appearanceHeading">
+        <h3 [id]="ids.appearanceHeading" class="settings-dialog__section-title">
+          {{ labels().appearanceTitle }}
         </h3>
 
         <div
           class="settings-dialog__group"
           data-settings-section="color-mode"
+          role="group"
           tabindex="-1"
+          [attr.aria-labelledby]="ids.colorModeHeading"
           [class.settings-dialog__group--highlighted]="highlightedSection() === 'color-mode'"
         >
-          <h4 id="settings-dialog-color-mode-heading" class="settings-dialog__heading">
+          <h4 [id]="ids.colorModeHeading" class="settings-dialog__heading">
             <mat-icon aria-hidden="true">palette</mat-icon>
-            <span>{{ languageService.translate('appearance.colorMode.label') }}</span>
+            <span>{{ labels().colorModeLabel }}</span>
           </h4>
-          <p id="settings-dialog-color-mode-desc" class="settings-dialog__description">
-            {{ languageService.translate('appearance.colorMode.description') }}
+          <p [id]="ids.colorModeDesc" class="settings-dialog__description">
+            {{ labels().colorModeDescription }}
           </p>
 
           <div
             class="settings-dialog__button-group"
             role="group"
-            aria-labelledby="settings-dialog-color-mode-heading"
-            aria-describedby="settings-dialog-color-mode-desc"
+            [attr.aria-labelledby]="ids.colorModeHeading"
+            [attr.aria-describedby]="ids.colorModeDesc"
           >
-            @for (mode of colorModes; track mode) {
+            @for (option of colorModeOptions(); track option.value) {
               <button
                 type="button"
                 class="settings-dialog__toggle-btn"
-                [class.settings-dialog__toggle-btn--selected]="colorModeService.mode() === mode"
-                [attr.aria-pressed]="colorModeService.mode() === mode"
-                (click)="selectColorMode(mode)"
+                [class.settings-dialog__toggle-btn--selected]="colorModeService.mode() === option.value"
+                [attr.aria-pressed]="colorModeService.mode() === option.value"
+                (click)="selectColorMode(option.value)"
               >
-                @if (colorModeService.mode() === mode) {
+                @if (colorModeService.mode() === option.value) {
                   <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
                 }
-                <mat-icon class="settings-dialog__option-icon" aria-hidden="true">{{ colorModeIcons[mode] }}</mat-icon>
-                <span>{{ languageService.translate('appearance.colorMode.' + mode) }}</span>
+                <mat-icon class="settings-dialog__option-icon" aria-hidden="true">{{ option.icon }}</mat-icon>
+                <span>{{ option.label }}</span>
               </button>
             }
           </div>
@@ -135,40 +131,54 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
         <div
           class="settings-dialog__group"
           data-settings-section="text-size"
+          role="group"
           tabindex="-1"
+          [attr.aria-labelledby]="ids.textSizeHeading"
           [class.settings-dialog__group--highlighted]="highlightedSection() === 'text-size'"
         >
-          <h4 id="settings-dialog-text-size-heading" class="settings-dialog__heading">
+          <h4 [id]="ids.textSizeHeading" class="settings-dialog__heading">
             <mat-icon aria-hidden="true">format_size</mat-icon>
-            <span>{{ languageService.translate('appearance.textSize.label') }}</span>
+            <span>{{ labels().textSizeLabel }}</span>
           </h4>
-          <p id="settings-dialog-text-size-desc" class="settings-dialog__description">
-            {{ languageService.translate('appearance.textSize.description') }}
+          <p [id]="ids.textSizeDesc" class="settings-dialog__description">
+            {{ labels().textSizeDescription }}
           </p>
 
           <div class="settings-dialog__slider-block">
-            <mat-slider class="settings-dialog__slider" [min]="0" [max]="textSizes.length - 1" [step]="1" showTickMarks>
+            <mat-slider
+              class="settings-dialog__slider"
+              [min]="0"
+              [max]="textSizes.length - 1"
+              [step]="1"
+              [displayWith]="formatTextSizeThumb"
+              showTickMarks
+            >
               <input
                 matSliderThumb
                 [value]="textSizeIndex()"
-                [attr.aria-label]="languageService.translate('appearance.textSize.label')"
+                [attr.aria-label]="labels().textSizeLabel"
                 [attr.aria-valuetext]="currentTextSizeLabel()"
-                aria-describedby="settings-dialog-text-size-desc"
+                [attr.aria-describedby]="ids.textSizeDesc"
                 (valueChange)="onTextSizeSliderChange($event)"
               />
             </mat-slider>
 
-            <div class="settings-dialog__slider-icons">
-              @for (size of textSizes; track size) {
+            <div
+              class="settings-dialog__slider-icons"
+              role="group"
+              [attr.aria-labelledby]="ids.textSizeHeading"
+              [attr.aria-describedby]="ids.textSizeDesc"
+            >
+              @for (option of textSizeOptions(); track option.value) {
                 <button
                   type="button"
                   class="settings-dialog__slider-stop"
-                  [class.settings-dialog__slider-stop--active]="textSizeService.textSize() === size"
-                  [attr.aria-pressed]="textSizeService.textSize() === size"
-                  (click)="selectTextSize(size)"
+                  [class.settings-dialog__slider-stop--active]="textSizeService.textSize() === option.value"
+                  [attr.aria-pressed]="textSizeService.textSize() === option.value"
+                  (click)="selectTextSize(option.value)"
                 >
-                  <mat-icon aria-hidden="true">{{ textSizeIcons[size] }}</mat-icon>
-                  <span>{{ languageService.translate('appearance.textSize.' + size) }}</span>
+                  <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                  <span>{{ option.label }}</span>
                 </button>
               }
             </div>
@@ -179,36 +189,33 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
           <div
             class="settings-dialog__group"
             data-settings-section="language"
+            role="group"
             tabindex="-1"
+            [attr.aria-labelledby]="ids.languageHeading"
+            [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
             [class.settings-dialog__group--highlighted]="highlightedSection() === 'language'"
           >
-            <h4 id="settings-dialog-language-heading" class="settings-dialog__heading">
+            <h4 [id]="ids.languageHeading" class="settings-dialog__heading">
               <mat-icon aria-hidden="true">language</mat-icon>
-              <span>{{ languageService.translate('appearance.language') }}</span>
+              <span>{{ labels().languageLabel }}</span>
             </h4>
-            <p id="settings-dialog-language-desc" class="settings-dialog__description">
-              {{ languageService.translate('appearance.language.description') }}
+            <p [id]="ids.languageDesc" class="settings-dialog__description">
+              {{ labels().languageDescription }}
             </p>
 
             @if (useLanguageSelect) {
-              <mat-form-field class="settings-dialog__select-field" appearance="outline" subscriptSizing="dynamic">
-                <mat-select
-                  [value]="languageService.language()"
-                  [attr.aria-labelledby]="'settings-dialog-language-heading'"
-                  [attr.aria-describedby]="'settings-dialog-language-desc'"
-                  (selectionChange)="selectLanguage($event.value)"
-                >
-                  @for (lang of languageService.supportedLanguages; track lang.code) {
-                    <mat-option [value]="lang.code">{{ lang.nativeLabel }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
+              <app-language-switcher
+                class="settings-dialog__language-switcher"
+                variant="select"
+                [fullWidth]="true"
+                [ariaDescribedBy]="ids.languageDesc"
+              />
             } @else {
               <div
                 class="settings-dialog__button-group"
                 role="group"
-                aria-labelledby="settings-dialog-language-heading"
-                aria-describedby="settings-dialog-language-desc"
+                [attr.aria-labelledby]="ids.languageHeading"
+                [attr.aria-describedby]="ids.languageDesc"
               >
                 @for (lang of languageService.supportedLanguages; track lang.code) {
                   <button
@@ -221,7 +228,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
                     @if (languageService.language() === lang.code) {
                       <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
                     }
-                    <span>{{ lang.nativeLabel }}</span>
+                    <span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span>
                   </button>
                 }
               </div>
@@ -233,35 +240,37 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       @if (cookieConsentService.enabled) {
         <mat-divider />
 
-        <section class="settings-dialog__section" aria-labelledby="settings-privacy-cookies-heading">
-          <h3 id="settings-privacy-cookies-heading" class="settings-dialog__section-title">
-            {{ languageService.translate('cookieConsent.title') }}
+        <section class="settings-dialog__section" [attr.aria-labelledby]="ids.cookiesSectionHeading">
+          <h3 [id]="ids.cookiesSectionHeading" class="settings-dialog__section-title">
+            {{ labels().cookiesTitle }}
           </h3>
 
           <div
             class="settings-dialog__group"
             data-settings-section="cookies"
+            role="group"
             tabindex="-1"
+            [attr.aria-labelledby]="ids.cookieConsentHeading"
             [class.settings-dialog__group--highlighted]="highlightedSection() === 'cookies'"
           >
             <div class="settings-dialog__toggle-row">
-              <h4 id="settings-dialog-cookie-consent-heading" class="settings-dialog__heading">
+              <h4 [id]="ids.cookieConsentHeading" class="settings-dialog__heading">
                 <mat-icon aria-hidden="true">cookie</mat-icon>
-                <span>{{ languageService.translate('cookieConsent.analytics.label') }}</span>
+                <span>{{ labels().analyticsLabel }}</span>
               </h4>
 
               <mat-slide-toggle
                 class="settings-dialog__cookie-toggle"
                 [checked]="cookieConsentService.isAnalyticsAllowed()"
                 [disabled]="!cookieConsentService.showDecline"
-                aria-labelledby="settings-dialog-cookie-consent-heading"
-                aria-describedby="settings-dialog-cookie-consent-desc"
+                [aria-labelledby]="ids.cookieConsentHeading"
+                [aria-describedby]="ids.cookieConsentDesc"
                 (change)="onCookieConsentToggle($event.checked)"
               />
             </div>
 
-            <p id="settings-dialog-cookie-consent-desc" class="settings-dialog__description">
-              {{ languageService.translate('cookieConsent.analytics.description') }}
+            <p [id]="ids.cookieConsentDesc" class="settings-dialog__description">
+              {{ labels().analyticsDescription }}
               @if (isLearnMoreExternal && learnMoreExternalUrl(); as externalUrl) {
                 <a
                   class="settings-dialog__link settings-dialog__link--external"
@@ -269,9 +278,9 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{{ languageService.translate('cookieConsent.learnMore') }}</span>
+                  <span>{{ labels().learnMore }}</span>
                   <mat-icon class="settings-dialog__external-icon" aria-hidden="true">open_in_new</mat-icon>
-                  <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+                  <span class="visually-hidden">&#32;({{ labels().opensInNewTab }})</span>
                 </a>
               } @else if (learnMoreRoutePath; as routePath) {
                 <a
@@ -280,7 +289,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
                   [routerLink]="routePath | localizedRoute: languageService.language()"
                   [fragment]="learnMoreFragment"
                 >
-                  {{ languageService.translate('cookieConsent.learnMore') }}
+                  {{ labels().learnMore }}
                 </a>
               }
             </p>
@@ -315,7 +324,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
     .settings-dialog__section {
       display: flex;
       flex-direction: column;
-      gap: var(--app-dialog-group-gap);
+      gap: var(--app-space-3);
     }
 
     .settings-dialog__section-title {
@@ -331,14 +340,12 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       gap: var(--app-dialog-field-gap);
       min-width: 0;
       padding: var(--app-space-2);
-      margin: calc(var(--app-space-2) * -1);
       border: 2px solid transparent;
       border-radius: var(--app-radius-md);
       background-color: transparent;
       transition:
         border-color 400ms ease-out,
-        background-color 400ms ease-out,
-        box-shadow 400ms ease-out;
+        background-color 400ms ease-out;
 
       &:focus {
         outline: none;
@@ -352,15 +359,15 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       &--highlighted {
         border-color: var(--mat-sys-primary);
         background-color: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
-        box-shadow: 0 0 0 2px color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
       }
     }
 
     .settings-dialog__toggle-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--app-space-3);
+      gap: var(--app-space-2) var(--app-space-3);
     }
 
     .settings-dialog__cookie-toggle {
@@ -371,6 +378,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       display: flex;
       align-items: center;
       gap: var(--app-space-2);
+      min-width: 0;
       margin: 0;
       font-size: 0.9375rem;
       font-weight: 600;
@@ -415,6 +423,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       justify-content: center;
       gap: var(--app-space-2);
       flex: 1 1 auto;
+      min-width: 0;
       min-height: 2.5rem;
       padding: var(--app-space-2) var(--app-space-3);
       border: 1px solid var(--mat-sys-outline-variant);
@@ -424,7 +433,8 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       font: inherit;
       font-size: 0.875rem;
       font-weight: 500;
-      white-space: nowrap;
+      white-space: normal;
+      text-align: center;
       cursor: pointer;
       transition:
         background-color var(--app-transition-fast),
@@ -449,13 +459,13 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
 
     .settings-dialog__check-icon,
     .settings-dialog__option-icon {
+      flex-shrink: 0;
       font-size: 1.125rem;
       width: 1.125rem;
       height: 1.125rem;
     }
 
-    .settings-dialog__select-field {
-      width: 100%;
+    .settings-dialog__language-switcher {
       padding-top: var(--app-space-1);
     }
 
@@ -469,12 +479,13 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
 
     .settings-dialog__slider {
       width: calc(100% - 16px);
+      margin-inline: auto;
       min-width: 0;
     }
 
     .settings-dialog__slider-icons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--app-space-2);
     }
 
@@ -482,7 +493,10 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: var(--app-space-1);
+      min-width: 2.75rem;
+      min-height: 2.5rem;
       padding: var(--app-space-1) var(--app-space-2);
       border: none;
       border-radius: var(--app-radius-sm);
@@ -490,6 +504,7 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       color: var(--mat-sys-on-surface-variant);
       font: inherit;
       font-size: 0.75rem;
+      text-align: center;
       cursor: pointer;
       transition:
         color var(--app-transition-fast),
@@ -503,6 +518,16 @@ const TEXT_SIZE_ICONS: Record<TextSize, string> = {
       &--active {
         color: var(--mat-sys-primary);
         font-weight: 600;
+      }
+    }
+
+    @media (max-width: 599.98px) {
+      .settings-dialog__header {
+        padding: var(--app-space-3) var(--app-space-4);
+      }
+
+      .settings-dialog__body {
+        padding: var(--app-space-4);
       }
     }
 
@@ -542,10 +567,22 @@ export class SettingsDialogComponent {
   protected readonly languageService = inject(LanguageService);
   protected readonly cookieConsentService = inject(CookieConsentService);
 
-  protected readonly colorModes = COLOR_MODES;
-  protected readonly colorModeIcons = COLOR_MODE_ICONS;
+  private readonly idPrefix = this.dialogRef?.id || `settings-dialog-${String(++nextSettingsDialogInstanceId)}`;
+
+  protected readonly ids = {
+    appearanceHeading: `${this.idPrefix}-appearance-heading`,
+    colorModeHeading: `${this.idPrefix}-color-mode-heading`,
+    colorModeDesc: `${this.idPrefix}-color-mode-desc`,
+    textSizeHeading: `${this.idPrefix}-text-size-heading`,
+    textSizeDesc: `${this.idPrefix}-text-size-desc`,
+    languageHeading: `${this.idPrefix}-language-heading`,
+    languageDesc: `${this.idPrefix}-language-desc`,
+    cookiesSectionHeading: `${this.idPrefix}-cookies-section-heading`,
+    cookieConsentHeading: `${this.idPrefix}-cookie-consent-heading`,
+    cookieConsentDesc: `${this.idPrefix}-cookie-consent-desc`
+  } as const;
+
   protected readonly textSizes = TEXT_SIZES;
-  protected readonly textSizeIcons = TEXT_SIZE_ICONS;
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
   protected readonly highlightedSection = signal<SettingsDialogSection | null>(null);
 
@@ -556,6 +593,38 @@ export class SettingsDialogComponent {
         : 'settings.title';
     return this.languageService.translate(key);
   });
+
+  protected readonly labels = computed(() => ({
+    close: this.languageService.translate('appearance.settings.close'),
+    appearanceTitle: this.languageService.translate('appearance.settings.title'),
+    colorModeLabel: this.languageService.translate('appearance.colorMode.label'),
+    colorModeDescription: this.languageService.translate('appearance.colorMode.description'),
+    textSizeLabel: this.languageService.translate('appearance.textSize.label'),
+    textSizeDescription: this.languageService.translate('appearance.textSize.description'),
+    languageLabel: this.languageService.translate('appearance.language'),
+    languageDescription: this.languageService.translate('appearance.language.description'),
+    cookiesTitle: this.languageService.translate('cookieConsent.title'),
+    analyticsLabel: this.languageService.translate('cookieConsent.analytics.label'),
+    analyticsDescription: this.languageService.translate('cookieConsent.analytics.description'),
+    learnMore: this.languageService.translate('cookieConsent.learnMore'),
+    opensInNewTab: this.languageService.translate('common.opensInNewTab')
+  }));
+
+  protected readonly colorModeOptions = computed(() =>
+    COLOR_MODES.map((mode) => ({
+      value: mode,
+      icon: COLOR_MODE_ICONS[mode],
+      label: this.languageService.translate(`appearance.colorMode.${mode}`)
+    }))
+  );
+
+  protected readonly textSizeOptions = computed(() =>
+    TEXT_SIZES.map((size) => ({
+      value: size,
+      icon: TEXT_SIZE_ICONS[size],
+      label: this.languageService.translate(`appearance.textSize.${size}`)
+    }))
+  );
 
   protected readonly isLearnMoreExternal: boolean = (() => {
     const raw = this.cookieConsentService.learnMorePath?.trim();
@@ -605,13 +674,19 @@ export class SettingsDialogComponent {
     this.languageService.translate(`appearance.textSize.${this.textSizeService.textSize()}`)
   );
 
+  protected readonly formatTextSizeThumb = (value: number): string => {
+    const size = TEXT_SIZES.at(value) ?? this.textSizeService.textSize();
+    return this.languageService.translate(`appearance.textSize.${size}`);
+  };
+
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+  private afterOpenedSub: { unsubscribe: () => void } | null = null;
 
   constructor() {
     const targetSection = this.dialogData?.section;
     if (targetSection) {
       afterNextRender(() => {
-        this.focusAndHighlightSection(targetSection);
+        this.focusSection(targetSection);
       });
     }
 
@@ -620,7 +695,47 @@ export class SettingsDialogComponent {
         clearTimeout(this.highlightTimer);
         this.highlightTimer = null;
       }
+      this.afterOpenedSub?.unsubscribe();
+      this.afterOpenedSub = null;
     });
+  }
+
+  focusSection(section: SettingsDialogSection): void {
+    const sectionEl = this.hostElement.nativeElement.querySelector<HTMLElement>(`[data-settings-section="${section}"]`);
+    if (!sectionEl) {
+      return;
+    }
+
+    this.highlightedSection.set(section);
+
+    const prefersReducedMotion =
+      typeof this.windowRef?.matchMedia === 'function' &&
+      this.windowRef.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typeof sectionEl.scrollIntoView === 'function') {
+      sectionEl.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center'
+      });
+    }
+
+    sectionEl.focus({ preventScroll: true });
+
+    this.afterOpenedSub?.unsubscribe();
+    this.afterOpenedSub = null;
+    if (this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
+      this.afterOpenedSub = this.dialogRef.afterOpened().subscribe(() => {
+        sectionEl.focus({ preventScroll: true });
+      });
+    }
+
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+    }
+    this.highlightTimer = setTimeout(() => {
+      this.highlightedSection.set(null);
+      this.highlightTimer = null;
+    }, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS);
   }
 
   protected selectColorMode(mode: ColorMode): void {
@@ -644,44 +759,5 @@ export class SettingsDialogComponent {
 
   protected onCookieConsentToggle(accepted: boolean): void {
     this.cookieConsentService.setDecision(accepted ? 'accepted' : 'declined');
-  }
-
-  private focusAndHighlightSection(section: SettingsDialogSection): void {
-    const sectionEl = this.hostElement.nativeElement.querySelector<HTMLElement>(`[data-settings-section="${section}"]`);
-    if (!sectionEl) {
-      return;
-    }
-
-    this.highlightedSection.set(section);
-
-    const prefersReducedMotion =
-      typeof this.windowRef?.matchMedia === 'function' &&
-      this.windowRef.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (typeof sectionEl.scrollIntoView === 'function') {
-      sectionEl.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'center'
-      });
-    }
-
-    sectionEl.focus({ preventScroll: true });
-
-    if (this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
-      const sub = this.dialogRef.afterOpened().subscribe(() => {
-        sectionEl.focus({ preventScroll: true });
-      });
-      this.destroyRef.onDestroy(() => {
-        sub.unsubscribe();
-      });
-    }
-
-    if (this.highlightTimer !== null) {
-      clearTimeout(this.highlightTimer);
-    }
-    this.highlightTimer = setTimeout(() => {
-      this.highlightedSection.set(null);
-      this.highlightTimer = null;
-    }, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS);
   }
 }

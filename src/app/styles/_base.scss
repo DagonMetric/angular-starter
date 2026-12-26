@@ -162,10 +162,20 @@ html[data-color-mode='dark'] {
     scroll-behavior: auto !important;
   }
 
+  .cdk-overlay-dark-backdrop {
+    backdrop-filter: none;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cdk-overlay-dark-backdrop {
+    backdrop-filter: none;
   }
 }
 
