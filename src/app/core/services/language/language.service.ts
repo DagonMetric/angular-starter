@@ -20,7 +20,13 @@ import { filter, firstValueFrom, isObservable } from 'rxjs';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { NAVIGATOR } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { SITE_CONFIG, type SiteLanguageOption } from '@core/tokens/site-config.token';
+import {
+  DEFAULT_SITE_TERM,
+  DEFAULT_SITE_TERM_LABEL,
+  SITE_CONFIG,
+  type SiteLanguageOption,
+  type SiteTerm
+} from '@core/tokens/site-config.token';
 import {
   readQueryParamFromLocation,
   readQueryParamFromUrl,
@@ -137,6 +143,7 @@ export class LanguageService {
   readonly routingStrategy: LanguageRoutingStrategy = this.config?.routingStrategy ?? 'prefix-except-default';
   readonly isMultiLanguage = this.siteConfig.supportedLanguages.length > 1;
   readonly supportedLanguages: readonly SiteLanguageOption[] = this.siteConfig.supportedLanguages;
+  readonly defaultSiteTerm: SiteTerm = this.siteConfig.siteTerm ?? DEFAULT_SITE_TERM;
 
   private readonly autoRedirect: LanguageAutoRedirectMode = this.config?.autoRedirect ?? false;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
@@ -172,8 +179,10 @@ export class LanguageService {
   private initialAutoRedirectHandled = false;
 
   private readonly languageSignal = signal<string>(this.detectInitialLanguage());
+  private readonly siteTermSignal = signal<SiteTerm>(this.defaultSiteTerm);
 
   readonly language = this.languageSignal.asReadonly();
+  readonly siteTerm = this.siteTermSignal.asReadonly();
 
   readonly activeLanguageOption = computed<SiteLanguageOption>(
     () => this.languageOptionByCode.get(this.languageSignal()) ?? this.defaultLanguageOption
@@ -196,6 +205,16 @@ export class LanguageService {
   readonly isLoading = computed<boolean>(() => this.pendingLoadCountSignal() > 0);
 
   readonly loadedLanguages = this.loadedLanguagesSignal.asReadonly();
+
+  readonly siteTermLabel = computed<string>(() => {
+    const term = this.siteTermSignal();
+    const labelConfig = this.siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
+    const key = term === 'app' ? labelConfig.appNameKey : labelConfig.websiteNameKey;
+    const dictionaries = this.dictionariesSignal();
+    const activeLang = this.languageSignal();
+
+    return dictionaries[activeLang]?.[key] ?? dictionaries[this.siteConfig.defaultLanguage]?.[key] ?? term;
+  });
 
   constructor() {
     const initialLang = this.languageSignal();
@@ -244,6 +263,14 @@ export class LanguageService {
     const currentIndex = this.supportedCodes.indexOf(this.languageSignal());
     const nextCode = this.supportedCodes[(currentIndex + 1) % this.supportedCodes.length];
     this.setLanguage(nextCode, options);
+  }
+
+  setSiteTerm(term: SiteTerm): void {
+    this.siteTermSignal.set(term);
+  }
+
+  resetSiteTerm(): void {
+    this.siteTermSignal.set(this.defaultSiteTerm);
   }
 
   resolvePreferredLanguage(): string {
@@ -308,7 +335,7 @@ export class LanguageService {
     const fallbackDict = dictionaries[this.siteConfig.defaultLanguage];
     const rawValue = activeDict?.[key] ?? fallbackDict?.[key] ?? fallback ?? key;
 
-    return interpolateTranslation(rawValue, params);
+    return interpolateTranslation(rawValue, this.withDefaultParams(rawValue, params));
   }
 
   translatePlural(baseKey: string, count: number, params?: TranslationParams): string {
@@ -332,7 +359,7 @@ export class LanguageService {
       ...params
     };
 
-    return interpolateTranslation(template, mergedParams);
+    return interpolateTranslation(template, this.withDefaultParams(template, mergedParams));
   }
 
   registerTranslations(
@@ -501,6 +528,21 @@ export class LanguageService {
     }
 
     return this.getListFormatter(this.resolveIntlLocale(language), options).format(items);
+  }
+
+  private withDefaultParams(template: string, params?: TranslationParams): TranslationParams | undefined {
+    if (!template.includes('{{') || (params && Object.hasOwn(params, 'siteTerm'))) {
+      return params;
+    }
+
+    if (!/\{\{\s*siteTerm\s*\}\}/.test(template)) {
+      return params;
+    }
+
+    return {
+      ...params,
+      siteTerm: this.siteTermLabel()
+    };
   }
 
   private resolveIntlLocale(language?: string): string {

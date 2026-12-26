@@ -14,6 +14,7 @@ import { CONFIG_FILE_NAME, LOCK_FILE_NAME, writeLockFromLocal } from './sync-sta
 const DEFAULT_SOURCE_DOMAIN = 'angular-starter.dagonmetric.dev';
 const PACKAGE_NAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
 const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+const VALID_SITE_TERMS = ['website', 'app'];
 
 /**
  * @typedef {object} InitProjectOptions
@@ -24,6 +25,7 @@ const DOMAIN_REGEX = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*
  * @property {string} [descriptionMy]
  * @property {string} domain
  * @property {string} [appId]
+ * @property {'website' | 'app'} [siteTerm]
  * @property {string} org
  * @property {string} orgMy
  * @property {string} storagePrefix
@@ -94,6 +96,9 @@ export function validateOptions(options) {
   if (!options.org.trim()) {
     errors.push('Organization name (--org) must not be empty.');
   }
+  if (options.siteTerm !== undefined && !VALID_SITE_TERMS.includes(options.siteTerm)) {
+    errors.push(`Invalid site term "${options.siteTerm}" (expected "website" or "app").`);
+  }
   if (!/^[a-z0-9_-]+:$/.test(options.storagePrefix)) {
     errors.push(
       `Invalid storage prefix "${options.storagePrefix}" (use lowercase alphanumeric + ":", e.g. "my-app:").`
@@ -140,7 +145,8 @@ function escapeHtmlText(value) {
  * @returns {string}
  */
 export function buildProjectReadme(options) {
-  const description = options.description?.trim() || `${options.title} web application by ${options.org}.`;
+  const termPhrase = options.siteTerm === 'app' ? 'web application' : 'website';
+  const description = options.description?.trim() || `${options.title} ${termPhrase} by ${options.org}.`;
 
   return (
     `# ${options.title}\n\n` +
@@ -177,7 +183,8 @@ export function buildProjectReadme(options) {
  * @returns {string}
  */
 export function buildProjectPrd(options) {
-  const description = options.description?.trim() || `${options.title} web application by ${options.org}.`;
+  const termPhrase = options.siteTerm === 'app' ? 'web application' : 'website';
+  const description = options.description?.trim() || `${options.title} ${termPhrase} by ${options.org}.`;
 
   return (
     `# Product Requirements Document (PRD) — ${options.title}\n\n` +
@@ -379,11 +386,15 @@ export function applyRebrandToDir(rootDir, options) {
 
   // 4. src/app/config/site.config.ts
   const resolvedAppId = options.appId?.trim() || options.domain;
-  updateFile('src/app/config/site.config.ts', (content) =>
-    content
+  updateFile('src/app/config/site.config.ts', (content) => {
+    let next = content
       .replace(/appId:\s*'[^']*'/, () => `appId: '${escapeSingleQuotedTs(resolvedAppId)}'`)
-      .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`)
-  );
+      .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`);
+    if (options.siteTerm) {
+      next = next.replace(/siteTerm:\s*'[^']*'/, () => `siteTerm: '${options.siteTerm}'`);
+    }
+    return next;
+  });
 
   // 4b. Apply primary/tertiary theme colors when requested (updates _theme-colors.scss & _theme.scss)
   if (options.primaryColor || options.tertiaryColor) {
@@ -561,6 +572,7 @@ Options:
   --description-my <text>    Myanmar site description (defaults to --description)
   --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
   --app-id <id>              Application ID in site.config.ts (default: <domain>)
+  --site-term <website|app>  Site terminology used in copy & {{siteTerm}} placeholders (default: "website")
   --org <text>               English organization / author name (e.g. "Acme Corp")
   --org-my <text>            Myanmar organization name (defaults to --org)
   --storage-prefix <prefix:> LocalStorage/cookie prefix (default: "<name>:")
@@ -582,6 +594,7 @@ async function runCli() {
       'description-my': { type: 'string' },
       domain: { type: 'string' },
       'app-id': { type: 'string' },
+      'site-term': { type: 'string' },
       org: { type: 'string' },
       'org-my': { type: 'string' },
       'storage-prefix': { type: 'string' },
@@ -611,6 +624,8 @@ async function runCli() {
     const descriptionMy = (values['description-my'] ?? description ?? '').trim() || undefined;
     const domain = normalizeDomain(values.domain ?? '');
     const appId = (values['app-id'] ?? domain).trim() || domain;
+    const siteTermRaw = (values['site-term'] ?? '').trim().toLowerCase();
+    const siteTerm = siteTermRaw ? /** @type {'website' | 'app'} */ (siteTermRaw) : undefined;
     const org = (values.org ?? '').trim();
     const orgMy = (values['org-my'] ?? org).trim();
     const storagePrefix = normalizeStoragePrefix(values['storage-prefix'] ?? `${name}:`);
@@ -625,6 +640,7 @@ async function runCli() {
       descriptionMy,
       domain,
       appId,
+      siteTerm,
       org,
       orgMy,
       storagePrefix,
@@ -650,6 +666,9 @@ async function runCli() {
       const descriptionMy = description ? await ask('Myanmar site description', description) : undefined;
       const domain = normalizeDomain(await ask('Production domain', `${name}.example.com`));
       const appId = await ask('App ID', domain);
+      const siteTerm = /** @type {'website' | 'app'} */ (
+        (await ask('Site terminology (website | app)', 'website')).toLowerCase()
+      );
       const org = await ask('Organization / author name (EN)', 'My Organization');
       const orgMy = await ask('Organization name (MY)', org);
       const storagePrefix = normalizeStoragePrefix(await ask('Storage key prefix', `${name}:`));
@@ -672,6 +691,7 @@ async function runCli() {
         descriptionMy,
         domain,
         appId,
+        siteTerm,
         org,
         orgMy,
         storagePrefix,

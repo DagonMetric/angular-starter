@@ -6,6 +6,8 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
   'site.organizationName': 'ဒဂုန်မက်ထရစ်',
   'site.logoAlt': 'အန်ဂူလာ စတာတာ လိုဂို',
+  'site.term.website': 'ဝဘ်ဆိုဒ်',
+  'site.term.app': 'အက်ပ်',
 
   'common.skipToContent': 'အဓိက အကြောင်းအရာသို့ ကျော်သွားရန်',
   'common.loadingPage': 'စာမျက်နှာ ဖွင့်နေသည်',
@@ -28,7 +30,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
     'သင့်ဆက်တင်များကို မှတ်သားရန် မရှိမဖြစ် ကွတ်ကီးများနှင့် အသုံးပြုမှုတိုးတက်စေရန် ရွေးချယ်နိုင်သော Analytics ကွတ်ကီးများကို အသုံးပြုပါသည်။',
   'cookieConsent.analytics.label': 'Analytics ကွတ်ကီးများ',
   'cookieConsent.analytics.description':
-    'အက်ပ်တိုးတက်စေရန် Firebase Analytics / Google Analytics ဖြင့် အသုံးပြုမှုတိုင်းတာခြင်းကို ခွင့်ပြုပါ။',
+    '{{siteTerm}} တိုးတက်စေရန် Firebase Analytics / Google Analytics ဖြင့် အသုံးပြုမှုတိုင်းတာခြင်းကို ခွင့်ပြုပါ။',
   'cookieConsent.learnMore': 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ',
   'cookieConsent.accept': 'လက်ခံသည်',
   'cookieConsent.decline': 'ငြင်းပယ်သည်',
@@ -76,6 +78,10 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.home.queryLinks.presetDarkLargeMy': 'မြန်မာ + အမှောင် + အကြီး',
   'pages.home.queryLinks.presetLightSmallEn': 'အင်္ဂလိပ် + အလင်း + အသေး',
   'pages.home.queryLinks.presetDefaults': 'မူလအတိုင်း ပြန်ထားရန်',
+  'pages.home.siteTerm.heading': 'ဝဘ်ဆိုဒ် / အက်ပ် အခေါ်အဝေါ်',
+  'pages.home.siteTerm.reset': 'မူလအခေါ်အဝေါ် ပြန်ထားရန်',
+  'pages.home.siteTerm.selectorHeading': 'အခေါ်အဝေါ် ရွေးချယ်ရန် (siteTerm)',
+  'pages.home.siteTerm.previewHeading': '{{siteTerm}} ဥပမာ ပြသမှု',
   'pages.home.layoutAdjustments.heading': 'Layout ချိန်ညှိချက်များ',
   'pages.home.layoutAdjustments.reset': 'မူလ Layout ပြန်ထားရန်',
   'pages.home.layoutAdjustments.container.heading': 'ကွန်တိန်နာ',
@@ -126,15 +132,15 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'pages.privacy.status.unset': 'လက်ရှိရွေးချယ်မှု — မရွေးချယ်ရသေးပါ (Analytics ပိတ်ထားပါသည်)။',
 
   'pages.terms.title': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
-  'pages.terms.description': 'ဤဝဘ်အက်ပ်လီကေးရှင်း အသုံးပြုခြင်းဆိုင်ရာ စည်းကမ်းချက်များကို ဖတ်ရှုပါ။',
+  'pages.terms.description': 'ဤ{{siteTerm}} အသုံးပြုခြင်းဆိုင်ရာ စည်းကမ်းချက်များကို ဖတ်ရှုပါ။',
   'pages.terms.heading': 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ',
-  'pages.terms.lead': 'ဤအက်ပ်လီကေးရှင်းကို အသုံးပြုခြင်းဖြင့် အောက်ပါစည်းကမ်းချက်များကို သဘောတူလက်ခံသည်ဟု မှတ်ယူပါသည်။',
+  'pages.terms.lead': 'ဤ{{siteTerm}}ကို အသုံးပြုခြင်းဖြင့် အောက်ပါစည်းကမ်းချက်များကို သဘောတူလက်ခံသည်ဟု မှတ်ယူပါသည်။',
   'pages.terms.usage.heading': 'ဝန်ဆောင်မှု အသုံးပြုခြင်း',
   'pages.terms.usage.body':
     'သက်ဆိုင်ရာ ဥပဒေများနှင့်အညီ တာဝန်သိစွာ အသုံးပြုရမည်ဖြစ်ပြီး စနစ်ကို နှောင့်ယှက်ခြင်း သို့မဟုတ် ခွင့်ပြုချက်မရှိဘဲ ဝင်ရောက်ရန် ကြိုးပမ်းခြင်း မပြုလုပ်ရပါ။',
   'pages.terms.intellectualProperty.heading': 'မူပိုင်ခွင့်',
   'pages.terms.intellectualProperty.body':
-    'အခြားဖော်ပြချက်မရှိပါက ဤဝဘ်ဆိုဒ်ရှိ အကြောင်းအရာ၊ အမှတ်တံဆိပ်နှင့် ဆော့ဖ်ဝဲများသည် သက်ဆိုင်ရာ ပိုင်ရှင်များ၏ မူပိုင်ခွင့်ဖြစ်ပါသည်။',
+    'အခြားဖော်ပြချက်မရှိပါက ဤ{{siteTerm}}ရှိ အကြောင်းအရာ၊ အမှတ်တံဆိပ်နှင့် ဆော့ဖ်ဝဲများသည် သက်ဆိုင်ရာ ပိုင်ရှင်များ၏ မူပိုင်ခွင့်ဖြစ်ပါသည်။',
   'pages.terms.changes.heading': 'ပြင်ဆင်မှုနှင့် တာဝန်ကန့်သတ်ချက်',
   'pages.terms.changes.body':
     'ဤဝန်ဆောင်မှုကို လက်ရှိအခြေအနေအတိုင်း ပံ့ပိုးထားပြီး စည်းကမ်းချက်များကို အခါအားလျော်စွာ ပြင်ဆင်နိုင်ပါသည်။ ဆက်လက်အသုံးပြုခြင်းသည် ပြင်ဆင်ချက်များကို လက်ခံခြင်းဖြစ်ပါသည်။',

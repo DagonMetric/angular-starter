@@ -5,6 +5,11 @@ import { environment } from '../../environments/environment';
 export const SITE_CONFIG_VALUE: SiteConfig = {
   appId: 'angular-starter.dagonmetric.dev',
   siteUrl: environment.siteUrl,
+  siteTerm: 'website',
+  siteTermLabel: {
+    websiteNameKey: 'site.term.website',
+    appNameKey: 'site.term.app'
+  },
   storagePrefix: 'app:',
   titleKey: 'site.title',
   titleSeparator: '|',

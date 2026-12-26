@@ -96,7 +96,7 @@ describe('Routed Page Components', () => {
     const colorModeService = TestBed.inject(ColorModeService);
     const textSizeService = TestBed.inject(TextSizeService);
 
-    expect(el.querySelectorAll('mat-radio-group').length).toBe(3);
+    expect(el.querySelectorAll('section.preferences-section mat-radio-group').length).toBe(3);
 
     const myRadio = el.querySelector<HTMLInputElement>('input[type="radio"][name="home-language"][value="my"]');
     expect(myRadio).not.toBeNull();
@@ -115,6 +115,40 @@ describe('Routed Page Components', () => {
     largeRadio?.click();
     fixture.detectChanges();
     expect(textSizeService.textSize()).toBe('large');
+  });
+
+  it('renders Site Terminology section on HomePage and supports live siteTerm switching and reset', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const languageService = TestBed.inject(LanguageService);
+
+    expect(el.querySelector('section.site-term-section')).not.toBeNull();
+    expect(languageService.siteTerm()).toBe('website');
+    expect(el.querySelector('.site-term-preview__list')?.textContent).toContain('this website');
+
+    const resetButton = el.querySelector<HTMLButtonElement>('.site-term__header button');
+    expect(resetButton?.disabled).toBe(true);
+
+    const appRadio = el.querySelector<HTMLInputElement>('input[type="radio"][name="home-site-term"][value="app"]');
+    expect(appRadio).not.toBeNull();
+    appRadio?.click();
+    fixture.detectChanges();
+
+    expect(languageService.siteTerm()).toBe('app');
+    expect(el.querySelector('.site-term-preview__list')?.textContent).toContain('this app');
+    expect(el.querySelector('.site-term-preview__list')?.textContent).toContain('improve the app');
+    expect(resetButton?.disabled).toBe(false);
+
+    resetButton?.click();
+    fixture.detectChanges();
+    expect(languageService.siteTerm()).toBe('website');
+    expect(resetButton?.disabled).toBe(true);
   });
 
   it('renders Layout Adjustments section on HomePage and supports live overrides and reset', async () => {
@@ -211,16 +245,20 @@ describe('Routed Page Components', () => {
     expect(statusEl?.getAttribute('aria-live')).toBe('polite');
   });
 
-  it('renders TermsPage with a single h1 and /terms canonical metadata', () => {
+  it('renders TermsPage with a single h1, /terms canonical metadata, and resolved siteTerm copy', () => {
     const fixture = TestBed.createComponent(TermsPage);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const title = TestBed.inject(Title);
+    const meta = TestBed.inject(Meta);
     const doc = TestBed.inject(DOCUMENT);
 
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(title.getTitle()).toContain('Terms');
+    expect(meta.getTag('name="description"')?.content).toContain('this website');
+    expect(el.textContent).toContain('this website');
+    expect(el.textContent).not.toContain('{{siteTerm}}');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/terms`
     );

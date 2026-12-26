@@ -10,6 +10,11 @@ describe('SITE_CONFIG_VALUE', () => {
 
     expect(parsed.appId).toBe('angular-starter.dagonmetric.dev');
     expect(parsed.siteUrl).toBe(environment.siteUrl);
+    expect(parsed.siteTerm).toBe('website');
+    expect(parsed.siteTermLabel).toEqual({
+      websiteNameKey: 'site.term.website',
+      appNameKey: 'site.term.app'
+    });
     expect(parsed.titleSeparator).toBe('|');
     expect(parsed.organizationType).toBe('Organization');
     expect(parsed.organizationLogoPath).toBe('/images/logo-512.png');

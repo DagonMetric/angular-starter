@@ -953,4 +953,109 @@ describe('LanguageService', () => {
       new Intl.NumberFormat('my-MM', { useGrouping: false }).format(2026)
     );
   });
+
+  it('resolves siteTerm, siteTermLabel, and built-in {{siteTerm}} interpolation across translate and translatePlural', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          siteTerm: 'website',
+          siteTermLabel: {
+            websiteNameKey: 'site.term.website',
+            appNameKey: 'site.term.app'
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.term.website': 'website',
+            'site.term.app': 'app',
+            'terms.lead': 'By using this {{siteTerm}}, you agree.',
+            'alerts.count.one': '1 alert on this {{siteTerm}}',
+            'alerts.count.other': '{{formattedCount}} alerts on this {{siteTerm}}'
+          },
+          my: {
+            'site.term.website': 'ဝဘ်ဆိုဒ်',
+            'site.term.app': 'အက်ပ်',
+            'terms.lead': 'ဤ{{siteTerm}}ကို အသုံးပြုခြင်းဖြင့် သဘောတူပါသည်။'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const websiteService = TestBed.inject(LanguageService);
+    expect(websiteService.defaultSiteTerm).toBe('website');
+    expect(websiteService.siteTerm()).toBe('website');
+    expect(websiteService.siteTermLabel()).toBe('website');
+    expect(websiteService.translate('terms.lead')).toBe('By using this website, you agree.');
+    expect(websiteService.translate('terms.lead', { siteTerm: 'platform' })).toBe('By using this platform, you agree.');
+    expect(websiteService.translatePlural('alerts.count', 1)).toBe('1 alert on this website');
+
+    websiteService.setSiteTerm('app');
+    expect(websiteService.siteTerm()).toBe('app');
+    expect(websiteService.siteTermLabel()).toBe('app');
+    expect(websiteService.translate('terms.lead')).toBe('By using this app, you agree.');
+
+    websiteService.resetSiteTerm();
+    expect(websiteService.siteTerm()).toBe('website');
+
+    websiteService.setLanguage('my', { navigate: false, persist: false });
+    expect(websiteService.siteTermLabel()).toBe('ဝဘ်ဆိုဒ်');
+    expect(websiteService.translate('terms.lead')).toBe('ဤဝဘ်ဆိုဒ်ကို အသုံးပြုခြင်းဖြင့် သဘောတူပါသည်။');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          siteTerm: 'app',
+          siteTermLabel: {
+            websiteNameKey: 'custom.website',
+            appNameKey: 'custom.app'
+          }
+        }),
+        provideTranslations({
+          en: {
+            'custom.app': 'app',
+            'cookie.desc': 'Improve the {{siteTerm}}.'
+          },
+          my: {
+            'custom.app': 'အက်ပ်',
+            'cookie.desc': '{{siteTerm}} တိုးတက်စေရန်။'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const appService = TestBed.inject(LanguageService);
+    expect(appService.defaultSiteTerm).toBe('app');
+    expect(appService.siteTerm()).toBe('app');
+    expect(appService.siteTermLabel()).toBe('app');
+    expect(appService.translate('cookie.desc')).toBe('Improve the app.');
+
+    appService.setLanguage('my', { navigate: false, persist: false });
+    expect(appService.siteTermLabel()).toBe('အက်ပ်');
+    expect(appService.translate('cookie.desc')).toBe('အက်ပ် တိုးတက်စေရန်။');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          siteTerm: 'app'
+        }),
+        provideTranslations({
+          en: {
+            'fallback.copy': 'Use this {{siteTerm}}.'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fallbackService = TestBed.inject(LanguageService);
+    expect(fallbackService.siteTermLabel()).toBe('app');
+    expect(fallbackService.translate('fallback.copy')).toBe('Use this app.');
+  });
 });

@@ -15,9 +15,12 @@ import { LanguageService } from '@core/services/language/language.service';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import {
+  DEFAULT_SITE_TERM_LABEL,
   type LogoColorMode,
   SITE_CONFIG,
+  SITE_TERMS,
   type SecondaryToolbarNavPosition,
+  type SiteTerm,
   type TopNavLocation,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
@@ -76,6 +79,7 @@ export class HomePlaygroundComponent {
   protected readonly colorModes = COLOR_MODES;
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
   protected readonly textSizes = TEXT_SIZES;
+  protected readonly siteTerms = SITE_TERMS;
 
   protected readonly brandPositions: readonly TopToolbarBrandPosition[] = [
     'toolbar-left',
@@ -128,6 +132,21 @@ export class HomePlaygroundComponent {
 
   protected selectTextSize(size: TextSize): void {
     this.textSizeService.setTextSize(size);
+  }
+
+  protected siteTermOptionLabel(term: SiteTerm): string {
+    const labelConfig = this.siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
+    const key = term === 'app' ? labelConfig.appNameKey : labelConfig.websiteNameKey;
+    const localized = this.languageService.translate(key, undefined, term);
+    return localized.toLowerCase() === term.toLowerCase() ? localized : `${localized} (${term})`;
+  }
+
+  protected selectSiteTerm(term: SiteTerm): void {
+    this.languageService.setSiteTerm(term);
+  }
+
+  protected resetSiteTerm(): void {
+    this.languageService.resetSiteTerm();
   }
 
   protected updateLayout(partial: StarterLayoutOverrides): void {

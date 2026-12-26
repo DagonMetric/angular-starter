@@ -24,7 +24,7 @@ Follow these patterns whenever extending this repository or any project cloned f
    - Call `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` (or literal `title`/`description` for dynamic content) inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
    - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps) and lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables).
-2. Add translation keys in every dictionary under `src/app/config/i18n/`.
+2. Add translation keys in every dictionary under `src/app/config/i18n/` (use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`/`"app"` when copy refers to the site/app itself; see `SITE_CONFIG.siteTerm` and `SITE_CONFIG.siteTermLabel`).
 3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
 4. Register all localized static paths (`'<name>'` and `'<lang>/<name>'` for each non-default locale) in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts` with `RenderMode.Prerender`, and add indexable routes to `public/sitemap.xml`.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
@@ -71,7 +71,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 See `docs/starter/guides/starter-reuse-guide.md` and `docs/starter/guides/release-guide.md` for full checklists:
 
-1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, `appId`, storage prefix, optional primary/tertiary theme colors (`--primary-color`, `--tertiary-color`), clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json` (and reset `gtagMeasurementId` to `null`).
+1. Run `npm run init:project` to rebrand package metadata, site title/description, domain, `appId`, `siteTerm` (`--site-term website|app`), storage prefix, optional primary/tertiary theme colors (`--primary-color`, `--tertiary-color`), clean `README.md`, and reset `docs/project/` templates + `starter-sync.lock.json` (and reset `gtagMeasurementId` to `null`).
 2. Customize `src/app/config/site.config.ts`, theme palettes (`npm run theme:color`), `public/`, and `media-files/`.
 3. Keep project-specific docs under `docs/project/`, project-specific scripts under `scripts/<project-slug>/` (unscoped package name or project folder name), and custom AI skills under `.agents/skills/<project-prefix>-*/SKILL.md`.
 4. Pull upstream starter improvements via `npm run sync:starter` and review any reported `hybridReview` diffs.

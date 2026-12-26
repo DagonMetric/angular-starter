@@ -7,7 +7,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
 ## 1. Requirements
 
 1. **White-Label Portability & Standalone Reusability**:
-   - Reads `defaultLanguage`, `supportedLanguages` (supporting ISO 639-1/2/3 codes, BCP-47 script/region subtags, optional `hreflang`, and optional `intlLocale`), and `storagePrefix` exclusively from `SITE_CONFIG`.
+   - Reads `defaultLanguage`, `supportedLanguages` (supporting ISO 639-1/2/3 codes, BCP-47 script/region subtags, optional `hreflang`, and optional `intlLocale`), `siteTerm` (`'website' | 'app'`, default `'website'`), `siteTermLabel` (`{ websiteNameKey, appNameKey }`, defaulting to `site.term.website` / `site.term.app`), and `storagePrefix` exclusively from `SITE_CONFIG`.
    - Injects `Router` with `{ optional: true }` so `LanguageService` works both in routed SSR/SPA applications and in standalone non-routed widgets or tests.
    - Configurable via optional `LANGUAGE_CONFIG` (`provideLanguageConfig(...)`) for `storageKey`, `queryParam`, `routingStrategy`, `autoRedirect`, `cleanupQueryParam`, `detectBrowserLanguage`, `trackEvent`, and `eventName`.
 2. **Multi-Website Routing Strategies (`LanguageRoutingStrategy`)**:
@@ -30,6 +30,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
    - Supports eager dictionaries via `provideTranslations(dictionaries)`, runtime feature registration via `registerTranslations(language, dictionary, options?)`, and code-split async loading (`Promise`, `Observable`, or sync dictionary) via `TRANSLATION_LOADER` / `provideTranslationLoader(loader, options?)`.
    - Deduplicates concurrent `loadLanguage(code)` requests, exposes `isLoading` and `loadedLanguages` signals, guards rapid `setLanguage` switches with a latest-wins request counter so raw keys never flash while chunks load, and logs chunk errors via `LoggerService.warn`.
    - Supports `hasTranslation(key, options?)`, `translate(key, params?, fallback?)`, and CLDR `translatePlural(baseKey, count, params?)` (`Intl.PluralRules` with `.zero` override for `count === 0`, default-language plural rule fallback, and automatic `{{count}}` / `{{formattedCount}}` interpolation).
+   - Exposes `defaultSiteTerm`, reactive `siteTerm` (`Signal<SiteTerm>`), `setSiteTerm(term)` / `resetSiteTerm()`, and computed `siteTermLabel` (resolved from `SITE_CONFIG.siteTermLabel` in active locale -> default locale -> active `siteTerm`), and automatically injects `{{siteTerm}}` as a built-in default placeholder in `translate()` and `translatePlural()` unless explicitly overridden in `params`.
 6. **High-Performance Cached `Intl` Formatting**:
    - Memoizes `Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.ListFormat`, and `Intl.PluralRules` instances in bounded caches (max 64 entries with FIFO eviction and `[activeLocale, defaultLocale]` ECMA-402 fallback) powering `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, and `formatList`.
 7. **Localized Route Pipe & Reuse Strategy**:
@@ -50,24 +51,24 @@ src/app/core/services/language/
 
 ### Dependencies
 
-| Token / Utility                                                                  | Source                                  | Optional      | Purpose                                                               |
-| -------------------------------------------------------------------------------- | --------------------------------------- | ------------- | --------------------------------------------------------------------- |
-| `DOCUMENT`                                                                       | `@angular/core`                         | No            | Set `lang` and `dir` on `documentElement`                             |
-| `PLATFORM_ID`                                                                    | `@angular/core`                         | No            | Guard browser-only auto-redirects and query-param cleanup             |
-| `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `Router` event subscription                                  |
-| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read language preference (`localStorage` + SSR/client cookie) |
-| `NAVIGATOR`                                                                      | `@core/tokens/browser-tokens`           | No (nullable) | Optional browser language detection (`navigator.languages`)           |
-| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultLanguage`, `supportedLanguages`              |
-| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track opt-in `change_language` events & log lazy-loader warnings      |
-| `Directionality`                                                                 | `@angular/cdk/bidi`                     | Yes           | Real-time LTR/RTL sync for Angular Material / CDK components          |
-| `REQUEST`                                                                        | `@angular/core`                         | Yes           | Read SSR `Accept-Language` header when `detectBrowserLanguage: true`  |
-| `Router`                                                                         | `@angular/router`                       | Yes           | Read URL, listen to `NavigationEnd`, and navigate localized routes    |
-| `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes           | Optional routing strategy, storage, redirect, & telemetry overrides   |
-| `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial path & `?lang=` on SSR / pre-navigation boot             |
-| `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes           | Eager runtime translation dictionaries                                |
-| `TRANSLATION_LOADER`                                                             | `./language.models`                     | Yes           | Lazy/async per-language dictionary loader function                    |
-| `LanguageService`                                                                | `./language.service`                    | No (in pipe)  | Consumed by `LocalizedRoutePipe` to resolve localized paths           |
-| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query param utilities                  |
+| Token / Utility                                                                  | Source                                  | Optional      | Purpose                                                                               |
+| -------------------------------------------------------------------------------- | --------------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| `DOCUMENT`                                                                       | `@angular/core`                         | No            | Set `lang` and `dir` on `documentElement`                                             |
+| `PLATFORM_ID`                                                                    | `@angular/core`                         | No            | Guard browser-only auto-redirects and query-param cleanup                             |
+| `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `Router` event subscription                                                  |
+| `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read language preference (`localStorage` + SSR/client cookie)                 |
+| `NAVIGATOR`                                                                      | `@core/tokens/browser-tokens`           | No (nullable) | Optional browser language detection (`navigator.languages`)                           |
+| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultLanguage`, `supportedLanguages`, `siteTerm`, `siteTermLabel` |
+| `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track opt-in `change_language` events & log lazy-loader warnings                      |
+| `Directionality`                                                                 | `@angular/cdk/bidi`                     | Yes           | Real-time LTR/RTL sync for Angular Material / CDK components                          |
+| `REQUEST`                                                                        | `@angular/core`                         | Yes           | Read SSR `Accept-Language` header when `detectBrowserLanguage: true`                  |
+| `Router`                                                                         | `@angular/router`                       | Yes           | Read URL, listen to `NavigationEnd`, and navigate localized routes                    |
+| `LANGUAGE_CONFIG`                                                                | `./language.models`                     | Yes           | Optional routing strategy, storage, redirect, & telemetry overrides                   |
+| `PlatformLocation`                                                               | `@angular/common`                       | Yes           | Read initial path & `?lang=` on SSR / pre-navigation boot                             |
+| `TRANSLATION_DICTIONARIES`                                                       | `./language.models`                     | Yes           | Eager runtime translation dictionaries                                                |
+| `TRANSLATION_LOADER`                                                             | `./language.models`                     | Yes           | Lazy/async per-language dictionary loader function                                    |
+| `LanguageService`                                                                | `./language.service`                    | No (in pipe)  | Consumed by `LocalizedRoutePipe` to resolve localized paths                           |
+| `readQueryParamFromLocation`, `readQueryParamFromUrl`, `removeQueryParamFromUrl` | `@core/utils/url-query-params`          | —             | Pure SSR-safe case-insensitive query param utilities                                  |
 
 ## 3. Public API
 
@@ -116,7 +117,9 @@ src/app/core/services/language/
   - `readonly routingStrategy: LanguageRoutingStrategy`
   - `readonly isMultiLanguage: boolean`
   - `readonly supportedLanguages: readonly SiteLanguageOption[]`
+  - `readonly defaultSiteTerm: SiteTerm`
   - `readonly language: Signal<string>`
+  - `readonly siteTerm: Signal<SiteTerm>`
   - `readonly activeLanguageOption: Signal<SiteLanguageOption>`
   - `readonly direction: Signal<Direction>`
   - `readonly isRtl: Signal<boolean>`
@@ -124,8 +127,11 @@ src/app/core/services/language/
   - `readonly intlLocale: Signal<string>`
   - `readonly isLoading: Signal<boolean>`
   - `readonly loadedLanguages: Signal<readonly string[]>`
+  - `readonly siteTermLabel: Signal<string>`
   - `setLanguage(code: string, options?: SetLanguageOptions): void`
   - `cycleLanguage(options?: SetLanguageOptions): void`
+  - `setSiteTerm(term: SiteTerm): void`
+  - `resetSiteTerm(): void`
   - `resolvePreferredLanguage(): string`
   - `localizePath(path: string, language?: string): string`
   - `localizeUrl(url: string, language?: string): string`

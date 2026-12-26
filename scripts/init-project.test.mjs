@@ -87,6 +87,7 @@ function createTempProjectCopy() {
     [
       'export const SITE_CONFIG_VALUE = {',
       "  appId: 'angular-starter.dagonmetric.dev',",
+      "  siteTerm: 'website',",
       "  storagePrefix: 'app:',",
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
@@ -332,13 +333,14 @@ describe('init-project CLI helpers', () => {
       const handoffsReadme = readFileSync(join(tempDir, 'docs/project/handoffs/README.md'), 'utf8');
       assert.match(handoffsReadme, /No session handoffs yet/);
 
-      // Verify explicit appId override takes precedence over domain
+      // Verify explicit appId and siteTerm overrides take precedence
       applyRebrandToDir(tempDir, {
         name: 'acme-portal',
         title: 'Acme & Co Portal',
         titleMy: 'အက်ခ်မီ ပေါ်တယ်',
         domain: 'portal.acme.dev',
         appId: 'com.acme.portal',
+        siteTerm: 'app',
         org: 'Acme Corp',
         orgMy: 'အက်ခ်မီ ကော်ပိုရေးရှင်း',
         storagePrefix: 'acme:',
@@ -347,6 +349,22 @@ describe('init-project CLI helpers', () => {
       });
       const overriddenSiteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
       assert.match(overriddenSiteConfig, /appId: 'com\.acme\.portal'/);
+      assert.match(overriddenSiteConfig, /siteTerm: 'app'/);
+      assert.equal(
+        validateOptions({
+          name: 'acme-portal',
+          title: 'Acme Portal',
+          titleMy: 'Acme Portal',
+          domain: 'portal.acme.dev',
+          siteTerm: /** @type {'website' | 'app'} */ ('portal'),
+          org: 'Acme Corp',
+          orgMy: 'Acme Corp',
+          storagePrefix: 'acme:',
+          clearFirebase: false,
+          dryRun: true
+        }).some((err) => err.includes('Invalid site term')),
+        true
+      );
 
       // Verify primaryColor + tertiaryColor rebrand updates _theme-colors.scss, _theme.scss, and index.html
       const themeRebrand = applyRebrandToDir(tempDir, {

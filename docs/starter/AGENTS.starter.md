@@ -90,6 +90,13 @@ Strictly separate reusable, brand-agnostic layers from project-specific configur
 - Use the `async` pipe to handle observables.
 - Do not assume globals like `new Date()` are available in templates.
 
+## Localization & Site Terminology (`siteTerm`)
+
+- **Check `SITE_CONFIG.siteTerm` Before Generating Copy**: Before writing or updating user-facing copy, legal pages (Privacy/Terms), cookie consent text, SEO descriptions, onboarding text, or product docs, check `siteTerm` (`'website' | 'app'`, default `'website'`) and `siteTermLabel` (`{ websiteNameKey, appNameKey }`) in `src/app/config/site.config.ts`.
+- **Use `{{siteTerm}}` in Localized Dictionaries**: In `src/app/config/i18n/*.ts`, use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`, `"site"`, `"app"`, or `"application"` whenever copy refers generically to the product itself. `LanguageService.translate()` and `translatePlural()` resolve `{{siteTerm}}` automatically from `SITE_CONFIG.siteTerm` + `SITE_CONFIG.siteTermLabel` (e.g., `'website'` / `'app'` in English and `'ဝဘ်ဆိုဒ်'` / `'အက်ပ်'` in Myanmar).
+- **Grammar-Safe Phrasing**: In English strings, pair `{{siteTerm}}` with determiners that work for both `"website"` and `"app"` — such as `"this {{siteTerm}}"`, `"the {{siteTerm}}"`, or `"our {{siteTerm}}"` — and **never** write `"a {{siteTerm}}"` (which produces `"a app"`). In Myanmar, `"ဤ{{siteTerm}}"` / `"{{siteTerm}}"` works cleanly for both `'ဝဘ်ဆိုဒ်'` and `'အက်ပ်'`.
+- **Static Prose Consistency**: When writing non-i18n prose (e.g., `README.md`, `docs/project/prd.md`, release notes, or static copy), consistently refer to the product according to the configured `SITE_CONFIG.siteTerm` (`website` vs `app`).
+
 ## Services & Reusability (White-Label Architecture)
 
 - Design services around a single responsibility.

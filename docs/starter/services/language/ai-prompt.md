@@ -56,17 +56,19 @@ Export:
    - `initialDictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true })`
    - `translationLoader = inject(TRANSLATION_LOADER, { optional: true })`
 4. Public readonly fields & signals:
-   - `storageKey`, `queryParam`, `eventName`, `routingStrategy` (default `'prefix-except-default'`), `isMultiLanguage` (`supportedLanguages.length > 1`), `supportedLanguages`
-   - `language`, `activeLanguageOption`, `direction`, `isRtl`, `hreflang` (`active.hreflang?.trim() || active.code`), `intlLocale` (`active.intlLocale?.trim() || active.hreflang?.trim() || active.code`), `isLoading`, `loadedLanguages`
+   - `storageKey`, `queryParam`, `eventName`, `routingStrategy` (default `'prefix-except-default'`), `isMultiLanguage` (`supportedLanguages.length > 1`), `supportedLanguages`, `defaultSiteTerm` (`siteConfig.siteTerm ?? DEFAULT_SITE_TERM`)
+   - `language`, `siteTerm` (`Signal<SiteTerm>`), `activeLanguageOption`, `direction`, `isRtl`, `hreflang` (`active.hreflang?.trim() || active.code`), `intlLocale` (`active.intlLocale?.trim() || active.hreflang?.trim() || active.code`), `isLoading`, `loadedLanguages`, `siteTermLabel` (computed from `siteTerm()` + `siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL` in active -> default dictionary -> `siteTerm()`)
 5. Public methods:
    - `setLanguage(code: string, options?: SetLanguageOptions): void` (case-insensitive canonical resolution; awaits `loadLanguage` with latest-wins request guard if lazy chunk is unloaded, else synchronous; respects `routingStrategy` and `replaceUrl`)
    - `cycleLanguage(options?: SetLanguageOptions): void`
+   - `setSiteTerm(term: SiteTerm): void` (updates runtime `siteTerm` signal for `'app' | 'website'`)
+   - `resetSiteTerm(): void` (resets `siteTerm` signal to `defaultSiteTerm`)
    - `resolvePreferredLanguage(): string` (`PREFERENCE_STORAGE` -> `NAVIGATOR` / SSR `REQUEST` `Accept-Language` when `detectBrowserLanguage: true` -> `defaultLanguage`)
    - `localizePath(path: string, language?: string): string`
    - `localizeUrl(url: string, language?: string): string`
    - `hasTranslation(key: string, options?: HasTranslationOptions): boolean`
-   - `translate(key: string, params?: TranslationParams, fallback?: string): string`
-   - `translatePlural(baseKey: string, count: number, params?: TranslationParams): string` (`Intl.PluralRules` with `.zero` on `0`, default-language plural fallback, and `{ count, formattedCount }`)
+   - `translate(key: string, params?: TranslationParams, fallback?: string): string` (automatically supplies `{{siteTerm}}` from `siteTermLabel()` when referenced and not explicitly overridden in `params`)
+   - `translatePlural(baseKey: string, count: number, params?: TranslationParams): string` (`Intl.PluralRules` with `.zero` on `0`, default-language plural fallback, `{ count, formattedCount }`, and automatic `{{siteTerm}}` injection)
    - `registerTranslations(language: string, dictionary: TranslationDictionary, options?: RegisterTranslationsOptions): void`
    - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>` (supports `Promise`, `Observable`, or sync dictionary with concurrent deduplication and `LoggerService.warn` on failure)
    - `ensureInitialized(): Promise<void>`
@@ -92,7 +94,7 @@ Pure standalone pipes delegating to `LanguageService` (returning `''` for `null`
 
 ### File 6: `src/app/core/services/language/language.service.spec.ts`
 
-Implement all 32 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
+Implement all 33 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
 
 ### Verification
 

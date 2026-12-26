@@ -161,6 +161,47 @@ describe('site-config.token', () => {
     ).toThrow();
   });
 
+  it('validates optional siteTerm and siteTermLabel and rejects invalid values', () => {
+    const websiteConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      siteTerm: 'website',
+      siteTermLabel: {
+        websiteNameKey: 'site.term.website',
+        appNameKey: 'site.term.app'
+      }
+    });
+
+    expect(websiteConfig.siteTerm).toBe('website');
+    expect(websiteConfig.siteTermLabel).toEqual({
+      websiteNameKey: 'site.term.website',
+      appNameKey: 'site.term.app'
+    });
+
+    const appConfig = validateSiteConfig({
+      ...createValidSiteConfig(),
+      siteTerm: 'app'
+    });
+
+    expect(appConfig.siteTerm).toBe('app');
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        siteTerm: 'portal' as SiteConfig['siteTerm']
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        siteTermLabel: {
+          websiteNameKey: '',
+          appNameKey: 'site.term.app'
+        }
+      })
+    ).toThrow();
+  });
+
   it('validates optional allowSearchIndexing boolean flag', () => {
     const blockedConfig = validateSiteConfig({
       ...createValidSiteConfig(),

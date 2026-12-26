@@ -6,6 +6,8 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     'A reusable, white-label Angular Material (M3) and Angular SSR starter template with multi-language and appearance controls.',
   'site.organizationName': 'DagonMetric',
   'site.logoAlt': 'Angular Starter logo',
+  'site.term.website': 'website',
+  'site.term.app': 'app',
 
   'common.skipToContent': 'Skip to main content',
   'common.loadingPage': 'Loading page',
@@ -28,7 +30,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     'We use essential cookies to remember your preferences and optional analytics cookies to improve your experience.',
   'cookieConsent.analytics.label': 'Analytics cookies',
   'cookieConsent.analytics.description':
-    'Allow Firebase Analytics / Google Analytics to measure usage and improve the app.',
+    'Allow Firebase Analytics / Google Analytics to measure usage and improve the {{siteTerm}}.',
   'cookieConsent.learnMore': 'Privacy & Cookie Policy',
   'cookieConsent.accept': 'Accept',
   'cookieConsent.decline': 'Decline',
@@ -76,6 +78,10 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.home.queryLinks.presetDarkLargeMy': 'Myanmar + Dark + Large',
   'pages.home.queryLinks.presetLightSmallEn': 'English + Light + Small',
   'pages.home.queryLinks.presetDefaults': 'Reset to Defaults',
+  'pages.home.siteTerm.heading': 'Site Terminology',
+  'pages.home.siteTerm.reset': 'Reset Site Term',
+  'pages.home.siteTerm.selectorHeading': 'Site term (siteTerm)',
+  'pages.home.siteTerm.previewHeading': 'Live {{siteTerm}} Preview',
   'pages.home.layoutAdjustments.heading': 'Layout Adjustments',
   'pages.home.layoutAdjustments.reset': 'Reset Layout',
   'pages.home.layoutAdjustments.container.heading': 'Container',
@@ -126,15 +132,15 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'pages.privacy.status.unset': 'Current preference: Not set yet (analytics disabled).',
 
   'pages.terms.title': 'Terms of Service',
-  'pages.terms.description': 'Review the terms and conditions governing the use of this web application.',
+  'pages.terms.description': 'Review the terms and conditions governing the use of this {{siteTerm}}.',
   'pages.terms.heading': 'Terms of Service',
-  'pages.terms.lead': 'By accessing or using this application, you agree to the terms outlined below.',
+  'pages.terms.lead': 'By accessing or using this {{siteTerm}}, you agree to the terms outlined below.',
   'pages.terms.usage.heading': 'Use of Service',
   'pages.terms.usage.body':
     'You agree to use this service responsibly and in compliance with all applicable laws without disrupting or attempting unauthorized access to the platform.',
   'pages.terms.intellectualProperty.heading': 'Intellectual Property',
   'pages.terms.intellectualProperty.body':
-    'All content, branding, and software provided on this site remain the property of their respective owners unless otherwise stated.',
+    'All content, branding, and software provided on this {{siteTerm}} remain the property of their respective owners unless otherwise stated.',
   'pages.terms.changes.heading': 'Disclaimer & Updates',
   'pages.terms.changes.body':
     'This service is provided "as is" without warranties of any kind. We may update these terms periodically, and continued use constitutes acceptance of any revisions.',

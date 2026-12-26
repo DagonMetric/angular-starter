@@ -1,6 +1,7 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 import { z } from 'zod';
 
+export const siteTermSchema = z.enum(['app', 'website']);
 export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
 export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
 export const topNavLocationSchema = z.enum(['topToolbar', 'secondaryToolbar', 'none']);
@@ -104,6 +105,11 @@ export const siteLogoSchema = z.object({
   height: z.number().int().positive()
 });
 
+export const siteTermLabelSchema = z.object({
+  websiteNameKey: z.string().min(1),
+  appNameKey: z.string().min(1)
+});
+
 export const sitePostalAddressSchema = z.object({
   streetAddress: z.string().trim().min(1).optional(),
   addressLocality: z.string().trim().min(1).optional(),
@@ -170,6 +176,8 @@ export const siteConfigSchema = z
   .object({
     appId: z.string().trim().min(1).optional(),
     siteUrl: z.url(),
+    siteTerm: siteTermSchema.optional(),
+    siteTermLabel: siteTermLabelSchema.optional(),
     storagePrefix: z.string().min(1),
     titleKey: z.string().min(1),
     shortTitleKey: z.string().min(1).optional(),
@@ -218,6 +226,8 @@ export const siteConfigSchema = z
     }
   );
 
+export type SiteTerm = z.infer<typeof siteTermSchema>;
+export type SiteTermLabelConfig = z.infer<typeof siteTermLabelSchema>;
 export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
 export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
 export type TopNavLocation = z.infer<typeof topNavLocationSchema>;
@@ -241,6 +251,15 @@ export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
 export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
 export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
+
+export const SITE_TERMS: readonly SiteTerm[] = ['website', 'app'];
+
+export const DEFAULT_SITE_TERM: SiteTerm = 'website';
+
+export const DEFAULT_SITE_TERM_LABEL: SiteTermLabelConfig = {
+  websiteNameKey: 'site.term.website',
+  appNameKey: 'site.term.app'
+};
 
 export const DEFAULT_TOP_NAVIGATION_CONFIG: TopNavigationConfig = {
   showNavIn: 'topToolbar',

@@ -180,6 +180,56 @@
   </div>
 </section>
 
+<section class="site-term-section no-print" aria-labelledby="site-term-heading">
+  <div class="site-term__header">
+    <h2 id="site-term-heading" class="section-heading">
+      {{ languageService.translate('pages.home.siteTerm.heading') }}
+    </h2>
+    <button
+      type="button"
+      mat-stroked-button
+      [disabled]="languageService.siteTerm() === languageService.defaultSiteTerm"
+      (click)="resetSiteTerm()"
+    >
+      <mat-icon aria-hidden="true">history</mat-icon>
+      {{ languageService.translate('pages.home.siteTerm.reset') }}
+    </button>
+  </div>
+
+  <div class="site-term-groups">
+    <div class="preference-group">
+      <h3 id="site-term-selector-heading" class="preference-group__title">
+        <mat-icon aria-hidden="true">text_fields</mat-icon>
+        <span>{{ languageService.translate('pages.home.siteTerm.selectorHeading') }}</span>
+      </h3>
+      <mat-radio-group
+        class="preference-group__radios"
+        name="home-site-term"
+        aria-labelledby="site-term-selector-heading"
+        [value]="languageService.siteTerm()"
+        (change)="selectSiteTerm($event.value)"
+      >
+        @for (term of siteTerms; track term) {
+          <mat-radio-button [value]="term">
+            {{ siteTermOptionLabel(term) }}
+          </mat-radio-button>
+        }
+      </mat-radio-group>
+    </div>
+
+    <div class="preference-group">
+      <h3 class="preference-group__title">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>{{ languageService.translate('pages.home.siteTerm.previewHeading') }}</span>
+      </h3>
+      <ul class="site-term-preview__list">
+        <li>{{ languageService.translate('pages.terms.lead') }}</li>
+        <li>{{ languageService.translate('cookieConsent.analytics.description') }}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="layout-adjustments-section no-print" aria-labelledby="layout-adjustments-heading">
   <div class="layout-adjustments__header">
     <h2 id="layout-adjustments-heading" class="section-heading">
