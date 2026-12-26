@@ -1,7 +1,8 @@
-import { Component, DOCUMENT } from '@angular/core';
+import { Component, DOCUMENT, type Type } from '@angular/core';
 import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import axe from 'axe-core';
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
@@ -297,5 +298,26 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/terms`
     );
+  });
+
+  it('passes Axe WCAG AA checks on HomePage, AboutPage, PrivacyPage, TermsPage, and NotFoundPage', async () => {
+    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, PrivacyPage, TermsPage, NotFoundPage];
+    for (const PageComponent of pages) {
+      const fixture = TestBed.createComponent(PageComponent);
+      fixture.detectChanges();
+      for (const block of await fixture.getDeferBlocks()) {
+        await block.render(DeferBlockState.Complete);
+      }
+      fixture.detectChanges();
+      const results = await axe.run(fixture.nativeElement as HTMLElement, {
+        rules: {
+          'color-contrast': { enabled: false },
+          region: { enabled: false }
+        }
+      });
+      const summary = results.violations.map((v) => `${v.id}: ${v.help} (${String(v.nodes.length)} node(s))`);
+      expect(summary).toEqual([]);
+      fixture.destroy();
+    }
   });
 });

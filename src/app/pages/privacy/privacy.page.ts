@@ -5,6 +5,8 @@ import { CookieConsentService } from '@core/services/cookie-consent/cookie-conse
 import { LanguageService } from '@core/services/language/language.service';
 import { SeoService } from '@core/services/seo/seo.service';
 
+import { PRIVACY_TRANSLATIONS } from './privacy.i18n';
+
 @Component({
   selector: 'app-privacy-page',
   imports: [MatButton],
@@ -18,6 +20,12 @@ export class PrivacyPage {
   protected readonly cookieConsentService = inject(CookieConsentService);
 
   constructor() {
+    for (const [lang, dict] of Object.entries(PRIVACY_TRANSLATIONS)) {
+      if (dict) {
+        this.languageService.registerTranslations(lang, dict, { merge: true, overwrite: false });
+      }
+    }
+
     effect(() => {
       this.languageService.language();
       this.seoService.updatePageMeta({

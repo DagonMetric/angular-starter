@@ -7,6 +7,8 @@ import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
 import { SeoService } from '@core/services/seo/seo.service';
 
+import { NOT_FOUND_TRANSLATIONS } from './not-found.i18n';
+
 @Component({
   selector: 'app-not-found-page',
   imports: [RouterLink, MatButton, MatIcon, LocalizedRoutePipe],
@@ -19,6 +21,12 @@ export class NotFoundPage {
   protected readonly languageService = inject(LanguageService);
 
   constructor() {
+    for (const [lang, dict] of Object.entries(NOT_FOUND_TRANSLATIONS)) {
+      if (dict) {
+        this.languageService.registerTranslations(lang, dict, { merge: true, overwrite: false });
+      }
+    }
+
     effect(() => {
       this.languageService.language();
       this.seoService.updatePageMeta({

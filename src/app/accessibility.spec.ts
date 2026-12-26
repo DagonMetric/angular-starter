@@ -1,5 +1,5 @@
 import { Component, DOCUMENT, type Type } from '@angular/core';
-import { DeferBlockState, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
 
@@ -13,12 +13,6 @@ import { StarterLayoutComponent } from '@layouts/starter-layout/starter-layout.c
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
-
-import { AboutPage } from './pages/about/about.page';
-import { HomePage } from './pages/home/home.page';
-import { NotFoundPage } from './pages/not-found/not-found.page';
-import { PrivacyPage } from './pages/privacy/privacy.page';
-import { TermsPage } from './pages/terms/terms.page';
 
 @Component({ selector: 'app-a11y-dummy-route', template: '' })
 class A11yDummyRouteComponent {}
@@ -55,20 +49,6 @@ describe('Accessibility (Axe WCAG AA)', () => {
     doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
     doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}cookie-consent`)}=; Path=/; Max-Age=0; SameSite=Lax`;
     TestBed.resetTestingModule();
-  });
-
-  it('passes Axe checks on HomePage, AboutPage, PrivacyPage, TermsPage, and NotFoundPage', async () => {
-    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, PrivacyPage, TermsPage, NotFoundPage];
-    for (const PageComponent of pages) {
-      const fixture = TestBed.createComponent(PageComponent);
-      fixture.detectChanges();
-      for (const block of await fixture.getDeferBlocks()) {
-        await block.render(DeferBlockState.Complete);
-      }
-      fixture.detectChanges();
-      await expectNoAxeViolations(fixture.nativeElement as HTMLElement);
-      fixture.destroy();
-    }
   });
 
   it('passes Axe checks on StarterLayoutComponent', async () => {

@@ -25,6 +25,7 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
 
 import { environment } from '../../../environments/environment';
 import { HomePlaygroundComponent } from './home-playground.component';
+import { HOME_TRANSLATIONS } from './home.i18n';
 
 interface AppStateTableRow {
   readonly id: string;
@@ -124,26 +125,26 @@ export class HomePage {
     return [
       {
         id: 'title',
-        property: this.languageService.translate('common.title'),
+        property: this.languageService.translate('pages.home.infoSection.rows.title'),
         value: this.languageService.translate(this.siteConfig.titleKey)
       },
       ...(this.siteConfig.appId
         ? [
             {
               id: 'appId',
-              property: this.languageService.translate('common.appId'),
+              property: this.languageService.translate('pages.home.infoSection.rows.appId'),
               value: this.siteConfig.appId
             }
           ]
         : []),
       {
         id: 'version',
-        property: this.languageService.translate('common.version'),
+        property: this.languageService.translate('pages.home.infoSection.rows.version'),
         value: `v${this.appVersion}`
       },
       {
         id: 'releaseDate',
-        property: this.languageService.translate('common.releaseDate'),
+        property: this.languageService.translate('pages.home.infoSection.rows.releaseDate'),
         value: `${this.languageService.formatDate(this.releaseDate, {
           dateStyle: 'medium',
           timeStyle: 'short',
@@ -152,7 +153,7 @@ export class HomePage {
       },
       {
         id: 'build',
-        property: this.languageService.translate('common.build'),
+        property: this.languageService.translate('pages.home.infoSection.rows.build'),
         value: this.isProduction ? 'Production' : 'Development'
       }
     ];
@@ -196,6 +197,12 @@ export class HomePage {
   });
 
   constructor() {
+    for (const [lang, dict] of Object.entries(HOME_TRANSLATIONS)) {
+      if (dict) {
+        this.languageService.registerTranslations(lang, dict, { merge: true, overwrite: false });
+      }
+    }
+
     effect(() => {
       this.language();
       this.seoService.updatePageMeta({
