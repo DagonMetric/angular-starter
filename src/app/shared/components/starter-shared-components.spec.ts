@@ -205,8 +205,12 @@ describe('Shared UI Components', () => {
     expect(el.textContent).toContain('Select your preferred display language.');
     expect(el.querySelector('mat-slider')).not.toBeNull();
     expect(el.querySelectorAll('.settings-dialog__slider-stop').length).toBe(3);
-    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('role')).toBe('group');
-    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('aria-labelledby')).toBeTruthy();
+    const textSizeGroup = el.querySelector('[data-settings-section="text-size"]');
+    expect(textSizeGroup?.getAttribute('role')).toBe('group');
+    expect(textSizeGroup?.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(textSizeGroup?.getAttribute('aria-describedby')).toBeTruthy();
+    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('role')).toBeNull();
+    expect(el.querySelector('.settings-dialog__button-group')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('app-language-switcher')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
 
@@ -549,6 +553,7 @@ describe('Shared UI Components', () => {
       expect(languageGroup).not.toBeNull();
       expect(languageGroup?.getAttribute('role')).toBe('group');
       expect(languageGroup?.getAttribute('aria-labelledby')).toBeTruthy();
+      expect(languageGroup?.getAttribute('aria-describedby')).toBeTruthy();
       expect(languageGroup?.classList.contains('settings-dialog__group--highlighted')).toBe(true);
       expect(document.activeElement).toBe(languageGroup);
 

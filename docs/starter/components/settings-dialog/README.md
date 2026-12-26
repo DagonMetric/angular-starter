@@ -6,7 +6,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
 
 1. **Unified Appearance & Language Controls**:
    - **Color Mode (`color-mode`)**: Horizontal pill toggle buttons for `COLOR_MODES` (`light`, `dark`, `system`) with active `check` icon and `aria-pressed` state via `ColorModeService`.
-   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks` + `[displayWith]="formatTextSizeThumb"` so localized `aria-valuetext` stays synchronized with slider movement and live language switches) paired with a `role="group"` of clickable icon stops (`small`, `default`, `large`) via `TextSizeService`.
+   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks` + `[displayWith]="formatTextSizeThumb"` so localized `aria-valuetext` stays synchronized with slider movement and live language switches) paired with clickable icon stops (`small`, `default`, `large`) inside the single `role="group"` section container (`aria-labelledby` + `aria-describedby`, avoiding nested duplicate group announcements) via `TextSizeService`.
    - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons (with WCAG 3.1.2 `[attr.lang]="lang.code"` on each native label) when `supportedLanguages.length <= 2`, and reuses the lightweight `<app-language-switcher variant="select" [fullWidth]="true" [ariaDescribedBy]="ids.languageDesc" />` when `supportedLanguages.length > 2` (keeping `@angular/material/select` and `@angular/material/form-field` out of the settings dialog chunk). Exposes `[attr.aria-busy]` while `LanguageService.isLoading()` is active.
 2. **Analytics Cookie Consent Toggle (`cookies`)**:
    - Shown only when `CookieConsentService.enabled` is `true` (separated by `<mat-divider />`).
@@ -18,7 +18,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
    - **Internal Route**: Splits optional `#fragment` without URL-encoding `#`, localizes the path via `LocalizedRoutePipe`, and includes `mat-dialog-close` so navigating closes the dialog cleanly.
 4. **Section Scroll, Focus & 2-Second Fade Highlight**:
    - Accepts optional `MAT_DIALOG_DATA` (`SettingsDialogData`: `{ section?: SettingsDialogSection }`) and exposes public `focusSection(section: SettingsDialogSection)` so callers can also re-target an already-open dialog.
-   - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group (`role="group"`, `[attr.aria-labelledby]`, `tabindex="-1"`) into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`preventScroll: true`, re-asserting focus on `MatDialogRef.afterOpened()` so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
+   - When `section` is provided (`'color-mode' | 'text-size' | 'language' | 'cookies'`), waits for initial render (`afterNextRender`), scrolls the matching `[data-settings-section="<section>"]` group (`role="group"`, `[attr.aria-labelledby]`, `[attr.aria-describedby]`, `tabindex="-1"`) into view (`block: 'center'`, respecting `prefers-reduced-motion`), moves focus to it (`preventScroll: true`, re-asserting focus once on `MatDialogRef.afterOpened()` if the dialog has not finished opening yet so default dialog auto-focus cannot override it), and applies a bordered primary highlight box (`.settings-dialog__group--highlighted`) that smoothly fades out after `SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS` (`2000ms`) with zero layout shift.
    - Clears any pending highlight timer and subscriptions on `DestroyRef.onDestroy`.
 5. **White-Label, Performance, SSR & Accessibility (WCAG 2.2 AA)**:
    - Zero hardcoded brand names or `@config/*` imports; memoizes template labels and option arrays via `computed()` so control interactions avoid redundant `translate()` calls; generates deterministic, SSR-safe per-instance ARIA IDs (`dialogRef?.id` or incrementing counter).
@@ -41,17 +41,24 @@ Tests live in:
 
 ### Dependencies
 
-| Token / Service        | Source                                                 | Optional | Purpose                                                                 |
-| ---------------------- | ------------------------------------------------------ | -------- | ----------------------------------------------------------------------- |
-| `ElementRef`           | `@angular/core`                                        | No       | Query `[data-settings-section="..."]` element for scroll & focus        |
-| `DestroyRef`           | `@angular/core`                                        | No       | Clean up highlight timeout and `afterOpened()` subscription             |
-| `WINDOW`               | `@core/tokens/browser-tokens`                          | No       | SSR-safe `matchMedia('(prefers-reduced-motion: reduce)')` check         |
-| `MAT_DIALOG_DATA`      | `@angular/material/dialog`                             | Yes      | Optional `{ section }` target to scroll, focus, and highlight on open   |
-| `MatDialogRef`         | `@angular/material/dialog`                             | Yes      | Re-assert section focus after dialog open animation (`afterOpened()`)   |
-| `ColorModeService`     | `@core/services/color-mode/color-mode.service`         | No       | Read and update `light` / `dark` / `system` color mode                  |
-| `TextSizeService`      | `@core/services/text-size/text-size.service`           | No       | Read and update `small` / `default` / `large` text size                 |
-| `LanguageService`      | `@core/services/language/language.service`             | No       | Translations, `supportedLanguages`, `isMultiLanguage`, `{lang}` code    |
-| `CookieConsentService` | `@core/services/cookie-consent/cookie-consent.service` | No       | `enabled`, `showDecline`, `learnMorePath`, `isAnalyticsAllowed`, setter |
+| Token / Service             | Source                                                             | Optional | Purpose                                                                                       |
+| --------------------------- | ------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------- |
+| `ElementRef`                | `@angular/core`                                                    | No       | Query `[data-settings-section="..."]` element for scroll & focus                              |
+| `DestroyRef`                | `@angular/core`                                                    | No       | Clean up highlight timeout and `afterOpened()` subscription                                   |
+| `WINDOW`                    | `@core/tokens/browser-tokens`                                      | No       | SSR-safe `matchMedia('(prefers-reduced-motion: reduce)')` check                               |
+| `MAT_DIALOG_DATA`           | `@angular/material/dialog`                                         | Yes      | Optional `{ section }` target to scroll, focus, and highlight on open                         |
+| `MatDialogRef`              | `@angular/material/dialog`                                         | Yes      | Re-assert section focus after dialog open animation (`afterOpened()`)                         |
+| `ColorModeService`          | `@core/services/color-mode/color-mode.service`                     | No       | Read and update `light` / `dark` / `system` color mode                                        |
+| `TextSizeService`           | `@core/services/text-size/text-size.service`                       | No       | Read and update `small` / `default` / `large` text size                                       |
+| `LanguageService`           | `@core/services/language/language.service`                         | No       | Translations, `supportedLanguages`, `isMultiLanguage`, `isLoading`, `{lang}` code             |
+| `CookieConsentService`      | `@core/services/cookie-consent/cookie-consent.service`             | No       | `enabled`, `showDecline`, `learnMorePath`, `isAnalyticsAllowed`, setter                       |
+| `LocalizedRoutePipe`        | `@core/services/language/localized-route.pipe`                     | No       | Localizes internal `learnMorePath` router links reactively on language changes                |
+| `LanguageSwitcherComponent` | `@shared/components/language-switcher/language-switcher.component` | No       | Reused with `variant="select"`, `fullWidth`, and `ariaDescribedBy` when `> 2` languages exist |
+
+### Styling Tokens & Global Dialog Hooks
+
+- **Layout Rhythm Tokens (`src/app/styles/_tokens.scss`)**: Consumes `--app-dialog-content-padding`, `--app-dialog-section-gap`, `--app-dialog-group-gap`, and `--app-dialog-field-gap` (stepping down content padding on `< 600px` mobile viewports for `320px` + `text-size=large` WCAG 1.4.10 reflow).
+- **Global Surface, Backdrop & Print Hooks (`src/app/styles/_base.scss`, `src/app/styles/_print.scss`)**: Dark/light elevated M3 surface and backdrop contrast, `backdrop-filter: none` under `prefers-reduced-motion: reduce` and `prefers-reduced-transparency: reduce`, and `.cdk-overlay-container` / `.no-print` hiding during print.
 
 ## 3. Public API
 

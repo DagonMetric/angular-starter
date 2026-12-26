@@ -108,9 +108,15 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
 
     .language-switcher__select--full-width {
       width: 100%;
+      min-width: 0;
       justify-content: flex-start;
       --mat-button-outlined-container-height: 40px;
       --mat-button-outlined-container-shape: var(--app-radius-md);
+
+      .language-switcher__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
       .language-switcher__chevron {
         margin-inline-start: auto;

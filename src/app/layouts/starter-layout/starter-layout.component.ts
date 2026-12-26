@@ -639,6 +639,10 @@ export class StarterLayoutComponent {
     }
 
     const { MatDialog, SettingsDialogComponent } = await this.loadSettingsDialogDeps();
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
     const dialog = this.injector.get(MatDialog);
     const existingRef = Array.isArray(dialog.openDialogs)
       ? dialog.openDialogs.find((ref) => ref.componentInstance instanceof SettingsDialogComponent)

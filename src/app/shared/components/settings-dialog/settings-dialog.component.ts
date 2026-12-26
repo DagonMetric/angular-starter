@@ -94,6 +94,7 @@ let nextSettingsDialogInstanceId = 0;
           role="group"
           tabindex="-1"
           [attr.aria-labelledby]="ids.colorModeHeading"
+          [attr.aria-describedby]="ids.colorModeDesc"
           [class.settings-dialog__group--highlighted]="highlightedSection() === 'color-mode'"
         >
           <h4 [id]="ids.colorModeHeading" class="settings-dialog__heading">
@@ -104,12 +105,7 @@ let nextSettingsDialogInstanceId = 0;
             {{ labels().colorModeDescription }}
           </p>
 
-          <div
-            class="settings-dialog__button-group"
-            role="group"
-            [attr.aria-labelledby]="ids.colorModeHeading"
-            [attr.aria-describedby]="ids.colorModeDesc"
-          >
+          <div class="settings-dialog__button-group">
             @for (option of colorModeOptions(); track option.value) {
               <button
                 type="button"
@@ -134,6 +130,7 @@ let nextSettingsDialogInstanceId = 0;
           role="group"
           tabindex="-1"
           [attr.aria-labelledby]="ids.textSizeHeading"
+          [attr.aria-describedby]="ids.textSizeDesc"
           [class.settings-dialog__group--highlighted]="highlightedSection() === 'text-size'"
         >
           <h4 [id]="ids.textSizeHeading" class="settings-dialog__heading">
@@ -163,12 +160,7 @@ let nextSettingsDialogInstanceId = 0;
               />
             </mat-slider>
 
-            <div
-              class="settings-dialog__slider-icons"
-              role="group"
-              [attr.aria-labelledby]="ids.textSizeHeading"
-              [attr.aria-describedby]="ids.textSizeDesc"
-            >
+            <div class="settings-dialog__slider-icons">
               @for (option of textSizeOptions(); track option.value) {
                 <button
                   type="button"
@@ -192,6 +184,7 @@ let nextSettingsDialogInstanceId = 0;
             role="group"
             tabindex="-1"
             [attr.aria-labelledby]="ids.languageHeading"
+            [attr.aria-describedby]="ids.languageDesc"
             [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
             [class.settings-dialog__group--highlighted]="highlightedSection() === 'language'"
           >
@@ -211,12 +204,7 @@ let nextSettingsDialogInstanceId = 0;
                 [ariaDescribedBy]="ids.languageDesc"
               />
             } @else {
-              <div
-                class="settings-dialog__button-group"
-                role="group"
-                [attr.aria-labelledby]="ids.languageHeading"
-                [attr.aria-describedby]="ids.languageDesc"
-              >
+              <div class="settings-dialog__button-group">
                 @for (lang of languageService.supportedLanguages; track lang.code) {
                   <button
                     type="button"
@@ -251,6 +239,7 @@ let nextSettingsDialogInstanceId = 0;
             role="group"
             tabindex="-1"
             [attr.aria-labelledby]="ids.cookieConsentHeading"
+            [attr.aria-describedby]="ids.cookieConsentDesc"
             [class.settings-dialog__group--highlighted]="highlightedSection() === 'cookies'"
           >
             <div class="settings-dialog__toggle-row">
@@ -324,7 +313,7 @@ let nextSettingsDialogInstanceId = 0;
     .settings-dialog__section {
       display: flex;
       flex-direction: column;
-      gap: var(--app-space-3);
+      gap: var(--app-dialog-group-gap);
     }
 
     .settings-dialog__section-title {
@@ -681,8 +670,18 @@ export class SettingsDialogComponent {
 
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
   private afterOpenedSub: { unsubscribe: () => void } | null = null;
+  private hasDialogOpened = false;
 
   constructor() {
+    if (this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
+      const openedSub = this.dialogRef.afterOpened().subscribe(() => {
+        this.hasDialogOpened = true;
+      });
+      this.destroyRef.onDestroy(() => {
+        openedSub.unsubscribe();
+      });
+    }
+
     const targetSection = this.dialogData?.section;
     if (targetSection) {
       afterNextRender(() => {
@@ -723,8 +722,9 @@ export class SettingsDialogComponent {
 
     this.afterOpenedSub?.unsubscribe();
     this.afterOpenedSub = null;
-    if (this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
+    if (!this.hasDialogOpened && this.dialogRef && typeof this.dialogRef.afterOpened === 'function') {
       this.afterOpenedSub = this.dialogRef.afterOpened().subscribe(() => {
+        this.hasDialogOpened = true;
         sectionEl.focus({ preventScroll: true });
       });
     }
