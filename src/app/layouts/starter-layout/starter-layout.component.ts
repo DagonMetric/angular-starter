@@ -603,7 +603,7 @@ export class StarterLayoutComponent {
     }
     this.dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
-      autoFocus: section ? false : 'first-tabbable',
+      autoFocus: section ? false : 'dialog',
       ...(section ? { data: { section } } : {})
     });
   }

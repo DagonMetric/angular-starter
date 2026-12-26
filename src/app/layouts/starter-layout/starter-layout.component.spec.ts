@@ -298,7 +298,10 @@ describe('StarterLayoutComponent', () => {
     expect(settingsBtn?.textContent).toContain('Settings');
     settingsBtn?.click();
     await vi.waitFor(() => {
-      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, expect.any(Object));
+      expect(openDialogSpy).toHaveBeenCalledWith(SettingsDialogComponent, {
+        width: 'min(480px, 92vw)',
+        autoFocus: 'dialog'
+      });
     });
 
     // Hide more menu and switch to fluid container across topbar, main, and footer

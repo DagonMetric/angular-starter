@@ -105,7 +105,7 @@ async function openSettings(section?: SettingsDialogSection): Promise<void> {
 
   dialog.open(SettingsDialogComponent, {
     width: 'min(480px, 92vw)',
-    autoFocus: section ? false : 'first-tabbable',
+    autoFocus: section ? false : 'dialog',
     ...(data ? { data } : {})
   });
 }
