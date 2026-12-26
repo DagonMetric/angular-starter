@@ -66,7 +66,7 @@ src/server/
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
-- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 - `Cross-Origin-Resource-Policy: same-origin`
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses; optional `; preload` via `hstsPreload: true`)
