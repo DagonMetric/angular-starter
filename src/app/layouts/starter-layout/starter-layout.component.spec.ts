@@ -197,6 +197,9 @@ describe('StarterLayoutComponent', () => {
     expect(
       el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('loading')
     ).toBe('eager');
+    expect(
+      el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('decoding')
+    ).toBe('sync');
     expect(el.querySelector('.brand-link__name-wrap--mobile-marquee')).not.toBeNull();
     expect(el.querySelector('nav.topbar__nav mat-icon')).toBeNull();
     expect(el.querySelector('a[href="https://example.test/docs"]')?.getAttribute('target')).toBe('_blank');
@@ -240,6 +243,13 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.topbar__brand--logo-only')).not.toBeNull();
     expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('tabindex')).toBe('-1');
+    expect(el.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-current')).toBeNull();
+    expect(el.querySelector<HTMLImageElement>('.brand-link--beside-content-container img')?.getAttribute('alt')).toBe(
+      'Logo'
+    );
+    const decorativeMouseDown = new MouseEvent('mousedown', { cancelable: true });
+    el.querySelector('.brand-link--beside-content-container')?.dispatchEvent(decorativeMouseDown);
+    expect(decorativeMouseDown.defaultPrevented).toBe(true);
     expect(el.querySelector('.brand-link--content-container-left .brand-link__name')).not.toBeNull();
     expect(el.querySelector('.brand-link--content-container-left .brand-link__logo')).toBeNull();
     expect(el.querySelector('.topbar--contained-grid')).not.toBeNull();
@@ -806,9 +816,11 @@ describe('StarterLayoutComponent', () => {
     expect(sourceEl).not.toBeNull();
     expect(sourceEl?.getAttribute('media')).toBe('(max-width: 599.98px)');
     expect(sourceEl?.getAttribute('srcset')).toBe('/icons/favicon.svg');
+    expect(sourceEl?.getAttribute('type')).toBe('image/svg+xml');
     expect(sourceEl?.getAttribute('width')).toBe('32');
     expect(sourceEl?.getAttribute('height')).toBe('32');
     expect(pictureImg?.getAttribute('loading')).toBe('eager');
+    expect(pictureImg?.getAttribute('decoding')).toBe('sync');
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
   });
 
@@ -1093,12 +1105,14 @@ describe('StarterLayoutComponent', () => {
 
     const harness = await RouterTestingHarness.create('/');
     const el = harness.routeNativeElement;
+    expect(el?.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-current')).toBe('page');
     expect(el?.querySelector('main.layout-main--full-bleed')).not.toBeNull();
     expect(el?.querySelector('main.layout-main--contained')).toBeNull();
     expect(el?.querySelector('.topbar--contained-grid')).not.toBeNull();
     expect(el?.querySelector('.site-footer__inner--contained')).not.toBeNull();
 
     await harness.navigateByUrl('/contained');
+    expect(el?.querySelector('.brand-link--beside-content-container')?.getAttribute('aria-current')).toBeNull();
     expect(el?.querySelector('main.layout-main--contained')).not.toBeNull();
     expect(el?.querySelector('main.layout-main--full-bleed')).toBeNull();
 
@@ -1175,6 +1189,9 @@ describe('StarterLayoutComponent', () => {
     expect(crossLink).not.toBeNull();
     expect(crossLink?.getAttribute('aria-hidden')).toBeNull();
     expect(crossLink?.getAttribute('tabindex')).toBeNull();
+    const activeMouseDown = new MouseEvent('mousedown', { cancelable: true });
+    crossLink?.dispatchEvent(activeMouseDown);
+    expect(activeMouseDown.defaultPrevented).toBe(false);
     expect(crossLink?.querySelector<HTMLImageElement>('img.brand-link__logo')?.getAttribute('alt')).toBe('Starter App');
     expect(el.querySelector('.brand-link--content-container-left')).toBeNull();
 
@@ -1195,10 +1212,21 @@ describe('StarterLayoutComponent', () => {
       el.querySelector<HTMLImageElement>('.brand-link--toolbar-left img.brand-link__logo')?.getAttribute('alt')
     ).toBe('Starter App');
 
-    // Empty logo.altKey translation falls back to siteTitle so logo-only Home link never loses its accessible name
+    // Empty or missing logo.altKey translation falls back to siteTitle so logo-only Home link never loses its accessible name
     fixture.componentRef.setInput('logo', {
       path: '/icons/favicon.svg',
       altKey: 'site.emptyAlt',
+      width: 32,
+      height: 32
+    });
+    fixture.detectChanges();
+    expect(
+      el.querySelector<HTMLImageElement>('.brand-link--toolbar-left img.brand-link__logo')?.getAttribute('alt')
+    ).toBe('Starter App');
+
+    fixture.componentRef.setInput('logo', {
+      path: '/icons/favicon.svg',
+      altKey: 'site.missingAltKey',
       width: 32,
       height: 32
     });

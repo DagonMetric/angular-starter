@@ -5,7 +5,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'site.description':
     'A reusable, white-label Angular Material (M3) and Angular SSR starter template with multi-language and appearance controls.',
   'site.organizationName': 'DagonMetric',
-  'site.logoAlt': 'Angular Starter logo',
+  'site.logoAlt': 'Angular Starter',
   'site.term.website': 'website',
   'site.term.app': 'app',
 

@@ -111,10 +111,19 @@ describe('Express SSR middleware', () => {
     expect(isHashedStaticAsset('/dist/app/browser/appearance-init-2A60A950.js')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/manifest.webmanifest')).toBe(false);
     expect(isHashedStaticAsset('/dist/app/browser/robots.txt')).toBe(false);
+    expect(isHashedStaticAsset('/dist/app/browser/images/wordmark-logo-22h.svg')).toBe(false);
 
     const hashed = createMockResponse();
     setStaticAssetCacheHeaders(hashed.res, '/dist/app/browser/main-XRHUH36B.js');
     expect(hashed.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+
+    const unhashedImage = createMockResponse();
+    setStaticAssetCacheHeaders(unhashedImage.res, '/dist/app/browser/images/wordmark-logo-22h.svg');
+    expect(unhashedImage.headers.get('cache-control')).toBe('public, max-age=3600, stale-while-revalidate=86400');
+
+    const unhashedFont = createMockResponse();
+    setStaticAssetCacheHeaders(unhashedFont.res, '/dist/app/browser/fonts/inter.woff2');
+    expect(unhashedFont.headers.get('cache-control')).toBe('public, max-age=604800, stale-while-revalidate=2592000');
 
     const unhashed = createMockResponse();
     setStaticAssetCacheHeaders(unhashed.res, '/dist/app/browser/manifest.webmanifest');

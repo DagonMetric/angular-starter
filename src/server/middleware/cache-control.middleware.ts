@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 
-const HASHED_ASSET_PATTERN = /-[0-9A-Za-z_-]{8}\.[^/\\]+$/;
+const HASHED_ASSET_PATTERN = /-[0-9A-Z]{8}\.[^/\\]+$/;
+const IMAGE_ASSET_PATTERN = /\.(?:ico|svg|png|jpe?g|webp|avif|gif)$/i;
+const FONT_ASSET_PATTERN = /\.(?:woff2?|ttf|otf|eot)$/i;
 
 export function isHashedStaticAsset(filePath: string): boolean {
   const filename = filePath.split(/[/\\]/).pop() ?? '';
@@ -10,6 +12,10 @@ export function isHashedStaticAsset(filePath: string): boolean {
 export function setStaticAssetCacheHeaders(res: Response, filePath: string): void {
   if (isHashedStaticAsset(filePath)) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (IMAGE_ASSET_PATTERN.test(filePath)) {
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  } else if (FONT_ASSET_PATTERN.test(filePath)) {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
   } else {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   }

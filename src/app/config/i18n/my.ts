@@ -5,7 +5,7 @@ export const MY_TRANSLATIONS: TranslationDictionary = {
   'site.description':
     'ဘာသာစကားစုံနှင့် အသွင်အပြင် ပြောင်းလဲနိုင်သော Angular Material (M3) နှင့် Angular SSR အခြေခံ starter template ဖြစ်ပါသည်။',
   'site.organizationName': 'ဒဂုန်မက်ထရစ်',
-  'site.logoAlt': 'အန်ဂူလာ စတက်တာ လိုဂို',
+  'site.logoAlt': 'အန်ဂူလာ စတက်တာ',
   'site.term.website': 'ဝက်ဘ်ဆိုက်',
   'site.term.app': 'အက်ပ်',
 

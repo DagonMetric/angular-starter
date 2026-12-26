@@ -135,6 +135,10 @@
 
   &--logo-only {
     flex-shrink: 0;
+
+    .brand-link {
+      justify-content: center;
+    }
   }
 
   &--empty {
@@ -667,6 +671,13 @@
     .topbar__actions {
       margin-inline-start: 0;
     }
+  }
+}
+
+@media (pointer: coarse) {
+  .brand-link {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

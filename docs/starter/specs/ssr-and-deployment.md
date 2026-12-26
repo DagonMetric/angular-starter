@@ -82,7 +82,9 @@ _(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, e
 ### Caching Strategy
 
 - **Hashed static bundles** (`*-[8-char-hash].*` with `outputHashing: "all"`): `Cache-Control: public, max-age=31536000, immutable`
-- **Unhashed static files** (`manifest.webmanifest`, `robots.txt`, `sitemap.xml`): `Cache-Control: public, max-age=0, must-revalidate`
+- **Unhashed images & icons** (`.ico`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.gif`): `Cache-Control: public, max-age=3600, stale-while-revalidate=86400`
+- **Unhashed fonts** (`.woff2`, `.woff`, `.ttf`, `.otf`, `.eot`): `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`
+- **Other unhashed static files** (`manifest.webmanifest`, `robots.txt`, `sitemap.xml`): `Cache-Control: public, max-age=0, must-revalidate`
 - **Nonce-injected HTML / SSR responses**: `Cache-Control: private, no-store` (with `ETag` stripped) so shared CDNs such as Firebase App Hosting / Cloud CDN never serve cached HTML bodies with stale CSP nonces alongside freshly generated response headers
 
 ## 4. SSR Safety, Zero-Flicker & Zero-CLS Checklist

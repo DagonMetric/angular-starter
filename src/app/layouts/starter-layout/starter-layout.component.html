@@ -40,7 +40,13 @@
         [class.topbar__brand--logo-only]="!showTitleInToolbarLeft() && !showTitleInBesideContent()"
       >
         @if (hasToolbarLeftBrand()) {
-          <a class="brand-link brand-link--toolbar-left" [routerLink]="homeRoute()">
+          <a
+            class="brand-link brand-link--toolbar-left"
+            [routerLink]="homeRoute()"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
             @if (showLogoInToolbarLeft()) {
               <ng-container
                 [ngTemplateOutlet]="topToolbarLogoTpl"
@@ -57,15 +63,17 @@
           <a
             class="brand-link brand-link--beside-content-container"
             [routerLink]="homeRoute()"
+            routerLinkActive
+            [ariaCurrentWhenActive]="isBesideBrandDecorative() ? undefined : 'page'"
+            [routerLinkActiveOptions]="{ exact: true }"
             [attr.aria-hidden]="isBesideBrandDecorative() ? 'true' : null"
             [attr.tabindex]="isBesideBrandDecorative() ? -1 : null"
+            (mousedown)="onBesideBrandMouseDown($event)"
           >
             @if (showLogoInBesideContent()) {
               <ng-container
                 [ngTemplateOutlet]="topToolbarLogoTpl"
-                [ngTemplateOutletContext]="{
-                  hasAdjacentTitle: showTitleInBesideContent() || isBesideBrandDecorative()
-                }"
+                [ngTemplateOutletContext]="{ hasAdjacentTitle: showTitleInBesideContent() }"
               />
             }
             @if (showTitleInBesideContent()) {
@@ -82,7 +90,13 @@
         [class.topbar__nav-container--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
       >
         @if (hasContentContainerLeftBrand()) {
-          <a class="brand-link brand-link--content-container-left" [routerLink]="homeRoute()">
+          <a
+            class="brand-link brand-link--content-container-left"
+            [routerLink]="homeRoute()"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
             @if (showLogoInContentContainerLeft()) {
               <ng-container
                 [ngTemplateOutlet]="topToolbarLogoTpl"
@@ -171,6 +185,7 @@
           <source
             media="(max-width: 599.98px)"
             [attr.srcset]="compactLogo.path"
+            [attr.type]="compactLogoMimeType()"
             [attr.width]="compactLogo.width"
             [attr.height]="compactLogo.height"
           />
@@ -182,6 +197,7 @@
             [height]="brandLogo.height"
             [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
             loading="eager"
+            decoding="sync"
           />
         </picture>
       } @else if (effectiveUseWordMarkLogo()) {
@@ -193,6 +209,7 @@
           [height]="brandLogo.height"
           [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
           loading="eager"
+          decoding="sync"
         />
       } @else {
         <img
@@ -203,6 +220,7 @@
           [height]="brandLogo.height"
           [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
           loading="eager"
+          decoding="sync"
         />
       }
     }

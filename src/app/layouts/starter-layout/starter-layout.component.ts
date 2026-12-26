@@ -78,6 +78,15 @@ const BESIDE_BRAND_GUTTER_BUFFER_PX = 24;
 const BESIDE_BRAND_COMPACT_GUTTER_PX =
   (BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX - DEFAULT_CONTENT_MAX_WIDTH_PX) / 2 - BESIDE_BRAND_GUTTER_BUFFER_PX;
 const BRAND_GAP_PX = 8;
+const LOGO_MIME_TYPES: Readonly<Record<string, string>> = {
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp'
+};
 
 export interface StarterLayoutRouteData {
   /**
@@ -529,19 +538,28 @@ export class StarterLayoutComponent {
   protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
   protected readonly primaryNavLabel = computed(() => this.languageService.translate('nav.primary'));
   protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
+  protected readonly compactLogoMimeType = computed<string | null>(() => {
+    const path = this.logo()?.path;
+    if (!path) {
+      return null;
+    }
+    const cleanPath = path.split(/[?#]/, 1)[0].toLowerCase();
+    const dotIndex = cleanPath.lastIndexOf('.');
+    return dotIndex >= 0 ? (LOGO_MIME_TYPES[cleanPath.slice(dotIndex)] ?? null) : null;
+  });
   protected readonly topToolbarLogoAlt = computed(() => {
     const logo = this.activeTopToolbarLogo();
     if (!logo) {
       return '';
     }
-    return this.languageService.translate(logo.altKey).trim() || this.siteTitle();
+    return this.languageService.translate(logo.altKey, undefined, '').trim() || this.siteTitle();
   });
   protected readonly footerLogoAlt = computed(() => {
     const logo = this.activeFooterLogo();
     if (!logo) {
       return '';
     }
-    return this.languageService.translate(logo.altKey).trim() || this.siteTitle();
+    return this.languageService.translate(logo.altKey, undefined, '').trim() || this.siteTitle();
   });
   protected readonly settingsMenuLabel = computed(() => {
     const key =
@@ -829,6 +847,12 @@ export class StarterLayoutComponent {
       syncObservers();
       runMeasure();
     });
+  }
+
+  protected onBesideBrandMouseDown(event: MouseEvent): void {
+    if (this.isBesideBrandDecorative()) {
+      event.preventDefault();
+    }
   }
 
   protected skipToMainContent(event: Event): void {

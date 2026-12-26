@@ -105,7 +105,7 @@ function createTempProjectCopy() {
       "  'site.title': 'Angular Starter',",
       "  'site.description': 'Starter description.',",
       "  'site.organizationName': 'DagonMetric',",
-      "  'site.logoAlt': 'Angular Starter logo'",
+      "  'site.logoAlt': 'Angular Starter'",
       '};',
       ''
     ].join('\n')
@@ -118,7 +118,7 @@ function createTempProjectCopy() {
       "  'site.title': 'အန်ဂူလာ စတက်တာ',",
       "  'site.description': 'စတာတာ ဖော်ပြချက်။',",
       "  'site.organizationName': 'DagonMetric',",
-      "  'site.logoAlt': 'အန်ဂူလာ စတက်တာ လိုဂို'",
+      "  'site.logoAlt': 'အန်ဂူလာ စတက်တာ'",
       '};',
       ''
     ].join('\n')
@@ -278,11 +278,13 @@ describe('init-project CLI helpers', () => {
       assert.match(enI18n, /'site\.title': 'Acme & Co Portal'/);
       assert.match(enI18n, /'site\.description': 'Acme\\'s \$100 customer self-service portal\.'/);
       assert.match(enI18n, /'site\.organizationName': 'Acme Corp'/);
+      assert.match(enI18n, /'site\.logoAlt': 'Acme & Co Portal'/);
 
       const myI18n = readFileSync(join(tempDir, 'src/app/config/i18n/my.ts'), 'utf8');
       assert.match(myI18n, /'site\.title': 'အက်ခ်မီ ပေါ်တယ်'/);
       assert.match(myI18n, /'site\.description': 'အက်ခ်မီ ဝန်ဆောင်မှု ပေါ်တယ် ဖြစ်ပါသည်။'/);
       assert.match(myI18n, /'site\.organizationName': 'အက်ခ်မီ ကော်ပိုရေးရှင်း'/);
+      assert.match(myI18n, /'site\.logoAlt': 'အက်ခ်မီ ပေါ်တယ်'/);
 
       assert.equal(existsSync(join(tempDir, 'public/manifest.webmanifest')), false);
 

@@ -437,7 +437,7 @@ export function applyRebrandToDir(rootDir, options) {
         /'site\.organizationName':\s*'[^']*'/,
         () => `'site.organizationName': '${escapeSingleQuotedTs(options.org)}'`
       )
-      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.title)} logo'`);
+      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.title)}'`);
     if (descriptionEn) {
       next = next.replace(
         /'site\.description':\s*'(?:\\.|[^'\\])*'/,
@@ -455,7 +455,7 @@ export function applyRebrandToDir(rootDir, options) {
         /'site\.organizationName':\s*'[^']*'/,
         () => `'site.organizationName': '${escapeSingleQuotedTs(options.orgMy)}'`
       )
-      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)} လိုဂို'`);
+      .replace(/'site\.logoAlt':\s*'[^']*'/, () => `'site.logoAlt': '${escapeSingleQuotedTs(options.titleMy)}'`);
     if (descriptionMy) {
       next = next.replace(
         /'site\.description':\s*'(?:\\.|[^'\\])*'/,
