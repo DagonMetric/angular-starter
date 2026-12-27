@@ -7,8 +7,9 @@ The codebase is divided into **Reusable Layers** (brand-agnostic, portable acros
 ```text
 src/
 ├── app/
-│   ├── config/              # [Project-Specific] Brand identity, nav, i18n defaults, Zod-validated config tokens
+│   ├── config/              # [Project-Specific] Brand identity, nav, project i18n overlays, Zod-validated config tokens
 │   ├── core/                # [Reusable] Brand-agnostic infrastructure
+│   │   ├── i18n/            # Starter-owned generic EN/MY base dictionaries (auto-synced via sync:starter)
 │   │   ├── tokens/          # SSR-safe browser tokens (WINDOW, LOCAL_STORAGE, NAVIGATOR) & config tokens
 │   │   ├── services/        # Single-responsibility services (each with co-located models & specs)
 │   │   └── interceptors/    # Reusable HTTP / transfer-state / error interceptors

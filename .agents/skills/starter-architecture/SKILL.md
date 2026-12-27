@@ -24,7 +24,7 @@ Follow these patterns whenever extending this repository or any project cloned f
    - Call `SeoService.updatePageMeta({ titleKey, descriptionKey, path: '/<name>' })` (or literal `title`/`description` for dynamic content) inside an `effect()` that reads `languageService.language()`.
    - Maintain a single `<h1>` and logical heading hierarchy (`h1` -> `h2` -> `h3`).
    - Keep initial render **SSR-first, zero-flicker, and zero-CLS**: render deterministic server/client content (e.g., explicit `UTC` timestamps instead of post-hydration local-time swaps), lock layout geometry (`NgOptimizedImage` dimensions, `table-layout: fixed` with explicit column widths on tables, `minmax(min(..., 100%), 1fr)` on CSS grids for 320px large-text reflow), and use `@defer (on idle; hydrate on viewport)` for heavy below-the-fold interactive UI.
-2. Add translation keys in every dictionary under `src/app/config/i18n/` or co-located `*.i18n.ts` (use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`/`"app"` when copy refers to the site/app itself; follow the English → Myanmar translation glossary in `docs/starter/specs/i18n.md`).
+2. Add project-specific translation keys in `src/app/config/i18n/` (which spreads `STARTER_<LANG>_TRANSLATIONS` from `@core/i18n/<lang>`) or co-located `*.i18n.ts` — never duplicate generic starter keys or edit `src/app/core/i18n/` directly in a derived project (use the built-in `{{siteTerm}}` placeholder instead of hardcoding `"website"`/`"app"` when copy refers to the site/app itself; follow the English → Myanmar translation glossary in `docs/starter/specs/i18n.md`).
 3. Register the lazy-loaded route in `localizedPageRoutes` inside `src/app/app.routes.ts`.
 4. Register all localized static paths (`'<name>'` and `'<lang>/<name>'` for each non-default locale) in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts` with `RenderMode.Prerender`, add indexable routes to `public/sitemap.xml`, and run `npm run sync:seo-files` to sync `<lastmod>` and verify route coverage.
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
@@ -50,7 +50,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 ## Recipe 4: Add or Remove a Language Locale
 
 1. Update `SITE_CONFIG_VALUE.supportedLanguages` in `src/app/config/site.config.ts` (single-language projects automatically hide the language picker and suppress `hreflang` alternates).
-2. Add/remove `src/app/config/i18n/<code>.ts` and export it in `src/app/config/i18n/index.ts` (or use `provideTranslationLoader` for lazy code-split dictionaries).
+2. Add/remove `src/app/config/i18n/<code>.ts` (spreading `STARTER_<LANG>_TRANSLATIONS` from `@core/i18n/<code>` when available, or adding a new starter base dictionary upstream in `angular-starter` first) and export it in `src/app/config/i18n/index.ts` (or use `provideTranslationLoader` for lazy code-split dictionaries).
 3. For prefix-based routing (`prefix-except-default` or `prefix-always`), add/update the prefixed parent route `{ path: '<code>', component: StarterLayoutComponent, children: localizedPageRoutes }` before the unprefixed `''` route in `src/app/app.routes.ts`.
 4. Sync prerender entries for `'<code>'` and `'<code>/<subpage>'` in both `src/app/app.routes.server.ts` and `src/app/app.routes.server.static.ts`, and update `public/sitemap.xml` alternates.
 
