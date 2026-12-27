@@ -1,6 +1,6 @@
 # Project Status (`status.md`)
 
-> **Last Updated**: 2026-12-26
+> **Last Updated**: 2026-12-27
 > **Current Version / Baseline**: `v1.0.0` (`angular-starter` white-label Angular v22.3 SSR starter)
 > **Rule for AI Agents & Developers**: Read this file at the start of every session before making changes, and update it before opening a PR or ending a multi-step task.
 
@@ -80,9 +80,10 @@ Track work currently underway so parallel developers and AI agents do not collid
 
 ## 3. Up Next (Prioritized Queue)
 
-1. Clone/rebrand template or begin product-specific feature modules following [docs/starter/guides/starter-reuse-guide.md](../../starter/guides/starter-reuse-guide.md).
-2. Add product-specific ADRs in `docs/project/decisions/` (e.g., database/schema, authentication strategy, API contract) before implementing backend integrations.
-3. Add domain feature pages under `src/app/pages/` and register prerendered routes in `src/app/app.routes.server.ts`.
+1. **Flexible `sitemap.xml` `<lastmod>` Strategies (`scripts/sync-seo-files.mjs`)**: Extend `sync-seo-files.mjs` so `<lastmod>` entries in `public/sitemap.xml` can be updated via flexible strategies instead of overwriting every entry solely with `environment.base.ts` `releaseDate` (Milestone 5).
+2. Clone/rebrand template or begin product-specific feature modules following [docs/starter/guides/starter-reuse-guide.md](../../starter/guides/starter-reuse-guide.md).
+3. Add product-specific ADRs in `docs/project/decisions/` (e.g., database/schema, authentication strategy, API contract) before implementing backend integrations.
+4. Add domain feature pages under `src/app/pages/` and register prerendered routes in `src/app/app.routes.server.ts`.
 
 ## 4. Known Blockers & Open Questions
 
