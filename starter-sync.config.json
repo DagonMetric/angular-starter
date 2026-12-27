@@ -72,6 +72,7 @@
     "src/app/app.routes.server.ssr.ts",
     "src/app/app.routes.server.static.ts",
     "src/app/app.routes.server.spa.ts",
+    "src/environments",
     "src/main.ts",
     "src/main.server.ts",
     "src/server.ts",
