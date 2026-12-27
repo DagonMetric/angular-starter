@@ -67,3 +67,16 @@ export class LocalizedRelativeTimePipe implements PipeTransform {
     return this.languageService.formatRelativeTime(value, options, language);
   }
 }
+
+@Pipe({ name: 'localizedDigits' })
+export class LocalizedDigitsPipe implements PipeTransform {
+  private readonly languageService = inject(LanguageService);
+
+  transform(value: string | number | null | undefined, language?: string): string {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    return this.languageService.localizeDigits(String(value), language);
+  }
+}

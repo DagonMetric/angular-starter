@@ -31,8 +31,9 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
    - Deduplicates concurrent `loadLanguage(code)` requests, exposes `isLoading` and `loadedLanguages` signals, guards rapid `setLanguage` switches with a latest-wins request counter so raw keys never flash while chunks load, and logs chunk errors via `LoggerService.warn`.
    - Supports `hasTranslation(key, options?)`, `translate(key, params?, fallback?)`, and CLDR `translatePlural(baseKey, count, params?)` (`Intl.PluralRules` with `.zero` override for `count === 0`, default-language plural rule fallback, and automatic `{{count}}` / `{{formattedCount}}` interpolation).
    - Exposes `defaultSiteTerm`, reactive `siteTerm` (`Signal<SiteTerm>`), `setSiteTerm(term)` / `resetSiteTerm()`, and computed `siteTermLabel` (resolved from `SITE_CONFIG.siteTermLabel` in active locale -> default locale -> active `siteTerm`), and automatically injects `{{siteTerm}}` as a built-in default placeholder in `translate()` and `translatePlural()` unless explicitly overridden in `params`.
-6. **High-Performance Cached `Intl` Formatting**:
+6. **High-Performance Cached `Intl` Formatting & Deterministic Digit / Myanmar Date Localization**:
    - Memoizes `Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.ListFormat`, and `Intl.PluralRules` instances in bounded caches (max 64 entries with FIFO eviction and `[activeLocale, defaultLocale]` ECMA-402 fallback) powering `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, and `formatList`.
+   - Provides `localizeDigits(value, language?)` (and `LocalizedDigitsPipe`) backed by `locale-format.utils.ts` (`localizeDigitsForLocale`, `extractNumberingSystem`, `isMyanmarLocale`, `formatMyanmarDate`) to guarantee localized numerals across arbitrary strings (e.g., version labels `'1.0.0'` -> `'၁.၀.၀'`), `formatNumber`/`formatCurrency`, and deterministic Myanmar (`my`) dates/timestamps (`၂၀၂၆ ဒီဇင်ဘာ ၂၅`, `၂၀၂၆ ဒီဇင်ဘာ ၂၅၊ ၀၀:၀၀ UTC`) even on browsers without bundled `my` ICU locale data (zero SSR hydration mismatch).
 7. **Localized Route Pipe & Reuse Strategy**:
    - Pure pipe `localizedRoute` delegates `transform(path, language?)` to `LanguageService.localizePath(path, language)` (routerLink-safe across all 4 routing strategies and external scheme URLs).
    - `LocalizedRouteReuseStrategy` reuses sibling localized parent routes sharing either eager `component`/`children` (including Angular-cloned child route arrays) or lazy `loadComponent`/`loadChildren` references to preserve layout state, focus, and scroll position.
@@ -43,7 +44,8 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
 src/app/core/services/language/
 ├── language.models.ts                # Types, tokens, provideLanguageConfig(), provideTranslations(), URL/Accept-Language/BCP-47 helpers
 ├── language.service.ts               # @Service() singleton + provideTranslationLoader()
-├── localized-format.pipes.ts         # Pure Angular pipes for localized number, date/time, currency, and relative time formatting
+├── locale-format.utils.ts            # Pure digit localization & deterministic Myanmar date/time formatting helpers
+├── localized-format.pipes.ts         # Pure Angular pipes for localized number, date/time, digits, currency, and relative time formatting
 ├── localized-route.pipe.ts           # Pure Angular pipe for template routerLink localization
 ├── localized-route-reuse.strategy.ts # RouteReuseStrategy preserving eager or lazy layout shells across localized prefixes
 └── language.service.spec.ts          # Self-contained Vitest unit tests
@@ -142,16 +144,25 @@ src/app/core/services/language/
   - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>`
   - `ensureInitialized(): Promise<void>`
   - `formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions, language?: string): string`
+  - `localizeDigits(value: string, language?: string): string`
   - `formatNumber(value: number, options?: Intl.NumberFormatOptions, language?: string): string`
   - `formatCurrency(value: number, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
   - `formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions, language?: string): string`
   - `formatList(items: readonly string[], options?: Intl.ListFormatOptions, language?: string): string`
+
+### Locale Formatting Utilities (`locale-format.utils.ts`)
+
+- `function extractNumberingSystem(locale: string): string | undefined`
+- `function isMyanmarLocale(locale: string): boolean`
+- `function localizeDigitsForLocale(value: string, locale: string, numberingSystem?: string): string`
+- `function formatMyanmarDate(date: Date, options: Intl.DateTimeFormatOptions, locale: string): string`
 
 ### Pipes (`LocalizedRoutePipe` & `localized-format.pipes.ts`)
 
 - `LocalizedRoutePipe` (`localizedRoute`): `transform(path: string, language?: string): string`
 - `LocalizedNumberPipe` (`localizedNumber`): `transform(value: number | null | undefined, options?: Intl.NumberFormatOptions, language?: string): string`
 - `LocalizedDatePipe` (`localizedDate`): `transform(value: Date | string | number | null | undefined, options?: Intl.DateTimeFormatOptions, language?: string): string`
+- `LocalizedDigitsPipe` (`localizedDigits`): `transform(value: string | number | null | undefined, language?: string): string`
 - `LocalizedCurrencyPipe` (`localizedCurrency`): `transform(value: number | null | undefined, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
 - `LocalizedRelativeTimePipe` (`localizedRelativeTime`): `transform(value: Date | string | number | null | undefined, options?: FormatRelativeTimeOptions, language?: string): string`
 

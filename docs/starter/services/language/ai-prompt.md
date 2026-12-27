@@ -72,29 +72,39 @@ Export:
    - `registerTranslations(language: string, dictionary: TranslationDictionary, options?: RegisterTranslationsOptions): void`
    - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>` (supports `Promise`, `Observable`, or sync dictionary with concurrent deduplication and `LoggerService.warn` on failure)
    - `ensureInitialized(): Promise<void>`
-   - Bounded-cache (`MAX_INTL_CACHE_SIZE = 64`) `Intl` formatters: `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, `formatList`
+   - Bounded-cache (`MAX_INTL_CACHE_SIZE = 64`) `Intl` formatters plus deterministic numeral/Myanmar date helpers: `localizeDigits`, `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, `formatList`
 6. DOM & CDK RTL sync in `applyToDocument`: dirty-check `documentElement.lang` (`option?.hreflang?.trim() || code`), `documentElement.dir` (`option?.dir ?? 'ltr'`), and update `directionality.valueSignal` + `directionality.change.emit(dir)`.
 
-### File 3: `src/app/core/services/language/localized-route.pipe.ts`
+### File 3: `src/app/core/services/language/locale-format.utils.ts`
+
+Export pure locale formatting helpers:
+
+- `extractNumberingSystem(locale: string): string | undefined`
+- `isMyanmarLocale(locale: string): boolean`
+- `localizeDigitsForLocale(value: string, locale: string, numberingSystem?: string): string` (converts ASCII digits `0`–`9` per numbering system — `mymr`, `arab`, `arabext`, `deva`, `beng`, `khmr`, `laoo`, `shn`, `thai` — while preserving `latn`)
+- `formatMyanmarDate(date: Date, options: Intl.DateTimeFormatOptions, locale: string): string` (formats deterministic Myanmar dates/timestamps using `Intl.DateTimeFormat('en-US', ...).formatToParts()` + full Myanmar month/weekday names and `localizeDigitsForLocale` for 100% SSR/browser parity)
+
+### File 4: `src/app/core/services/language/localized-route.pipe.ts`
 
 Pure `@Pipe({ name: 'localizedRoute' })` class `LocalizedRoutePipe implements PipeTransform` injecting `LanguageService` with `transform(path: string, language?: string): string` returning `this.languageService.localizePath(path, language)`.
 
-### File 4: `src/app/core/services/language/localized-format.pipes.ts`
+### File 5: `src/app/core/services/language/localized-format.pipes.ts`
 
 Pure standalone pipes delegating to `LanguageService` (returning `''` for `null`/`undefined` or empty date inputs):
 
 - `LocalizedNumberPipe` (`localizedNumber`): `transform(value: number | null | undefined, options?: Intl.NumberFormatOptions, language?: string): string`
 - `LocalizedDatePipe` (`localizedDate`): `transform(value: Date | string | number | null | undefined, options?: Intl.DateTimeFormatOptions, language?: string): string`
+- `LocalizedDigitsPipe` (`localizedDigits`): `transform(value: string | number | null | undefined, language?: string): string`
 - `LocalizedCurrencyPipe` (`localizedCurrency`): `transform(value: number | null | undefined, currency: string, options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>, language?: string): string`
 - `LocalizedRelativeTimePipe` (`localizedRelativeTime`): `transform(value: Date | string | number | null | undefined, options?: FormatRelativeTimeOptions, language?: string): string`
 
-### File 5: `src/app/core/services/language/localized-route-reuse.strategy.ts`
+### File 6: `src/app/core/services/language/localized-route-reuse.strategy.ts`
 
 `@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share `component`/`loadComponent` and equivalent `children`/`loadChildren`.
 
-### File 6: `src/app/core/services/language/language.service.spec.ts`
+### File 7: `src/app/core/services/language/language.service.spec.ts`
 
-Implement all 33 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
+Implement all 34 helper and service test cases specified in `docs/starter/services/language/test-spec.md`.
 
 ### Verification
 

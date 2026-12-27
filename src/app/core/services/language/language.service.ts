@@ -58,6 +58,12 @@ import {
   matchSupportedLanguage,
   parseAcceptLanguageHeader
 } from './language.models';
+import {
+  extractNumberingSystem,
+  formatMyanmarDate,
+  isMyanmarLocale,
+  localizeDigitsForLocale
+} from './locale-format.utils';
 
 export type { SetLanguageOptions } from './language.models';
 
@@ -90,11 +96,6 @@ export function provideTranslationLoader(
       ? [provideAppInitializer(() => inject(LanguageService).ensureInitialized())]
       : [])
   ]);
-}
-
-function extractNumberingSystem(locale: string): string | undefined {
-  const match = /-u-(?:[a-z0-9-]+-)?nu-([a-z0-9]+)/i.exec(locale);
-  return match?.[1]?.toLowerCase();
 }
 
 function serializeIntlOptions(options: object | undefined): string {
@@ -447,6 +448,10 @@ export class LanguageService {
     }
   }
 
+  localizeDigits(value: string, language?: string): string {
+    return localizeDigitsForLocale(value, this.resolveIntlLocale(language));
+  }
+
   formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions, language?: string): string {
     const isIsoDateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
     const parsed = value instanceof Date ? value : new Date(isIsoDateOnly ? `${value}T00:00:00Z` : value);
@@ -463,11 +468,19 @@ export class LanguageService {
           ...(isIsoDateOnly ? { timeZone: 'UTC' } : {})
         };
 
-    return this.getDateTimeFormatter(this.resolveIntlLocale(language), formatOptions).format(parsed);
+    const intlLocale = this.resolveIntlLocale(language);
+    if (isMyanmarLocale(intlLocale)) {
+      return formatMyanmarDate(parsed, formatOptions, intlLocale);
+    }
+
+    const formatted = this.getDateTimeFormatter(intlLocale, formatOptions).format(parsed);
+    return localizeDigitsForLocale(formatted, intlLocale, formatOptions.numberingSystem);
   }
 
   formatNumber(value: number, options?: Intl.NumberFormatOptions, language?: string): string {
-    return this.getNumberFormatter(this.resolveIntlLocale(language), options).format(value);
+    const intlLocale = this.resolveIntlLocale(language);
+    const formatted = this.getNumberFormatter(intlLocale, options).format(value);
+    return localizeDigitsForLocale(formatted, intlLocale, options?.numberingSystem);
   }
 
   formatCurrency(
@@ -476,12 +489,14 @@ export class LanguageService {
     options?: Omit<Intl.NumberFormatOptions, 'style' | 'currency'>,
     language?: string
   ): string {
+    const intlLocale = this.resolveIntlLocale(language);
     const normalizedCurrency = currency.trim().toUpperCase();
-    return this.getNumberFormatter(this.resolveIntlLocale(language), {
+    const formatted = this.getNumberFormatter(intlLocale, {
       ...options,
       style: 'currency',
       currency: normalizedCurrency
     }).format(value);
+    return localizeDigitsForLocale(formatted, intlLocale, options?.numberingSystem);
   }
 
   formatRelativeTime(value: Date | string | number, options?: FormatRelativeTimeOptions, language?: string): string {

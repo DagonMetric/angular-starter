@@ -34,9 +34,16 @@ import { LanguageService, provideTranslationLoader } from './language.service';
 import {
   LocalizedCurrencyPipe,
   LocalizedDatePipe,
+  LocalizedDigitsPipe,
   LocalizedNumberPipe,
   LocalizedRelativeTimePipe
 } from './localized-format.pipes';
+import {
+  extractNumberingSystem,
+  formatMyanmarDate,
+  isMyanmarLocale,
+  localizeDigitsForLocale
+} from './locale-format.utils';
 import { LocalizedRoutePipe } from './localized-route.pipe';
 import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 
@@ -652,10 +659,8 @@ describe('LanguageService', () => {
     expect(service.formatList([])).toBe('');
 
     service.setLanguage('my', { navigate: false });
-    expect(service.formatDate('2026-06-15')).toBe(
-      new Intl.DateTimeFormat('my-MM', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-06-15T00:00:00Z'))
-    );
-    expect(service.formatNumber(1234.5)).toBe(new Intl.NumberFormat('my-MM').format(1234.5));
+    expect(service.formatDate('2026-06-15')).toBe('၂၀၂၆ ဇွန် ၁၅');
+    expect(service.formatNumber(1234.5)).toBe('၁,၂၃၄.၅');
   });
 
   it('registers feature translations dynamically via registerTranslations and triggers reactive signals', () => {
@@ -926,32 +931,29 @@ describe('LanguageService', () => {
     const service = TestBed.inject(LanguageService);
     const numberPipe = TestBed.runInInjectionContext(() => new LocalizedNumberPipe());
     const datePipe = TestBed.runInInjectionContext(() => new LocalizedDatePipe());
+    const digitsPipe = TestBed.runInInjectionContext(() => new LocalizedDigitsPipe());
     const currencyPipe = TestBed.runInInjectionContext(() => new LocalizedCurrencyPipe());
     const relativeTimePipe = TestBed.runInInjectionContext(() => new LocalizedRelativeTimePipe());
 
     expect(numberPipe.transform(null)).toBe('');
     expect(datePipe.transform(undefined)).toBe('');
+    expect(digitsPipe.transform(null)).toBe('');
     expect(currencyPipe.transform(null, 'USD')).toBe('');
     expect(relativeTimePipe.transform('')).toBe('');
 
     expect(numberPipe.transform(2026, { useGrouping: false }, 'en')).toBe('2026');
-    expect(numberPipe.transform(2026, { useGrouping: false }, 'my')).toBe(
-      new Intl.NumberFormat('my-MM', { useGrouping: false }).format(2026)
-    );
-    expect(datePipe.transform('2026-12-24', { dateStyle: 'medium', timeZone: 'UTC' }, 'my')).toBe(
-      new Intl.DateTimeFormat('my-MM', { dateStyle: 'medium', timeZone: 'UTC' }).format(
-        new Date('2026-12-24T00:00:00Z')
-      )
-    );
+    expect(numberPipe.transform(2026, { useGrouping: false }, 'my')).toBe('၂၀၂၆');
+    expect(datePipe.transform('2026-12-24', { dateStyle: 'medium', timeZone: 'UTC' }, 'my')).toBe('၂၀၂၆ ဒီဇင်ဘာ ၂၄');
+    expect(digitsPipe.transform('1.0.0', 'en')).toBe('1.0.0');
+    expect(digitsPipe.transform('1.0.0', 'my')).toBe('၁.၀.၀');
     expect(currencyPipe.transform(1500, 'USD', undefined, 'en')).toContain('1,500');
     expect(
       relativeTimePipe.transform(new Date('2026-12-22T00:00:00Z'), { now: new Date('2026-12-24T00:00:00Z') }, 'en')
     ).toBe('2 days ago');
 
     service.setLanguage('my', { navigate: false });
-    expect(numberPipe.transform(2026, { useGrouping: false })).toBe(
-      new Intl.NumberFormat('my-MM', { useGrouping: false }).format(2026)
-    );
+    expect(numberPipe.transform(2026, { useGrouping: false })).toBe('၂၀၂၆');
+    expect(digitsPipe.transform('2.5.0')).toBe('၂.၅.၀');
   });
 
   it('resolves siteTerm, siteTermLabel, and built-in {{siteTerm}} interpolation across translate and translatePlural', () => {
@@ -1057,5 +1059,73 @@ describe('LanguageService', () => {
     const fallbackService = TestBed.inject(LanguageService);
     expect(fallbackService.siteTermLabel()).toBe('app');
     expect(fallbackService.translate('fallback.copy')).toBe('Use this app.');
+  });
+
+  it('localizes digits and formats deterministic Myanmar dates/timestamps regardless of browser ICU coverage', () => {
+    expect(extractNumberingSystem('my-MM-u-nu-mymr')).toBe('mymr');
+    expect(extractNumberingSystem('en-US')).toBeUndefined();
+    expect(isMyanmarLocale('my')).toBe(true);
+    expect(isMyanmarLocale('my-MM-u-nu-mymr')).toBe(true);
+    expect(isMyanmarLocale('en-US')).toBe(false);
+
+    expect(localizeDigitsForLocale('1.0.0', 'en-US')).toBe('1.0.0');
+    expect(localizeDigitsForLocale('1.0.0', 'my-MM')).toBe('၁.၀.၀');
+    expect(localizeDigitsForLocale('1.0.0', 'my-MM-u-nu-latn')).toBe('1.0.0');
+    expect(localizeDigitsForLocale('2026', 'ar-EG-u-nu-arab')).toBe('٢٠٢٦');
+
+    const utcChristmas = new Date('2026-12-25T00:00:00Z');
+    expect(formatMyanmarDate(utcChristmas, { dateStyle: 'full', timeZone: 'UTC' }, 'my-MM')).toBe(
+      'သောကြာ၊ ၂၀၂၆ ဒီဇင်ဘာ ၂၅'
+    );
+    expect(formatMyanmarDate(utcChristmas, { dateStyle: 'short', timeZone: 'UTC' }, 'my-MM')).toBe('၂၅/၁၂/၂၀၂၆');
+    expect(
+      formatMyanmarDate(
+        utcChristmas,
+        {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'UTC',
+          timeZoneName: 'short'
+        },
+        'my-MM-u-nu-mymr'
+      )
+    ).toBe('၂၀၂၆ ဒီဇင်ဘာ ၂၅၊ ၀၀:၀၀ UTC');
+    expect(
+      formatMyanmarDate(utcChristmas, { dateStyle: 'long', numberingSystem: 'latn', timeZone: 'UTC' }, 'my-MM')
+    ).toBe('2026 ဒီဇင်ဘာ 25');
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          supportedLanguages: [
+            { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
+            { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM-u-nu-mymr' }
+          ]
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const service = TestBed.inject(LanguageService);
+    expect(service.localizeDigits('1.0.0')).toBe('1.0.0');
+    expect(service.localizeDigits('1.0.0', 'my')).toBe('၁.၀.၀');
+
+    service.setLanguage('my', { navigate: false });
+    expect(service.localizeDigits('0.9.2')).toBe('၀.၉.၂');
+    expect(
+      service.formatDate('2026-12-25T00:00:00Z', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC',
+        timeZoneName: 'short'
+      })
+    ).toBe('၂၀၂၆ ဒီဇင်ဘာ ၂၅၊ ၀၀:၀၀ UTC');
   });
 });
