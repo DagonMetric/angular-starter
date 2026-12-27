@@ -13,6 +13,7 @@ import { environment } from './environments/environment';
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './server/middleware/cache-control.middleware';
 import {
   compressBuffer,
+  createCompressionMiddleware,
   createVaryAcceptEncodingMiddleware,
   selectCompressionEncoding,
   shouldCompressResponse
@@ -54,7 +55,8 @@ const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
 );
 
 /**
- * Reusable security headers (including per-request nonce-based CSP) and Vary header for all responses
+ * Reusable security headers (including per-request nonce-based CSP), Vary header,
+ * and zero-dependency Brotli/Gzip compression for static assets, SEO files, and API/SSR responses
  */
 app.use(createVaryAcceptEncodingMiddleware());
 app.use(
@@ -64,6 +66,7 @@ app.use(
     csp: analyticsCsp
   })
 );
+app.use(createCompressionMiddleware({ disabled: isDevMode() }));
 
 /**
  * Lightweight health check endpoint for Cloud Run / Firebase App Hosting / load balancers

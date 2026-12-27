@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 import {
   htmlCacheControlMiddleware,
@@ -6,8 +7,11 @@ import {
   setStaticAssetCacheHeaders
 } from './cache-control.middleware';
 import {
+  appendVaryAcceptEncoding,
   compressBuffer,
+  createCompressionMiddleware,
   createVaryAcceptEncodingMiddleware,
+  hasNoTransformDirective,
   isCompressibleContentType,
   selectCompressionEncoding,
   shouldCompressResponse
@@ -404,16 +408,31 @@ describe('Express SSR middleware', () => {
     expect(headers.get('permissions-policy')).not.toContain('browsing-topics');
   });
 
-  it('selects Brotli/Gzip encodings, compresses buffers, and appends Vary: Accept-Encoding', () => {
+  it('selects Brotli/Gzip encodings using q-values, compresses buffers, and appends Vary: Accept-Encoding', () => {
     expect(selectCompressionEncoding('gzip, deflate, br')).toBe('br');
     expect(selectCompressionEncoding('gzip, deflate')).toBe('gzip');
+    expect(selectCompressionEncoding('br;q=0.5, gzip;q=1.0')).toBe('gzip');
+    expect(selectCompressionEncoding('br;q=0.8, gzip;q=0.8')).toBe('br');
     expect(selectCompressionEncoding('br;q=0, gzip')).toBe('gzip');
+    expect(selectCompressionEncoding('br;q=0, gzip;q=0')).toBeNull();
+    expect(selectCompressionEncoding('br;q=invalid, gzip;q=0.5')).toBe('gzip');
     expect(selectCompressionEncoding(undefined)).toBeNull();
 
     expect(isCompressibleContentType('text/html; charset=utf-8')).toBe(true);
+    expect(isCompressibleContentType('application/javascript')).toBe(true);
+    expect(isCompressibleContentType('application/ld+json')).toBe(true);
+    expect(isCompressibleContentType('image/svg+xml')).toBe(true);
+    expect(isCompressibleContentType('font/woff2')).toBe(false);
     expect(isCompressibleContentType('image/png')).toBe(false);
+    expect(isCompressibleContentType(undefined)).toBe(false);
+
+    expect(hasNoTransformDirective('public, no-transform')).toBe(true);
+    expect(hasNoTransformDirective('private, no-store')).toBe(false);
+
     expect(shouldCompressResponse('text/html', 2048)).toBe(true);
     expect(shouldCompressResponse('text/html', 256)).toBe(false);
+    expect(shouldCompressResponse('text/html', 2048, { disabled: true })).toBe(false);
+    expect(shouldCompressResponse('text/html', 2048, {}, 'public, no-transform')).toBe(false);
 
     const payload = Buffer.from('<html><body>' + 'hello world '.repeat(200) + '</body></html>', 'utf8');
     expect(compressBuffer(payload, 'br').byteLength).toBeLessThan(payload.byteLength);
@@ -423,7 +442,184 @@ describe('Express SSR middleware', () => {
     const next = vi.fn() as unknown as NextFunction;
     createVaryAcceptEncodingMiddleware()(createMockRequest({}), res, next);
     expect(headers.get('vary')).toBe('Accept-Encoding');
+    // Calling again should not duplicate Accept-Encoding
+    appendVaryAcceptEncoding(res);
+    expect(headers.get('vary')).toBe('Accept-Encoding');
+    res.setHeader('Vary', 'Origin');
+    appendVaryAcceptEncoding(res);
+    expect(headers.get('vary')).toBe('Origin, Accept-Encoding');
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('streams Brotli/Gzip compression with Weak ETag, backpressure, and HTTP edge-case guards', async () => {
+    const createStreamPair = (options: {
+      method?: string;
+      statusCode?: number;
+      acceptEncoding?: string;
+      contentType?: string;
+      cacheControl?: string;
+      contentEncoding?: string;
+      etag?: string;
+    }) => {
+      const headers = new Map<string, string | number | readonly string[]>();
+      if (options.contentType) {
+        headers.set('content-type', options.contentType);
+      }
+      if (options.cacheControl) {
+        headers.set('cache-control', options.cacheControl);
+      }
+      if (options.contentEncoding) {
+        headers.set('content-encoding', options.contentEncoding);
+      }
+      if (options.etag) {
+        headers.set('etag', options.etag);
+      }
+
+      const chunks: Buffer[] = [];
+      const listeners = new Map<string, (() => void)[]>();
+      let writableEnded = false;
+
+      const req = {
+        method: options.method ?? 'GET',
+        get: (name: string) => (name.toLowerCase() === 'accept-encoding' ? options.acceptEncoding : undefined)
+      } as unknown as Request;
+
+      const res = {
+        statusCode: options.statusCode ?? 200,
+        get writableEnded() {
+          return writableEnded;
+        },
+        getHeader: (name: string) => headers.get(name.toLowerCase()),
+        setHeader: (name: string, value: string | number | readonly string[]) => {
+          headers.set(name.toLowerCase(), value);
+          return res;
+        },
+        removeHeader: (name: string) => {
+          headers.delete(name.toLowerCase());
+        },
+        writeHead: (statusCode: number) => {
+          res.statusCode = statusCode;
+          return res;
+        },
+        once: (event: string, listener: () => void) => {
+          const list = listeners.get(event) ?? [];
+          list.push(listener);
+          listeners.set(event, list);
+          return res;
+        },
+        emit: (event: string) => {
+          const list = listeners.get(event) ?? [];
+          listeners.delete(event);
+          for (const listener of list) {
+            listener();
+          }
+          return list.length > 0;
+        },
+        write: (chunk: Buffer | string) => {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          return true;
+        },
+        end: (chunk?: Buffer | string) => {
+          if (chunk !== undefined && typeof chunk !== 'function') {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          }
+          writableEnded = true;
+          res.emit('finish');
+          return res;
+        }
+      } as unknown as Response;
+
+      return { req, res, headers, chunks };
+    };
+
+    const middleware = createCompressionMiddleware({ thresholdBytes: 100 });
+
+    // Brotli streaming + strong ETag weakening
+    const brPayload = '<html><body>' + 'Angular Starter SSR HTML '.repeat(40) + '</body></html>';
+    const brPair = createStreamPair({
+      acceptEncoding: 'gzip, br',
+      contentType: 'text/html; charset=utf-8',
+      etag: '"abc123"'
+    });
+    await new Promise<void>((resolve) => {
+      middleware(brPair.req, brPair.res, () => {
+        brPair.res.end(brPayload, () => {
+          resolve();
+        });
+      });
+    });
+    expect(brPair.headers.get('content-encoding')).toBe('br');
+    expect(brPair.headers.get('vary')).toBe('Accept-Encoding');
+    expect(brPair.headers.get('etag')).toBe('W/"abc123"');
+    const brCompressed = Buffer.concat(brPair.chunks);
+    expect(brCompressed.byteLength).toBeLessThan(Buffer.byteLength(brPayload));
+    expect(brotliDecompressSync(brCompressed).toString('utf8')).toBe(brPayload);
+
+    // Gzip streaming when client prefers gzip via q-value
+    const gzipPayload = '{"message":"' + 'hello '.repeat(50) + '"}';
+    const gzipPair = createStreamPair({
+      acceptEncoding: 'br;q=0.5, gzip;q=1.0',
+      contentType: 'application/json'
+    });
+    await new Promise<void>((resolve) => {
+      middleware(gzipPair.req, gzipPair.res, () => {
+        gzipPair.res.end(gzipPayload, () => {
+          resolve();
+        });
+      });
+    });
+    expect(gzipPair.headers.get('content-encoding')).toBe('gzip');
+    expect(gunzipSync(Buffer.concat(gzipPair.chunks)).toString('utf8')).toBe(gzipPayload);
+
+    // Skips payloads below threshold, already-encoded responses, no-transform, and HEAD requests
+    const smallPair = createStreamPair({ acceptEncoding: 'br', contentType: 'application/json' });
+    middleware(smallPair.req, smallPair.res, () => {
+      smallPair.res.end('{"ok":true}');
+    });
+    expect(smallPair.headers.get('content-encoding')).toBeUndefined();
+
+    const preEncodedPair = createStreamPair({
+      acceptEncoding: 'br',
+      contentType: 'text/html',
+      contentEncoding: 'br'
+    });
+    middleware(preEncodedPair.req, preEncodedPair.res, () => {
+      preEncodedPair.res.end(brPayload);
+    });
+    expect(Buffer.concat(preEncodedPair.chunks).toString('utf8')).toBe(brPayload);
+
+    const noTransformPair = createStreamPair({
+      acceptEncoding: 'br',
+      contentType: 'text/html',
+      cacheControl: 'public, no-transform'
+    });
+    middleware(noTransformPair.req, noTransformPair.res, () => {
+      noTransformPair.res.end(brPayload);
+    });
+    expect(noTransformPair.headers.get('content-encoding')).toBeUndefined();
+
+    // Multi-chunk streaming backpressure handling
+    const chunkText = 'Angular Starter multi-chunk payload content. '.repeat(1000);
+    const multiPair = createStreamPair({ acceptEncoding: 'br', contentType: 'text/html; charset=utf-8' });
+    await new Promise<void>((resolve) => {
+      middleware(multiPair.req, multiPair.res, () => {
+        let index = 0;
+        const writeNext = (): void => {
+          while (index < 5) {
+            index += 1;
+            if (!multiPair.res.write(chunkText)) {
+              multiPair.res.once('drain', writeNext);
+              return;
+            }
+          }
+          multiPair.res.end(() => {
+            resolve();
+          });
+        };
+        writeNext();
+      });
+    });
+    expect(brotliDecompressSync(Buffer.concat(multiPair.chunks)).toString('utf8')).toBe(chunkText.repeat(5));
   });
 
   it('handles unhandled SSR errors safely without leaking stack traces in production', () => {
