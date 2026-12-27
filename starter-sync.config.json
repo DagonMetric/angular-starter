@@ -84,6 +84,7 @@
     ".github",
     ".vscode",
     ".gemini",
-    "docs/README.md"
+    "docs/README.md",
+    "starter-sync.config.json"
   ]
 }

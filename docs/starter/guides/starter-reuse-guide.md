@@ -178,12 +178,13 @@ To prevent divergence across derived projects, **both human developers and AI ag
 
 ### B. Hybrid / Review Manually (`starter-sync.config.json` `hybridReview`)
 
-| Path                                                                                                                 | Why Merge Carefully                                                                                      |
-| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `src/app/styles/_fonts.scss`, `_theme.scss`, `_typography.scss`                                                      | Reusable M3 theme/font bridge, but brand palettes, webfonts, and locale scripts are project-specific     |
-| `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.routes.server*.ts`, `src/server.ts`, `src/index.html` | Combines starter providers/SSR wiring with project-specific routes and providers                         |
-| `package.json`, `angular.json`, `firebase.json`, `apphosting.yaml`, `playwright.config.ts`                           | Combines shared scripts/dependencies with project name, `allowedHosts`, E2E runner, and deploy targets   |
-| `.gitignore`, `.mcp.json`, `.github/`, `.vscode/`, `.gemini/`, `docs/README.md`                                      | Shared git ignores, CI/CD workflows, templates, IDE/MCP configs, and docs index customizable per project |
+| Path                                                                                                                 | Why Merge Carefully                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/app/styles/_fonts.scss`, `_theme.scss`, `_typography.scss`                                                      | Reusable M3 theme/font bridge, but brand palettes, webfonts, and locale scripts are project-specific              |
+| `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.routes.server*.ts`, `src/server.ts`, `src/index.html` | Combines starter providers/SSR wiring with project-specific routes and providers                                  |
+| `package.json`, `angular.json`, `firebase.json`, `apphosting.yaml`, `playwright.config.ts`                           | Combines shared scripts/dependencies with project name, `allowedHosts`, E2E runner, and deploy targets            |
+| `.gitignore`, `.mcp.json`, `.github/`, `.vscode/`, `.gemini/`, `docs/README.md`                                      | Shared git ignores, CI/CD workflows, templates, IDE/MCP configs, and docs index customizable per project          |
+| `starter-sync.config.json`                                                                                           | Combines upstream `include`/`hybridReview` manifest additions with project-specific `ref`, `exclude`, and remotes |
 
 ### C. Project-Specific (Never Overwritten by Sync)
 
@@ -197,7 +198,7 @@ To prevent divergence across derived projects, **both human developers and AI ag
 | `README.md`, `AGENTS.md`                                                                                          | Product overview, project-specific context, and Upstream-First policy                                                                               |
 | `docs/project/`                                                                                                   | Product PRD (`prd.md`), project ADRs (`decisions/`), live status & roadmap (`team-context/`), session handoffs (`handoffs/`)                        |
 | `.agents/skills/<project-prefix>-*`                                                                               | Project-specific AI skills                                                                                                                          |
-| `starter-sync.config.json`, `starter-sync.lock.json`                                                              | Project's starter sync configuration and locked commit/hash baseline                                                                                |
+| `starter-sync.lock.json`                                                                                          | Project's locked starter commit and SHA-256 hash baseline                                                                                           |
 
 ## 9. Final Verification Checklist
 
