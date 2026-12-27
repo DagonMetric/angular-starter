@@ -66,6 +66,7 @@
     "src/app/styles/_fonts.scss",
     "src/app/styles/_theme.scss",
     "src/app/styles/_typography.scss",
+    "src/app/config",
     "src/app/app.config.ts",
     "src/app/app.routes.ts",
     "src/app/app.routes.server.ts",
