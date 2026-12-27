@@ -83,6 +83,7 @@
     "firebase.json",
     "apphosting.yaml",
     "playwright.config.ts",
+    "e2e",
     ".gitignore",
     ".mcp.json",
     ".github",
