@@ -307,7 +307,9 @@ describe('init-project CLI helpers', () => {
       assert.doesNotMatch(readmeMd, /Angular Starter/);
 
       const agentsMd = readFileSync(join(tempDir, 'AGENTS.md'), 'utf8');
-      assert.match(agentsMd, /Upstream-First Policy/);
+      assert.match(agentsMd, /Upstream-First & Anti-Duplication Policy/);
+      assert.match(agentsMd, /docs\/starter\/starter-catalog\.md/);
+      assert.match(agentsMd, /non-project-specific \/ common reusable/);
       assert.match(agentsMd, /Acme & Co Portal/);
       assert.match(agentsMd, /docs\/starter\/AGENTS\.starter\.md/);
 

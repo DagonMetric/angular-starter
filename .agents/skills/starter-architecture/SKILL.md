@@ -11,9 +11,10 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 - `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
 - **In a derived project**:
-  - Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit them directly in the derived project; apply reusable fixes in `angular-starter` first, commit there, and pull updates via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
-  - Place product-specific domain services, models, components, pipes/directives, custom layouts, and custom scripts in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`, `src/app/layouts/<custom-layout>/`, `src/app/shared/components/<custom>/`, `src/app/shared/pipes/`, `scripts/<project-slug>/`) outside starter-owned paths so `npm run sync:starter` never flags them as drift.
-  - Customize `hybridReview` files (`package.json`, `angular.json`, `.github/`, `firebase.json`, `apphosting.yaml`, `src/server.ts`, `src/app/app.{config,routes*}.ts`, `_theme.scss`, `_typography.scss`) freely locally; upstream changes to them are reported on sync for manual review.
+  - **Check `docs/starter/starter-catalog.md` first (Zero Duplicates)**: Before creating any new service, component, pipe, directive, DI token, utility, interceptor, layout feature, SCSS mixin, generic i18n key, or Express middleware, verify it does not already exist in `angular-starter` (`docs/starter/starter-catalog.md`). Reuse existing starter APIs and config options instead of duplicating them.
+  - **Read-only starter layer & upstream-first for ALL reusable work**: Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit, fork, or clone starter-owned code locally. Both (a) bug fixes / new reusable features on existing starter code AND (b) brand-new **non-project-specific / common reusable** services, components, pipes, directives, utilities, tokens, layout features, SCSS mixins, or SSR middleware MUST be implemented in **`angular-starter` upstream first**, committed there (with tests, synced `docs/starter/`, and `starter-sync.config.json` registration), and pulled via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
+  - **Local derived-project code is strictly project-specific**: Place only product-specific / domain-specific services, models, components, pipes/directives, custom layouts, and custom scripts in project-owned paths (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/pages/`, `src/app/layouts/<custom-layout>/`, `src/app/shared/components/<custom>/`, `src/app/shared/pipes/`, `scripts/<project-slug>/`) outside starter-owned paths so `npm run sync:starter` never flags them as drift.
+  - Customize `hybridReview` files (`package.json`, `angular.json`, `.github/`, `firebase.json`, `apphosting.yaml`, `src/server.ts`, `src/app/app.{config,routes*}.ts`, `src/app/config/`, `_theme.scss`, `_typography.scss`) freely locally; upstream changes to them are reported on sync for manual review.
 - Never import from `@config/*` or `src/app/pages/*` inside `core/`, `shared/`, or `layouts/`. Read configuration exclusively via `InjectionToken`s (`SITE_CONFIG`, `TRANSLATION_DICTIONARIES`, etc.).
 - Never hardcode brand names, domains, logos, contact emails, or `localStorage` prefixes inside reusable layers.
 
@@ -30,17 +31,18 @@ Follow these patterns whenever extending this repository or any project cloned f
 5. If the page belongs in navigation, add a `SiteNavItem` in `src/app/config/site.config.ts`.
 6. If the page uses any new Material Symbols icon (`<mat-icon>`), run `npm run sync:icons-font` so the self-hosted subsetted icon font stays in sync.
 
-## Recipe 2: Add or Modify a Service
+## Recipe 2: Add or Modify a Service or Shared Component
 
-- **Product-specific domain services (derived projects)**: Place them under a project-owned folder (e.g., `src/app/features/<domain>/` or `src/app/services/`) rather than starter-owned `src/app/core/services/`.
-- **Reusable brand-agnostic core services (upstream starter repo)**:
+- **Check [`docs/starter/starter-catalog.md`](../../../docs/starter/starter-catalog.md) first**: Never create a duplicate of an existing starter service, pipe, component, token, utility, or middleware.
+- **Strictly project-specific / domain services & components (derived projects)**: Place them under a project-owned folder (e.g., `src/app/features/<domain>/`, `src/app/services/`, `src/app/shared/components/<custom>/`) rather than starter-owned `src/app/core/services/` or starter component folders.
+- **New non-project-specific / common reusable services or components — OR modifications/features on existing starter code**: **Always implement in `angular-starter` upstream first** (never locally in a derived project), then sync downstream with `npm run sync:starter`:
   1. Create a dedicated folder `src/app/core/services/<service-name>/` containing:
      - `<service-name>.models.ts` (all domain types, type guards, and optional `InjectionToken` / provider helper)
      - `<service-name>.service.ts` (decorated with `@Service()`, using `inject()` at top of class, exposing read-only signals)
      - `<service-name>.service.spec.ts` (self-contained unit tests with mock config fixtures — never import from `@config/*`)
   2. Keep it SSR-safe: inject `WINDOW`, `LOCAL_STORAGE`, `NAVIGATOR` from `@core/tokens/browser-tokens` and `DOCUMENT` from `@angular/core`; guard browser listeners with `isPlatformBrowser` and clean up with `DestroyRef`.
   3. Namespace any storage keys with `${siteConfig.storagePrefix}<key>`.
-  4. **Keep `docs/starter/services/` in sync**: Create or update `docs/starter/services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`) and the index table in `docs/starter/services/README.md`. If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/starter/services/app-state/`.
+  4. **Keep `docs/starter/` in sync**: Create or update `docs/starter/services/<service-name>/` (`README.md`, `test-spec.md`, `ai-prompt.md`), the index table in `docs/starter/services/README.md`, and `docs/starter/starter-catalog.md` (plus `starter-sync.config.json` `include` when adding a new starter shared component folder). If the service owns a global app preference slice, also expose it via `AppStateService` (`src/app/core/services/app-state/`) and update `docs/starter/services/app-state/`.
 
 ## Recipe 3: Configure the Master Layout Topbar, Secondary Toolbar & Footer
 

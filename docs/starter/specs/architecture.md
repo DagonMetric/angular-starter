@@ -87,8 +87,9 @@ All project-specific settings are provided once at bootstrap in `app.config.ts` 
 
 Each reusable core service lives in its own self-contained folder under `src/app/core/services/<service-name>/` with co-located models, implementation, and specs (`<service-name>.models.ts`, `<service-name>.service.ts`, `<service-name>.service.spec.ts`) and a matching 1-to-1 specification folder under `docs/starter/services/<service-name>/`.
 
+- **Complete Starter Quick-Reference & `SITE_CONFIG` Catalog**: See [docs/starter/starter-catalog.md](../starter-catalog.md) (check here first before creating any new service, component, pipe, token, utility, or middleware).
 - **Canonical Service Catalog (13 services) & Shared Tokens**: See [docs/starter/services/README.md](../services/README.md).
-- **Canonical Starter Components**: See [docs/starter/components/README.md](../components/README.md).
+- **Canonical Starter Components (6 components)**: See [docs/starter/components/README.md](../components/README.md).
 - **Canonical Master Layouts**: See [docs/starter/layouts/README.md](../layouts/README.md).
 
 ### Core Service Standards

@@ -709,6 +709,7 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     handoffsIndexPath,
     join(STARTER_DOCS_DIR, 'README.md'),
     join(STARTER_DOCS_DIR, 'AGENTS.starter.md'),
+    join(STARTER_DOCS_DIR, 'starter-catalog.md'),
     join(STARTER_DOCS_DIR, 'components', 'README.md'),
     join(STARTER_DOCS_DIR, 'specs', 'README.md'),
     join(STARTER_DOCS_DIR, 'guides', 'README.md'),

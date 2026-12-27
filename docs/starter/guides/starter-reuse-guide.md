@@ -80,6 +80,7 @@ docs/
 └── starter/                   # Starter-owned (READ-ONLY; synced via npm run sync:starter)
     ├── README.md
     ├── AGENTS.starter.md      # Reusable always-on AI engineering rules
+    ├── starter-catalog.md     # Complete starter API, components, config & SITE_CONFIG catalog
     ├── specs/                 # Architecture, UI/UX, i18n, SSR specs
     ├── services/              # Core services specs, test matrices, AI prompts
     ├── components/            # Documented starter UI component specs, test matrices, AI prompts
@@ -105,13 +106,14 @@ docs/
   - Place all project-specific build/CLI scripts and their Node tests inside `scripts/<project-slug>/` (using the unscoped `package.json` `name` or project folder name, e.g., `scripts/my-app/build-content.mjs` and `scripts/my-app/build-content.test.mjs`).
   - Update `package.json` `"test:scripts"` in your derived project to include the subfolder (e.g., `"node --test scripts/*.test.mjs scripts/<project-slug>/*.test.mjs"`).
 
-## 6. Upstream-First Workflow (Core Services, Shared UI & Layouts)
+## 6. Upstream-First & Anti-Duplication Workflow (Core Services, Shared UI & Layouts)
 
-To prevent divergence across derived projects, **both human developers and AI agents** follow the Upstream-First rule:
+To prevent divergence and duplicate implementations across derived projects, **both human developers and AI agents** follow the Upstream-First & Check-Before-Create rules:
 
-1. **Never edit starter-owned files directly in a derived project** (anything under `include` in `starter-sync.config.json`, such as `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, or starter scripts).
-2. **Fix in `angular-starter` first**: Switch to the `angular-starter` repository, implement the fix/feature along with unit tests and synchronized docs under `docs/starter/`, run verification, and commit.
-3. **Sync into the derived project**: Return to your derived project and pull the committed starter update via `npm run sync:starter`:
+1. **Check [`docs/starter/starter-catalog.md`](../starter-catalog.md) first (zero duplicate implementations)**: Before creating any new service, component, pipe, directive, DI token, utility, interceptor, layout capability, SCSS mixin, generic i18n key, or Express SSR middleware, check whether `angular-starter` already provides it and reuse it directly.
+2. **Never edit, fork, or wrap starter-owned files locally in a derived project** (anything under `include` in `starter-sync.config.json`, such as `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, or starter scripts).
+3. **Implement reusable work in `angular-starter` first**: Whether fixing a bug/adding a reusable feature to existing starter code OR creating a **new non-project-specific / common reusable** service, component, pipe, directive, utility, layout feature, or middleware, switch to the `angular-starter` repository first, implement it along with unit tests, synchronized docs (including `docs/starter/starter-catalog.md`), and `starter-sync.config.json` registration, run verification, and commit. (Implement directly in the derived project **only** for strictly project-specific / domain-specific code.)
+4. **Sync into the derived project**: Return to your derived project and pull the committed starter update via `npm run sync:starter`:
    ```bash
    # Preview what will be added, updated, or deleted
    npm run sync:starter -- --dry-run
@@ -125,7 +127,7 @@ To prevent divergence across derived projects, **both human developers and AI ag
    # Or pin/upgrade to a specific starter release tag
    npm run sync:starter -- --ref v0.6.0
    ```
-4. **Enforce Zero Local Drift**: Run `npm run sync:starter -- --check` (also runs automatically inside `npm run verify:docs-sync` whenever `starter-sync.lock.json` is present). If a developer or AI agent accidentally edits a starter-owned file locally, the check fails immediately and points them to the upstream-first workflow.
+5. **Enforce Zero Local Drift**: Run `npm run sync:starter -- --check` (also runs automatically inside `npm run verify:docs-sync` whenever `starter-sync.lock.json` is present). If a developer or AI agent accidentally edits a starter-owned file locally, the check fails immediately and points them to the upstream-first workflow.
 
 > [!TIP]
 > **Intentional Local Override (Escape Hatch)**: If a derived project genuinely must diverge on a specific starter file, add that relative path to `"exclude"` in `starter-sync.config.json` and record the decision in an ADR under `docs/project/decisions/`.
