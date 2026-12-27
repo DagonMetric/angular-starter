@@ -209,15 +209,18 @@ export function extractIndexableServerRoutePaths(rootDir = DEFAULT_ROOT) {
   return [...new Set(paths)].sort();
 }
 
+export const PRESERVE_LASTMOD_MARKER = 'sync-seo-files:preserve-lastmod';
+
 /**
  * Updates or inserts `<lastmod>YYYY-MM-DD</lastmod>` directly after `<loc>...</loc>`
- * inside every `<url>` entry of `sitemap.xml`.
+ * inside every `<url>` entry of `sitemap.xml`, unless the document opts into externally
+ * managed per-URL `<lastmod>` timestamps via `<!-- sync-seo-files:preserve-lastmod -->`.
  * @param {string} content
  * @param {string | null | undefined} lastModDate
  * @returns {string}
  */
 export function syncSitemapLastMod(content, lastModDate) {
-  if (!lastModDate || !/^\d{4}-\d{2}-\d{2}$/.test(lastModDate)) {
+  if (!lastModDate || !/^\d{4}-\d{2}-\d{2}$/.test(lastModDate) || content.includes(PRESERVE_LASTMOD_MARKER)) {
     return content;
   }
 

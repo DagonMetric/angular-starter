@@ -412,6 +412,7 @@ function getMarkdownAnchors(filePath, cache) {
 // Suite 4: Project-Wide Markdown Relative Links, Anchors & File Path Checks
 // ============================================================================
 function verifyMarkdownLinksAndPaths() {
+  const isDerivedProject = existsSync(join(ROOT, LOCK_FILE_NAME));
   const skillFiles = listSubdirs(join(ROOT, '.agents', 'skills'))
     .map((dir) => join(ROOT, '.agents', 'skills', dir, 'SKILL.md'))
     .filter((f) => existsSync(f));
@@ -479,12 +480,13 @@ function verifyMarkdownLinksAndPaths() {
       if (refPath.includes('<') || refPath.includes('*') || refPath.includes('..') || refPath.includes('{')) {
         continue;
       }
-      // Skip example/placeholder paths and optional on-demand generated files mentioned in template guides
+      // Skip example/placeholder paths, optional on-demand generated files, and starter example pages in derived projects
       if (
         refPath.includes('my-feature') ||
         refPath.includes('example') ||
         refPath.includes('<name>') ||
-        refPath === 'src/app/styles/_theme-colors.scss'
+        refPath === 'src/app/styles/_theme-colors.scss' ||
+        (isDerivedProject && relMd.startsWith('docs/starter/') && refPath.startsWith('src/app/pages/'))
       ) {
         continue;
       }

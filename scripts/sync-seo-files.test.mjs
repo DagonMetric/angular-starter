@@ -212,4 +212,39 @@ describe('sync-seo-files script', () => {
       rmSync(rootDir, { recursive: true, force: true });
     }
   });
+
+  it('preserves externally managed per-URL <lastmod> timestamps when preserve-lastmod marker is present', () => {
+    const rootDir = createTempWorkspace({
+      prodSiteUrl: 'https://prod.example.com',
+      robotsSiteUrl: 'https://prod.example.com',
+      sitemapSiteUrl: 'https://old.example.com'
+    });
+    try {
+      writeFileSync(
+        join(rootDir, 'src', 'environments', 'environment.base.ts'),
+        `export const BASE_ENVIRONMENT = {\n  releaseDate: '2026-12-24T00:00:00Z',\n  siteUrl: resolveSiteUrl('http://localhost:4200')\n};\n`,
+        'utf8'
+      );
+      writeFileSync(
+        join(rootDir, 'public', 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n` +
+          `<!-- sync-seo-files:preserve-lastmod -->\n` +
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+          `  <url>\n` +
+          `    <loc>https://old.example.com/</loc>\n` +
+          `    <lastmod>2026-12-25T00:00:00Z</lastmod>\n` +
+          `  </url>\n` +
+          `</urlset>\n`,
+        'utf8'
+      );
+
+      syncSeoFiles(rootDir);
+      const updated = readFileSync(join(rootDir, 'public', 'sitemap.xml'), 'utf8');
+      assert.ok(updated.includes('<loc>https://prod.example.com/</loc>'));
+      assert.ok(updated.includes('<lastmod>2026-12-25T00:00:00Z</lastmod>'));
+      assert.ok(!updated.includes('<lastmod>2026-12-24</lastmod>'));
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
 });
