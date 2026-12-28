@@ -193,6 +193,12 @@
   font-size: 20px;
   line-height: 28px;
 
+  &:lang(my) {
+    // Give Myanmar stacked vowels/descenders room inside overflow: hidden and optically center consonant bodies
+    line-height: 2.2;
+    transform: translateY(-2px);
+  }
+
   &--with-wordmark {
     font-size: 18px;
     font-weight: 500;
@@ -269,6 +275,11 @@
   white-space: nowrap;
   font-size: 14px;
   --mat-button-text-label-text-size: 14px;
+}
+
+.topbar__nav-label:lang(my) {
+  display: inline-block;
+  transform: translateY(-1px);
 }
 
 .topbar__nav-link--active {
