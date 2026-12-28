@@ -68,7 +68,7 @@ src/server/
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
-- `Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()`
+- `Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()`
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 - `Cross-Origin-Resource-Policy: same-origin`
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses; optional `; preload` via `hstsPreload: true`)

@@ -118,7 +118,7 @@ interface ResolvedFooterLink {
   readonly trackKey: string;
   readonly label: string;
   readonly path: string;
-  readonly kind: 'external' | 'query' | 'internal';
+  readonly kind: 'external' | 'dialog' | 'query' | 'internal';
   readonly href: string;
   readonly localizedPath: string;
   readonly queryParams: Partial<Record<string, string>>;
@@ -619,14 +619,17 @@ export class StarterLayoutComponent {
         };
       }
       if (this.isQueryOnlyPath(item.path)) {
+        const queryParams = this.extractQueryParams(item.path) ?? {};
+        const isSettingsDialog =
+          queryParams[SETTINGS_DIALOG_QUERY_PARAM]?.trim().toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE;
         return {
           trackKey,
           label,
           path: item.path,
-          kind: 'query',
-          href: '',
+          kind: isSettingsDialog ? 'dialog' : 'query',
+          href: isSettingsDialog ? `${this.currentPathname()}${item.path}` : '',
           localizedPath: '',
-          queryParams: this.extractQueryParams(item.path) ?? {},
+          queryParams,
           exact: false
         };
       }
@@ -1015,7 +1018,22 @@ export class StarterLayoutComponent {
         ([key]) => key !== SETTINGS_DIALOG_QUERY_PARAM && key !== SETTINGS_DIALOG_SECTION_QUERY_PARAM
       )
     );
-    void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
+
+    const cleanupUrl = (): void => {
+      if (!this.destroyRef.destroyed) {
+        void this.router.navigateByUrl(urlTree, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
+      }
+    };
+
+    const activeTransition = (
+      this.document as Document & { activeViewTransition?: { readonly finished?: Promise<unknown> } | null }
+    ).activeViewTransition;
+
+    if (activeTransition?.finished) {
+      void activeTransition.finished.catch(() => undefined).finally(cleanupUrl);
+    } else {
+      cleanupUrl();
+    }
 
     void this.openSettingsDialog(section);
   }

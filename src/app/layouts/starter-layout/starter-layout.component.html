@@ -387,6 +387,17 @@
                   <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
                   <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
                 </a>
+              } @else if (item.kind === 'dialog') {
+                <a
+                  class="site-footer__link"
+                  [href]="item.href"
+                  rel="nofollow"
+                  (pointerenter)="prefetchSettingsDialog()"
+                  (focus)="prefetchSettingsDialog()"
+                  (click)="onFooterQueryLinkClick($event, item.path)"
+                >
+                  {{ item.label }}
+                </a>
               } @else if (item.kind === 'query') {
                 <a
                   class="site-footer__link"

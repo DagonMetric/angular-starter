@@ -3,7 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 export const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
 
 export const DEFAULT_PERMISSIONS_POLICY =
-  'accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()';
+  'accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()';
 
 export const DEFAULT_TRUSTED_TYPES_POLICIES: readonly string[] = [
   'angular',

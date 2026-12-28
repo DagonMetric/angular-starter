@@ -442,7 +442,8 @@ describe('Express SSR middleware', () => {
     expect(headers.get('cross-origin-resource-policy')).toBe('same-origin');
     expect(headers.get('strict-transport-security')).toBe('max-age=31536000; includeSubDomains; preload');
     expect(headers.get('permissions-policy')).toContain('payment=()');
-    expect(headers.get('permissions-policy')).toContain('browsing-topics=()');
+    expect(headers.get('permissions-policy')).toContain('accelerometer=()');
+    expect(headers.get('permissions-policy')).not.toContain('browsing-topics');
     expect(headers.get('permissions-policy')).toContain('display-capture=()');
   });
 
