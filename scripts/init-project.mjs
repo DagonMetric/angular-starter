@@ -512,6 +512,11 @@ export function applyRebrandToDir(rootDir, options) {
       '- **Check Starter Catalog First (No Duplicate Implementations)**: Before creating any new service, component, pipe, directive, DI token, utility, interceptor, layout feature, SCSS mixin, generic i18n key, or Express SSR middleware, inspect [docs/starter/starter-catalog.md](./docs/starter/starter-catalog.md) and reuse what `angular-starter` already provides.\n' +
       '- **DO NOT directly edit, fork, or clone starter-owned files**: Treat every path listed under `include` in `starter-sync.config.json` (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter skills, starter scripts) as **read-only**.\n' +
       '- **New Common Reusable Code & Starter Changes Go Upstream First**: Whenever you need (a) a bug fix, modification, or new reusable feature in existing starter code, OR (b) a brand-new **non-project-specific / common reusable** service, component, pipe, directive, utility, layout capability, SCSS mixin, or middleware, **do NOT implement it in this derived project** — stop and notify the user to implement it in `angular-starter` upstream first, then pull it here with `npm run sync:starter`.\n' +
+      '- **No Workarounds in `hybridReview` Files or `scripts/' +
+      options.name +
+      '/`**: Never use `hybridReview` files (`src/server.ts`, `firebase.json`, `src/app/app.config.ts`, `src/app/config/*.adapter.ts`, `_fonts.scss`, `.github/workflows/*`) or `scripts/' +
+      options.name +
+      '/` to add wrapper middleware, header overrides, or generic build/SEO/SSR/CSP/caching/a11y optimizations that belong in `angular-starter` — stop and report them for upstream fixes first.\n' +
       '- **Implement Locally ONLY for Project-Specific Code**: Author code directly in this repository only for strictly project-specific / domain-specific features (business pages, domain services/UI, `src/app/config/` brand settings & overlays, brand assets/themes, `docs/project/`, `scripts/' +
       options.name +
       '/`, `.agents/skills/' +
