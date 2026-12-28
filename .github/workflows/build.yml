@@ -42,6 +42,7 @@ concurrency:
 jobs:
   build:
     name: Lint, build and test app
+    if: "${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release): v')) }}"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
