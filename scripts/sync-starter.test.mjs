@@ -198,4 +198,86 @@ describe('sync-starter CLI helpers', () => {
       rmSync(tempRoot, { recursive: true, force: true });
     }
   });
+
+  it('fetches from remote without clobbering colliding derived-project release tags', () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'angular-starter-tag-collision-test-'));
+    const starterDir = join(tempRoot, 'starter');
+    const derivedDir = join(tempRoot, 'derived');
+
+    try {
+      // 1. Mock upstream starter repo with v1.0.0 and v1.1.0 tags
+      mkdirSync(starterDir, { recursive: true });
+      git(starterDir, ['init', '-b', 'main']);
+      git(starterDir, ['config', 'user.email', 'test@example.com']);
+      git(starterDir, ['config', 'user.name', 'Test User']);
+
+      writeRel(starterDir, 'src/app/core/a.ts', 'export const A = 1;\n');
+      writeRel(starterDir, 'package.json', '{"name": "angular-starter", "version": "1.0.0"}\n');
+      git(starterDir, ['add', '.']);
+      git(starterDir, ['commit', '-m', 'chore(release): v1.0.0']);
+      git(starterDir, ['tag', 'v1.0.0']);
+
+      writeRel(starterDir, 'src/app/core/a.ts', 'export const A = 2;\n');
+      writeRel(starterDir, 'package.json', '{"name": "angular-starter", "version": "1.1.0"}\n');
+      git(starterDir, ['add', '.']);
+      git(starterDir, ['commit', '-m', 'chore(release): v1.1.0']);
+      git(starterDir, ['tag', 'v1.1.0']);
+      const starterV110Commit = git(starterDir, ['rev-parse', 'v1.1.0^{commit}']);
+
+      // 2. Mock derived git repo with its own colliding v1.0.0 and v1.1.0 tags
+      mkdirSync(derivedDir, { recursive: true });
+      git(derivedDir, ['init', '-b', 'main']);
+      git(derivedDir, ['config', 'user.email', 'derived@example.com']);
+      git(derivedDir, ['config', 'user.name', 'Derived User']);
+
+      writeRel(
+        derivedDir,
+        CONFIG_FILE_NAME,
+        JSON.stringify(
+          {
+            remote: 'starter',
+            repository: starterDir,
+            ref: 'main',
+            include: ['src/app/core'],
+            exclude: [],
+            hybridReview: ['package.json']
+          },
+          null,
+          2
+        )
+      );
+      writeRel(derivedDir, 'README.md', '# Derived App\n');
+      git(derivedDir, ['add', '.']);
+      git(derivedDir, ['commit', '-m', 'chore(release): derived v1.0.0']);
+      git(derivedDir, ['tag', 'v1.0.0']);
+      const derivedV100Commit = git(derivedDir, ['rev-parse', 'v1.0.0^{commit}']);
+
+      writeRel(derivedDir, 'README.md', '# Derived App v1.1.0\n');
+      git(derivedDir, ['add', '.']);
+      git(derivedDir, ['commit', '-m', 'chore(release): derived v1.1.0']);
+      git(derivedDir, ['tag', 'v1.1.0']);
+      const derivedV110Commit = git(derivedDir, ['rev-parse', 'v1.1.0^{commit}']);
+
+      // 3. Remote sync by branch (main) must succeed without colliding with derived v1.0.0/v1.1.0 tags
+      const syncedMain = syncFromStarter(derivedDir, { ref: 'v1.0.0' });
+      assert.equal(readFileSync(join(derivedDir, 'src/app/core/a.ts'), 'utf8'), 'export const A = 1;\n');
+      assert.equal(git(derivedDir, ['rev-parse', 'v1.0.0^{commit}']), derivedV100Commit);
+      assert.equal(git(derivedDir, ['rev-parse', 'v1.1.0^{commit}']), derivedV110Commit);
+      assert.notEqual(syncedMain.commit, derivedV100Commit);
+
+      // 4. diffHybridFiles over remote must also succeed without tag clobber
+      const hybridDiff = diffHybridFiles(derivedDir, { ref: 'main' });
+      assert.deepEqual(hybridDiff.files, ['package.json']);
+      assert.ok(hybridDiff.diff.includes('+{"name": "angular-starter", "version": "1.1.0"}'));
+
+      // 5. Remote sync by colliding tag name (v1.1.0) must fetch upstream v1.1.0 while keeping derived v1.1.0 intact
+      const syncedTag = syncFromStarter(derivedDir, { ref: 'v1.1.0' });
+      assert.equal(syncedTag.commit, starterV110Commit);
+      assert.equal(readFileSync(join(derivedDir, 'src/app/core/a.ts'), 'utf8'), 'export const A = 2;\n');
+      assert.equal(git(derivedDir, ['rev-parse', 'v1.0.0^{commit}']), derivedV100Commit);
+      assert.equal(git(derivedDir, ['rev-parse', 'v1.1.0^{commit}']), derivedV110Commit);
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
 });

@@ -467,7 +467,10 @@ function resolveUpstreamCommit(rootDir, config, options) {
     }
 
     if (!options.noFetch) {
-      runGitText(['fetch', '--tags', config.remote, targetRef], rootDir);
+      // Never pull upstream tags into the derived repo's refs/tags/* namespace — derived projects
+      // maintain their own semver release tags (e.g. v1.0.0) that would otherwise collide.
+      // Passing targetRef directly still resolves upstream branches, tags, or commits via FETCH_HEAD.
+      runGitText(['fetch', '--no-tags', config.remote, targetRef], rootDir);
       resolvedCommit = runGitText(['rev-parse', '--verify', 'FETCH_HEAD^{commit}'], rootDir);
     } else {
       const candidateRefs = [`${config.remote}/${targetRef}`, targetRef];
