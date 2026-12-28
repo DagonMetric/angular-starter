@@ -1,12 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
 
-const HASHED_ASSET_PATTERN = /-[0-9A-Z]{8}\.[^/\\]+$/;
+const UPPERCASE_HASHED_ASSET_PATTERN = /-[0-9A-Z]{8}\.[^/\\]+$/;
+const MIXED_CASE_BUNDLE_HASH_PATTERN = /-[0-9A-Za-z_-]{8}\.(?:js|mjs|css|woff2?|ttf|otf)$/i;
 const IMAGE_ASSET_PATTERN = /\.(?:ico|svg|png|jpe?g|webp|avif|gif)$/i;
 const FONT_ASSET_PATTERN = /\.(?:woff2?|ttf|otf|eot)$/i;
 
 export function isHashedStaticAsset(filePath: string): boolean {
   const filename = filePath.split(/[/\\]/).pop() ?? '';
-  return HASHED_ASSET_PATTERN.test(filename);
+  return UPPERCASE_HASHED_ASSET_PATTERN.test(filename) || MIXED_CASE_BUNDLE_HASH_PATTERN.test(filename);
 }
 
 export function setStaticAssetCacheHeaders(res: Response, filePath: string): void {

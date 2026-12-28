@@ -1,6 +1,18 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Transform } from 'node:stream';
-import { brotliCompressSync, createBrotliCompress, createGzip, gzipSync, constants as zlibConstants } from 'node:zlib';
+import { promisify } from 'node:util';
+import {
+  brotliCompress,
+  brotliCompressSync,
+  createBrotliCompress,
+  createGzip,
+  gzip,
+  gzipSync,
+  constants as zlibConstants
+} from 'node:zlib';
+
+const brotliCompressAsync = promisify(brotliCompress);
+const gzipAsync = promisify(gzip);
 
 const DEFAULT_THRESHOLD_BYTES = 1024;
 const COMPRESSIBLE_CONTENT_TYPE =
@@ -81,6 +93,22 @@ export function compressBuffer(data: Buffer, encoding: CompressionEncoding): Buf
     });
   }
   return gzipSync(data, { level: 6 });
+}
+
+/**
+ * Non-blocking async Brotli/Gzip buffer compression backed by Node's libuv threadpool.
+ * Preferred over synchronous `compressBuffer()` for buffered SSR HTML responses so concurrent
+ * requests never block the Express event loop.
+ */
+export async function compressBufferAsync(data: Buffer, encoding: CompressionEncoding): Promise<Buffer> {
+  if (encoding === 'br') {
+    return brotliCompressAsync(data, {
+      params: {
+        [zlibConstants.BROTLI_PARAM_QUALITY]: 4
+      }
+    });
+  }
+  return gzipAsync(data, { level: 6 });
 }
 
 /**

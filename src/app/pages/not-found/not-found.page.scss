@@ -1,14 +1,26 @@
 .not-found {
   max-width: 640px;
   padding-block: var(--app-space-8);
+
+  h1 {
+    overflow-wrap: break-word;
+  }
 }
 
 .not-found__message {
   font-size: 1.125rem;
   margin-bottom: var(--app-space-5);
+  overflow-wrap: break-word;
 }
 
 .not-found__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--app-space-3);
+}
+
+@media (forced-colors: active) {
+  .not-found__actions a {
+    border: 1px solid ButtonText;
+  }
 }

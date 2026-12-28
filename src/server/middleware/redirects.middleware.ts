@@ -79,8 +79,15 @@ export function createRedirectsMiddleware(rules: readonly RedirectRule[], option
         const status = match.status ?? 301;
         let destination = match.to;
 
-        if (match.preserveQuery !== false && queryString && !destination.includes('?')) {
-          destination = `${destination}${queryString}`;
+        if (match.preserveQuery !== false && queryString) {
+          const hashIndex = destination.indexOf('#');
+          const destinationBeforeHash = hashIndex !== -1 ? destination.slice(0, hashIndex) : destination;
+          if (!destinationBeforeHash.includes('?')) {
+            destination =
+              hashIndex !== -1
+                ? `${destinationBeforeHash}${queryString}${destination.slice(hashIndex)}`
+                : `${destination}${queryString}`;
+          }
         }
 
         res.redirect(status, destination);

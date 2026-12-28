@@ -1,4 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 import {
@@ -9,6 +12,7 @@ import {
 import {
   appendVaryAcceptEncoding,
   compressBuffer,
+  compressBufferAsync,
   createCompressionMiddleware,
   createVaryAcceptEncodingMiddleware,
   hasNoTransformDirective,
@@ -17,6 +21,7 @@ import {
   shouldCompressResponse
 } from './compression.middleware';
 import { createErrorHandlerMiddleware } from './error-handler.middleware';
+import { discoverBuiltCriticalFonts, optimizeHtmlHead } from './html-head.middleware';
 import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
@@ -110,12 +115,16 @@ function createMockRequest(options: {
 describe('Express SSR middleware', () => {
   it('sets immutable cache headers only for hashed static assets and must-revalidate for unhashed files', () => {
     expect(isHashedStaticAsset('/dist/app/browser/main-XRHUH36B.js')).toBe(true);
+    expect(isHashedStaticAsset('/dist/app/browser/chunk-D5AsU-ky.js')).toBe(true);
+    expect(isHashedStaticAsset('/dist/app/browser/chunk-_QnNhNWG.js')).toBe(true);
     expect(isHashedStaticAsset('C:\\dist\\app\\browser\\styles-DSFSI7MX.css')).toBe(true);
+    expect(isHashedStaticAsset('/dist/app/browser/styles-aB12cD34.css')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/media/material-symbols-outlined-JELYGMGR.woff2')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/appearance-init-2A60A950.js')).toBe(true);
     expect(isHashedStaticAsset('/dist/app/browser/manifest.webmanifest')).toBe(false);
     expect(isHashedStaticAsset('/dist/app/browser/robots.txt')).toBe(false);
     expect(isHashedStaticAsset('/dist/app/browser/images/wordmark-logo-22h.svg')).toBe(false);
+    expect(isHashedStaticAsset('/dist/app/browser/images/my-hero-headline.png')).toBe(false);
 
     const hashed = createMockResponse();
     setStaticAssetCacheHeaders(hashed.res, '/dist/app/browser/main-XRHUH36B.js');
@@ -150,7 +159,8 @@ describe('Express SSR middleware', () => {
   it('redirects matching paths with status and preserved query string, and passes through unmatched paths', () => {
     const middleware = createRedirectsMiddleware([
       { from: '/old-about', to: '/about' },
-      { from: '/temp', to: '/home', status: 302, preserveQuery: false }
+      { from: '/temp', to: '/home', status: 302, preserveQuery: false },
+      { from: '/cookies', to: '/privacy#cookies-and-similar-technologies' }
     ]);
 
     const first = createMockResponse();
@@ -158,6 +168,18 @@ describe('Express SSR middleware', () => {
     middleware(createMockRequest({ path: '/old-about/', originalUrl: '/old-about/?lang=my' }), first.res, next1);
     expect(first.redirectCalls).toEqual([{ status: 301, url: '/about?lang=my' }]);
     expect(next1).not.toHaveBeenCalled();
+
+    const fragmentRedirect = createMockResponse();
+    const nextFragment = vi.fn() as unknown as NextFunction;
+    middleware(
+      createMockRequest({ path: '/cookies', originalUrl: '/cookies?utm_source=app' }),
+      fragmentRedirect.res,
+      nextFragment
+    );
+    expect(fragmentRedirect.redirectCalls).toEqual([
+      { status: 301, url: '/privacy?utm_source=app#cookies-and-similar-technologies' }
+    ]);
+    expect(nextFragment).not.toHaveBeenCalled();
 
     const second = createMockResponse();
     const next2 = vi.fn() as unknown as NextFunction;
@@ -386,7 +408,9 @@ describe('Express SSR middleware', () => {
       reportTo: 'csp-endpoint'
     });
     expect(strictCsp).toContain("script-src 'nonce-abc123' 'strict-dynamic';");
-    expect(strictCsp).toContain('trusted-types angular angular#bundler goog#html');
+    expect(strictCsp).toContain(
+      'trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag goog#html'
+    );
     expect(strictCsp).toContain("require-trusted-types-for 'script'");
     expect(strictCsp).toContain('report-to csp-endpoint');
 
@@ -405,10 +429,11 @@ describe('Express SSR middleware', () => {
     expect(headers.get('cross-origin-resource-policy')).toBe('same-origin');
     expect(headers.get('strict-transport-security')).toBe('max-age=31536000; includeSubDomains; preload');
     expect(headers.get('permissions-policy')).toContain('payment=()');
-    expect(headers.get('permissions-policy')).not.toContain('browsing-topics');
+    expect(headers.get('permissions-policy')).toContain('browsing-topics=()');
+    expect(headers.get('permissions-policy')).toContain('display-capture=()');
   });
 
-  it('selects Brotli/Gzip encodings using q-values, compresses buffers, and appends Vary: Accept-Encoding', () => {
+  it('selects Brotli/Gzip encodings using q-values, compresses buffers sync & async, and appends Vary: Accept-Encoding', async () => {
     expect(selectCompressionEncoding('gzip, deflate, br')).toBe('br');
     expect(selectCompressionEncoding('gzip, deflate')).toBe('gzip');
     expect(selectCompressionEncoding('br;q=0.5, gzip;q=1.0')).toBe('gzip');
@@ -437,6 +462,11 @@ describe('Express SSR middleware', () => {
     const payload = Buffer.from('<html><body>' + 'hello world '.repeat(200) + '</body></html>', 'utf8');
     expect(compressBuffer(payload, 'br').byteLength).toBeLessThan(payload.byteLength);
     expect(compressBuffer(payload, 'gzip').byteLength).toBeLessThan(payload.byteLength);
+
+    const asyncBr = await compressBufferAsync(payload, 'br');
+    const asyncGzip = await compressBufferAsync(payload, 'gzip');
+    expect(brotliDecompressSync(asyncBr).toString('utf8')).toBe(payload.toString('utf8'));
+    expect(gunzipSync(asyncGzip).toString('utf8')).toBe(payload.toString('utf8'));
 
     const { res, headers } = createMockResponse();
     const next = vi.fn() as unknown as NextFunction;
@@ -645,5 +675,46 @@ describe('Express SSR middleware', () => {
       status: 400,
       body: JSON.stringify({ error: 'Validation failed', status: 400 })
     });
+  });
+
+  it('discovers built critical fonts and optimizes SSR HTML head preloads and SEO tag order', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-html-head-'));
+    try {
+      const mediaDir = join(tempDir, 'media');
+      mkdirSync(mediaDir, { recursive: true });
+      writeFileSync(join(mediaDir, 'material-symbols-outlined-ABCD1234.woff2'), 'icons');
+      writeFileSync(join(mediaDir, 'inter-latin-400-normal-EFGH5678.woff2'), 'latin');
+      writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'), 'myanmar');
+
+      const fonts = discoverBuiltCriticalFonts(tempDir);
+      expect(fonts).toEqual({
+        icons: '/media/material-symbols-outlined-ABCD1234.woff2',
+        latin: '/media/inter-latin-400-normal-EFGH5678.woff2',
+        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
+      });
+
+      const inlineScript = '<script nonce="__CSP_NONCE__">window.__init=1;</script>';
+      const rawMyHtml = [
+        '<!doctype html><html lang="my"><head>',
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        inlineScript,
+        '<style ng-app-id="ng">body{color:red}</style>',
+        '<meta name="description" content="Myanmar desc">',
+        '<meta property="og:title" content="Myanmar Title">',
+        '<script id="app-seo-json-ld" type="application/ld+json">{"@type":"WebPage"}</script>',
+        '</head><body></body></html>'
+      ].join('');
+
+      const optimized = optimizeHtmlHead(rawMyHtml, { fonts, isMyanmar: true });
+      expect(optimized).toContain(inlineScript);
+      expect(optimized).toContain('/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2');
+      expect(optimized).not.toContain('/media/inter-latin-400-normal-EFGH5678.woff2');
+      expect(optimized.indexOf('rel="preload"')).toBeLessThan(optimized.indexOf('<style '));
+      expect(optimized.indexOf('property="og:title"')).toBeLessThan(optimized.indexOf('<style '));
+      expect(optimized.indexOf('id="app-seo-json-ld"')).toBeLessThan(optimized.indexOf('<style '));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 });

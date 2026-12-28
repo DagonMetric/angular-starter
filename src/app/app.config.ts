@@ -25,13 +25,14 @@ import {
 import { provideAppStateSlices } from '@config/app-state.config';
 // import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
 import { provideGtagAnalytics } from '@config/gtag.adapter';
-import { APP_TRANSLATIONS } from '@config/i18n';
+import { EN_TRANSLATIONS } from '@config/i18n/en';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { AppStateService } from '@core/services/app-state/app-state.service';
 // import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { provideAppErrorHandler } from '@core/services/error-handling/app-error-handler';
 import { provideTranslations } from '@core/services/language/language.models';
+import { LanguageService, provideTranslationLoader } from '@core/services/language/language.service';
 import { LocalizedRouteReuseStrategy } from '@core/services/language/localized-route-reuse.strategy';
 import { LOGGER_CONFIG, LOG_SINK } from '@core/services/logger/logger.models';
 import { createConsoleLogSink } from '@core/services/logger/providers/console-logger.sink';
@@ -105,7 +106,10 @@ export const appConfig: ApplicationConfig = {
     //   return adapter;
     // }),
     provideSiteConfig(SITE_CONFIG_VALUE),
-    provideTranslations(APP_TRANSLATIONS),
+    provideTranslations({ en: EN_TRANSLATIONS }),
+    provideTranslationLoader((lang) =>
+      lang === 'my' ? import('@config/i18n/my').then((m) => m.MY_TRANSLATIONS) : Promise.resolve(EN_TRANSLATIONS)
+    ),
     ...provideAppStateSlices(),
     provideRouter(
       routes,
@@ -161,6 +165,9 @@ export const appConfig: ApplicationConfig = {
 
       // Initialize screen reader route title announcements on SPA navigations
       inject(RouteAnnouncerService);
+
+      // Ensure the active locale's lazy translation dictionary is loaded before first SSR/hydration render
+      return inject(LanguageService).ensureInitialized();
     })
   ]
 };

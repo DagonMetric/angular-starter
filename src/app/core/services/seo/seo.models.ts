@@ -1,4 +1,5 @@
 export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
+export const SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME = 'app#seo-json-ld';
 
 export type JsonLdNode = Record<string, unknown>;
 

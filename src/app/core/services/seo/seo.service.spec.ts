@@ -8,7 +8,7 @@ import { LanguageService } from '@core/services/language/language.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
-import { SEO_JSON_LD_SCRIPT_ID } from './seo.models';
+import { SEO_JSON_LD_SCRIPT_ID, SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME } from './seo.models';
 import { SeoService } from './seo.service';
 
 const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
@@ -1092,5 +1092,46 @@ describe('SeoService', () => {
       el.getAttribute('content')
     );
     expect(myAlternates).toEqual(['en_US']);
+  });
+
+  it('wraps JSON-LD script textContent with a Trusted Types policy when window.trustedTypes is available', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({ en: { 'site.title': 'Starter App', 'pages.home.title': 'Home' } }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const doc = TestBed.inject(DOCUMENT);
+    const view = doc.defaultView as (Window & { trustedTypes?: unknown }) | null;
+    const originalTrustedTypes = view?.trustedTypes;
+
+    const createScript = vi.fn((input: string) => input);
+    const createPolicy = vi.fn(() => ({ createScript }));
+
+    try {
+      if (view) {
+        view.trustedTypes = { createPolicy };
+      }
+
+      seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'Home', path: '/' });
+      seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'Home 2', path: '/about' });
+
+      expect(createPolicy).toHaveBeenCalledTimes(1);
+      expect(createPolicy).toHaveBeenCalledWith(SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME, expect.any(Object));
+      expect(createScript).toHaveBeenCalledTimes(2);
+      expect(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent).toContain('"@context":"https://schema.org"');
+    } finally {
+      if (view) {
+        if (originalTrustedTypes === undefined) {
+          delete view.trustedTypes;
+        } else {
+          view.trustedTypes = originalTrustedTypes;
+        }
+      }
+    }
   });
 });

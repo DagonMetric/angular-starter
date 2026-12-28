@@ -137,7 +137,7 @@ jobs:
                   ".gitignore",
                   "firebase.json",
                   "**/*.spec.ts",
-                  "scripts/*.test.mjs",
+                  "scripts/**/*.test.mjs",
                   "firebase.apphosting.tmp.json",
                   "firebase-debug.log",
                   "firebase-debug.*.log"

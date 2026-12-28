@@ -9,8 +9,11 @@ import {
   SITE_URL_DEFINE_KEY,
   buildNgBuildArgs,
   extractBuildConfiguration,
+  findBuiltCriticalFonts,
   findCriticalFontPreloadHrefs,
   injectCriticalFontPreloads,
+  optimizeBuiltHtmlHeads,
+  optimizeHtmlDocumentHead,
   parseBooleanEnv,
   parseUrlEnv,
   resolveEffectiveBuildSiteUrl
@@ -131,41 +134,88 @@ describe('build-app script', () => {
     }
   });
 
-  it('finds built critical fonts and idempotently injects preload links into built HTML files', () => {
+  it('finds built critical fonts and idempotently optimizes locale-aware preloads & SEO head order', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-font-preload-test-'));
     try {
-      const mediaDir = join(tempDir, 'media');
-      const aboutDir = join(tempDir, 'about');
+      const browserDir = join(tempDir, 'browser');
+      const serverDir = join(tempDir, 'server');
+      const mediaDir = join(browserDir, 'media');
+      const aboutDir = join(browserDir, 'about');
+      const myDir = join(browserDir, 'my');
       mkdirSync(mediaDir, { recursive: true });
       mkdirSync(aboutDir, { recursive: true });
+      mkdirSync(myDir, { recursive: true });
+      mkdirSync(serverDir, { recursive: true });
 
       writeFileSync(join(mediaDir, 'material-symbols-outlined-ABCD1234.woff2'), 'font');
       writeFileSync(join(mediaDir, 'inter-latin-400-normal-EFGH5678.woff2'), 'font');
+      writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'), 'font');
       writeFileSync(join(mediaDir, 'inter-latin-700-normal-ZZZZ9999.woff2'), 'font');
 
-      writeFileSync(join(tempDir, 'index.html'), '<html><head><title>Home</title></head><body></body></html>');
-      writeFileSync(join(aboutDir, 'index.html'), '<html><head><title>About</title></head><body></body></html>');
+      const inlineScript = '<script nonce="__CSP_NONCE__">window.__antiFouc=1;</script>';
+      writeFileSync(
+        join(browserDir, 'index.html'),
+        `<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1">${inlineScript}<style>body{}</style><meta property="og:title" content="Home"><script id="app-seo-json-ld" type="application/ld+json">{"@type":"WebPage"}</script></head><body></body></html>`
+      );
+      writeFileSync(
+        join(aboutDir, 'index.html'),
+        '<html lang="en"><head><title>About</title></head><body></body></html>'
+      );
+      writeFileSync(
+        join(myDir, 'index.html'),
+        '<html lang="my"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{}</style><meta name="description" content="MY"></head><body></body></html>'
+      );
+      writeFileSync(
+        join(serverDir, 'index.server.html'),
+        '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body></body></html>'
+      );
 
-      assert.deepEqual(findCriticalFontPreloadHrefs(tempDir), [
+      assert.deepEqual(findBuiltCriticalFonts(browserDir), {
+        icons: '/media/material-symbols-outlined-ABCD1234.woff2',
+        latin: '/media/inter-latin-400-normal-EFGH5678.woff2',
+        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
+      });
+
+      assert.deepEqual(findCriticalFontPreloadHrefs(browserDir), [
         '/media/inter-latin-400-normal-EFGH5678.woff2',
-        '/media/material-symbols-outlined-ABCD1234.woff2'
+        '/media/material-symbols-outlined-ABCD1234.woff2',
+        '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
       ]);
 
-      const first = injectCriticalFontPreloads(tempDir);
-      assert.equal(first.updatedHtmlFiles, 2);
-      const html = readFileSync(join(tempDir, 'index.html'), 'utf8');
+      const first = optimizeBuiltHtmlHeads(browserDir, serverDir);
+      assert.equal(first.updatedHtmlFiles, 4);
+
+      const enHtml = readFileSync(join(browserDir, 'index.html'), 'utf8');
+      assert.ok(enHtml.includes(inlineScript));
       assert.ok(
-        html.includes(
+        enHtml.includes(
           '<link rel="preload" href="/media/material-symbols-outlined-ABCD1234.woff2" as="font" type="font/woff2" crossorigin>'
         )
       );
       assert.ok(
-        html.includes(
+        enHtml.includes(
           '<link rel="preload" href="/media/inter-latin-400-normal-EFGH5678.woff2" as="font" type="font/woff2" crossorigin>'
         )
       );
+      assert.ok(!enHtml.includes('noto-sans-myanmar-myanmar-400-normal'));
+      assert.ok(enHtml.indexOf('rel="preload"') < enHtml.indexOf('<style>'));
+      assert.ok(enHtml.indexOf('property="og:title"') < enHtml.indexOf('<style>'));
+      assert.ok(enHtml.indexOf('id="app-seo-json-ld"') < enHtml.indexOf('<style>'));
 
-      const second = injectCriticalFontPreloads(tempDir);
+      const myHtml = readFileSync(join(myDir, 'index.html'), 'utf8');
+      assert.ok(myHtml.includes('/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'));
+      assert.ok(!myHtml.includes('/media/inter-latin-400-normal-EFGH5678.woff2'));
+      assert.ok(myHtml.indexOf('name="description"') < myHtml.indexOf('<style>'));
+
+      const serverHtml = readFileSync(join(serverDir, 'index.server.html'), 'utf8');
+      assert.ok(serverHtml.includes('/media/inter-latin-400-normal-EFGH5678.woff2'));
+
+      // Direct helper + backwards-compatible alias idempotency check
+      assert.equal(
+        optimizeHtmlDocumentHead('<html><body>no head</body></html>', { fonts: first.fonts }),
+        '<html><body>no head</body></html>'
+      );
+      const second = injectCriticalFontPreloads(browserDir);
       assert.equal(second.updatedHtmlFiles, 0);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });

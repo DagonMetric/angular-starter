@@ -24,7 +24,7 @@ Reusable, SSR-safe Angular v22+ service managing localized and dynamic `<title>`
    - Removes previously generated `<link rel="alternate" data-app-hreflang="true">` tags. Defaults `includeHreflang` to `!isNoIndex && isSelfCanonical && supportedLanguages.length > 1 && languageService.routingStrategy !== 'none'` (so single-language websites, non-URL-differentiated SPAs, cross-page aliases, and external syndicated canonicals never emit redundant or conflicting `hreflang` alternates, while `'prefix-except-default'`, `'prefix-always'`, and `'query-param'` sites emit localized URLs via `LanguageService.localizeUrl(...)` using `lang.hreflang || lang.code` plus `x-default`).
 5. **JSON-LD Structured Data**:
    - Exposes `getJsonLdIds(path: string, canonicalPath?: string): SeoJsonLdIds` returning canonical `@id` references (`publisherId`, `logoId`, `webSiteId`, `webPageId`, `primaryImageId`, `breadcrumbId`) so page-level `extraNodes` can link directly into the base `@graph` without hardcoding fragment IDs.
-   - Unless `options.jsonLd === false`, upserts `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped (SSR XSS-safe) containing a connected Schema.org `@graph` linked via `@id`:
+   - Unless `options.jsonLd === false`, upserts `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped (SSR XSS-safe) and wrapped via a cached Trusted Types `createScript` policy (`SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME = 'app#seo-json-ld'`) when `document.defaultView.trustedTypes` is enforced, containing a connected Schema.org `@graph` linked via `@id`:
      - Site publisher node (`@id: "${origin}/#${type}"`, `siteConfig.organizationType ?? 'Organization'`, supporting `'Organization'` and its Schema.org subtypes such as `'EmploymentAgency'` / `'LocalBusiness'` with optional `ImageObject` `logo` + `image` ref, `telephone`, `contactPoint`, & `PostalAddress` `address`, or `'Person'` with optional `ImageObject` `image`, `telephone`, `email`, & `PostalAddress` `address`, plus optional `sameAs`), omitted when `options.jsonLd?.includePublisher === false`,
      - `WebSite` node (`@id: "${origin}/#website"`, `name`, optional localized `description` from `siteConfig.descriptionKey`, `url`, `inLanguage`, linked `publisher`, and optional `potentialAction` `SearchAction` when `siteConfig.searchUrlTemplate` is configured), omitted when `options.jsonLd?.includeWebSite === false`,
      - Page node (`@id: "${canonicalHref}#webpage"`, `options.jsonLd?.webPageType ?? 'WebPage'`, linked `isPartOf` to `WebSite` or fallback `publisher` when `WebSite` is omitted, optional `primaryImageOfPage` `ImageObject` with `@id` & `contentUrl` plus `image` ref when an OG image is resolved, optional `breadcrumb` link, and optional `datePublished` / `dateModified`),
@@ -58,6 +58,7 @@ src/app/core/services/seo/
 
 ```ts
 export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
+export const SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME = 'app#seo-json-ld';
 
 export type JsonLdNode = Record<string, unknown>;
 

@@ -2,6 +2,18 @@ import type { NextFunction, Request, Response } from 'express';
 
 export const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
 
+export const DEFAULT_PERMISSIONS_POLICY =
+  'accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()';
+
+export const DEFAULT_TRUSTED_TYPES_POLICIES: readonly string[] = [
+  'angular',
+  'angular#bundler',
+  'angular#components',
+  'app#seo-json-ld',
+  'app#gtag',
+  'goog#html'
+];
+
 export interface ContentSecurityPolicyOptions {
   readonly nonce?: string;
   readonly upgradeInsecureRequests?: boolean;
@@ -34,6 +46,8 @@ export interface SecurityHeadersMiddlewareOptions {
   readonly crossOriginResourcePolicy?: 'same-origin' | 'same-site' | 'cross-origin' | false;
   /** Append `; preload` to `Strict-Transport-Security`. Defaults to `false`. */
   readonly hstsPreload?: boolean;
+  /** Override the default hardened `Permissions-Policy` header value. */
+  readonly permissionsPolicy?: string;
   readonly csp?: Omit<ContentSecurityPolicyOptions, 'nonce' | 'upgradeInsecureRequests' | 'isDev'>;
 }
 
@@ -138,7 +152,7 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
   );
 
   if (!isDev && trustedTypes) {
-    const policies = trustedTypesPolicies?.length ? trustedTypesPolicies : ['angular', 'angular#bundler', 'goog#html'];
+    const policies = trustedTypesPolicies?.length ? trustedTypesPolicies : DEFAULT_TRUSTED_TYPES_POLICIES;
     directives.push(`trusted-types ${policies.join(' ')}`);
     directives.push("require-trusted-types-for 'script'");
   }
@@ -207,7 +221,7 @@ export function createSecurityHeadersMiddleware(options: SecurityHeadersMiddlewa
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.setHeader('Permissions-Policy', options.permissionsPolicy?.trim() || DEFAULT_PERMISSIONS_POLICY);
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 
     const corp = options.crossOriginResourcePolicy ?? 'same-origin';

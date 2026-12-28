@@ -155,80 +155,181 @@ export function buildNgBuildArgs(cliArgs = [], env = process.env) {
   return args;
 }
 
-const CRITICAL_FONT_PRELOAD_PATTERNS = [
-  /^material-symbols-outlined-[0-9A-Za-z_-]{8}\.woff2$/,
-  /^inter-latin-400-normal-[0-9A-Za-z_-]{8}\.woff2$/
-];
+const ICONS_FONT_PATTERN = /^material-symbols-outlined-[0-9A-Za-z_-]{8}\.woff2$/;
+const LATIN_FONT_PATTERN = /^inter-latin-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const MYANMAR_FONT_PATTERN = /^noto-sans-myanmar-myanmar-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+
+const FONT_PRELOAD_TAG_REGEX = /\r?\n?[ \t]*<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])[^>]*>/gi;
+
+const SEO_HEAD_TAG_REGEX =
+  /(?:<meta\b[^>]*\b(?:name=["'](?:description|robots|twitter:[^"']+)["']|property=["'](?:og:[^"']+|article:[^"']+)["'])[^>]*>|<link\b[^>]*\brel=["'](?:canonical|alternate)["'][^>]*>|<script\b[^>]*\bid=["']app-seo-json-ld["'][^>]*>[\s\S]*?<\/script>)/gi;
 
 /**
- * Finds built hashed critical font assets under `distBrowserDir` (e.g. `media/material-symbols-outlined-<HASH>.woff2`)
- * and returns their root-relative URLs sorted deterministically.
+ * Discovers built hashed critical WOFF2 font URLs under `distBrowserDir`.
+ * @param {string} distBrowserDir
  */
-export function findCriticalFontPreloadHrefs(distBrowserDir) {
+export function findBuiltCriticalFonts(distBrowserDir) {
+  /** @type {{ icons: string | null, latin: string | null, myanmar: string | null }} */
+  const found = { icons: null, latin: null, myanmar: null };
   if (!existsSync(distBrowserDir)) {
-    return [];
+    return found;
   }
-
-  /** @type {string[]} */
-  const matched = [];
 
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const fullPath = join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(fullPath);
-      } else if (entry.isFile() && CRITICAL_FONT_PRELOAD_PATTERNS.some((pattern) => pattern.test(entry.name))) {
-        const relPath = relative(distBrowserDir, fullPath).replaceAll('\\', '/');
-        matched.push(`/${relPath}`);
+      } else if (entry.isFile()) {
+        const href = `/${relative(distBrowserDir, fullPath).replaceAll('\\', '/')}`;
+        if (!found.icons && ICONS_FONT_PATTERN.test(entry.name)) {
+          found.icons = href;
+        } else if (!found.latin && LATIN_FONT_PATTERN.test(entry.name)) {
+          found.latin = href;
+        } else if (!found.myanmar && MYANMAR_FONT_PATTERN.test(entry.name)) {
+          found.myanmar = href;
+        }
       }
     }
   }
 
   walk(distBrowserDir);
-  return [...new Set(matched)].sort();
+  return found;
 }
 
 /**
- * Injects `<link rel="preload" as="font" type="font/woff2" crossorigin>` tags for
- * built hashed critical fonts into every built `.html` file in `distBrowserDir`
- * (idempotent; skips files that already contain the preload href).
+ * Finds built hashed critical font assets under `distBrowserDir` (e.g. `media/material-symbols-outlined-<HASH>.woff2`)
+ * and returns their root-relative URLs sorted deterministically.
  */
-export function injectCriticalFontPreloads(distBrowserDir) {
-  const fontHrefs = findCriticalFontPreloadHrefs(distBrowserDir);
+export function findCriticalFontPreloadHrefs(distBrowserDir) {
+  const fonts = findBuiltCriticalFonts(distBrowserDir);
+  return [fonts.icons, fonts.latin, fonts.myanmar].filter((href) => typeof href === 'string' && href.length > 0).sort();
+}
+
+/**
+ * Optimizes a single HTML document's `<head>` by placing locale-aware critical font preloads
+ * directly after `<meta name="viewport">` and hoisting SEO metadata before inlined `<style>` tags.
+ * Leaves executable inline `<script>` bodies untouched so CSP SHA-256 hashes stay valid.
+ * @param {string} html
+ * @param {{
+ *   fonts: { icons: string | null, latin: string | null, myanmar: string | null },
+ *   isMyanmar?: boolean
+ * }} options
+ */
+export function optimizeHtmlDocumentHead(html, options) {
+  const headOpenMatch = /<head\b[^>]*>/i.exec(html);
+  const headCloseIndex = html.search(/<\/head>/i);
+  if (!headOpenMatch || headCloseIndex === -1) {
+    return html;
+  }
+
+  const headStart = headOpenMatch.index + headOpenMatch[0].length;
+  const originalHead = html.slice(headStart, headCloseIndex);
+  const isMyanmarDoc = options.isMyanmar ?? /<html\b[^>]*\blang=["']my\b/i.test(html.slice(0, headOpenMatch.index));
+
+  let workingHead = originalHead.replace(FONT_PRELOAD_TAG_REGEX, '');
+
+  const desiredFontHrefs = [options.fonts.icons, isMyanmarDoc ? options.fonts.myanmar : options.fonts.latin].filter(
+    (href) => typeof href === 'string' && href.length > 0
+  );
+  const preloadMarkup = desiredFontHrefs
+    .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`)
+    .join('');
+
+  /** @type {string[]} */
+  const seoTags = [];
+  workingHead = workingHead.replace(SEO_HEAD_TAG_REGEX, (tag) => {
+    seoTags.push(tag);
+    return '';
+  });
+
+  if (preloadMarkup) {
+    const viewportMatch = /<meta\b[^>]*\bname=["']viewport["'][^>]*>/i.exec(workingHead);
+    if (viewportMatch) {
+      const insertPos = viewportMatch.index + viewportMatch[0].length;
+      workingHead = `${workingHead.slice(0, insertPos)}\n    ${preloadMarkup}${workingHead.slice(insertPos)}`;
+    } else {
+      workingHead = `${preloadMarkup}${workingHead}`;
+    }
+  }
+
+  if (seoTags.length > 0) {
+    const seoMarkup = seoTags.join('');
+    const firstStyleMatch = /<link\b[^>]*\brel=["']stylesheet["'][^>]*>|<style\b[^>]*>/i.exec(workingHead);
+    if (firstStyleMatch) {
+      workingHead = `${workingHead.slice(0, firstStyleMatch.index)}${seoMarkup}${workingHead.slice(firstStyleMatch.index)}`;
+    } else {
+      workingHead = `${workingHead}${seoMarkup}`;
+    }
+  }
+
+  return `${html.slice(0, headStart)}${workingHead}${html.slice(headCloseIndex)}`;
+}
+
+/**
+ * Optimizes `<head>` font preloads and SEO tag order across every built `.html` file in
+ * `distBrowserDir` and (when present) `distServerDir/index.server.html` (idempotent).
+ * @param {string} distBrowserDir
+ * @param {string} [distServerDir]
+ */
+export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir) {
+  const fonts = findBuiltCriticalFonts(distBrowserDir);
+  const fontHrefs = [fonts.icons, fonts.latin, fonts.myanmar]
+    .filter((href) => typeof href === 'string' && href.length > 0)
+    .sort();
   if (fontHrefs.length === 0) {
-    return { fontHrefs: [], updatedHtmlFiles: 0 };
+    return { fontHrefs: [], fonts, updatedHtmlFiles: 0 };
   }
 
   let updatedHtmlFiles = 0;
 
+  /**
+   * @param {string} filePath
+   * @param {boolean | undefined} isMyanmar
+   */
+  function processHtmlFile(filePath, isMyanmar) {
+    const before = readFileSync(filePath, 'utf8');
+    const after = optimizeHtmlDocumentHead(before, { fonts, isMyanmar });
+    if (after !== before) {
+      writeFileSync(filePath, after, 'utf8');
+      updatedHtmlFiles += 1;
+    }
+  }
+
   function walkHtml(dir) {
+    if (!existsSync(dir)) {
+      return;
+    }
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const fullPath = join(dir, entry.name);
       if (entry.isDirectory()) {
         walkHtml(fullPath);
       } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) {
-        const html = readFileSync(fullPath, 'utf8');
-        const missingLinks = fontHrefs
-          .filter((href) => !html.includes(`href="${href}"`))
-          .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`);
-
-        if (missingLinks.length === 0) {
-          continue;
-        }
-
-        const headCloseIndex = html.indexOf('</head>');
-        if (headCloseIndex === -1) {
-          continue;
-        }
-
-        const updated = `${html.slice(0, headCloseIndex)}${missingLinks.join('')}${html.slice(headCloseIndex)}`;
-        writeFileSync(fullPath, updated, 'utf8');
-        updatedHtmlFiles += 1;
+        const rel = relative(distBrowserDir, fullPath).replaceAll('\\', '/');
+        const isMyanmarPath = rel === 'my/index.html' || rel.startsWith('my/');
+        processHtmlFile(fullPath, isMyanmarPath ? true : undefined);
       }
     }
   }
 
   walkHtml(distBrowserDir);
+
+  if (distServerDir) {
+    const serverIndexPath = join(distServerDir, 'index.server.html');
+    if (existsSync(serverIndexPath)) {
+      processHtmlFile(serverIndexPath, false);
+    }
+  }
+
+  return { fontHrefs, fonts, updatedHtmlFiles };
+}
+
+/**
+ * Backwards-compatible alias for `optimizeBuiltHtmlHeads(distBrowserDir)`.
+ * @param {string} distBrowserDir
+ */
+export function injectCriticalFontPreloads(distBrowserDir) {
+  const { fontHrefs, updatedHtmlFiles } = optimizeBuiltHtmlHeads(distBrowserDir);
   return { fontHrefs, updatedHtmlFiles };
 }
 
@@ -260,10 +361,11 @@ function runCli() {
         );
       }
 
-      const preloadResult = injectCriticalFontPreloads(distBrowserDir);
-      if (preloadResult.updatedHtmlFiles > 0) {
+      const distServerDir = join(ROOT, 'dist', 'app', 'server');
+      const headResult = optimizeBuiltHtmlHeads(distBrowserDir, distServerDir);
+      if (headResult.updatedHtmlFiles > 0) {
         process.stdout.write(
-          `[build-app] Injected ${preloadResult.fontHrefs.length} critical font preload(s) into ${preloadResult.updatedHtmlFiles} HTML file(s).\n`
+          `[build-app] Optimized <head> font preloads & SEO tag order in ${headResult.updatedHtmlFiles} HTML file(s).\n`
         );
       }
     }

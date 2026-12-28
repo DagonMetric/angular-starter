@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 async function expectNoAccessibilityViolations(page: Page, includeSelector?: string): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
   let builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   if (includeSelector) {
     builder = builder.include(includeSelector);
@@ -21,6 +22,8 @@ async function expectNoAccessibilityViolations(page: Page, includeSelector?: str
 }
 
 test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', () => {
+  test.use({ reducedMotion: 'reduce' });
+
   for (const mode of ['light', 'dark'] as const) {
     for (const path of ['/', '/about', '/privacy', '/terms', '/my']) {
       test(`${path} passes WCAG 2.2 AA + best-practice (including color contrast) in ${mode} mode`, async ({
@@ -56,10 +59,14 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     });
   }
 
-  test('404 Not Found page passes WCAG 2.2 AA + best-practice', async ({ page }) => {
-    await page.goto('/does-not-exist?color-mode=light', { waitUntil: 'networkidle' });
-    await expectNoAccessibilityViolations(page);
-  });
+  for (const mode of ['light', 'dark'] as const) {
+    test(`404 Not Found pages (en & my) pass WCAG 2.2 AA + best-practice in ${mode} mode`, async ({ page }) => {
+      for (const path of ['/does-not-exist', '/my/does-not-exist']) {
+        await page.goto(`${path}?color-mode=${mode}`, { waitUntil: 'networkidle' });
+        await expectNoAccessibilityViolations(page);
+      }
+    });
+  }
 
   test('Skip-to-content link moves keyboard focus to #main-content and Settings dialog restores focus on Escape', async ({
     page
@@ -95,6 +102,12 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     page
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
+    for (const path of ['/my', '/about', '/privacy', '/terms', '/404', '/my/404']) {
+      await page.goto(`${path}?text-size=large&color-mode=light`, { waitUntil: 'networkidle' });
+      const routeOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(routeOverflow, `Horizontal overflow at 320px large text on ${path}`).toBeLessThanOrEqual(1);
+    }
+
     await page.goto('/?text-size=large&color-mode=light', { waitUntil: 'networkidle' });
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

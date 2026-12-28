@@ -39,13 +39,21 @@ $myanmar-weights: (400, 500, 600, 700);
   }
 }
 
-// Metric-adjusted fallback so layout stays stable if a cold ultra-slow load falls back
+// Metric-adjusted fallbacks so layout stays stable if a cold ultra-slow load falls back
 @font-face {
   font-family: 'Inter Fallback';
   src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
   size-adjust: 107%;
   ascent-override: 90%;
   descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Noto Sans Myanmar Fallback';
+  src: local('Myanmar Text'), local('Padauk'), local('Pyidaungsu'), local('TharLon');
+  ascent-override: 112%;
+  descent-override: 38%;
   line-gap-override: 0%;
 }
 

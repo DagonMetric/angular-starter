@@ -731,6 +731,10 @@ describe('LanguageService', () => {
     const service = TestBed.inject(LanguageService);
     expect(service.loadedLanguages()).toEqual(['en']);
 
+    // Partial feature registration must not suppress lazy base-dictionary loading
+    service.registerTranslations('my', { 'feature.heading': 'ခေါင်းစဉ်' }, { merge: true, overwrite: false });
+    expect(service.loadedLanguages()).toEqual(['en']);
+
     // Concurrent calls deduplicate to a single loader invocation
     const p1 = service.loadLanguage('my');
     const p2 = service.loadLanguage('my');
@@ -748,6 +752,8 @@ describe('LanguageService', () => {
     expect(service.isLoading()).toBe(false);
     expect(service.language()).toBe('th');
     expect(service.translate('nav.home')).toBe('หน้าแรก');
+    expect(service.hasTranslation('feature.heading', { language: 'my', includeFallback: false })).toBe(true);
+    expect(service.hasTranslation('nav.home', { language: 'my', includeFallback: false })).toBe(true);
     expect(service.loadedLanguages()).toEqual(['en', 'th', 'my']);
 
     // Failed chunk load logs warning and returns false without crashing

@@ -120,5 +120,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      - name: Run build (Full SSR)
+        run: npm run build:ssr --if-present
+
       - name: Run build (Static SSG)
         run: npm run build:static --if-present
+
+      - name: Verify Firebase Hosting CSP hashes are in sync
+        run: git diff --exit-code firebase.json

@@ -48,10 +48,11 @@ Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`).
 src/server/
 └── middleware/
     ├── security-headers.middleware.ts   # Hardened HTTP response headers, CORP, optional Trusted Types & Web Crypto CSP nonce
-    ├── cache-control.middleware.ts      # HTML revalidation vs. immutable static assets
-    ├── compression.middleware.ts        # Zero-dependency Brotli/Gzip compression & Vary: Accept-Encoding helpers
+    ├── cache-control.middleware.ts      # HTML revalidation vs. immutable hashed static assets (uppercase & mixed-case bundles)
+    ├── compression.middleware.ts        # Zero-dependency sync/async Brotli/Gzip compression & Vary: Accept-Encoding helpers
     ├── error-handler.middleware.ts      # Production-safe Express 4-arg 500 handler (no stack-trace leakage, no-store)
-    ├── redirects.middleware.ts          # Configurable 301/302 URL alias, trailing-slash & optional canonicalHost (www) redirects
+    ├── html-head.middleware.ts          # Runtime SSR locale-aware font preload injection & SEO tag hoisting before inline styles
+    ├── redirects.middleware.ts          # Configurable 301/302 URL alias (fragment-safe query ordering), trailing-slash & canonicalHost redirects
     ├── seo-files.middleware.ts          # Serves /robots.txt and /sitemap.xml synced to active siteUrl / SITE_URL
     └── starter-server-middleware.spec.ts # Unit tests for starter Express SSR middleware
 ```
@@ -61,23 +62,24 @@ src/server/
 - `X-Powered-By`: disabled via `app.disable('x-powered-by')` in `src/server.ts`.
 - `Content-Security-Policy`:
   - **Hybrid SSR / Full SSR (Express 5)**: Per-request cryptographic nonce (`'nonce-<random>' 'strict-dynamic'`) via `security-headers.middleware.ts` and `<app-root ngCspNonce="__CSP_NONCE__">` in `src/index.html` (replaces `__CSP_NONCE__` on HTML responses including the inline anti-FOUC script; enforces `style-src-elem` nonce + `style-src-attr 'unsafe-inline'` for Angular Material/CDK, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `upgrade-insecure-requests` on HTTPS; supports opt-in `trustedTypes`, `reportOnly`, `reportingEndpoints`, `legacyScriptFallback: false`, and `hstsPreload`).
-  - **Static SSG / Pure SPA (`npm run build:static`, `npm run build:spa`)**: Enforced via the HTTP `Content-Security-Policy` header in `firebase.json`. Because prerendered HTML files include Angular's Hydration Event Replay inline bootstrap scripts and the inline anti-FOUC script without a Node SSR server to inject per-request nonces, `postbuild:static` automatically runs `npm run sync:firebase-csp` (`scripts/sync-firebase-csp.mjs`) to collect exact `'sha256-...'` hashes across `dist/app/browser/**/*.html` and synchronize Google/Firebase Analytics allowlist origins from `src/environments/environment.production.ts` without relaxing to `'unsafe-inline'`.
-  - **Why `styles.inlineCritical` stays `false`**: Angular CLI critical CSS inlining rewrites stylesheet links to `<link media="print" onload="this.media='all'">`, which is blocked by strict nonce/hash CSP without `'unsafe-inline'` and can flash M3 `light-dark()` surfaces; instead, `scripts/build-app.mjs` injects `<link rel="preload" as="font" type="font/woff2" crossorigin>` for built hashed critical fonts and `scripts/sync-appearance-init.mjs` inlines the ~1 KB anti-FOUC script directly into `src/index.html` with `nonce="__CSP_NONCE__"`.
+  - **Static SSG / Pure SPA (`npm run build:static`, `npm run build:spa`)**: Enforced via the HTTP `Content-Security-Policy` header in `firebase.json`. Because prerendered HTML files include Angular's Hydration Event Replay inline bootstrap scripts and the inline anti-FOUC script without a Node SSR server to inject per-request nonces, `postbuild:static` automatically runs `npm run sync:static-404` (`scripts/sync-static-404.mjs`, copying prerendered `/404/index.html` to `/404.html` so Firebase Hosting serves genuine HTTP `404` responses without soft-404 catch-all rewrites) and `npm run sync:firebase-csp` (`scripts/sync-firebase-csp.mjs`) to collect exact `'sha256-...'` hashes across `dist/app/browser/**/*.html` and synchronize Google/Firebase Analytics allowlist origins from `src/environments/environment.production.ts` without relaxing to `'unsafe-inline'`.
+  - **Why `styles.inlineCritical` stays `false`**: Angular CLI critical CSS inlining rewrites stylesheet links to `<link media="print" onload="this.media='all'">`, which is blocked by strict nonce/hash CSP without `'unsafe-inline'` and can flash M3 `light-dark()` surfaces; instead, `scripts/build-app.mjs` (at build time) and `src/server/middleware/html-head.middleware.ts` (at SSR runtime) inject locale-aware `<link rel="preload" as="font" type="font/woff2" crossorigin>` tags directly after `<meta name="viewport">`, hoist SEO meta/canonical/hreflang/JSON-LD tags before inlined `<style>` tags, and `scripts/sync-appearance-init.mjs` inlines the ~1 KB anti-FOUC script directly into `src/index.html` with `nonce="__CSP_NONCE__"`.
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
-- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+- `Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()`
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
 - `Cross-Origin-Resource-Policy: same-origin`
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS responses; optional `; preload` via `hstsPreload: true`)
-- `X-Robots-Tag: noindex, nofollow` (automatically emitted on all SSR responses when `SITE_CONFIG_VALUE.allowSearchIndexing` is `false` or overridden at runtime via `ALLOW_SEARCH_INDEXING=false`; runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` are also forwarded via `REQUEST_CONTEXT` into `provideServerSiteConfig(SITE_CONFIG_VALUE)` in `src/app/app.config.server.ts` so SSR HTML canonical, hreflang, OG, JSON-LD, and `<meta name="robots">` match runtime Express headers)
+- `X-Robots-Tag: noindex, nofollow` (automatically emitted on HTTP `404` responses, and on all SSR responses when `SITE_CONFIG_VALUE.allowSearchIndexing` is `false` or overridden at runtime via `ALLOW_SEARCH_INDEXING=false`; runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` are also forwarded via `REQUEST_CONTEXT` into `provideServerSiteConfig(SITE_CONFIG_VALUE)` in `src/app/app.config.server.ts` so SSR HTML canonical, hreflang, OG, JSON-LD, and `<meta name="robots">` match runtime Express headers)
+- `HEAD` requests & async compression: `src/server.ts` responds to `HEAD` requests with headers only (`res.end()`) and compresses buffered SSR HTML asynchronously via `compressBufferAsync()` so Node's event loop stays non-blocking.
 - `angular.json` `security.allowedHosts` & runtime `NG_ALLOWED_HOSTS` (SSR only — not used by Classic Firebase Hosting):
   - `build.options.security.allowedHosts` contains only the exact production domain (no shared multi-tenant wildcards such as `*.hosted.app` / `*.run.app` and no `localhost` / `127.0.0.1`).
   - `build.configurations.development.security.allowedHosts` adds `localhost` and `127.0.0.1` for local dev builds.
   - At runtime, `src/server.ts` passes `resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS'])` into `AngularNodeAppEngine({ allowedHosts })`, automatically allowing the active `SITE_URL` hostname plus any comma-separated hosts in `NG_ALLOWED_HOSTS` (for example, a Firebase App Hosting backend's exact `<backend>--<project>.<region>.hosted.app` domain alongside a custom domain).
   - Local `npm run serve:ssr:app` and Playwright `playwright.config.ts` default `NG_ALLOWED_HOSTS` to `localhost,127.0.0.1` when unset.
 
-_(For **Static SSG** and **Pure SPA** deployments on Classic Firebase Hosting, equivalent CSP/security/cache headers and the `/index.csr.html` SPA rewrite are preconfigured in `firebase.json`.)_
+_(For **Static SSG** deployments on Classic Firebase Hosting, equivalent CSP/security/cache headers, `X-Robots-Tag: noindex, nofollow` on `/404`, and genuine `/404.html` responses are preconfigured in `firebase.json`. If deploying in **Pure SPA** mode, add a catch-all rewrite to `/index.csr.html` in `firebase.json`.)_
 
 ### Caching Strategy
 

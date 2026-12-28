@@ -21,6 +21,7 @@ Export exactly:
 
 ```ts
 export const SEO_JSON_LD_SCRIPT_ID = 'app-seo-json-ld';
+export const SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME = 'app#seo-json-ld';
 
 export type JsonLdNode = Record<string, unknown>;
 
@@ -156,11 +157,11 @@ export type SeoPageOptions = SeoTitleInput &
    - Update `<title>`, `meta[name="description"]` (removed when empty), and `meta[name="robots"]`.
    - When `options.openGraph === false`, remove all `og:*` tags (including `og:locale:alternate`, `og:image:type`, `og:image:alt`), `article:*` tags, and `twitter:card`/`twitter:site`/`twitter:creator`; otherwise compute `allowDefaultOgFallback`, `ogImageUrl`, `ogImageWidth`/`Height`, `ogImageType`, `ogImageAlt`, `ogTitle`/`ogDescription`, `og:locale:alternate` (when `includeHreflang` is true), optional `twitter:site` (`siteConfig.twitterSite`) / `twitter:creator` (`openGraph.twitterCreator`), and `article:*` metadata when `ogType === 'article'`, removing omitted tags cleanly.
    - Upsert `<link rel="canonical">` when `!isPageNoIndex || Boolean(options.canonicalPath?.trim())` (else remove it), upsert/remove `<link rel="prev">` & `<link rel="next">` from `options.pagination`, and when `includeHreflang` is true emit `<link rel="alternate" data-app-hreflang="true">` links via `LanguageService.localizeUrl(...)` using `lang.hreflang?.trim() || lang.code` for every `supportedLanguages` entry plus `x-default`.
-   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped containing an `@id`-linked Schema.org `@graph`: optional `publisher` (`#organization`/`#person`/subtype with optional `ImageObject` `logo`/`image`, `sameAs`, `telephone`, `contactPoint`/`email`, and `PostalAddress` `address`; omitted when `options.jsonLd?.includePublisher === false`), optional `WebSite` (`#website` with optional localized `description`, linked `publisher`, and optional `potentialAction` `SearchAction` from `siteConfig.searchUrlTemplate`; omitted when `options.jsonLd?.includeWebSite === false`), `WebPage` (`#webpage`, `isPartOf` or fallback `publisher`, optional `primaryImageOfPage` `ImageObject` + `image` ref, optional `breadcrumb` link, optional `datePublished`/`dateModified`), optional `BreadcrumbList`, and any `options.jsonLd?.extraNodes`, or remove the script when `options.jsonLd === false`.
+   - Upsert `<script id="app-seo-json-ld" type="application/ld+json">` (`SEO_JSON_LD_SCRIPT_ID`) serialized with `<`, `\u2028`, and `\u2029` escaped and wrapped with a `WeakMap`-cached Trusted Types `createScript` policy (`SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME = 'app#seo-json-ld'`) when `document.defaultView.trustedTypes` is present, containing an `@id`-linked Schema.org `@graph`: optional `publisher` (`#organization`/`#person`/subtype with optional `ImageObject` `logo`/`image`, `sameAs`, `telephone`, `contactPoint`/`email`, and `PostalAddress` `address`; omitted when `options.jsonLd?.includePublisher === false`), optional `WebSite` (`#website` with optional localized `description`, linked `publisher`, and optional `potentialAction` `SearchAction` from `siteConfig.searchUrlTemplate`; omitted when `options.jsonLd?.includeWebSite === false`), `WebPage` (`#webpage`, `isPartOf` or fallback `publisher`, optional `primaryImageOfPage` `ImageObject` + `image` ref, optional `breadcrumb` link, optional `datePublished`/`dateModified`), optional `BreadcrumbList`, and any `options.jsonLd?.extraNodes`, or remove the script when `options.jsonLd === false`.
 
 ### File 3: `src/app/core/services/seo/seo.service.spec.ts`
 
-Implement all 16 test cases specified in `docs/starter/services/seo/test-spec.md`.
+Implement all 17 test cases specified in `docs/starter/services/seo/test-spec.md`.
 
 ### Verification
 

@@ -394,7 +394,9 @@ export class LanguageService {
       };
     });
 
-    this.markLanguageLoaded(targetLang);
+    if (!this.translationLoader) {
+      this.markLanguageLoaded(targetLang);
+    }
   }
 
   loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean> {
@@ -424,6 +426,7 @@ export class LanguageService {
         const result = loader(canonical);
         const dictionary = isObservable(result) ? await firstValueFrom(result) : await result;
         this.registerTranslations(canonical, dictionary, { merge: true, overwrite: true });
+        this.markLanguageLoaded(canonical);
         return true;
       } catch (error: unknown) {
         this.logger.warn(`Failed to load translations for language "${canonical}"`, {

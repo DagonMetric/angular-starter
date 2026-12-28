@@ -2,16 +2,25 @@ import { DOCUMENT } from '@angular/common';
 import { CSP_NONCE, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LOG_SINK } from '@core/services/logger/logger.models';
 import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
-import { WINDOW } from '@core/tokens/browser-tokens';
+import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { provideDebugModeConfig } from '@core/tokens/debug-mode.token';
+import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { SITE_CONFIG_VALUE } from '@config/site.config';
 
-import { createGtagAdapter, isGtagConfigured, provideGtagAnalytics } from './gtag.adapter';
+import {
+  GTAG_TRUSTED_TYPES_POLICY_NAME,
+  createGtagAdapter,
+  isGtagConfigured,
+  provideGtagAnalytics
+} from './gtag.adapter';
 
 interface TestGtagWindow extends Window {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
+  trustedTypes?: unknown;
 }
 
 describe('gtag.adapter', () => {
@@ -133,7 +142,7 @@ describe('gtag.adapter', () => {
     expect(doc.querySelector('script[src*="G-SSR000"]')).toBeNull();
   });
 
-  it('emits Consent Mode v2 default denied before config when analyticsConsentGranted is false', () => {
+  it('defers gtag.js injection and emits full Consent Mode v2 denied defaults when analyticsConsentGranted is false', () => {
     const doc = TestBed.inject(DOCUMENT);
     createGtagAdapter('G-CONSENT1', {
       windowRef: window,
@@ -141,12 +150,89 @@ describe('gtag.adapter', () => {
       analyticsConsentGranted: false
     });
 
+    expect(doc.querySelector('script[src*="G-CONSENT1"]')).toBeNull();
+
     const dataLayer = (window as TestGtagWindow).dataLayer ?? [];
     expect(Array.from(dataLayer[0] as ArrayLike<unknown>)).toEqual([
       'consent',
       'default',
-      { analytics_storage: 'denied' }
+      {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      }
     ]);
     expect(Array.from(dataLayer[2] as ArrayLike<unknown>)).toEqual(['config', 'G-CONSENT1', { send_page_view: false }]);
+  });
+
+  it('dynamically injects gtag.js and sends consent update once CookieConsentService accepts', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: WINDOW, useValue: window },
+        { provide: LOCAL_STORAGE, useValue: null },
+        { provide: CSP_NONCE, useValue: 'consent-nonce-1' },
+        provideSiteConfig({
+          ...SITE_CONFIG_VALUE,
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideDebugModeConfig({ forceEnabled: false }),
+        provideGtagAnalytics('G-DEFER99')
+      ]
+    });
+
+    const doc = TestBed.inject(DOCUMENT);
+    const consent = TestBed.inject(CookieConsentService);
+    TestBed.inject(LOG_SINK);
+    TestBed.tick();
+
+    expect(consent.isAnalyticsAllowed()).toBe(false);
+    expect(doc.querySelector('script[src*="G-DEFER99"]')).toBeNull();
+
+    consent.accept();
+    TestBed.tick();
+
+    const script = doc.querySelector<HTMLScriptElement>(
+      'script[src="https://www.googletagmanager.com/gtag/js?id=G-DEFER99"]'
+    );
+    expect(script).not.toBeNull();
+    expect(script?.getAttribute('nonce')).toBe('consent-nonce-1');
+
+    const dataLayer = (window as TestGtagWindow).dataLayer ?? [];
+    const lastEntry = Array.from(dataLayer[dataLayer.length - 1] as ArrayLike<unknown>);
+    expect(lastEntry).toEqual(['consent', 'update', { analytics_storage: 'granted' }]);
+  });
+
+  it('uses Trusted Types createScriptURL policy when window.trustedTypes is present', () => {
+    const doc = TestBed.inject(DOCUMENT);
+    const win = window as TestGtagWindow;
+    const originalTrustedTypes = win.trustedTypes;
+
+    const createScriptURL = vi.fn((url: string) => url);
+    const createPolicy = vi.fn(() => ({ createScriptURL }));
+
+    try {
+      win.trustedTypes = { createPolicy };
+      createGtagAdapter('G-TT123', {
+        windowRef: window,
+        documentRef: doc
+      });
+
+      expect(createPolicy).toHaveBeenCalledTimes(1);
+      expect(createPolicy).toHaveBeenCalledWith(GTAG_TRUSTED_TYPES_POLICY_NAME, expect.any(Object));
+      expect(createScriptURL).toHaveBeenCalledWith('https://www.googletagmanager.com/gtag/js?id=G-TT123');
+    } finally {
+      if (originalTrustedTypes === undefined) {
+        delete win.trustedTypes;
+      } else {
+        win.trustedTypes = originalTrustedTypes;
+      }
+    }
   });
 });

@@ -16,17 +16,33 @@ import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
 
 const GTAG_SCRIPT_BASE_URL = 'https://www.googletagmanager.com/gtag/js';
 const CSP_NONCE_PLACEHOLDER = '__CSP_NONCE__';
+export const GTAG_TRUSTED_TYPES_POLICY_NAME = 'app#gtag';
 
 type RawGtagFunction = (command: string, targetOrDate: string | Date, params?: LogEventParams) => void;
+
+interface TrustedTypesPolicyLike {
+  createScriptURL(input: string): string;
+}
+
+interface TrustedTypesFactoryLike {
+  createPolicy(name: string, rules: { createScriptURL: (input: string) => string }): TrustedTypesPolicyLike;
+}
 
 interface GtagWindow extends Window {
   dataLayer?: unknown[];
   gtag?: RawGtagFunction;
+  trustedTypes?: TrustedTypesFactoryLike;
 }
+
+const gtagTrustedTypesPolicyCache = new WeakMap<TrustedTypesFactoryLike, TrustedTypesPolicyLike | null>();
 
 export interface GtagAdapterOptions {
   readonly disabled?: boolean;
-  /** When `false`, emits Google Consent Mode v2 `consent default` with `analytics_storage: 'denied'` before `config`. Defaults to `true`. */
+  /**
+   * Initial analytics consent state. When `false`, emits Google Consent Mode v2 denied defaults
+   * and defers injecting `gtag.js` until consent is granted (zero pre-consent third-party requests).
+   * Defaults to `true`.
+   */
   readonly analyticsConsentGranted?: boolean;
   /** Enable GA4 DebugView (`debug_mode: true`) in initial gtag config. */
   readonly debugMode?: boolean;
@@ -58,11 +74,67 @@ function normalizeCspNonce(nonce: string | null | undefined): string | null {
   return trimmed;
 }
 
+function resolveTrustedGtagScriptUrl(windowRef: Window, scriptSrc: string): string {
+  const trustedTypes = (windowRef as GtagWindow).trustedTypes;
+  if (!trustedTypes || typeof trustedTypes.createPolicy !== 'function') {
+    return scriptSrc;
+  }
+
+  let policy = gtagTrustedTypesPolicyCache.get(trustedTypes);
+  if (policy === undefined) {
+    try {
+      policy = trustedTypes.createPolicy(GTAG_TRUSTED_TYPES_POLICY_NAME, {
+        createScriptURL: (url: string): string => {
+          if (!url.startsWith(`${GTAG_SCRIPT_BASE_URL}?id=`)) {
+            throw new Error(`Disallowed gtag script URL: ${url}`);
+          }
+          return url;
+        }
+      });
+    } catch {
+      policy = null;
+    }
+    gtagTrustedTypesPolicyCache.set(trustedTypes, policy);
+  }
+
+  return policy ? policy.createScriptURL(scriptSrc) : scriptSrc;
+}
+
+export function ensureGtagScriptLoaded(
+  measurementId: string,
+  options: {
+    readonly windowRef: Window;
+    readonly documentRef: Document;
+    readonly cspNonce?: string | null;
+  }
+): void {
+  const scriptSrc = `${GTAG_SCRIPT_BASE_URL}?id=${encodeURIComponent(measurementId)}`;
+  const existingScript = options.documentRef.querySelector(`script[src="${scriptSrc}"]`);
+  if (existingScript) {
+    return;
+  }
+
+  const script = options.documentRef.createElement('script');
+  script.async = true;
+  script.src = resolveTrustedGtagScriptUrl(options.windowRef, scriptSrc);
+
+  const resolvedNonce = normalizeCspNonce(options.cspNonce);
+  if (resolvedNonce) {
+    script.nonce = resolvedNonce;
+    script.setAttribute('nonce', resolvedNonce);
+  }
+
+  options.documentRef.head.appendChild(script);
+}
+
 /**
- * Initializes Google Analytics (`gtag.js`) in a CSP-compliant, SSR-safe manner:
+ * Initializes Google Analytics (`gtag.js`) in a CSP-compliant, Trusted-Types-safe, consent-gated,
+ * SSR-safe manner:
  * - Zero inline `<script>` injection (sets up `window.dataLayer` and `window.gtag` directly in JS).
- * - Attaches the active per-request CSP `nonce` to the dynamically loaded `gtag.js` `<script>` tag
- *   so nonce-based CSP and `'strict-dynamic'` allow `gtag.js` and any secondary scripts it loads.
+ * - Defers injecting `gtag.js` until consent is granted when `analyticsConsentGranted` is `false`
+ *   (zero pre-consent third-party network requests or cookies), while queueing full Google Consent
+ *   Mode v2 defaults (`analytics_storage`, `ad_storage`, `ad_user_data`, `ad_personalization`).
+ * - Attaches the active per-request CSP `nonce` and uses Trusted Types `TrustedScriptURL` when enforced.
  * - Buffers all early calls via `window.dataLayer` using `arguments` (required by `gtag.js`).
  */
 export function createGtagAdapter(
@@ -90,25 +162,21 @@ export function createGtagAdapter(
 
   gtagWindow.gtag = rawGtag;
 
-  const scriptSrc = `${GTAG_SCRIPT_BASE_URL}?id=${encodeURIComponent(normalizedId)}`;
-  const existingScript = options.documentRef.querySelector(`script[src="${scriptSrc}"]`);
+  const consentGranted = options.analyticsConsentGranted !== false;
 
-  if (!existingScript) {
-    const script = options.documentRef.createElement('script');
-    script.async = true;
-    script.src = scriptSrc;
-
-    const resolvedNonce = normalizeCspNonce(options.cspNonce);
-    if (resolvedNonce) {
-      script.nonce = resolvedNonce;
-      script.setAttribute('nonce', resolvedNonce);
-    }
-
-    options.documentRef.head.appendChild(script);
-  }
-
-  if (options.analyticsConsentGranted === false) {
-    rawGtag('consent', 'default', { analytics_storage: 'denied' });
+  if (!consentGranted) {
+    rawGtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+  } else {
+    ensureGtagScriptLoaded(normalizedId, {
+      windowRef: options.windowRef,
+      documentRef: options.documentRef,
+      cspNonce: options.cspNonce
+    });
   }
 
   rawGtag('js', new Date());
@@ -123,7 +191,7 @@ export function createGtagAdapter(
 }
 
 /**
- * Registers the GA4 `gtag` log sink with automatic, CSP-compliant `gtag.js` script loading.
+ * Registers the GA4 `gtag` log sink with automatic, CSP-compliant, consent-gated `gtag.js` script loading.
  * Stays safely disabled on SSR or when `measurementId` is empty/null.
  */
 export function provideGtagAnalytics(
@@ -168,6 +236,13 @@ export function provideGtagAnalytics(
             if (!initialized) {
               initialized = true;
               return;
+            }
+            if (allowed && windowRef) {
+              ensureGtagScriptLoaded(normalizedId, {
+                windowRef,
+                documentRef,
+                cspNonce
+              });
             }
             if (windowRef) {
               (windowRef as GtagWindow).gtag?.('consent', 'update', {

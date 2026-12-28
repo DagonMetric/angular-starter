@@ -14,7 +14,7 @@ import {
   viewChild
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import type { MatDialog } from '@angular/material/dialog';
+import type { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -282,6 +282,7 @@ export class StarterLayoutComponent {
   );
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
+  private readonly moreMenuTriggerRef = viewChild('moreMenuTrigger', { read: ElementRef });
   private readonly mainContentRef = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
@@ -936,6 +937,12 @@ export class StarterLayoutComponent {
       return;
     }
 
+    const activeElement = this.document.activeElement;
+    const openedFromMoreMenu = Boolean(activeElement?.closest('.mat-mdc-menu-panel'));
+    const fallbackFocusTarget = openedFromMoreMenu
+      ? ((this.moreMenuTriggerRef()?.nativeElement as HTMLButtonElement | undefined) ?? null)
+      : null;
+
     const { MatDialog, SettingsDialogComponent } = await this.loadSettingsDialogDeps();
     if (this.destroyRef.destroyed) {
       return;
@@ -953,7 +960,7 @@ export class StarterLayoutComponent {
       return;
     }
 
-    dialog.open(SettingsDialogComponent, {
+    const dialogRef = dialog.open(SettingsDialogComponent, {
       width: 'min(480px, 92vw)',
       maxWidth: '92vw',
       maxHeight: '90dvh',
@@ -961,7 +968,18 @@ export class StarterLayoutComponent {
       panelClass: 'no-print',
       autoFocus: section ? false : 'dialog',
       ...(section ? { data: { section } } : {})
-    });
+    }) as MatDialogRef<SettingsDialogComponent> | undefined;
+
+    if (fallbackFocusTarget && dialogRef) {
+      dialogRef
+        .afterClosed()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          if (fallbackFocusTarget.isConnected && this.document.activeElement !== fallbackFocusTarget) {
+            fallbackFocusTarget.focus();
+          }
+        });
+    }
   }
 
   private loadSettingsDialogDeps(): Promise<SettingsDialogDeps> {

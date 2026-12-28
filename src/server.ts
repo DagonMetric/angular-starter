@@ -12,13 +12,14 @@ import { SITE_CONFIG_VALUE } from './app/config/site.config';
 import { environment } from './environments/environment';
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './server/middleware/cache-control.middleware';
 import {
-  compressBuffer,
+  compressBufferAsync,
   createCompressionMiddleware,
   createVaryAcceptEncodingMiddleware,
   selectCompressionEncoding,
   shouldCompressResponse
 } from './server/middleware/compression.middleware';
 import { createErrorHandlerMiddleware } from './server/middleware/error-handler.middleware';
+import { discoverBuiltCriticalFonts, optimizeHtmlHead } from './server/middleware/html-head.middleware';
 import { createRedirectsMiddleware } from './server/middleware/redirects.middleware';
 import {
   applyCspNonceToHtml,
@@ -32,6 +33,7 @@ import {
 import { createSeoFilesMiddleware, resolveRuntimeSiteUrl } from './server/middleware/seo-files.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
+const builtCriticalFonts = discoverBuiltCriticalFonts(browserDistFolder);
 
 const siteUrl = resolveRuntimeSiteUrl(SITE_CONFIG_VALUE.siteUrl, process.env['SITE_URL']);
 const allowedHosts = resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS']);
@@ -124,11 +126,19 @@ app.use((req, res, next) => {
       const nonce = typeof res.locals['cspNonce'] === 'string' ? res.locals['cspNonce'] : undefined;
 
       if (nonce && contentType.includes('text/html')) {
-        const html = applyCspNonceToHtml(await response.text(), nonce);
+        const isMyanmarPath = req.path === '/my' || req.path.startsWith('/my/');
+        const optimizedHtml = optimizeHtmlHead(await response.text(), {
+          fonts: builtCriticalFonts,
+          isMyanmar: isMyanmarPath
+        });
+        const html = applyCspNonceToHtml(optimizedHtml, nonce);
         const headers = new Headers(response.headers);
         headers.delete('content-length');
         headers.delete('etag');
         headers.set('Cache-Control', 'private, no-store');
+        if (response.status === 404) {
+          headers.set('X-Robots-Tag', 'noindex, nofollow');
+        }
         headers.set(
           'Content-Security-Policy',
           buildContentSecurityPolicy({
@@ -139,6 +149,16 @@ app.use((req, res, next) => {
           })
         );
 
+        if (req.method === 'HEAD') {
+          headers.set('Vary', 'Accept-Encoding');
+          res.status(response.status);
+          headers.forEach((value, key) => {
+            res.setHeader(key, value);
+          });
+          res.end();
+          return;
+        }
+
         const rawBuffer = Buffer.from(html, 'utf8');
         const encoding =
           !isDevMode() && shouldCompressResponse(contentType, rawBuffer.byteLength)
@@ -146,7 +166,7 @@ app.use((req, res, next) => {
             : null;
 
         if (encoding) {
-          const compressed = compressBuffer(rawBuffer, encoding);
+          const compressed = await compressBufferAsync(rawBuffer, encoding);
           headers.set('Content-Encoding', encoding);
           headers.set('Content-Length', String(compressed.byteLength));
           headers.set('Vary', 'Accept-Encoding');
@@ -164,6 +184,10 @@ app.use((req, res, next) => {
           headers
         });
         return writeResponseToNodeResponse(nonceResponse, res);
+      }
+
+      if (response.status === 404) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
 
       return writeResponseToNodeResponse(response, res);

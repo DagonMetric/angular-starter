@@ -7,6 +7,7 @@ import { SITE_CONFIG } from '@core/tokens/site-config.token';
 import {
   type JsonLdNode,
   SEO_JSON_LD_SCRIPT_ID,
+  SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME,
   type SeoBreadcrumbItem,
   type SeoJsonLdIds,
   type SeoOpenGraphArticleOptions,
@@ -15,6 +16,20 @@ import {
   type SeoPaginationOptions,
   type SeoWebPageSchemaType
 } from './seo.models';
+
+interface TrustedTypesScriptPolicyLike {
+  createScript(input: string): string;
+}
+
+interface TrustedTypesScriptFactoryLike {
+  createPolicy(name: string, rules: { createScript: (input: string) => string }): TrustedTypesScriptPolicyLike;
+}
+
+interface TrustedTypesWindow extends Window {
+  trustedTypes?: TrustedTypesScriptFactoryLike;
+}
+
+const jsonLdTrustedTypesPolicyCache = new WeakMap<TrustedTypesScriptFactoryLike, TrustedTypesScriptPolicyLike | null>();
 
 const OG_IMAGE_MIME_TYPES: Record<string, string> = {
   '.avif': 'image/avif',
@@ -783,13 +798,41 @@ export class SeoService {
       graph.push(...this.normalizeExtraJsonLdNodes(params.extraNodes));
     }
 
-    script.textContent = JSON.stringify({
+    const serializedJsonLd = JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': graph
     })
       .replace(/</g, '\\u003c')
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
+
+    script.textContent = this.resolveTrustedJsonLdScript(serializedJsonLd);
+  }
+
+  private resolveTrustedJsonLdScript(serializedJsonLd: string): string {
+    const trustedTypes = (this.document.defaultView as TrustedTypesWindow | null)?.trustedTypes;
+    if (!trustedTypes || typeof trustedTypes.createPolicy !== 'function') {
+      return serializedJsonLd;
+    }
+
+    let policy = jsonLdTrustedTypesPolicyCache.get(trustedTypes);
+    if (policy === undefined) {
+      try {
+        policy = trustedTypes.createPolicy(SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME, {
+          createScript: (input: string): string => {
+            if (!input.startsWith('{"@context":"https://schema.org"')) {
+              throw new Error('Disallowed JSON-LD payload');
+            }
+            return input;
+          }
+        });
+      } catch {
+        policy = null;
+      }
+      jsonLdTrustedTypesPolicyCache.set(trustedTypes, policy);
+    }
+
+    return policy ? policy.createScript(serializedJsonLd) : serializedJsonLd;
   }
 
   private buildBreadcrumbItems(origin: string, breadcrumbs?: readonly SeoBreadcrumbItem[]): JsonLdNode[] {
