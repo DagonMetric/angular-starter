@@ -149,6 +149,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     logoColorMode: logoColorModeSchema.default('original'),
     showCopyright: boolean().default(true),
     showLanguagePicker: boolean().default(true),
+    showExternalIcon: boolean().default(true),
     links: array(siteFooterLinkSchema).default([])
   });
 

@@ -444,6 +444,16 @@ describe('StarterLayoutComponent', () => {
     );
     expect(footerAnchors[2].querySelector('.visually-hidden')?.textContent).toContain('opens in a new tab');
 
+    fixture.componentRef.setInput('showFooterExternalIcon', false);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer mat-icon.site-footer__external-icon')).toBeNull();
+
+    fixture.componentRef.setInput('showFooterExternalIcon', true);
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer mat-icon.site-footer__external-icon')?.textContent.trim()).toBe(
+      'open_in_new'
+    );
+
     // Verify {lang} placeholder interpolation on external footer links
     fixture.componentRef.setInput('footerLinks', [
       { labelKey: 'nav.docs', path: 'https://example.test/about/?lang={lang}', external: true }

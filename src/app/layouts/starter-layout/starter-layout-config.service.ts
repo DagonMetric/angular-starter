@@ -41,6 +41,7 @@ export interface StarterLayoutOverrides {
   readonly footerLogoColorMode?: FooterLogoColorMode;
   readonly showCopyright?: boolean;
   readonly showFooterLanguagePicker?: boolean;
+  readonly showFooterExternalIcon?: boolean;
 }
 
 export type ResolvedStarterLayoutSettings = Required<StarterLayoutOverrides>;
@@ -82,7 +83,9 @@ export class StarterLayoutConfigService {
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
     showFooterLanguagePicker:
-      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker
+      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,
+    showFooterExternalIcon:
+      this.siteConfig.layout?.footer?.showExternalIcon ?? DEFAULT_FOOTER_CONFIG.showExternalIcon ?? true
   };
 
   readonly effective = computed<ResolvedStarterLayoutSettings>(() => ({

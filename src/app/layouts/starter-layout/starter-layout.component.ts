@@ -287,6 +287,9 @@ export class StarterLayoutComponent {
   readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
     transform: (v) => v ?? this.footerConfig.showLanguagePicker
   });
+  readonly showFooterExternalIcon = input<boolean, boolean | undefined>(this.footerConfig.showExternalIcon ?? true, {
+    transform: (v) => v ?? this.footerConfig.showExternalIcon ?? true
+  });
   readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
     this.footerConfig.links,
     { transform: (v) => v ?? this.footerConfig.links }
@@ -416,6 +419,9 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveShowFooterLanguagePicker = computed(
     () => this.layoutConfigService.overrides().showFooterLanguagePicker ?? this.showFooterLanguagePicker()
+  );
+  protected readonly effectiveShowFooterExternalIcon = computed(
+    () => this.layoutConfigService.overrides().showFooterExternalIcon ?? this.showFooterExternalIcon()
   );
 
   protected readonly activeTopToolbarLogo = computed(() =>

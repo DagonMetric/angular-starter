@@ -384,7 +384,9 @@
                   rel="noopener noreferrer"
                 >
                   <span>{{ item.label }}</span>
-                  <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  @if (effectiveShowFooterExternalIcon()) {
+                    <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  }
                   <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
                 </a>
               } @else if (item.kind === 'dialog') {

@@ -117,6 +117,7 @@ export interface SiteFooterConfig {
   logoColorMode: FooterLogoColorMode;
   showCopyright: boolean;
   showLanguagePicker: boolean;
+  showExternalIcon?: boolean;
   links: SiteFooterLink[];
 }
 
@@ -216,6 +217,7 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   logoColorMode: 'original',
   showCopyright: true,
   showLanguagePicker: true,
+  showExternalIcon: true,
   links: []
 };
 
