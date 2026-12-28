@@ -217,6 +217,18 @@ describe('build-app script', () => {
       );
       const second = injectCriticalFontPreloads(browserDir);
       assert.equal(second.updatedHtmlFiles, 0);
+
+      // Static-only mode strips unused __CSP_NONCE__ placeholders while still hoisting SEO tags even with no fonts
+      const staticHtml =
+        '<html lang="en"><head><script nonce="__CSP_NONCE__">window.__x=1;</script><style>body{}</style><link rel="prev" href="/p1"><meta name="description" content="Static"></head><body><app-root ngCspNonce="__CSP_NONCE__"></app-root></body></html>';
+      const stripped = optimizeHtmlDocumentHead(staticHtml, {
+        fonts: { icons: null, latin: null, myanmar: null },
+        stripUnusedCspNoncePlaceholders: true
+      });
+      assert.ok(!stripped.includes('__CSP_NONCE__'));
+      assert.ok(stripped.includes('<script>window.__x=1;</script>'));
+      assert.ok(stripped.indexOf('rel="prev"') < stripped.indexOf('<style>'));
+      assert.ok(stripped.indexOf('name="description"') < stripped.indexOf('<style>'));
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

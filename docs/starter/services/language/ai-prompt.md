@@ -69,8 +69,8 @@ Export:
    - `hasTranslation(key: string, options?: HasTranslationOptions): boolean`
    - `translate(key: string, params?: TranslationParams, fallback?: string): string` (automatically supplies `{{siteTerm}}` from `siteTermLabel()` when referenced and not explicitly overridden in `params`)
    - `translatePlural(baseKey: string, count: number, params?: TranslationParams): string` (`Intl.PluralRules` with `.zero` on `0`, default-language plural fallback, `{ count, formattedCount }`, and automatic `{{siteTerm}}` injection)
-   - `registerTranslations(language: string, dictionary: TranslationDictionary, options?: RegisterTranslationsOptions): void`
-   - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>` (supports `Promise`, `Observable`, or sync dictionary with concurrent deduplication and `LoggerService.warn` on failure)
+   - `registerTranslations(language: string, dictionary: TranslationDictionary, options?: RegisterTranslationsOptions): void` (only marks `language` as loaded when `!this.translationLoader` so co-located partial page overlays never prevent `loadLanguage` from fetching the base locale dictionary)
+   - `loadLanguage(code: string, options?: LoadLanguageOptions): Promise<boolean>` (supports `Promise`, `Observable`, or sync dictionary with concurrent deduplication, marks loaded on success, and logs `LoggerService.warn` on failure)
    - `ensureInitialized(): Promise<void>`
    - Bounded-cache (`MAX_INTL_CACHE_SIZE = 64`) `Intl` formatters plus deterministic numeral/Myanmar date helpers: `localizeDigits`, `formatDate`, `formatNumber`, `formatCurrency`, `formatRelativeTime`, `formatList`
 6. DOM & CDK RTL sync in `applyToDocument`: dirty-check `documentElement.lang` (`option?.hreflang?.trim() || code`), `documentElement.dir` (`option?.dir ?? 'ltr'`), and update `directionality.valueSignal` + `directionality.change.emit(dir)`.

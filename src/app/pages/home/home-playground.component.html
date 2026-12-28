@@ -28,7 +28,7 @@
           >
             @for (lang of supportedLanguages(); track lang.code) {
               <mat-radio-button [value]="lang.code">
-                {{ lang.nativeLabel }}
+                <span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span>
               </mat-radio-button>
             }
           </mat-radio-group>
@@ -100,7 +100,9 @@
                 [attr.aria-current]="language() === lang.code ? 'true' : null"
               >
                 <mat-icon aria-hidden="true">{{ language() === lang.code ? 'check' : 'language' }}</mat-icon>
-                {{ lang.nativeLabel }} (?{{ languageService.queryParam }}={{ lang.code }})
+                <span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span> (?{{ languageService.queryParam }}={{
+                  lang.code
+                }})
               </a>
             }
           </div>

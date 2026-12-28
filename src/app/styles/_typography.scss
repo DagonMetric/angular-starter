@@ -1,6 +1,5 @@
 html:lang(my) {
-  --app-font-family:
-    'Noto Sans Myanmar', 'Noto Sans Myanmar Fallback', 'Inter', 'Inter Fallback', 'Padauk', system-ui, sans-serif;
+  --app-font-family: var(--app-font-myanmar);
 
   body {
     line-height: 1.75;
@@ -44,12 +43,10 @@ h1 {
 h2 {
   font-size: clamp(1.375rem, 1.5vw + 0.85rem, 1.875rem);
   letter-spacing: -0.01em;
-  scroll-margin-top: var(--app-scroll-margin-top);
 }
 
 h3 {
   font-size: 1.25rem;
-  scroll-margin-top: var(--app-scroll-margin-top);
 }
 
 p {

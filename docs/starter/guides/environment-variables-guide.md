@@ -17,7 +17,7 @@ Forwarded to Angular CLI via `--define` without mutating tracked Git files acros
 
 ---
 
-## 2. Express SSR Runtime Environment Variables (`src/server.ts`)
+## 2. Express SSR Runtime Environment Variables (`src/server/create-starter-server.ts` via `src/server.ts`)
 
 Applied at runtime when serving `dist/app/server/server.mjs` (Firebase App Hosting, Cloud Run, or Node.js).
 

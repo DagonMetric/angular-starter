@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 
 import { LoggerService } from '@core/services/logger/logger.service';
-import { NotificationService } from '@core/services/notification/notification.service';
 import { NAVIGATOR, WINDOW } from '@core/tokens/browser-tokens';
 
 import {
@@ -64,6 +63,7 @@ export class AppErrorHandler extends ErrorHandler {
       params: { server_reachable: serverReachable }
     });
 
+    const { NotificationService } = await import('@core/services/notification/notification.service');
     const notification = this.injector.get(NotificationService, null);
     if (!notification) {
       this.chunkPromptActive = false;

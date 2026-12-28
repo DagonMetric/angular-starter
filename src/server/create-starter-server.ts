@@ -5,10 +5,11 @@ import {
   isMainModule,
   writeResponseToNodeResponse
 } from '@angular/ssr/node';
-import express, { type Express, type Request } from 'express';
+import express, { type Express, type Response as ExpressResponse, type Request } from 'express';
 
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './middleware/cache-control.middleware';
 import {
+  appendVaryAcceptEncoding,
   compressBufferAsync,
   createCompressionMiddleware,
   createVaryAcceptEncodingMiddleware,
@@ -69,6 +70,42 @@ export interface StarterServerInstance {
   readonly siteUrl: string;
   readonly allowedHosts: readonly string[];
   readonly allowSearchIndexing: boolean;
+}
+
+const MISSING_STATIC_ASSET_PATTERN =
+  /\/[^/]+\.(?:js|mjs|cjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|webmanifest|php|env)$/i;
+
+function copyFetchHeadersToExpressResponse(headers: Headers, res: ExpressResponse): void {
+  const setCookies = typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [];
+  headers.forEach((value, key) => {
+    const lowerKey = key.toLowerCase();
+    if (lowerKey === 'set-cookie') {
+      return;
+    }
+    if (lowerKey === 'vary') {
+      const existing = res.getHeader('Vary');
+      if (!existing) {
+        res.setHeader('Vary', value);
+        return;
+      }
+      const existingStr = Array.isArray(existing) ? existing.join(', ') : String(existing);
+      const merged = [
+        ...new Set(
+          `${existingStr}, ${value}`
+            .split(',')
+            .map((token) => token.trim())
+            .filter(Boolean)
+        )
+      ];
+      res.setHeader('Vary', merged.join(', '));
+      return;
+    }
+    res.setHeader(key, value);
+  });
+
+  if (setCookies.length > 0) {
+    res.setHeader('Set-Cookie', setCookies);
+  }
 }
 
 function mergeUniqueStrings(a?: readonly string[], b?: readonly string[]): readonly string[] | undefined {
@@ -153,10 +190,27 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
       next();
       return;
     }
-    staticFilesMiddleware(req, res, next);
+    staticFilesMiddleware(req, res, (err?: unknown) => {
+      if (err) {
+        next(err);
+        return;
+      }
+      if ((req.method === 'GET' || req.method === 'HEAD') && MISSING_STATIC_ASSET_PATTERN.test(req.path)) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.status(404).end(req.method === 'HEAD' ? undefined : 'Not Found');
+        return;
+      }
+      next();
+    });
   });
 
   app.use(htmlCacheControlMiddleware);
+
+  const cspHeaderName = options.securityHeaders?.reportOnly
+    ? 'Content-Security-Policy-Report-Only'
+    : 'Content-Security-Policy';
 
   app.use((req, res, next) => {
     angularApp
@@ -174,7 +228,7 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
           const isMyanmarPath = req.path === '/my' || req.path.startsWith('/my/');
           const optimizedHtml = optimizeHtmlHead(await response.text(), {
             fonts: builtCriticalFonts,
-            isMyanmar: isMyanmarPath
+            isMyanmar: isMyanmarPath || undefined
           });
           const html = applyCspNonceToHtml(optimizedHtml, nonce);
           const headers = new Headers(response.headers);
@@ -184,22 +238,23 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
           if (response.status === 404) {
             headers.set('X-Robots-Tag', 'noindex, nofollow');
           }
+          const existingCsp = res.getHeader(cspHeaderName);
           headers.set(
-            'Content-Security-Policy',
-            buildContentSecurityPolicy({
-              ...cspOptions,
-              nonce,
-              isDev: isDevMode(),
-              upgradeInsecureRequests: isHttpsRequest(req)
-            })
+            cspHeaderName,
+            typeof existingCsp === 'string'
+              ? existingCsp
+              : buildContentSecurityPolicy({
+                  ...cspOptions,
+                  nonce,
+                  isDev: isDevMode(),
+                  upgradeInsecureRequests: isHttpsRequest(req)
+                })
           );
 
           if (req.method === 'HEAD') {
-            headers.set('Vary', 'Accept-Encoding');
             res.status(response.status);
-            headers.forEach((value, key) => {
-              res.setHeader(key, value);
-            });
+            copyFetchHeadersToExpressResponse(headers, res);
+            appendVaryAcceptEncoding(res);
             res.end();
             return;
           }
@@ -214,11 +269,9 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
             const compressed = await compressBufferAsync(rawBuffer, encoding);
             headers.set('Content-Encoding', encoding);
             headers.set('Content-Length', String(compressed.byteLength));
-            headers.set('Vary', 'Accept-Encoding');
             res.status(response.status);
-            headers.forEach((value, key) => {
-              res.setHeader(key, value);
-            });
+            copyFetchHeadersToExpressResponse(headers, res);
+            appendVaryAcceptEncoding(res);
             res.end(compressed);
             return;
           }

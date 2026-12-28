@@ -72,13 +72,16 @@ src/app/core/services/logger/
 
 ```ts
 // app.config.ts
+// Prefer starter-owned `@core/analytics/gtag.adapter` (`provideGtagAnalytics`) or
+// `@core/analytics/firebase-analytics.adapter` (`createFirebaseAnalyticsAdapter`) for
+// CSP-compliant, Consent Mode v2-gated production telemetry.
 export const appConfig: ApplicationConfig = {
   providers: [
     provideLoggerConfig({
       minLevel: isDevMode() ? 'debug' : 'warn',
       defaultEventProperties: {
         app_id: 'angular-starter.dagonmetric.dev',
-        app_version: '0.6.0'
+        app_version: environment.appVersion
       },
       providers: {
         console: { minLevel: isDevMode() ? 'debug' : 'none' },
@@ -86,7 +89,7 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     provideConsoleLogger({ disabled: !isDevMode() }),
-    provideGtagLogger({ measurementId: 'G-XXXXXXXXXX', disabled: isDevMode() })
+    provideGtagAnalytics(environment.gtagMeasurementId)
   ]
 };
 ```

@@ -8,7 +8,7 @@ const MYANMAR_FONT_PATTERN = /^noto-sans-myanmar-myanmar-400-normal-[0-9A-Za-z_-
 const FONT_PRELOAD_TAG_REGEX = /\r?\n?[ \t]*<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])[^>]*>/gi;
 
 const SEO_HEAD_TAG_REGEX =
-  /(?:<meta\b[^>]*\b(?:name=["'](?:description|robots|twitter:[^"']+)["']|property=["'](?:og:[^"']+|article:[^"']+)["'])[^>]*>|<link\b[^>]*\brel=["'](?:canonical|alternate)["'][^>]*>|<script\b[^>]*\bid=["']app-seo-json-ld["'][^>]*>[\s\S]*?<\/script>)/gi;
+  /(?:<meta\b[^>]*\b(?:name=["'](?:description|robots|twitter:[^"']+)["']|property=["'](?:og:[^"']+|article:[^"']+)["'])[^>]*>|<link\b[^>]*\brel=["'](?:canonical|alternate|prev|next)["'][^>]*>|<script\b[^>]*\bid=["']app-seo-json-ld["'][^>]*>[\s\S]*?<\/script>)/gi;
 
 export interface BuiltCriticalFonts {
   readonly icons: string | null;

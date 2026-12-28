@@ -415,7 +415,7 @@ let nextSettingsDialogInstanceId = 0;
       min-width: 0;
       min-height: 2.5rem;
       padding: var(--app-space-2) var(--app-space-3);
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--mat-sys-outline);
       border-radius: var(--app-radius-pill);
       background: transparent;
       color: var(--mat-sys-on-surface);

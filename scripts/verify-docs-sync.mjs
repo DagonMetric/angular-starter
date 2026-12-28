@@ -440,7 +440,7 @@ function verifyMarkdownLinksAndPaths() {
   /** @type {Map<string, Set<string>>} */
   const anchorCache = new Map();
   const linkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
-  const codePathRegex = /`((?:src|docs)\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)`/g;
+  const codePathRegex = /`((?:src|docs|scripts|\.github|\.agents)\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)`/g;
 
   for (const mdFile of mdFiles) {
     const content = readFileSync(mdFile, 'utf8');
@@ -489,6 +489,7 @@ function verifyMarkdownLinksAndPaths() {
       // Skip example/placeholder paths, optional on-demand generated files, and starter example pages in derived projects
       if (
         refPath.includes('my-feature') ||
+        refPath.includes('my-app') ||
         refPath.includes('example') ||
         refPath.includes('<name>') ||
         refPath === 'src/app/styles/_theme-colors.scss' ||
@@ -534,9 +535,21 @@ function verifyScriptsAndRoutes() {
     }
   }
 
-  const mdFiles = [...walkFiles(DOCS_DIR, '.md'), join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md')].filter((f) =>
-    existsSync(f)
-  );
+  const skillFiles = listSubdirs(join(ROOT, '.agents', 'skills'))
+    .map((dir) => join(ROOT, '.agents', 'skills', dir, 'SKILL.md'))
+    .filter((f) => existsSync(f));
+  const githubMdFiles = existsSync(join(ROOT, '.github'))
+    ? readdirSync(join(ROOT, '.github'))
+        .filter((name) => name.endsWith('.md'))
+        .map((name) => join(ROOT, '.github', name))
+    : [];
+  const mdFiles = [
+    ...walkFiles(DOCS_DIR, '.md'),
+    join(ROOT, 'README.md'),
+    join(ROOT, 'AGENTS.md'),
+    ...githubMdFiles,
+    ...skillFiles
+  ].filter((f) => existsSync(f));
   const npmRunRegex = /npm run ([a-zA-Z0-9:_-]+)/g;
 
   for (const mdFile of mdFiles) {
@@ -550,10 +563,14 @@ function verifyScriptsAndRoutes() {
     }
   }
 
-  // Verify non-default languages in site.config.ts exist in app.routes.ts and app.routes.server.ts
+  // Verify non-default languages in site.config.ts exist in app.routes.ts and server route files
   const siteConfigText = readFileSync(join(ROOT, 'src', 'app', 'config', 'site.config.ts'), 'utf8');
   const appRoutesText = readFileSync(join(ROOT, 'src', 'app', 'app.routes.ts'), 'utf8');
-  const serverRoutesText = readFileSync(join(ROOT, 'src', 'app', 'app.routes.server.ts'), 'utf8');
+  const serverRouteFiles = [
+    'src/app/app.routes.server.ts',
+    'src/app/app.routes.server.ssr.ts',
+    'src/app/app.routes.server.static.ts'
+  ].filter((relPath) => existsSync(join(ROOT, relPath)));
 
   const defaultLangMatch = /defaultLanguage:\s*'([^']+)'/.exec(siteConfigText);
   const defaultLang = defaultLangMatch?.[1];
@@ -566,10 +583,11 @@ function verifyScriptsAndRoutes() {
     if (!appRoutesText.includes(`path: '${code}'`)) {
       fail(`Supported language '${code}' in site.config.ts is missing a prefixed route in src/app/app.routes.ts.`);
     }
-    if (!serverRoutesText.includes(`path: '${code}'`)) {
-      fail(
-        `Supported language '${code}' in site.config.ts is missing a prerender entry in src/app/app.routes.server.ts.`
-      );
+    for (const relRouteFile of serverRouteFiles) {
+      const routeText = readFileSync(join(ROOT, relRouteFile), 'utf8');
+      if (!routeText.includes(`path: '${code}'`)) {
+        fail(`Supported language '${code}' in site.config.ts is missing a server route entry in ${relRouteFile}.`);
+      }
     }
   }
 }
@@ -806,12 +824,41 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
     }
   }
 
-  // Verify documented starter components under docs/starter/components/<name>/ stay in sync with src/app/shared/components/<name>/
+  // Verify documented starter components under docs/starter/components/ stay in sync with src/app/shared/components/
   const docsComponentsDir = join(STARTER_DOCS_DIR, 'components');
   const docsComponentsIndexPath = join(docsComponentsDir, 'README.md');
   if (existsSync(docsComponentsDir) && existsSync(docsComponentsIndexPath)) {
     const componentsIndex = readFileSync(docsComponentsIndexPath, 'utf8');
     const documentedComponents = listSubdirs(docsComponentsDir);
+
+    // In the upstream starter repo, verify every starter component folder is documented in docs/starter/components/README.md
+    if (!isDerivedProject && existsSync(SRC_SHARED_COMPONENTS_DIR)) {
+      for (const componentName of listSubdirs(SRC_SHARED_COMPONENTS_DIR)) {
+        const codeDir = join(SRC_SHARED_COMPONENTS_DIR, componentName);
+        if (!componentsIndex.includes(`${componentName}/`)) {
+          fail(
+            `Starter component src/app/shared/components/${componentName}/ is not indexed in docs/starter/components/README.md.`
+          );
+        }
+        const implFiles = walkFiles(codeDir, '.ts').filter((f) => !f.endsWith('.spec.ts'));
+        for (const implFile of implFiles) {
+          const { exportsList, publicMembers } = analyzeTsFile(implFile);
+          const relImpl = relative(ROOT, implFile).replaceAll('\\', '/');
+          for (const symbol of exportsList) {
+            if (!componentsIndex.includes(symbol)) {
+              fail(`Missing exported symbol "${symbol}" from ${relImpl} in docs/starter/components/README.md.`);
+            }
+          }
+          if (!documentedComponents.includes(componentName)) {
+            for (const member of publicMembers) {
+              if (!componentsIndex.includes(member)) {
+                fail(`Missing public member "${member}" from ${relImpl} in docs/starter/components/README.md.`);
+              }
+            }
+          }
+        }
+      }
+    }
 
     for (const componentName of documentedComponents) {
       const codeDir = join(SRC_SHARED_COMPONENTS_DIR, componentName);
@@ -847,18 +894,61 @@ function verifyMasterLayoutsAndTeamKnowledgeBase() {
       const implFiles = walkFiles(codeDir, '.ts').filter((f) => !f.endsWith('.spec.ts'));
 
       for (const implFile of implFiles) {
-        const { exportsList } = analyzeTsFile(implFile);
+        const { exportsList, publicMembers, injectedTokens } = analyzeTsFile(implFile);
         const relImpl = relative(ROOT, implFile).replaceAll('\\', '/');
 
-        for (const symbol of exportsList) {
+        for (const symbol of [...exportsList, ...publicMembers, ...injectedTokens]) {
           if (!readme.includes(symbol)) {
             fail(
-              `Missing exported symbol "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/README.md.`
+              `Missing symbol/member "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/README.md.`
             );
           }
           if (!aiPrompt.includes(symbol)) {
             fail(
-              `Missing exported symbol "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/ai-prompt.md.`
+              `Missing symbol/member "${symbol}" from ${relImpl} in docs/starter/components/${componentName}/ai-prompt.md.`
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // Verify Section 2 Core Services API identifiers in docs/starter/starter-catalog.md match AST exports/members
+  const starterCatalogPath = join(STARTER_DOCS_DIR, 'starter-catalog.md');
+  if (existsSync(starterCatalogPath)) {
+    const catalogText = readFileSync(starterCatalogPath, 'utf8');
+    const sec2Match = /## 2\. Core Services[\s\S]*?(?=\n---|\n## 3\.)/.exec(catalogText);
+    if (sec2Match) {
+      for (const line of sec2Match[0].split(/\r?\n/)) {
+        const cols = line.split(/(?<!\\)\|/);
+        if (cols.length < 4) {
+          continue;
+        }
+        const pathMatch = /`([a-z0-9-]+)\/[^`]+`/.exec(cols[2]);
+        if (!pathMatch) {
+          continue;
+        }
+        const serviceDirName = pathMatch[1];
+        const apiCol = cols[3];
+        const serviceCodeDir = join(SRC_SERVICES_DIR, serviceDirName);
+        if (!existsSync(serviceCodeDir)) {
+          fail(`docs/starter/starter-catalog.md references unknown core service folder "${serviceDirName}".`);
+          continue;
+        }
+        /** @type {Set<string>} */
+        const knownIdentifiers = new Set();
+        for (const tsFile of walkFiles(serviceCodeDir, '.ts').filter((f) => !f.endsWith('.spec.ts'))) {
+          const { exportsList, publicMembers } = analyzeTsFile(tsFile);
+          for (const id of [...exportsList, ...publicMembers]) {
+            knownIdentifiers.add(id);
+          }
+        }
+        const apiListPart = apiCol.replace(/\s+\([^)]*(?:\([^)]*\)[^)]*)*\)\s*$/, '');
+        for (const tokenMatch of apiListPart.matchAll(/`([A-Za-z_][A-Za-z0-9_]*)(?:\([^)]*\))?`/g)) {
+          const ident = tokenMatch[1];
+          if (!knownIdentifiers.has(ident)) {
+            fail(
+              `docs/starter/starter-catalog.md lists unknown API "${ident}" for core service "${serviceDirName}" (not found in src/app/core/services/${serviceDirName}/).`
             );
           }
         }
@@ -915,6 +1005,7 @@ function verifyStarterSyncConfigAndDrift() {
 
   try {
     const config = loadSyncConfig(ROOT);
+    const includeSet = new Set(config.include);
     for (const includePath of config.include) {
       if (!existsSync(join(ROOT, includePath))) {
         fail(`${CONFIG_FILE_NAME} lists "${includePath}" in "include", but that path does not exist on disk.`);
@@ -922,6 +1013,49 @@ function verifyStarterSyncConfigAndDrift() {
     }
 
     const drift = checkStarterDrift(ROOT);
+    if (!drift.hasLock) {
+      // In the upstream starter repo, verify hybridReview paths exist and all starter scripts/server/shared-components are registered in include
+      for (const hybridPath of config.hybridReview) {
+        if (!existsSync(join(ROOT, hybridPath))) {
+          fail(`${CONFIG_FILE_NAME} lists "${hybridPath}" in "hybridReview", but that path does not exist on disk.`);
+        }
+      }
+      const scriptsDir = join(ROOT, 'scripts');
+      if (existsSync(scriptsDir)) {
+        for (const entry of readdirSync(scriptsDir).sort()) {
+          if (entry.endsWith('.mjs') && !includeSet.has(`scripts/${entry}`)) {
+            fail(`Upstream starter script "scripts/${entry}" is missing from ${CONFIG_FILE_NAME} "include".`);
+          }
+        }
+      }
+      const serverDir = join(ROOT, 'src', 'server');
+      if (existsSync(serverDir)) {
+        for (const entry of readdirSync(serverDir).sort()) {
+          if (entry.endsWith('.ts') && !includeSet.has(`src/server/${entry}`)) {
+            fail(`Upstream starter server file "src/server/${entry}" is missing from ${CONFIG_FILE_NAME} "include".`);
+          }
+        }
+      }
+      const serverMiddlewareDir = join(ROOT, 'src', 'server', 'middleware');
+      if (existsSync(serverMiddlewareDir)) {
+        for (const entry of readdirSync(serverMiddlewareDir).sort()) {
+          if (entry.endsWith('.ts') && !includeSet.has(`src/server/middleware/${entry}`)) {
+            fail(
+              `Upstream starter middleware "src/server/middleware/${entry}" is missing from ${CONFIG_FILE_NAME} "include".`
+            );
+          }
+        }
+      }
+      if (existsSync(SRC_SHARED_COMPONENTS_DIR)) {
+        for (const compDir of listSubdirs(SRC_SHARED_COMPONENTS_DIR)) {
+          if (!includeSet.has(`src/app/shared/components/${compDir}`)) {
+            fail(
+              `Upstream starter component "src/app/shared/components/${compDir}" is missing from ${CONFIG_FILE_NAME} "include".`
+            );
+          }
+        }
+      }
+    }
     if (drift.hasLock && !drift.inSync) {
       for (const f of drift.modified) {
         fail(

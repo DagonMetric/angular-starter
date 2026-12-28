@@ -1,8 +1,8 @@
 // Self-hosted Inter (Latin + Latin-Ext) and Noto Sans Myanmar (Myanmar script)
 // using `font-display: optional` to eliminate FOUT/CLS font-swap flicker in both dev and SSR.
 
-$inter-weights: (400, 500, 600, 700);
-$myanmar-weights: (400, 500, 600, 700);
+$inter-weights: (400, 500, 600);
+$myanmar-weights: (400, 500, 600);
 
 @each $weight in $inter-weights {
   @font-face {

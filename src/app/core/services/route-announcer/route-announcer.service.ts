@@ -124,12 +124,13 @@ export class RouteAnnouncerService {
           clearTimeout(this.pendingTimer);
         }
 
+        // Delay slightly so zoneless route effect() title updates settle before announcing
         this.pendingTimer = setTimeout(() => {
           this.pendingTimer = null;
           if (!this.destroyed) {
             this.announceCurrentRoute(event.urlAfterRedirects);
           }
-        }, 0);
+        }, 50);
       });
   }
 }

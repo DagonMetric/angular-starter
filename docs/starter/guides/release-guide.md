@@ -81,11 +81,12 @@ If you ever need to perform a release manually without `scripts/release.mjs`:
    git status --short
    ```
 
-2. **Update version strings** (replace `<x.y.z>` with the new semver, e.g. `0.2.4`):
+2. **Update version strings & SEO `<lastmod>`** (replace `<x.y.z>` with the new semver, e.g. `0.2.4`):
    - `package.json` → `"version": "<x.y.z>"`
    - `package-lock.json` → top-level `"version"` and `packages[""].version`
    - `src/environments/environment.base.ts` → `appVersion: '<x.y.z>'` and `releaseDate: '<YYYY-MM-DDTHH:MM:SSZ>'`
    - `docs/project/team-context/status.md` → `Current Version / Baseline` (`v<x.y.z>`) and `Last Updated`
+   - Run `npm run sync:seo-files` to update `public/sitemap.xml` `<lastmod>` to match `releaseDate`
 
 3. **Run full verification**:
 
@@ -100,7 +101,7 @@ If you ever need to perform a release manually without `scripts/release.mjs`:
 4. **Commit, tag, and push**:
 
    ```bash
-   git add package.json package-lock.json src/environments/environment.base.ts docs/project/team-context/status.md
+   git add package.json package-lock.json src/environments/environment.base.ts docs/project/team-context/status.md public/sitemap.xml
    git commit -m "chore(release): v<x.y.z>"
    git tag -a v<x.y.z> -m "Release v<x.y.z>"
    git push origin main

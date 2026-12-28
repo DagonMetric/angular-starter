@@ -43,7 +43,7 @@ Include reference pages under `src/app/pages/` demonstrating layouts, i18n, lega
 - **About Page** (`/about`, `/my/about`) — Minimal localized placeholder page (`<h1>` heading and `AboutPage` SEO metadata) ready for project-specific overview copy.
 - **Privacy & Cookie Policy Page** (`/privacy`, `/my/privacy`) — Localized privacy/cookie policy with interactive cookie consent controls.
 - **Terms of Service Page** (`/terms`, `/my/terms`) — Localized terms of service page.
-- **404 Not Found Page** (`/404`, `/my/404`, and wildcard fallback) — Accessible error page with navigation back to Home and proper HTTP 404 status in SSR.
+- **404 Not Found Page** (`/404`, `/my/404`, and wildcard fallback) — Accessible error page (`320px` reflow + `forced-colors` support) with navigation back to Home, defensive `RESPONSE_INIT` HTTP `404` status in SSR, and genuine Static SSG `/404.html` via `npm run sync:static-404`.
 
 ## 4. Non-Functional Requirements
 
@@ -52,7 +52,7 @@ Include reference pages under `src/app/pages/` demonstrating layouts, i18n, lega
 - **SEO**: Every routed page sets an accurate `<title>`, meta description, semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), and single `<h1>` heading hierarchy.
 - **Performance & Core Web Vitals**: Minimize cold-load blocking latency (inline anti-FOUC script, built critical-font preloads, Angular v22 Incremental Hydration via `@defer`, deferred optional chrome) and maintain zero CLS (`CLS < 0.05`) across desktop and mobile.
 - **Accessibility (WCAG 2.2 AA)**: Pass real-browser Axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`) checks in light/dark modes, support full keyboard navigation, `LiveAnnouncer` SPA route announcements, `320px` + large-text reflow (WCAG 1.4.10), finite animations (WCAG 2.2.2), and `forced-colors: active` contrast.
-- **CSP & Security**: Enforce strict nonce-based SSR CSP and SHA-256 static CSP with zero `eval` / inline violation reports (`z.config({ jitless: true })`), hardened response headers (`X-Powered-By` disabled, CORP, COOP, expanded `Permissions-Policy`), and `Secure` preference cookies on HTTPS.
+- **CSP & Security**: Enforce strict nonce-based SSR CSP and SHA-256 static CSP with zero `eval` / inline violation reports (`config({ jitless: true })` with tree-shaken named Zod imports), Trusted Types sinks (`app#seo-json-ld`, `app#gtag`), hardened response headers (`X-Powered-By` disabled, CORP, COOP, expanded `Permissions-Policy`), and `Secure` preference cookies on HTTPS.
 - **Print Support**: Clean print stylesheet hiding non-essential chrome (drawers, interactive controls) and preserving readable typography.
 - **Quality Gates**: Must pass `npm run verify:docs-sync` (including `starter-sync.lock.json` drift checks in derived projects), `npm run lint`, `npm run prettier:check`, `npm run test:scripts`, `npm test`, `npm run build`, `npm run build:static`, and `npm run e2e`.
 

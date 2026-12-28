@@ -5,27 +5,40 @@ import {
   inject,
   makeEnvironmentProviders
 } from '@angular/core';
-import { z } from 'zod';
+import {
+  type ZodType,
+  array,
+  boolean,
+  config,
+  email,
+  number,
+  object,
+  string,
+  url,
+  enum as zEnum,
+  type infer as zInfer
+} from 'zod';
 
-// Disable Zod v4 JIT (`new Function`) so strict CSP without `'unsafe-eval'` never emits securitypolicyviolation events
-z.config({ jitless: true });
+// Disable Zod v4 JIT (`new Function`) so strict CSP without `'unsafe-eval'` never emits securitypolicyviolation events.
+// Direct named imports (instead of the `z` namespace object) let esbuild tree-shake Zod's 64 unused locale packs (~360 kB).
+config({ jitless: true });
 
-export const siteTermSchema = z.enum(['app', 'website']);
-export const colorModePreferenceSchema = z.enum(['light', 'dark', 'system']);
-export const textSizePreferenceSchema = z.enum(['small', 'default', 'large']);
-export const topNavLocationSchema = z.enum(['topToolbar', 'secondaryToolbar', 'none']);
-export const topToolbarNavPositionSchema = z.enum(['content-container-left', 'content-container-right']);
-export const secondaryToolbarNavPositionSchema = z.enum(['toolbar-left', 'content-container-left']);
-export const topToolbarBrandPositionSchema = z.enum([
+export const siteTermSchema = zEnum(['app', 'website']);
+export const colorModePreferenceSchema = zEnum(['light', 'dark', 'system']);
+export const textSizePreferenceSchema = zEnum(['small', 'default', 'large']);
+export const topNavLocationSchema = zEnum(['topToolbar', 'secondaryToolbar', 'none']);
+export const topToolbarNavPositionSchema = zEnum(['content-container-left', 'content-container-right']);
+export const secondaryToolbarNavPositionSchema = zEnum(['toolbar-left', 'content-container-left']);
+export const topToolbarBrandPositionSchema = zEnum([
   'toolbar-left',
   'beside-content-container',
   'content-container-left',
   'cross-content-container'
 ]);
-export const topToolbarTitleMobileModeSchema = z.enum(['marquee', 'ellipsis']);
-export const topNavigationTextColorModeSchema = z.enum(['default', 'muted']);
-export const cookieConsentPositionSchema = z.enum(['left', 'center', 'right']);
-export const logoColorModeSchema = z.enum(['original', 'monochrome']);
+export const topToolbarTitleMobileModeSchema = zEnum(['marquee', 'ellipsis']);
+export const topNavigationTextColorModeSchema = zEnum(['default', 'muted']);
+export const cookieConsentPositionSchema = zEnum(['left', 'center', 'right']);
+export const logoColorModeSchema = zEnum(['original', 'monochrome']);
 export const footerLogoColorModeSchema = logoColorModeSchema;
 
 export type SiteOrganizationType =
@@ -42,32 +55,28 @@ export type SiteOrganizationType =
   | 'ProfessionalService'
   | (string & {});
 
-export const siteOrganizationTypeSchema: z.ZodType<SiteOrganizationType> = z
-  .string()
+export const siteOrganizationTypeSchema: ZodType<SiteOrganizationType> = string()
   .trim()
   .regex(/^[A-Z][A-Za-z0-9]*$/, 'organizationType must be a valid Schema.org PascalCase type name');
 
-export const siteLanguageOptionSchema = z.object({
-  code: z
-    .string()
+export const siteLanguageOptionSchema = object({
+  code: string()
     .min(2)
     .max(15)
     .regex(/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}|\d{3}|[a-z0-9]{2,8}))*$/),
-  nativeLabel: z.string().min(1),
-  englishLabel: z.string().min(1),
-  dir: z.enum(['ltr', 'rtl']).default('ltr'),
-  hreflang: z
-    .string()
+  nativeLabel: string().min(1),
+  englishLabel: string().min(1),
+  dir: zEnum(['ltr', 'rtl']).default('ltr'),
+  hreflang: string()
     .trim()
     .min(2)
     .max(20)
     .regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)
     .optional(),
-  intlLocale: z.string().trim().min(2).max(35).optional()
+  intlLocale: string().trim().min(2).max(35).optional()
 });
 
-const safeUrlPathSchema = z
-  .string()
+const safeUrlPathSchema = string()
   .trim()
   .min(1)
   .refine(
@@ -77,8 +86,7 @@ const safeUrlPathSchema = z
     }
   );
 
-const safeLinkPathSchema = z
-  .string()
+const safeLinkPathSchema = string()
   .trim()
   .min(1)
   .refine(
@@ -91,81 +99,81 @@ const safeLinkPathSchema = z
     }
   );
 
-export const siteNavItemSchema = z.object({
-  id: z.string().min(1),
-  labelKey: z.string().min(1),
+export const siteNavItemSchema = object({
+  id: string().min(1),
+  labelKey: string().min(1),
   path: safeLinkPathSchema,
-  icon: z.string().min(1).optional(),
-  exact: z.boolean().optional(),
-  external: z.boolean().optional(),
-  rel: z.string().trim().min(1).optional()
+  icon: string().min(1).optional(),
+  exact: boolean().optional(),
+  external: boolean().optional(),
+  rel: string().trim().min(1).optional()
 });
 
-export const siteFooterLinkSchema = z.object({
-  labelKey: z.string().min(1),
+export const siteFooterLinkSchema = object({
+  labelKey: string().min(1),
   path: safeLinkPathSchema,
-  external: z.boolean().optional()
+  external: boolean().optional()
 });
 
-export const siteLogoSchema = z.object({
+export const siteLogoSchema = object({
   path: safeUrlPathSchema,
-  altKey: z.string().min(1),
-  width: z.number().int().positive(),
-  height: z.number().int().positive()
+  altKey: string().min(1),
+  width: number().int().positive(),
+  height: number().int().positive()
 });
 
-export const siteTermLabelSchema = z.object({
-  websiteNameKey: z.string().min(1),
-  appNameKey: z.string().min(1)
+export const siteTermLabelSchema = object({
+  websiteNameKey: string().min(1),
+  appNameKey: string().min(1)
 });
 
-export const sitePostalAddressSchema = z.object({
-  streetAddress: z.string().trim().min(1).optional(),
-  addressLocality: z.string().trim().min(1).optional(),
-  addressRegion: z.string().trim().min(1).optional(),
-  postalCode: z.string().trim().min(1).optional(),
-  addressCountry: z.string().trim().min(1).optional()
+export const sitePostalAddressSchema = object({
+  streetAddress: string().trim().min(1).optional(),
+  addressLocality: string().trim().min(1).optional(),
+  addressRegion: string().trim().min(1).optional(),
+  postalCode: string().trim().min(1).optional(),
+  addressCountry: string().trim().min(1).optional()
 });
 
-export const topNavigationConfigSchema = z.object({
+export const topNavigationConfigSchema = object({
   showNavIn: topNavLocationSchema.default('topToolbar'),
-  showNavIcons: z.boolean().default(false),
+  showNavIcons: boolean().default(false),
   textColorMode: topNavigationTextColorModeSchema.default('default'),
-  navLinks: z.array(siteNavItemSchema).default([])
+  navLinks: array(siteNavItemSchema).default([])
 });
 
-export const topToolbarConfigSchema = z.object({
+export const topToolbarConfigSchema = object({
   brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
   navPosition: topToolbarNavPositionSchema.default('content-container-left'),
-  sticky: z.boolean().default(true),
-  useWordMarkLogo: z.boolean().default(true),
-  useCompactLogoOnMobile: z.boolean().default(false),
+  sticky: boolean().default(true),
+  useWordMarkLogo: boolean().default(true),
+  useCompactLogoOnMobile: boolean().default(false),
   logoColorMode: logoColorModeSchema.default('original'),
-  showTitle: z.boolean().default(true),
+  showTitle: boolean().default(true),
   titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
-  showLanguagePicker: z.boolean().default(false),
-  showColorModePicker: z.boolean().default(false),
-  showMoreMenu: z.boolean().default(true)
+  showLanguagePicker: boolean().default(false),
+  showColorModePicker: boolean().default(false),
+  showMoreMenu: boolean().default(true)
 });
 
-export const secondaryToolbarConfigSchema = z.object({
+export const secondaryToolbarConfigSchema = object({
   navPosition: secondaryToolbarNavPositionSchema.default('content-container-left'),
-  sticky: z.boolean().default(true)
+  sticky: boolean().default(true)
 });
 
-export const siteFooterConfigSchema = z.object({
-  showFooter: z.boolean().default(true),
-  showDivider: z.boolean().default(true),
-  showLogo: z.boolean().default(false),
-  useWordMarkLogo: z.boolean().default(true),
+export const siteFooterConfigSchema = object({
+  showFooter: boolean().default(true),
+  showDivider: boolean().default(true),
+  showLogo: boolean().default(false),
+  useWordMarkLogo: boolean().default(true),
   logoColorMode: footerLogoColorModeSchema.default('original'),
-  showCopyright: z.boolean().default(true),
-  showLanguagePicker: z.boolean().default(true),
-  links: z.array(siteFooterLinkSchema).default([])
+  showCopyright: boolean().default(true),
+  showLanguagePicker: boolean().default(true),
+  links: array(siteFooterLinkSchema).default([])
 });
 
-export const siteLayoutConfigSchema = z.object({
-  useContentContainer: z.boolean().default(true),
+export const siteLayoutConfigSchema = object({
+  useContentContainer: boolean().default(true),
   logo: siteLogoSchema.optional(),
   wordMarkLogo: siteLogoSchema.optional(),
   topNavigation: topNavigationConfigSchema.optional(),
@@ -174,53 +182,51 @@ export const siteLayoutConfigSchema = z.object({
   footer: siteFooterConfigSchema.optional()
 });
 
-export const siteCookieConsentConfigSchema = z.object({
-  enabled: z.boolean().default(false),
-  showDecline: z.boolean().default(true),
-  learnMorePath: z.string().min(1).nullable().optional(),
+export const siteCookieConsentConfigSchema = object({
+  enabled: boolean().default(false),
+  showDecline: boolean().default(true),
+  learnMorePath: string().min(1).nullable().optional(),
   position: cookieConsentPositionSchema.default('right'),
-  useInverseColorMode: z.boolean().default(true)
+  useInverseColorMode: boolean().default(true)
 });
 
-export const siteConfigSchema = z
-  .object({
-    appId: z.string().trim().min(1).optional(),
-    siteUrl: z.url(),
-    siteTerm: siteTermSchema.optional(),
-    siteTermLabel: siteTermLabelSchema.optional(),
-    storagePrefix: z.string().min(1),
-    titleKey: z.string().min(1),
-    shortTitleKey: z.string().min(1).optional(),
-    titleSeparator: z.string().trim().min(1).optional(),
-    appendOrganizationNameToTitle: z.boolean().optional(),
-    descriptionKey: z.string().min(1),
-    organizationNameKey: z.string().min(1),
-    organizationType: siteOrganizationTypeSchema.optional(),
-    organizationLogoPath: z.string().min(1).optional(),
-    organizationSameAs: z.array(z.url()).optional(),
-    useDefaultOpenGraphFallback: z.boolean().optional(),
-    ogImagePath: z.string().min(1).optional(),
-    ogImageWidth: z.number().int().positive().optional(),
-    ogImageHeight: z.number().int().positive().optional(),
-    ogImageAltKey: z.string().min(1).optional(),
-    twitterSite: z
-      .string()
-      .trim()
-      .regex(/^@[A-Za-z0-9_]{1,15}$/)
-      .optional(),
-    contactEmail: z.email().optional(),
-    contactTelephone: z.string().trim().min(1).optional(),
-    address: sitePostalAddressSchema.optional(),
-    searchUrlTemplate: z.string().trim().includes('{search_term_string}').optional(),
-    allowSearchIndexing: z.boolean().optional(),
-    pwa: z.boolean().optional(),
-    layout: siteLayoutConfigSchema.optional(),
-    cookieConsent: siteCookieConsentConfigSchema.optional(),
-    defaultLanguage: z.string().min(2),
-    supportedLanguages: z.array(siteLanguageOptionSchema).min(1),
-    defaultColorMode: colorModePreferenceSchema,
-    defaultTextSize: textSizePreferenceSchema
-  })
+export const siteConfigSchema = object({
+  appId: string().trim().min(1).optional(),
+  siteUrl: url(),
+  siteTerm: siteTermSchema.optional(),
+  siteTermLabel: siteTermLabelSchema.optional(),
+  storagePrefix: string().min(1),
+  titleKey: string().min(1),
+  shortTitleKey: string().min(1).optional(),
+  titleSeparator: string().trim().min(1).optional(),
+  appendOrganizationNameToTitle: boolean().optional(),
+  descriptionKey: string().min(1),
+  organizationNameKey: string().min(1),
+  organizationType: siteOrganizationTypeSchema.optional(),
+  organizationLogoPath: string().min(1).optional(),
+  organizationSameAs: array(url()).optional(),
+  useDefaultOpenGraphFallback: boolean().optional(),
+  ogImagePath: string().min(1).optional(),
+  ogImageWidth: number().int().positive().optional(),
+  ogImageHeight: number().int().positive().optional(),
+  ogImageAltKey: string().min(1).optional(),
+  twitterSite: string()
+    .trim()
+    .regex(/^@[A-Za-z0-9_]{1,15}$/)
+    .optional(),
+  contactEmail: email().optional(),
+  contactTelephone: string().trim().min(1).optional(),
+  address: sitePostalAddressSchema.optional(),
+  searchUrlTemplate: string().trim().includes('{search_term_string}').optional(),
+  allowSearchIndexing: boolean().optional(),
+  pwa: boolean().optional(),
+  layout: siteLayoutConfigSchema.optional(),
+  cookieConsent: siteCookieConsentConfigSchema.optional(),
+  defaultLanguage: string().min(2),
+  supportedLanguages: array(siteLanguageOptionSchema).min(1),
+  defaultColorMode: colorModePreferenceSchema,
+  defaultTextSize: textSizePreferenceSchema
+})
   .refine((cfg) => cfg.supportedLanguages.some((lang) => lang.code === cfg.defaultLanguage), {
     error: 'defaultLanguage must match one of the supportedLanguages codes',
     path: ['defaultLanguage']
@@ -236,31 +242,31 @@ export const siteConfigSchema = z
     }
   );
 
-export type SiteTerm = z.infer<typeof siteTermSchema>;
-export type SiteTermLabelConfig = z.infer<typeof siteTermLabelSchema>;
-export type ColorModePreference = z.infer<typeof colorModePreferenceSchema>;
-export type TextSizePreference = z.infer<typeof textSizePreferenceSchema>;
-export type TopNavLocation = z.infer<typeof topNavLocationSchema>;
-export type TopToolbarNavPosition = z.infer<typeof topToolbarNavPositionSchema>;
-export type SecondaryToolbarNavPosition = z.infer<typeof secondaryToolbarNavPositionSchema>;
-export type TopToolbarBrandPosition = z.infer<typeof topToolbarBrandPositionSchema>;
-export type TopToolbarTitleMobileMode = z.infer<typeof topToolbarTitleMobileModeSchema>;
-export type TopNavigationTextColorMode = z.infer<typeof topNavigationTextColorModeSchema>;
-export type TopNavigationConfig = z.infer<typeof topNavigationConfigSchema>;
-export type TopToolbarConfig = z.infer<typeof topToolbarConfigSchema>;
-export type SecondaryToolbarConfig = z.infer<typeof secondaryToolbarConfigSchema>;
-export type SiteFooterConfig = z.infer<typeof siteFooterConfigSchema>;
-export type LogoColorMode = z.infer<typeof logoColorModeSchema>;
+export type SiteTerm = zInfer<typeof siteTermSchema>;
+export type SiteTermLabelConfig = zInfer<typeof siteTermLabelSchema>;
+export type ColorModePreference = zInfer<typeof colorModePreferenceSchema>;
+export type TextSizePreference = zInfer<typeof textSizePreferenceSchema>;
+export type TopNavLocation = zInfer<typeof topNavLocationSchema>;
+export type TopToolbarNavPosition = zInfer<typeof topToolbarNavPositionSchema>;
+export type SecondaryToolbarNavPosition = zInfer<typeof secondaryToolbarNavPositionSchema>;
+export type TopToolbarBrandPosition = zInfer<typeof topToolbarBrandPositionSchema>;
+export type TopToolbarTitleMobileMode = zInfer<typeof topToolbarTitleMobileModeSchema>;
+export type TopNavigationTextColorMode = zInfer<typeof topNavigationTextColorModeSchema>;
+export type TopNavigationConfig = zInfer<typeof topNavigationConfigSchema>;
+export type TopToolbarConfig = zInfer<typeof topToolbarConfigSchema>;
+export type SecondaryToolbarConfig = zInfer<typeof secondaryToolbarConfigSchema>;
+export type SiteFooterConfig = zInfer<typeof siteFooterConfigSchema>;
+export type LogoColorMode = zInfer<typeof logoColorModeSchema>;
 export type FooterLogoColorMode = LogoColorMode;
-export type SiteLayoutConfig = z.infer<typeof siteLayoutConfigSchema>;
-export type CookieConsentPosition = z.infer<typeof cookieConsentPositionSchema>;
-export type SiteCookieConsentConfig = z.infer<typeof siteCookieConsentConfigSchema>;
-export type SiteLogo = z.infer<typeof siteLogoSchema>;
-export type SitePostalAddress = z.infer<typeof sitePostalAddressSchema>;
-export type SiteLanguageOption = z.infer<typeof siteLanguageOptionSchema>;
-export type SiteNavItem = z.infer<typeof siteNavItemSchema>;
-export type SiteFooterLink = z.infer<typeof siteFooterLinkSchema>;
-export type SiteConfig = z.infer<typeof siteConfigSchema>;
+export type SiteLayoutConfig = zInfer<typeof siteLayoutConfigSchema>;
+export type CookieConsentPosition = zInfer<typeof cookieConsentPositionSchema>;
+export type SiteCookieConsentConfig = zInfer<typeof siteCookieConsentConfigSchema>;
+export type SiteLogo = zInfer<typeof siteLogoSchema>;
+export type SitePostalAddress = zInfer<typeof sitePostalAddressSchema>;
+export type SiteLanguageOption = zInfer<typeof siteLanguageOptionSchema>;
+export type SiteNavItem = zInfer<typeof siteNavItemSchema>;
+export type SiteFooterLink = zInfer<typeof siteFooterLinkSchema>;
+export type SiteConfig = zInfer<typeof siteConfigSchema>;
 
 export const SITE_TERMS: readonly SiteTerm[] = ['website', 'app'];
 

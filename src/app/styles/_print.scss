@@ -37,14 +37,30 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     color: #000 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
 
   p,
-  li {
+  li,
+  dt,
+  dd,
+  small {
+    color: #000 !important;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  table,
+  th,
+  td {
+    background: #fff !important;
     color: #000 !important;
   }
 

@@ -16,7 +16,7 @@ const gzipAsync = promisify(gzip);
 
 const DEFAULT_THRESHOLD_BYTES = 1024;
 const COMPRESSIBLE_CONTENT_TYPE =
-  /^(?:text\/|application\/(?:javascript|ecmascript|json|ld\+json|manifest\+json|xml|xhtml\+xml|rss\+xml|atom\+xml)|image\/svg\+xml)/i;
+  /^(?:text\/(?!event-stream\b)|application\/(?:javascript|ecmascript|json|ld\+json|manifest\+json|xml|xhtml\+xml|rss\+xml|atom\+xml)|image\/svg\+xml)/i;
 const NO_TRANSFORM_PATTERN = /(?:^|,)\s*no-transform\b/i;
 
 export type CompressionEncoding = 'br' | 'gzip';
@@ -186,15 +186,19 @@ export function createCompressionMiddleware(options: CompressionMiddlewareOption
     const originalWrite = res.write.bind(res);
     const originalEnd = res.end.bind(res);
     const originalWriteHead = res.writeHead.bind(res);
+    const originalFlushHeaders = typeof res.flushHeaders === 'function' ? res.flushHeaders.bind(res) : null;
 
     let stream: Transform | null = null;
     let decided = false;
 
     const shouldCompress = (): boolean => {
-      if (res.statusCode === 204 || res.statusCode === 304) {
+      if (res.headersSent) {
         return false;
       }
-      if (res.getHeader('Content-Encoding')) {
+      if (res.statusCode === 204 || res.statusCode === 206 || res.statusCode === 304) {
+        return false;
+      }
+      if (res.getHeader('Content-Encoding') || res.getHeader('Content-Range')) {
         return false;
       }
       const cacheControl = String(res.getHeader('Cache-Control') ?? '');
@@ -288,6 +292,15 @@ export function createCompressionMiddleware(options: CompressionMiddlewareOption
 
       stream = compressor;
     };
+
+    if (originalFlushHeaders) {
+      res.flushHeaders = (): void => {
+        if (!decided) {
+          initStream();
+        }
+        originalFlushHeaders();
+      };
+    }
 
     res.writeHead = ((statusCode: number, statusMessageOrHeaders?: unknown, headersArg?: unknown): Response => {
       res.statusCode = statusCode;

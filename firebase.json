@@ -47,6 +47,15 @@
         ]
       },
       {
+        "source": "/@(robots.txt|sitemap.xml)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600, stale-while-revalidate=86400"
+          }
+        ]
+      },
+      {
         "source": "/@(404|404.html|my/404)",
         "headers": [
           {
@@ -101,7 +110,16 @@
         ]
       },
       {
-        "source": "/media/*",
+        "source": "/media/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/**/*-[0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-][0-9A-Za-z_-].@(js|mjs|css|woff2|woff|ttf|otf)",
         "headers": [
           {
             "key": "Cache-Control",

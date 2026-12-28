@@ -9,7 +9,7 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 ## Layer Boundaries & Upstream-First Ownership (Never Violate)
 
-- `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, `src/app/styles/` (foundation partials), `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
+- `src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, `src/app/styles/` (foundation partials), `src/server/create-starter-server.ts`, `src/server/middleware/`, and `docs/starter/` are **100% reusable, brand-agnostic, and starter-owned** (tracked under `include` in `starter-sync.config.json`).
 - **In a derived project**:
   - **Check `docs/starter/starter-catalog.md` first (Zero Duplicates)**: Before creating any new service, component, pipe, directive, DI token, utility, interceptor, layout feature, SCSS mixin, generic i18n key, or Express middleware, verify it does not already exist in `angular-starter` (`docs/starter/starter-catalog.md`). Reuse existing starter APIs and config options instead of duplicating them.
   - **Read-only starter layer & upstream-first for ALL reusable work**: Treat all paths listed under `include` in `starter-sync.config.json` as **read-only**. Never edit, fork, or clone starter-owned code locally. Both (a) bug fixes / new reusable features on existing starter code AND (b) brand-new **non-project-specific / common reusable** services, components, pipes, directives, utilities, tokens, layout features, SCSS mixins, or SSR middleware MUST be implemented in **`angular-starter` upstream first**, committed there (with tests, synced `docs/starter/`, and `starter-sync.config.json` registration), and pulled via `npm run sync:starter` (verified with `npm run sync:starter -- --check`).
@@ -60,13 +60,13 @@ Follow these patterns whenever extending this repository or any project cloned f
 
 - **Hybrid SSR (default)**: `npm run build` (`src/app/app.routes.server.ts`, `outputMode: "server"`).
 - **Full SSR**: `npm run build:ssr` (`src/app/app.routes.server.ssr.ts`, `outputMode: "server"`).
-- **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`; `postbuild:static` automatically runs `npm run sync:firebase-csp`).
-- **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`).
+- **Prerendered (SSG)**: `npm run build:static` (`src/app/app.routes.server.static.ts`, `outputMode: "static"`; `postbuild:static` automatically runs `npm run sync:static-404` and `npm run sync:firebase-csp`).
+- **Pure SPA (CSR)**: `npm run build:spa` (`src/app/app.routes.server.spa.ts`, `outputMode: "static"`; `postbuild:spa` runs `npm run sync:firebase-csp`).
 - **Domain, Allowed Hosts & Search Indexing**:
   - Set production `siteUrl` in `src/environments/environment.production.ts` (matching `angular.json` `security.allowedHosts`) and keep `public/robots.txt` + `public/sitemap.xml` (`<lastmod>` + route coverage) synced via `npm run sync:seo-files` (auto-run on `prebuild*`).
   - Override per-environment at build/runtime with `SITE_URL`, `NG_ALLOWED_HOSTS`, and `ALLOW_SEARCH_INDEXING` (runtime `SITE_URL` and `ALLOW_SEARCH_INDEXING` flow into SSR `SITE_CONFIG` via `REQUEST_CONTEXT` + `provideServerSiteConfig()`; see `docs/starter/guides/site-url-guide.md` and `docs/starter/guides/search-indexing-guide.md`).
 - **Appearance, Font Preload, CSP & PWA Sync**:
-  - Theme surface/background colors (`src/app/styles/_theme.scss`) and inline anti-FOUC `<script nonce="__CSP_NONCE__">` in `src/index.html` sync automatically via `npm run sync:appearance-init`; `scripts/build-app.mjs` injects built critical-font `<link rel="preload" as="font">` links automatically; and `postbuild:static` runs `npm run sync:firebase-csp` to sync inline script SHA-256 hashes and analytics CSP origins into `firebase.json`.
+  - Theme surface/background colors (`src/app/styles/_theme.scss`) and inline anti-FOUC `<script nonce="__CSP_NONCE__">` in `src/index.html` sync automatically via `npm run sync:appearance-init`; `scripts/build-app.mjs` (build time) and `src/server/middleware/html-head.middleware.ts` (SSR runtime) inject locale-aware critical-font `<link rel="preload" as="font">` links and hoist SEO/JSON-LD tags before inlined `<style>` tags; and `postbuild:static` runs `npm run sync:static-404` + `npm run sync:firebase-csp` to sync `/404.html`, inline script SHA-256 hashes, and analytics CSP origins into `firebase.json`.
   - `SITE_CONFIG.pwa` (`true | false`) + `npm run sync:pwa` manages `public/manifest.webmanifest` and `<head>` PWA tags in `src/index.html`; for offline caching, add `@angular/pwa` and guard `SwUpdate` calls with `isPlatformBrowser`.
 
 ## Recipe 6: Rebrand, Sync & Release a Derived Project

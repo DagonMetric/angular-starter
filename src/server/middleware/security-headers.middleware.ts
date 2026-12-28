@@ -94,7 +94,7 @@ export function isHttpsRequest(req: Request): boolean {
 }
 
 export function applyCspNonceToHtml(html: string, nonce: string): string {
-  return html.replaceAll(CSP_NONCE_PLACEHOLDER, nonce);
+  return html.replace(/(\b(?:nonce|ngcspnonce)\s*=\s*["'])__CSP_NONCE__(["'])/gi, `$1${nonce}$2`);
 }
 
 export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions = {}): string {

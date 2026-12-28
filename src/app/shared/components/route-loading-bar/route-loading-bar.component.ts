@@ -68,6 +68,7 @@ export const ROUTE_LOADING_BAR_DELAY_MS = 30;
       }
 
       .route-loading-bar__indicator {
+        forced-color-adjust: none;
         background-color: Highlight;
       }
     }

@@ -131,3 +131,12 @@
   flex-direction: column;
   gap: var(--app-space-2);
 }
+
+@media (forced-colors: active) {
+  .query-group__links a.is-active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    border: 2px solid Highlight;
+  }
+}

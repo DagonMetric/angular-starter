@@ -36,7 +36,7 @@ Generate the reusable, SSR-safe Angular v22+ `AppErrorHandler` under `src/app/co
      - Otherwise send a same-origin `HEAD` request (`cache: 'no-store'`) with an `AbortController` timeout (`reachabilityTimeoutMs` or `DEFAULT_REACHABILITY_TIMEOUT_MS`), clearing the timer in `finally`, returning `response.status < 500` and `false` on any error.
    - `private async handleChunkLoadError(): Promise<void>`:
      - Await `this.isServerReachable()` and track `this.logger.trackEvent({ name: 'chunk_load_error', params: { server_reachable: serverReachable } })`.
-     - Lazily resolve `this.injector.get(NotificationService, null)` (resetting `chunkPromptActive = false` if null).
+     - Dynamically import `{ NotificationService } = await import('@core/services/notification/notification.service')` and resolve `this.injector.get(NotificationService, null)` (keeping `@angular/material/snack-bar` out of the initial bundle and resetting `chunkPromptActive = false` if null).
      - When `serverReachable` is `true`, call `notification.showKey(chunkErrorMessageKey ?? DEFAULT_CHUNK_ERROR_MESSAGE_KEY, { kind: 'info', durationMs: 0, actionLabelKey, onAction })`.
      - When `serverReachable` is `false`, call `notification.showKey(offlineErrorMessageKey ?? DEFAULT_OFFLINE_ERROR_MESSAGE_KEY, { kind: 'error', durationMs: DEFAULT_OFFLINE_NOTIFICATION_DURATION_MS, actionLabelKey, onAction })`.
      - Reset `this.chunkPromptActive = false` inside `onAction` (before calling `this.windowRef?.location.reload()`) and on `ref.afterDismissed()`.

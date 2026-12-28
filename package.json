@@ -20,6 +20,7 @@
     "sync:static-404": "node scripts/sync-static-404.mjs",
     "prebuild:spa": "npm run sync:appearance-init && npm run sync:seo-files && npm run sync:pwa",
     "build:spa": "node scripts/build-app.mjs --configuration production,spa",
+    "postbuild:spa": "npm run sync:firebase-csp",
     "test": "ng test --watch=false --progress=false",
     "test:scripts": "node --test scripts/*.test.mjs",
     "e2e": "playwright test",

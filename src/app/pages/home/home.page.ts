@@ -221,6 +221,11 @@ export class HomePage {
         return;
       }
 
+      const mainEl = this.document.getElementById('main-content');
+      const resolvedScrollMargin = mainEl ? Number.parseFloat(getComputedStyle(mainEl).scrollMarginTop) : Number.NaN;
+      const topOffsetPx =
+        Number.isFinite(resolvedScrollMargin) && resolvedScrollMargin > 0 ? resolvedScrollMargin + 16 : 120;
+
       const observed = new Set<Element>();
       const observer = new IntersectionObserver(
         (entries) => {
@@ -232,7 +237,7 @@ export class HomePage {
           }
         },
         {
-          rootMargin: '-120px 0px -65% 0px',
+          rootMargin: `-${String(Math.round(topOffsetPx))}px 0px -65% 0px`,
           threshold: 0
         }
       );
@@ -251,18 +256,15 @@ export class HomePage {
 
       // Re-check once after idle hydration when deferred playground headings mount in CSR
       let mutationObserver: MutationObserver | null = null;
-      if (observed.size < HOME_TOC_ENTRIES.length && typeof MutationObserver !== 'undefined') {
-        const mainEl = this.document.getElementById('main-content');
-        if (mainEl) {
-          mutationObserver = new MutationObserver(() => {
-            observeHeadings();
-            if (observed.size >= HOME_TOC_ENTRIES.length) {
-              mutationObserver?.disconnect();
-              mutationObserver = null;
-            }
-          });
-          mutationObserver.observe(mainEl, { childList: true, subtree: true });
-        }
+      if (observed.size < HOME_TOC_ENTRIES.length && typeof MutationObserver !== 'undefined' && mainEl) {
+        mutationObserver = new MutationObserver(() => {
+          observeHeadings();
+          if (observed.size >= HOME_TOC_ENTRIES.length) {
+            mutationObserver?.disconnect();
+            mutationObserver = null;
+          }
+        });
+        mutationObserver.observe(mainEl, { childList: true, subtree: true });
       }
 
       this.destroyRef.onDestroy(() => {
@@ -292,6 +294,10 @@ export class HomePage {
     const headingEl = this.document.getElementById(sectionId);
     if (headingEl && typeof headingEl.scrollIntoView === 'function') {
       headingEl.scrollIntoView({ block: 'start' });
+      if (!headingEl.hasAttribute('tabindex')) {
+        headingEl.setAttribute('tabindex', '-1');
+      }
+      headingEl.focus({ preventScroll: true });
     }
   }
 }

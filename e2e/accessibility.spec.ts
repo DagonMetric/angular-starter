@@ -92,7 +92,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
 
   test('Cookie consent banner passes WCAG 2.2 AA + best-practice when visible', async ({ page }) => {
     await page.goto('/?color-mode=dark', { waitUntil: 'networkidle' });
-    const banner = page.locator('aside.cookie-consent');
+    const banner = page.locator('section.cookie-consent');
     await expect(banner).toBeVisible();
     await banner.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     await expectNoAccessibilityViolations(page);

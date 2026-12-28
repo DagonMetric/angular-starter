@@ -45,6 +45,7 @@ describe('gtag.adapter', () => {
     const win = window as TestGtagWindow;
     delete win.dataLayer;
     delete win.gtag;
+    win.document.cookie = 'test%3Acookie-consent=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
     win.document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]').forEach((el) => {
       el.remove();
     });
@@ -52,6 +53,7 @@ describe('gtag.adapter', () => {
 
   afterEach(() => {
     const win = window as TestGtagWindow;
+    win.document.cookie = 'test%3Acookie-consent=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
     win.document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]').forEach((el) => {
       el.remove();
     });
@@ -213,9 +215,80 @@ describe('gtag.adapter', () => {
     expect(script).not.toBeNull();
     expect(script?.getAttribute('nonce')).toBe('consent-nonce-1');
 
-    const dataLayer = (window as TestGtagWindow).dataLayer ?? [];
-    const lastEntry = Array.from(dataLayer[dataLayer.length - 1] as ArrayLike<unknown>);
-    expect(lastEntry).toEqual(['consent', 'update', { analytics_storage: 'granted' }]);
+    const dataLayer = ((window as TestGtagWindow).dataLayer ?? []).map((entry) =>
+      Array.from(entry as ArrayLike<unknown>)
+    );
+    const updateIndex = dataLayer.findIndex((entry) => entry[0] === 'consent' && entry[1] === 'update');
+    const acceptIndex = dataLayer.findIndex((entry) => entry[0] === 'event' && entry[1] === 'accept_cookies');
+    expect(updateIndex).toBeGreaterThan(-1);
+    expect(dataLayer[updateIndex]).toEqual([
+      'consent',
+      'update',
+      {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      }
+    ]);
+    expect(acceptIndex).toBeGreaterThan(updateIndex);
+  });
+
+  it('emits full Consent Mode v2 defaults for returning accepted visitors and flushes consent update before synchronous accept_cookies', () => {
+    const doc = TestBed.inject(DOCUMENT);
+    createGtagAdapter('G-RETURN1', {
+      windowRef: window,
+      documentRef: doc,
+      analyticsConsentGranted: true
+    });
+
+    const initialDataLayer = (window as TestGtagWindow).dataLayer ?? [];
+    expect(Array.from(initialDataLayer[0] as ArrayLike<unknown>)).toEqual([
+      'consent',
+      'default',
+      {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      }
+    ]);
+
+    // Verify synchronous accept_cookies ordering before Angular effect() flushes
+    TestBed.resetTestingModule();
+    delete (window as TestGtagWindow).dataLayer;
+    delete (window as TestGtagWindow).gtag;
+    doc.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]').forEach((el) => {
+      el.remove();
+    });
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: WINDOW, useValue: window },
+        { provide: LOCAL_STORAGE, useValue: null },
+        provideSiteConfig(TEST_SITE_CONFIG),
+        provideDebugModeConfig({ forceEnabled: false }),
+        provideGtagAnalytics('G-SYNC99')
+      ]
+    });
+
+    const consent = TestBed.inject(CookieConsentService);
+    const sinks = TestBed.inject(LOG_SINK);
+    const gtagSink = sinks.find((s) => s.name === GTAG_LOG_SINK_NAME);
+    expect(gtagSink).toBeDefined();
+
+    // Accept and synchronously emit accept_cookies BEFORE TestBed.tick()
+    consent.accept();
+    gtagSink?.trackEvent?.({ name: 'accept_cookies', params: {} });
+
+    const dataLayer = ((window as TestGtagWindow).dataLayer ?? []).map((entry) =>
+      Array.from(entry as ArrayLike<unknown>)
+    );
+    const updateIndex = dataLayer.findIndex((entry) => entry[0] === 'consent' && entry[1] === 'update');
+    const eventIndex = dataLayer.findIndex((entry) => entry[0] === 'event' && entry[1] === 'accept_cookies');
+    expect(updateIndex).toBeGreaterThan(-1);
+    expect(eventIndex).toBeGreaterThan(updateIndex);
   });
 
   it('uses Trusted Types createScriptURL policy when window.trustedTypes is present', () => {

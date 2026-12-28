@@ -63,9 +63,10 @@ a {
   transform: translateY(-200%);
   transition: transform var(--app-transition-fast);
 
+  &:focus,
   &:focus-visible {
     transform: translateY(0);
-    outline-color: var(--mat-sys-on-primary);
+    outline-color: var(--mat-sys-primary);
   }
 }
 
@@ -95,13 +96,14 @@ a {
 
 // Elevated M3 dialog separation (especially clear on dark surfaces)
 .cdk-overlay-dark-backdrop {
-  background: rgba(0, 0, 0, 0.56);
+  background: light-dark(rgba(0, 0, 0, 0.56), rgba(0, 0, 0, 0.72));
   backdrop-filter: blur(2px);
 }
 
 .mat-mdc-dialog-container .mat-mdc-dialog-surface {
-  background-color: var(--mat-sys-surface-container-high);
-  border: 1px solid var(--mat-sys-outline-variant);
+  background-color: light-dark(var(--mat-sys-surface-container-high), var(--mat-sys-surface-container-highest));
+  border: 1px solid
+    light-dark(var(--mat-sys-outline-variant), color-mix(in srgb, var(--mat-sys-outline) 55%, transparent));
   overflow-x: hidden;
   box-shadow:
     0 16px 40px color-mix(in srgb, var(--mat-sys-shadow) 36%, transparent),
@@ -119,30 +121,6 @@ html.app-no-view-transition::view-transition-group(*),
 html.app-no-view-transition::view-transition-old(*),
 html.app-no-view-transition::view-transition-new(*) {
   animation: none !important;
-}
-
-html[data-color-mode='dark'] {
-  .cdk-overlay-dark-backdrop {
-    background: rgba(0, 0, 0, 0.72);
-  }
-
-  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
-    background-color: var(--mat-sys-surface-container-highest);
-    border-color: color-mix(in srgb, var(--mat-sys-outline) 55%, transparent);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  html[data-color-mode='system'] {
-    .cdk-overlay-dark-backdrop {
-      background: rgba(0, 0, 0, 0.72);
-    }
-
-    .mat-mdc-dialog-container .mat-mdc-dialog-surface {
-      background-color: var(--mat-sys-surface-container-highest);
-      border-color: color-mix(in srgb, var(--mat-sys-outline) 55%, transparent);
-    }
-  }
 }
 
 @keyframes app-brand-marquee {
@@ -190,6 +168,7 @@ html[data-color-mode='dark'] {
     outline-offset: 2px;
   }
 
+  .skip-link:focus,
   .skip-link:focus-visible {
     border: 2px solid Highlight;
   }

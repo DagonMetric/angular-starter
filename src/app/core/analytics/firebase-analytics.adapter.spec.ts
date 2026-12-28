@@ -175,15 +175,50 @@ describe('firebase-analytics.adapter', () => {
     await flushMicrotasks();
 
     expect(sdkLoader).toHaveBeenCalledTimes(1);
-    expect(sdk.setConsent).toHaveBeenCalledWith({ analytics_storage: 'granted' });
+    expect(sdk.setConsent).toHaveBeenCalledWith({
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
     expect(sdk.setAnalyticsCollectionEnabled).toHaveBeenCalledWith(expect.anything(), true);
     expect(sdk.logEvent).toHaveBeenCalledWith(expect.anything(), 'allowed_event', undefined);
 
     adapter?.setAnalyticsConsent(false);
     adapter?.logEvent('revoked_event');
 
-    expect(sdk.setConsent).toHaveBeenCalledWith({ analytics_storage: 'denied' });
+    expect(sdk.setConsent).toHaveBeenCalledWith({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
     expect(sdk.setAnalyticsCollectionEnabled).toHaveBeenCalledWith(expect.anything(), false);
     expect(sdk.logEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('eagerly synchronizes consent via getAnalyticsConsent before dispatching synchronous post-accept events', async () => {
+    const sdk = createMockSdk({
+      setConsent: vi.fn(),
+      setAnalyticsCollectionEnabled: vi.fn()
+    });
+    const sdkLoader = vi.fn(() => Promise.resolve(sdk));
+    let allowed = false;
+
+    const adapter = createFirebaseAnalyticsAdapter(VALID_CONFIG, {
+      initialAnalyticsConsent: false,
+      getAnalyticsConsent: () => allowed,
+      sdkLoader
+    });
+
+    adapter?.logEvent('pre_consent_event');
+    expect(sdkLoader).not.toHaveBeenCalled();
+
+    allowed = true;
+    adapter?.logEvent('accept_cookies');
+    await flushMicrotasks();
+
+    expect(sdkLoader).toHaveBeenCalledTimes(1);
+    expect(sdk.logEvent).toHaveBeenCalledWith(expect.anything(), 'accept_cookies', undefined);
   });
 });

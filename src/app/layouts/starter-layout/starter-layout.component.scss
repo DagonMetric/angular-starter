@@ -29,7 +29,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :host-context([data-color-mode='system']) {
+  :host-context(html:not([data-color-mode='light'])) {
     --_inv: 1;
     --_logo-op: 0.92;
     --_ft-op: 0.76;

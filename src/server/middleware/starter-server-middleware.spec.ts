@@ -207,15 +207,28 @@ describe('Express SSR middleware', () => {
     );
     expect(openRedirectGuard.redirectCalls).toEqual([]);
     expect(next5).toHaveBeenCalledTimes(1);
+
+    const backslashRedirectGuard = createMockResponse();
+    const next6 = vi.fn() as unknown as NextFunction;
+    middleware(
+      createMockRequest({ path: '/\\evil.example/path/', originalUrl: '/\\evil.example/path/' }),
+      backslashRedirectGuard.res,
+      next6
+    );
+    expect(backslashRedirectGuard.redirectCalls).toEqual([]);
+    expect(next6).toHaveBeenCalledTimes(1);
   });
 
   it('generates CSP nonces, applies placeholders, detects HTTPS, and sets security headers', () => {
     const nonce = generateCspNonce();
     expect(nonce.length).toBeGreaterThan(10);
 
-    expect(applyCspNonceToHtml(`<script nonce="${CSP_NONCE_PLACEHOLDER}"></script>`, 'abc123')).toBe(
-      '<script nonce="abc123"></script>'
-    );
+    expect(
+      applyCspNonceToHtml(
+        `<script nonce="${CSP_NONCE_PLACEHOLDER}"></script><app-root ngCspNonce="${CSP_NONCE_PLACEHOLDER}"></app-root><p>${CSP_NONCE_PLACEHOLDER}</p>`,
+        'abc123'
+      )
+    ).toBe(`<script nonce="abc123"></script><app-root ngCspNonce="abc123"></app-root><p>${CSP_NONCE_PLACEHOLDER}</p>`);
 
     const prodCsp = buildContentSecurityPolicy({ nonce: 'abc123', upgradeInsecureRequests: true });
     expect(prodCsp).toContain("'nonce-abc123'");
@@ -351,7 +364,7 @@ describe('Express SSR middleware', () => {
     middleware(createMockRequest({ path: '/robots.txt' }), robotsRes.res, robotsNext);
     expect(robotsNext).not.toHaveBeenCalled();
     expect(robotsRes.headers.get('content-type')).toBe('text/plain; charset=utf-8');
-    expect(robotsRes.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(robotsRes.headers.get('cache-control')).toBe('public, max-age=3600, stale-while-revalidate=86400');
     expect(robotsRes.sent).toEqual({
       status: 200,
       body: 'User-agent: *\nAllow: /\n\nSitemap: https://staging.example.com/sitemap.xml\n'
@@ -362,7 +375,7 @@ describe('Express SSR middleware', () => {
     middleware(createMockRequest({ path: '/sitemap.xml' }), sitemapRes.res, sitemapNext);
     expect(sitemapNext).not.toHaveBeenCalled();
     expect(sitemapRes.headers.get('content-type')).toBe('application/xml; charset=utf-8');
-    expect(sitemapRes.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(sitemapRes.headers.get('cache-control')).toBe('public, max-age=3600, stale-while-revalidate=86400');
     expect(sitemapRes.sent).toEqual({
       status: 200,
       body: '<urlset><url><loc>https://staging.example.com/</loc><xhtml:link href="https://staging.example.com/my" /></url></urlset>'
@@ -447,6 +460,7 @@ describe('Express SSR middleware', () => {
     expect(isCompressibleContentType('application/javascript')).toBe(true);
     expect(isCompressibleContentType('application/ld+json')).toBe(true);
     expect(isCompressibleContentType('image/svg+xml')).toBe(true);
+    expect(isCompressibleContentType('text/event-stream')).toBe(false);
     expect(isCompressibleContentType('font/woff2')).toBe(false);
     expect(isCompressibleContentType('image/png')).toBe(false);
     expect(isCompressibleContentType(undefined)).toBe(false);
@@ -508,6 +522,7 @@ describe('Express SSR middleware', () => {
       const chunks: Buffer[] = [];
       const listeners = new Map<string, (() => void)[]>();
       let writableEnded = false;
+      let headersSent = false;
 
       const req = {
         method: options.method ?? 'GET',
@@ -519,16 +534,29 @@ describe('Express SSR middleware', () => {
         get writableEnded() {
           return writableEnded;
         },
+        get headersSent() {
+          return headersSent;
+        },
         getHeader: (name: string) => headers.get(name.toLowerCase()),
         setHeader: (name: string, value: string | number | readonly string[]) => {
+          if (headersSent) {
+            throw new Error('ERR_HTTP_HEADERS_SENT');
+          }
           headers.set(name.toLowerCase(), value);
           return res;
         },
         removeHeader: (name: string) => {
+          if (headersSent) {
+            throw new Error('ERR_HTTP_HEADERS_SENT');
+          }
           headers.delete(name.toLowerCase());
+        },
+        flushHeaders: () => {
+          headersSent = true;
         },
         writeHead: (statusCode: number) => {
           res.statusCode = statusCode;
+          headersSent = true;
           return res;
         },
         once: (event: string, listener: () => void) => {
@@ -628,6 +656,40 @@ describe('Express SSR middleware', () => {
     });
     expect(noTransformPair.headers.get('content-encoding')).toBeUndefined();
 
+    // flushHeaders() before write() (as called by @angular/ssr writeResponseToNodeResponse) decides compression safely
+    const flushPair = createStreamPair({ acceptEncoding: 'br', contentType: 'text/html; charset=utf-8' });
+    await new Promise<void>((resolve) => {
+      middleware(flushPair.req, flushPair.res, () => {
+        flushPair.res.flushHeaders();
+        flushPair.res.write(brPayload);
+        flushPair.res.end(() => {
+          resolve();
+        });
+      });
+    });
+    expect(flushPair.headers.get('content-encoding')).toBe('br');
+    expect(brotliDecompressSync(Buffer.concat(flushPair.chunks)).toString('utf8')).toBe(brPayload);
+
+    // Skips 206 Partial Content and text/event-stream
+    const partialPair = createStreamPair({
+      statusCode: 206,
+      acceptEncoding: 'br',
+      contentType: 'text/plain'
+    });
+    middleware(partialPair.req, partialPair.res, () => {
+      partialPair.res.end(brPayload);
+    });
+    expect(partialPair.headers.get('content-encoding')).toBeUndefined();
+
+    const ssePair = createStreamPair({
+      acceptEncoding: 'br',
+      contentType: 'text/event-stream'
+    });
+    middleware(ssePair.req, ssePair.res, () => {
+      ssePair.res.end('data: ping\n\n'.repeat(20));
+    });
+    expect(ssePair.headers.get('content-encoding')).toBeUndefined();
+
     // Multi-chunk streaming backpressure handling
     const chunkText = 'Angular Starter multi-chunk payload content. '.repeat(1000);
     const multiPair = createStreamPair({ acceptEncoding: 'br', contentType: 'text/html; charset=utf-8' });
@@ -702,6 +764,7 @@ describe('Express SSR middleware', () => {
         '<style ng-app-id="ng">body{color:red}</style>',
         '<meta name="description" content="Myanmar desc">',
         '<meta property="og:title" content="Myanmar Title">',
+        '<link rel="next" href="https://example.com/my?page=2">',
         '<script id="app-seo-json-ld" type="application/ld+json">{"@type":"WebPage"}</script>',
         '</head><body></body></html>'
       ].join('');
@@ -712,6 +775,7 @@ describe('Express SSR middleware', () => {
       expect(optimized).not.toContain('/media/inter-latin-400-normal-EFGH5678.woff2');
       expect(optimized.indexOf('rel="preload"')).toBeLessThan(optimized.indexOf('<style '));
       expect(optimized.indexOf('property="og:title"')).toBeLessThan(optimized.indexOf('<style '));
+      expect(optimized.indexOf('rel="next"')).toBeLessThan(optimized.indexOf('<style '));
       expect(optimized.indexOf('id="app-seo-json-ld"')).toBeLessThan(optimized.indexOf('<style '));
     } finally {
       rmSync(tempDir, { recursive: true, force: true });

@@ -11,20 +11,8 @@ html {
         tertiary: mat.$yellow-palette
       ),
       typography: (
-        plain-family: (
-          'Inter',
-          'Inter Fallback',
-          'Noto Sans Myanmar',
-          system-ui,
-          sans-serif
-        ),
-        brand-family: (
-          'Inter',
-          'Inter Fallback',
-          'Noto Sans Myanmar',
-          system-ui,
-          sans-serif
-        )
+        plain-family: var(--app-font-family),
+        brand-family: var(--app-font-family)
       ),
       density: 0
     )

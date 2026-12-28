@@ -16,7 +16,7 @@ Search indexing is controlled by a single boolean flag (`allowSearchIndexing`) t
    - `scripts/build-app.mjs` (invoked by `npm run build`, `build:ssr`, `build:static`, and `build:spa`) reads `process.env.ALLOW_SEARCH_INDEXING` (`true`/`false`/`1`/`0`/`yes`/`no`) and forwards `--define APP_ALLOW_SEARCH_INDEXING=<bool>` to Angular CLI without modifying tracked Git files.
    - Works identically across **Hybrid SSR**, **Full SSR**, **Prerendered SSG**, and **Pure SPA** builds.
 3. **SSR Runtime Override (`ALLOW_SEARCH_INDEXING`)**:
-   - `src/server.ts` reads `process.env['ALLOW_SEARCH_INDEXING']` via `resolveRuntimeAllowSearchIndexing()` and forwards it both to `security-headers.middleware.ts` (`X-Robots-Tag: noindex, nofollow`) and via `REQUEST_CONTEXT` into `provideServerSiteConfig()` (`app.config.server.ts`), so dynamic SSR HTML `<meta name="robots">` and `X-Robots-Tag` headers stay in sync immediately without rebuilding.
+   - `src/server/create-starter-server.ts` (invoked by `src/server.ts`) reads `process.env['ALLOW_SEARCH_INDEXING']` via `resolveRuntimeAllowSearchIndexing()` and forwards it both to `security-headers.middleware.ts` (`X-Robots-Tag: noindex, nofollow`) and via `REQUEST_CONTEXT` into `provideServerSiteConfig()` (`app.config.server.ts`), so dynamic SSR HTML `<meta name="robots">` and `X-Robots-Tag` headers stay in sync immediately without rebuilding.
 
 ### What Changes When Indexing Is Disabled (`false`)
 

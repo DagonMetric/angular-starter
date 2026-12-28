@@ -321,7 +321,7 @@ describe('Shared UI Components', () => {
     fixture.componentInstance.accepted.subscribe(acceptedSpy);
 
     const el = fixture.nativeElement as HTMLElement;
-    const banner = el.querySelector('aside.cookie-consent');
+    const banner = el.querySelector('section.cookie-consent');
     expect(banner).not.toBeNull();
     expect(banner?.classList.contains('cookie-consent--right')).toBe(true);
     expect(banner?.classList.contains('cookie-consent--inverse')).toBe(true);

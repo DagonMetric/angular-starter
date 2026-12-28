@@ -162,7 +162,9 @@ const MYANMAR_FONT_PATTERN = /^noto-sans-myanmar-myanmar-400-normal-[0-9A-Za-z_-
 const FONT_PRELOAD_TAG_REGEX = /\r?\n?[ \t]*<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])[^>]*>/gi;
 
 const SEO_HEAD_TAG_REGEX =
-  /(?:<meta\b[^>]*\b(?:name=["'](?:description|robots|twitter:[^"']+)["']|property=["'](?:og:[^"']+|article:[^"']+)["'])[^>]*>|<link\b[^>]*\brel=["'](?:canonical|alternate)["'][^>]*>|<script\b[^>]*\bid=["']app-seo-json-ld["'][^>]*>[\s\S]*?<\/script>)/gi;
+  /(?:<meta\b[^>]*\b(?:name=["'](?:description|robots|twitter:[^"']+)["']|property=["'](?:og:[^"']+|article:[^"']+)["'])[^>]*>|<link\b[^>]*\brel=["'](?:canonical|alternate|prev|next)["'][^>]*>|<script\b[^>]*\bid=["']app-seo-json-ld["'][^>]*>[\s\S]*?<\/script>)/gi;
+
+const UNUSED_CSP_NONCE_ATTR_REGEX = /\s+(?:nonce|ngCspNonce)=["']__CSP_NONCE__["']/gi;
 
 /**
  * Discovers built hashed critical WOFF2 font URLs under `distBrowserDir`.
@@ -213,19 +215,26 @@ export function findCriticalFontPreloadHrefs(distBrowserDir) {
  * @param {string} html
  * @param {{
  *   fonts: { icons: string | null, latin: string | null, myanmar: string | null },
- *   isMyanmar?: boolean
+ *   isMyanmar?: boolean,
+ *   stripUnusedCspNoncePlaceholders?: boolean
  * }} options
  */
 export function optimizeHtmlDocumentHead(html, options) {
-  const headOpenMatch = /<head\b[^>]*>/i.exec(html);
-  const headCloseIndex = html.search(/<\/head>/i);
+  let documentHtml = html;
+  if (options.stripUnusedCspNoncePlaceholders) {
+    documentHtml = documentHtml.replace(UNUSED_CSP_NONCE_ATTR_REGEX, '');
+  }
+
+  const headOpenMatch = /<head\b[^>]*>/i.exec(documentHtml);
+  const headCloseIndex = documentHtml.search(/<\/head>/i);
   if (!headOpenMatch || headCloseIndex === -1) {
-    return html;
+    return documentHtml;
   }
 
   const headStart = headOpenMatch.index + headOpenMatch[0].length;
-  const originalHead = html.slice(headStart, headCloseIndex);
-  const isMyanmarDoc = options.isMyanmar ?? /<html\b[^>]*\blang=["']my\b/i.test(html.slice(0, headOpenMatch.index));
+  const originalHead = documentHtml.slice(headStart, headCloseIndex);
+  const isMyanmarDoc =
+    options.isMyanmar ?? /<html\b[^>]*\blang=["']my\b/i.test(documentHtml.slice(0, headOpenMatch.index));
 
   let workingHead = originalHead.replace(FONT_PRELOAD_TAG_REGEX, '');
 
@@ -263,7 +272,7 @@ export function optimizeHtmlDocumentHead(html, options) {
     }
   }
 
-  return `${html.slice(0, headStart)}${workingHead}${html.slice(headCloseIndex)}`;
+  return `${documentHtml.slice(0, headStart)}${workingHead}${documentHtml.slice(headCloseIndex)}`;
 }
 
 /**
@@ -271,25 +280,29 @@ export function optimizeHtmlDocumentHead(html, options) {
  * `distBrowserDir` and (when present) `distServerDir/index.server.html` (idempotent).
  * @param {string} distBrowserDir
  * @param {string} [distServerDir]
+ * @param {{ stripUnusedCspNoncePlaceholders?: boolean }} [options]
  */
-export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir) {
+export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, options = {}) {
   const fonts = findBuiltCriticalFonts(distBrowserDir);
   const fontHrefs = [fonts.icons, fonts.latin, fonts.myanmar]
     .filter((href) => typeof href === 'string' && href.length > 0)
     .sort();
-  if (fontHrefs.length === 0) {
-    return { fontHrefs: [], fonts, updatedHtmlFiles: 0 };
-  }
+  const stripUnusedCspNoncePlaceholders = options.stripUnusedCspNoncePlaceholders === true;
 
   let updatedHtmlFiles = 0;
 
   /**
    * @param {string} filePath
    * @param {boolean | undefined} isMyanmar
+   * @param {boolean} stripNonces
    */
-  function processHtmlFile(filePath, isMyanmar) {
+  function processHtmlFile(filePath, isMyanmar, stripNonces) {
     const before = readFileSync(filePath, 'utf8');
-    const after = optimizeHtmlDocumentHead(before, { fonts, isMyanmar });
+    const after = optimizeHtmlDocumentHead(before, {
+      fonts,
+      isMyanmar,
+      stripUnusedCspNoncePlaceholders: stripNonces
+    });
     if (after !== before) {
       writeFileSync(filePath, after, 'utf8');
       updatedHtmlFiles += 1;
@@ -307,7 +320,7 @@ export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir) {
       } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) {
         const rel = relative(distBrowserDir, fullPath).replaceAll('\\', '/');
         const isMyanmarPath = rel === 'my/index.html' || rel.startsWith('my/');
-        processHtmlFile(fullPath, isMyanmarPath ? true : undefined);
+        processHtmlFile(fullPath, isMyanmarPath ? true : undefined, stripUnusedCspNoncePlaceholders);
       }
     }
   }
@@ -317,7 +330,7 @@ export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir) {
   if (distServerDir) {
     const serverIndexPath = join(distServerDir, 'index.server.html');
     if (existsSync(serverIndexPath)) {
-      processHtmlFile(serverIndexPath, false);
+      processHtmlFile(serverIndexPath, false, false);
     }
   }
 
@@ -362,7 +375,10 @@ function runCli() {
       }
 
       const distServerDir = join(ROOT, 'dist', 'app', 'server');
-      const headResult = optimizeBuiltHtmlHeads(distBrowserDir, distServerDir);
+      const isStaticOnlyBuild = !existsSync(distServerDir);
+      const headResult = optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, {
+        stripUnusedCspNoncePlaceholders: isStaticOnlyBuild
+      });
       if (headResult.updatedHtmlFiles > 0) {
         process.stdout.write(
           `[build-app] Optimized <head> font preloads & SEO tag order in ${headResult.updatedHtmlFiles} HTML file(s).\n`

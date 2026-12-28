@@ -16,13 +16,12 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
   imports: [MatButton, MatIcon, RouterLink, LocalizedRoutePipe],
   template: `
     @if (visible()) {
-      <aside
+      <section
         class="cookie-consent no-print"
         [class.cookie-consent--inverse]="resolvedUseInverseColorMode()"
         [class.cookie-consent--left]="resolvedPosition() === 'left'"
         [class.cookie-consent--center]="resolvedPosition() === 'center'"
         [class.cookie-consent--right]="resolvedPosition() === 'right'"
-        role="region"
         [attr.aria-label]="languageService.translate('cookieConsent.title')"
       >
         <div class="cookie-consent__content">
@@ -64,7 +63,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
             </button>
           </div>
         </div>
-      </aside>
+      </section>
     }
   `,
   styles: `
@@ -75,6 +74,8 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
       inset-block-end: 3rem;
       inset-inline: var(--app-space-4);
       z-index: var(--app-z-header);
+      max-height: calc(100dvh - 3.5rem);
+      overflow-y: auto;
       padding: var(--app-space-4);
       border: 1px solid var(--mat-sys-outline-variant);
       border-radius: var(--app-radius-md);
@@ -87,6 +88,10 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
         border-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 16%, transparent);
         background-color: var(--mat-sys-inverse-surface);
         color: var(--mat-sys-inverse-on-surface);
+
+        :focus-visible {
+          outline-color: var(--mat-sys-inverse-primary);
+        }
       }
 
       &--center {
@@ -194,7 +199,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
 
     .cookie-consent--inverse .cookie-consent__decline-btn {
       --mat-button-outlined-label-text-color: var(--mat-sys-inverse-on-surface);
-      --mat-button-outlined-outline-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 40%, transparent);
+      --mat-button-outlined-outline-color: color-mix(in srgb, var(--mat-sys-inverse-on-surface) 60%, transparent);
     }
 
     @keyframes cookie-consent-fade-in {

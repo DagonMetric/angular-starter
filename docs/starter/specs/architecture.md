@@ -9,6 +9,7 @@ src/
 ├── app/
 │   ├── config/              # [Project-Specific] Brand identity, nav, project i18n overlays, Zod-validated config tokens
 │   ├── core/                # [Reusable] Brand-agnostic infrastructure
+│   │   ├── analytics/       # Starter-owned consent-gated GA4 gtag & Firebase Analytics adapters
 │   │   ├── i18n/            # Starter-owned generic EN/MY base dictionaries (auto-synced via sync:starter)
 │   │   ├── tokens/          # SSR-safe browser tokens (WINDOW, LOCAL_STORAGE, NAVIGATOR) & config tokens
 │   │   ├── services/        # Single-responsibility services (each with co-located models & specs)
@@ -19,7 +20,8 @@ src/
 │   └── pages/               # [Project-Specific] Routed feature/example pages (Home, About, Privacy, Terms, NotFound)
 ├── environments/            # [Project-Specific] Build-time environment values
 └── server/
-    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, compression, error handler, redirects, SEO files)
+    ├── create-starter-server.ts # [Reusable] Starter-owned Express 5 + Angular SSR server factory & main runner
+    └── middleware/          # [Reusable] Express SSR middleware (security headers, caching, compression, error handler, html-head, redirects, SEO files)
 
 docs/
 ├── project/                 # [Project-Specific] Product PRD, ADRs, team status/roadmap, session handoffs
@@ -32,7 +34,7 @@ scripts/
 
 ### Upstream-First Ownership (`starter-sync.config.json`)
 
-- Every starter-owned reusable layer (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, reusable `src/app/styles/` partials, starter middleware under `src/server/middleware/`, `docs/starter/`, starter `.agents/skills/*`, and starter `scripts/*`) is declared under `include` in `starter-sync.config.json`.
+- Every starter-owned reusable layer (`src/app/core/`, starter components under `src/app/shared/components/`, `src/app/layouts/starter-layout/`, reusable `src/app/styles/` partials, `src/server/create-starter-server.ts`, starter middleware under `src/server/middleware/`, `docs/starter/`, starter `.agents/skills/*`, and starter `scripts/*`) is declared under `include` in `starter-sync.config.json`.
 - In derived projects, treat all starter-owned paths as **read-only**: apply fixes or enhancements in `angular-starter` first, commit there, and sync them downstream via `npm run sync:starter` (enforced offline by `npm run sync:starter -- --check` and `npm run verify:docs-sync`). See [starter-reuse-guide.md](../guides/starter-reuse-guide.md).
 
 ## 2. Dependency Rules
@@ -75,7 +77,7 @@ Configure clean path aliases in `tsconfig.json` so imports remain readable and e
 
 ## 4. Configuration & White-Label DI (`src/app/config/`)
 
-All project-specific settings are provided once at bootstrap in `app.config.ts` (with SSR runtime `SITE_URL` / `ALLOW_SEARCH_INDEXING` overrides via `provideServerSiteConfig()` in `app.config.server.ts`) and validated at startup by the canonical Zod schema in [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (configured with `z.config({ jitless: true })` for strict zero-`eval` CSP):
+All project-specific settings are provided once at bootstrap in `app.config.ts` (with SSR runtime `SITE_URL` / `ALLOW_SEARCH_INDEXING` overrides via `provideServerSiteConfig()` in `app.config.server.ts`) and validated at startup by the canonical Zod schema in [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (configured with `config({ jitless: true })` and tree-shaken named imports for strict zero-`eval` CSP and lean browser bundles):
 
 - **Identity, Environment & SEO**: `appId` (surfaced in `HomePage` Application Information and wired with `environment.appVersion` into `LOGGER_CONFIG.defaultEventProperties`), `siteUrl` (from `environment.siteUrl`, overridable via `SITE_URL`; see [site-url-guide.md](../guides/site-url-guide.md)), `allowSearchIndexing` (from `environment.allowSearchIndexing`, overridable via `ALLOW_SEARCH_INDEXING`; see [search-indexing-guide.md](../guides/search-indexing-guide.md)), and localized identity/Open Graph/JSON-LD metadata (`titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `ogImage*`, `twitterSite`, `contact*`, `address`, `searchUrlTemplate`; see [SeoService](../services/seo/README.md)).
 - **Storage**: `storagePrefix` (e.g., `app:` — namespaced across `ColorModeService`, `TextSizeService`, `LanguageService`, and `CookieConsentService` so keys never collide or hardcode a company name).
@@ -102,7 +104,7 @@ Each reusable core service lives in its own self-contained folder under `src/app
 
 ## 6. SSR & Server Architecture (`src/server/`)
 
-- `src/server.ts` serves the Angular SSR application via Express 5 (including `GET /healthz`).
-- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce, CORP, expanded `Permissions-Policy`, and runtime `allowedHosts` / `X-Robots-Tag`), cache control, zero-dependency Brotli/Gzip compression, production-safe 500 error handling, configurable redirects (including trailing-slash and optional `canonicalHost`), and dynamic SEO files (`/robots.txt` & `/sitemap.xml`).
+- `src/server.ts` stays a thin (~25-line) project entrypoint invoking starter-owned `createStarterServer(...)` and `startStarterServerIfMain(...)` from `src/server/create-starter-server.ts` (including `GET /healthz`, `HEAD` handling, missing static-asset 404 short-circuit, and async Brotli/Gzip compression).
+- Reusable Express middleware under `src/server/middleware/` handles security headers (with per-request CSP nonce, CORP, expanded `Permissions-Policy`, and runtime `allowedHosts` / `X-Robots-Tag`), cache control, zero-dependency Brotli/Gzip compression, production-safe 500 error handling, runtime `<head>` font preload & SEO tag hoisting (`html-head.middleware.ts`), configurable redirects (including trailing-slash, open-redirect protection, and optional `canonicalHost`), and memoized dynamic SEO files (`/robots.txt` & `/sitemap.xml`).
 - Prerendered static routes and server 404 routes are configured in `src/app/app.routes.server.ts`.
 - **Canonical Spec**: See [ssr-and-deployment.md](./ssr-and-deployment.md) for rendering mode presets, PWA setup, security headers, caching rules, and deployment targets.

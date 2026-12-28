@@ -94,7 +94,8 @@ export const appConfig: ApplicationConfig = {
     //   const cookieConsent = inject(CookieConsentService);
     //   const adapter = createFirebaseAnalyticsAdapter(environment.firebaseConfig, {
     //     debugMode: inject(APP_DEBUG_MODE),
-    //     initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed()
+    //     initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed(),
+    //     getAnalyticsConsent: () => cookieConsent.isAnalyticsAllowed()
     //   });
     //
     //   if (adapter && cookieConsent.enabled) {

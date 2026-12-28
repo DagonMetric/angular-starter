@@ -6,7 +6,11 @@ export interface SeoFilesMiddlewareOptions {
   readonly browserDistFolder: string;
   readonly siteUrl: string;
   readonly readFile?: (filePath: string) => string | null;
+  /** Optional Cache-Control header value. Defaults to `public, max-age=3600, stale-while-revalidate=86400`. */
+  readonly cacheControl?: string;
 }
+
+const DEFAULT_SEO_FILES_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate=86400';
 
 function normalizeHttpUrl(rawUrl: string | undefined): string | null {
   const normalized = rawUrl?.trim().replace(/\/+$/, '');
@@ -84,7 +88,10 @@ function defaultReadFile(filePath: string): string | null {
  */
 export function createSeoFilesMiddleware(options: SeoFilesMiddlewareOptions) {
   const readFile = options.readFile ?? defaultReadFile;
+  const shouldMemoize = options.readFile === undefined;
   const normalizedSiteUrl = options.siteUrl.trim().replace(/\/+$/, '');
+  const cacheControl = options.cacheControl?.trim() || DEFAULT_SEO_FILES_CACHE_CONTROL;
+  const memoized = new Map<string, string | null>();
 
   return (req: Request, res: Response, next: NextFunction): void => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -99,19 +106,32 @@ export function createSeoFilesMiddleware(options: SeoFilesMiddlewareOptions) {
     }
 
     const isRobots = requestPath === '/robots.txt';
-    const filePath = join(options.browserDistFolder, isRobots ? 'robots.txt' : 'sitemap.xml');
-    const rawContent = readFile(filePath);
-    if (rawContent === null) {
+    let rewritten: string | null;
+
+    if (shouldMemoize && memoized.has(requestPath)) {
+      rewritten = memoized.get(requestPath) ?? null;
+    } else {
+      const filePath = join(options.browserDistFolder, isRobots ? 'robots.txt' : 'sitemap.xml');
+      const rawContent = readFile(filePath);
+      rewritten =
+        rawContent === null
+          ? null
+          : isRobots
+            ? rewriteRobotsTxtSiteUrl(rawContent, normalizedSiteUrl)
+            : rewriteSitemapXmlSiteUrl(rawContent, normalizedSiteUrl);
+
+      if (shouldMemoize) {
+        memoized.set(requestPath, rewritten);
+      }
+    }
+
+    if (rewritten === null) {
       next();
       return;
     }
 
-    const rewritten = isRobots
-      ? rewriteRobotsTxtSiteUrl(rawContent, normalizedSiteUrl)
-      : rewriteSitemapXmlSiteUrl(rawContent, normalizedSiteUrl);
-
     res.setHeader('Content-Type', isRobots ? 'text/plain; charset=utf-8' : 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', cacheControl);
     res.status(200).send(rewritten);
   };
 }

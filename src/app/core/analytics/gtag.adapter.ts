@@ -162,16 +162,19 @@ export function createGtagAdapter(
 
   gtagWindow.gtag = rawGtag;
 
+  const hasExplicitConsentState = options.analyticsConsentGranted !== undefined;
   const consentGranted = options.analyticsConsentGranted !== false;
 
-  if (!consentGranted) {
+  if (hasExplicitConsentState) {
     rawGtag('consent', 'default', {
-      analytics_storage: 'denied',
+      analytics_storage: consentGranted ? 'granted' : 'denied',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
-  } else {
+  }
+
+  if (consentGranted) {
     ensureGtagScriptLoaded(normalizedId, {
       windowRef: options.windowRef,
       documentRef: options.documentRef,
@@ -216,12 +219,14 @@ export function provideGtagAnalytics(
         const debugMode = inject(APP_DEBUG_MODE);
         const cookieConsent = inject(CookieConsentService, { optional: true });
 
+        const initialConsent = cookieConsent?.enabled ? cookieConsent.isAnalyticsAllowed() : undefined;
+
         const gtag = createGtagAdapter(normalizedId, {
           windowRef,
           documentRef,
           cspNonce,
           debugMode,
-          analyticsConsentGranted: cookieConsent ? cookieConsent.isAnalyticsAllowed() : true,
+          analyticsConsentGranted: initialConsent,
           sendPageView: options?.sendPageView
         });
 
@@ -229,32 +234,46 @@ export function provideGtagAnalytics(
           return createGtagLogSink({ measurementId: '', disabled: true });
         }
 
+        let lastSyncedConsent = initialConsent ?? true;
+
+        const syncConsent = (allowed: boolean): void => {
+          if (allowed === lastSyncedConsent) {
+            return;
+          }
+          lastSyncedConsent = allowed;
+          if (allowed && windowRef) {
+            ensureGtagScriptLoaded(normalizedId, {
+              windowRef,
+              documentRef,
+              cspNonce
+            });
+          }
+          if (windowRef) {
+            (windowRef as GtagWindow).gtag?.('consent', 'update', {
+              analytics_storage: allowed ? 'granted' : 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied'
+            });
+          }
+        };
+
         if (cookieConsent?.enabled) {
-          let initialized = false;
           effect(() => {
-            const allowed = cookieConsent.isAnalyticsAllowed();
-            if (!initialized) {
-              initialized = true;
-              return;
-            }
-            if (allowed && windowRef) {
-              ensureGtagScriptLoaded(normalizedId, {
-                windowRef,
-                documentRef,
-                cspNonce
-              });
-            }
-            if (windowRef) {
-              (windowRef as GtagWindow).gtag?.('consent', 'update', {
-                analytics_storage: allowed ? 'granted' : 'denied'
-              });
-            }
+            syncConsent(cookieConsent.isAnalyticsAllowed());
           });
         }
 
         const consentGuardedGtag: GtagFunction = (command, targetOrEvent, params) => {
-          if (cookieConsent && !cookieConsent.isAnalyticsAllowed() && command === 'event') {
-            return;
+          if (cookieConsent?.enabled) {
+            const allowed = cookieConsent.isAnalyticsAllowed();
+            if (!allowed && command === 'event') {
+              return;
+            }
+            // Eagerly flush consent update + script load before forwarding synchronous post-accept events (e.g. accept_cookies)
+            if (allowed !== lastSyncedConsent) {
+              syncConsent(allowed);
+            }
           }
           gtag(command, targetOrEvent, params);
         };

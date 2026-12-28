@@ -45,6 +45,23 @@ function hasFileExtension(pathname: string): boolean {
   return lastSegment.includes('.');
 }
 
+function isSafeRelativeRedirectPath(pathname: string): boolean {
+  if (!pathname.startsWith('/') || pathname.startsWith('//') || pathname.includes('\\')) {
+    return false;
+  }
+  for (let i = 0; i < pathname.length; i += 1) {
+    const code = pathname.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return false;
+    }
+  }
+  try {
+    return new URL(pathname, 'https://example.invalid').origin === 'https://example.invalid';
+  } catch {
+    return false;
+  }
+}
+
 export function createRedirectsMiddleware(rules: readonly RedirectRule[], options: RedirectsMiddlewareOptions = {}) {
   const stripTrailingSlash = options.stripTrailingSlash !== false;
   const canonicalHost = normalizeHost(options.canonicalHost);
@@ -61,15 +78,15 @@ export function createRedirectsMiddleware(rules: readonly RedirectRule[], option
     if (canonicalHost && (method === 'GET' || method === 'HEAD') && !isLocalOrIpHost(canonicalHost)) {
       const requestHost = normalizeHost(req.get('x-forwarded-host') ?? req.get('host'));
       const wwwHost = canonicalHost.startsWith('www.') ? canonicalHost.slice(4) : `www.${canonicalHost}`;
-      if (requestHost && requestHost === wwwHost && !req.path.startsWith('//')) {
-        const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
-        const protocol = forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : 'https';
+      if (requestHost && requestHost === wwwHost && isSafeRelativeRedirectPath(req.path)) {
         const destinationPath =
           stripTrailingSlash && req.path.length > 1 && req.path.endsWith('/') && !hasFileExtension(req.path)
             ? normalizePath(req.path)
             : req.path;
-        res.redirect(301, `${protocol}://${canonicalHost}${destinationPath}${queryString}`);
-        return;
+        if (isSafeRelativeRedirectPath(destinationPath)) {
+          res.redirect(301, `https://${canonicalHost}${destinationPath}${queryString}`);
+          return;
+        }
       }
     }
 
@@ -99,11 +116,11 @@ export function createRedirectsMiddleware(rules: readonly RedirectRule[], option
       stripTrailingSlash &&
       (method === 'GET' || method === 'HEAD') &&
       req.path.length > 1 &&
-      !req.path.startsWith('//') &&
+      isSafeRelativeRedirectPath(req.path) &&
       req.path.endsWith('/')
     ) {
       const canonicalPath = normalizePath(req.path);
-      if (canonicalPath !== '/' && !canonicalPath.startsWith('//') && !hasFileExtension(canonicalPath)) {
+      if (canonicalPath !== '/' && isSafeRelativeRedirectPath(canonicalPath) && !hasFileExtension(canonicalPath)) {
         res.redirect(301, `${canonicalPath}${queryString}`);
         return;
       }
