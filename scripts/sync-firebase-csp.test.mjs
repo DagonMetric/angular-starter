@@ -141,4 +141,20 @@ describe('sync-firebase-csp script', () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it('preserves and inserts Trusted Types directives before upgrade-insecure-requests when enabled', () => {
+    const baseCsp = "default-src 'self'; script-src 'self'; upgrade-insecure-requests";
+    const withTt = updateCspScriptSrcHashes(baseCsp, ["'sha256-xyz='"], null, { trustedTypes: true });
+    assert.equal(
+      withTt,
+      "default-src 'self'; script-src 'self' 'sha256-xyz='; trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag goog#html; require-trusted-types-for 'script'; upgrade-insecure-requests"
+    );
+
+    // Merges existing custom trusted-types policy without losing it
+    const customCsp =
+      "default-src 'self'; script-src 'self'; trusted-types custom#policy angular; require-trusted-types-for 'script'; upgrade-insecure-requests";
+    const merged = updateCspScriptSrcHashes(customCsp, ["'sha256-xyz='"], null, { trustedTypes: true });
+    assert.ok(merged.includes('trusted-types custom#policy angular angular#bundler'));
+    assert.ok(merged.includes("require-trusted-types-for 'script'"));
+  });
 });

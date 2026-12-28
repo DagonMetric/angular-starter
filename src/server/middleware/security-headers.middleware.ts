@@ -20,7 +20,7 @@ export interface ContentSecurityPolicyOptions {
   readonly isDev?: boolean;
   /** Keep legacy CSP1/2 fallback tokens (`https: 'unsafe-inline'`) alongside `'nonce-...' 'strict-dynamic'`. Defaults to `true`. */
   readonly legacyScriptFallback?: boolean;
-  /** Emit Trusted Types directives (`require-trusted-types-for 'script'`). Defaults to `false`. */
+  /** Emit Trusted Types directives (`require-trusted-types-for 'script'`). Defaults to `true` in production. */
   readonly trustedTypes?: boolean;
   /** Trusted Types policy allowlist when `trustedTypes` is `true`. */
   readonly trustedTypesPolicies?: readonly string[];
@@ -103,7 +103,7 @@ export function buildContentSecurityPolicy(options: ContentSecurityPolicyOptions
     upgradeInsecureRequests = false,
     isDev = false,
     legacyScriptFallback = true,
-    trustedTypes = false,
+    trustedTypes = true,
     trustedTypesPolicies,
     reportTo
   } = options;

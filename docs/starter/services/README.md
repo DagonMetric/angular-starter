@@ -26,7 +26,7 @@ This directory contains the **single source of truth** documentation, architectu
 - **Debug Mode Token**: [src/app/core/tokens/debug-mode.token.ts](../../../src/app/core/tokens/debug-mode.token.ts) (`APP_DEBUG_MODE`, `DEBUG_MODE_CONFIG`, `provideDebugModeConfig`)
 - **HTTP Interceptors**: [src/app/core/interceptors/http-error-logging.interceptor.ts](../../../src/app/core/interceptors/http-error-logging.interceptor.ts) (`httpErrorLoggingInterceptor`)
 - **Preference Storage Token (Browser + SSR Cookie)**: [src/app/core/tokens/preference-storage.token.ts](../../../src/app/core/tokens/preference-storage.token.ts) (`PREFERENCE_STORAGE`, `PreferenceStorage`, `providePreferenceStorage`, `parseCookieHeader`, `serializePreferenceCookie`)
-- **Site Config Token**: [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (`SITE_CONFIG`, `provideSiteConfig`, `provideServerSiteConfig`, `ServerSiteConfigContext`, Zod schemas)
+- **Site Config Token & SSR Validation Schema**: [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (`SITE_CONFIG`, `provideSiteConfig`, `provideServerSiteConfig`, `ServerSiteConfigContext`) and [src/app/core/tokens/site-config.schema.ts](../../../src/app/core/tokens/site-config.schema.ts) (`getSiteConfigSchema`, `validateSiteConfig`, lazy SSR-only Zod validation so `zod` tree-shakes out of browser `main.js`)
 - **URL Query Param Helpers**: [src/app/core/utils/url-query-params.ts](../../../src/app/core/utils/url-query-params.ts) (`readQueryParamFromUrl`, `readQueryParamFromLocation`, `removeQueryParamFromUrl`)
 
 ## Per-Service Folder Structure

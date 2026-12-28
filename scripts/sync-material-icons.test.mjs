@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { scanUsedMaterialIcons } from './sync-material-icons.mjs';
+import { readExtraIconNames, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 
 describe('sync-material-icons scanner', () => {
   it('returns an empty list when the source directory does not exist', () => {
@@ -55,6 +55,22 @@ describe('sync-material-icons scanner', () => {
         'light_mode',
         'settings'
       ]);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('reads optional project-owned extra icon names from JSON config and returns empty array when absent', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-extra-icons-test-'));
+    try {
+      const configPath = join(tempDir, 'material-icons.extra.json');
+      assert.deepEqual(readExtraIconNames(configPath), []);
+
+      writeFileSync(configPath, JSON.stringify({ icons: ['print', 'history', 'Invalid-Icon', 'print'] }), 'utf8');
+      assert.deepEqual(readExtraIconNames(configPath), ['history', 'print']);
+
+      writeFileSync(configPath, JSON.stringify(['search', 'cookie']), 'utf8');
+      assert.deepEqual(readExtraIconNames(configPath), ['cookie', 'search']);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

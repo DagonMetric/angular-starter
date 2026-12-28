@@ -15,6 +15,8 @@ const brotliCompressAsync = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
 
 const DEFAULT_THRESHOLD_BYTES = 1024;
+export const DEFAULT_BROTLI_QUALITY = 5;
+export const DEFAULT_GZIP_LEVEL = 6;
 const COMPRESSIBLE_CONTENT_TYPE =
   /^(?:text\/(?!event-stream\b)|application\/(?:javascript|ecmascript|json|ld\+json|manifest\+json|xml|xhtml\+xml|rss\+xml|atom\+xml)|image\/svg\+xml)/i;
 const NO_TRANSFORM_PATTERN = /(?:^|,)\s*no-transform\b/i;
@@ -88,11 +90,13 @@ export function compressBuffer(data: Buffer, encoding: CompressionEncoding): Buf
   if (encoding === 'br') {
     return brotliCompressSync(data, {
       params: {
-        [zlibConstants.BROTLI_PARAM_QUALITY]: 4
+        [zlibConstants.BROTLI_PARAM_QUALITY]: DEFAULT_BROTLI_QUALITY,
+        [zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
+        [zlibConstants.BROTLI_PARAM_SIZE_HINT]: data.byteLength
       }
     });
   }
-  return gzipSync(data, { level: 6 });
+  return gzipSync(data, { level: DEFAULT_GZIP_LEVEL });
 }
 
 /**
@@ -104,11 +108,13 @@ export async function compressBufferAsync(data: Buffer, encoding: CompressionEnc
   if (encoding === 'br') {
     return brotliCompressAsync(data, {
       params: {
-        [zlibConstants.BROTLI_PARAM_QUALITY]: 4
+        [zlibConstants.BROTLI_PARAM_QUALITY]: DEFAULT_BROTLI_QUALITY,
+        [zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
+        [zlibConstants.BROTLI_PARAM_SIZE_HINT]: data.byteLength
       }
     });
   }
-  return gzipAsync(data, { level: 6 });
+  return gzipAsync(data, { level: DEFAULT_GZIP_LEVEL });
 }
 
 /**
@@ -246,6 +252,14 @@ export function createCompressionMiddleware(options: CompressionMiddlewareOption
         }
       }
 
+      const rawContentLength = res.getHeader('Content-Length');
+      const sizeHint =
+        rawContentLength !== undefined
+          ? typeof rawContentLength === 'number'
+            ? rawContentLength
+            : Number.parseInt(String(rawContentLength), 10)
+          : undefined;
+
       appendVaryAcceptEncoding(res);
       res.removeHeader('Content-Length');
       weakenStrongEtag(res);
@@ -255,10 +269,14 @@ export function createCompressionMiddleware(options: CompressionMiddlewareOption
         encoding === 'br'
           ? createBrotliCompress({
               params: {
-                [zlibConstants.BROTLI_PARAM_QUALITY]: 4
+                [zlibConstants.BROTLI_PARAM_QUALITY]: DEFAULT_BROTLI_QUALITY,
+                [zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
+                ...(typeof sizeHint === 'number' && Number.isFinite(sizeHint) && sizeHint > 0
+                  ? { [zlibConstants.BROTLI_PARAM_SIZE_HINT]: sizeHint }
+                  : {})
               }
             })
-          : createGzip({ level: 6 });
+          : createGzip({ level: DEFAULT_GZIP_LEVEL });
 
       let waitingForSocketDrain = false;
       compressor.on('data', (chunk: Buffer) => {

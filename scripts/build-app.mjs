@@ -7,8 +7,9 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { brotliCompressSync, gzipSync, constants as zlibConstants } from 'node:zlib';
 
 import { normalizeSiteUrl, resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
 
@@ -111,6 +112,23 @@ export function extractBuildConfiguration(cliArgs = []) {
 }
 
 /**
+ * Returns `true` when the active build is a static/SPA build (by `--configuration` tokens
+ * `static` or `spa`, or when `dist/app/server` does not exist on disk). Checking configuration
+ * tokens prevents stale `dist/app/server` directories from previous SSR builds from misclassifying
+ * static/SPA builds as SSR.
+ */
+export function isStaticOnlyBuild(cliArgs = [], distServerDir = join(ROOT, 'dist', 'app', 'server')) {
+  const configTokens = extractBuildConfiguration(cliArgs)
+    .split(',')
+    .map((token) => token.trim().toLowerCase())
+    .filter(Boolean);
+  if (configTokens.includes('static') || configTokens.includes('spa')) {
+    return true;
+  }
+  return !existsSync(distServerDir);
+}
+
+/**
  * Resolves the effective `siteUrl` for a build from explicit CLI `--define`,
  * `SITE_URL` env var, or the active Angular build configuration's environment file.
  */
@@ -156,8 +174,20 @@ export function buildNgBuildArgs(cliArgs = [], env = process.env) {
 }
 
 const ICONS_FONT_PATTERN = /^material-symbols-outlined-[0-9A-Za-z_-]{8}\.woff2$/;
+const LATIN_VARIABLE_FONT_PATTERN = /^inter-latin-wght-normal-[0-9A-Za-z_-]{8}\.woff2$/;
 const LATIN_FONT_PATTERN = /^inter-latin-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const LATIN_HEADING_FONT_PATTERN = /^inter-latin-600-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const MYANMAR_VARIABLE_FONT_PATTERN = /^noto-sans-myanmar-myanmar-wght-normal-[0-9A-Za-z_-]{8}\.woff2$/;
 const MYANMAR_FONT_PATTERN = /^noto-sans-myanmar-myanmar-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const MYANMAR_HEADING_FONT_PATTERN = /^noto-sans-myanmar-myanmar-600-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+
+const MAIN_BUNDLE_PATTERN = /^main-[0-9A-Za-z_-]{8}\.js$/;
+const JS_CHUNK_PATTERN = /^chunk-[0-9A-Za-z_-]{8}\.js$/;
+const MY_TRANSLATIONS_IMPORT_PATTERN = /["']\.\/(chunk-[0-9A-Za-z_-]{8}\.js)["']\)\.then\([^)]*MY_TRANSLATIONS\b/;
+const MY_TRANSLATIONS_EXPORT_PATTERN = /\bMY_TRANSLATIONS\b/;
+
+const PRECOMPRESS_EXTENSIONS = new Set(['.js', '.mjs', '.css', '.svg', '.json', '.webmanifest']);
+const PRECOMPRESS_MIN_BYTES = 1024;
 
 const FONT_PRELOAD_TAG_REGEX = /\r?\n?[ \t]*<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])[^>]*>/gi;
 
@@ -168,13 +198,28 @@ const UNUSED_CSP_NONCE_ATTR_REGEX = /\s+(?:nonce|ngCspNonce)=["']__CSP_NONCE__["
 
 /**
  * Discovers built hashed critical WOFF2 font URLs under `distBrowserDir`.
+ * Prefers variable WOFF2 fonts (`*-wght-normal-*`) when present, otherwise pairs body (`400`)
+ * and heading/LCP (`600`) weights.
  * @param {string} distBrowserDir
  */
 export function findBuiltCriticalFonts(distBrowserDir) {
-  /** @type {{ icons: string | null, latin: string | null, myanmar: string | null }} */
-  const found = { icons: null, latin: null, myanmar: null };
+  /** @type {string | null} */
+  let icons = null;
+  /** @type {string | null} */
+  let latinVariable = null;
+  /** @type {string | null} */
+  let latin400 = null;
+  /** @type {string | null} */
+  let latin600 = null;
+  /** @type {string | null} */
+  let myanmarVariable = null;
+  /** @type {string | null} */
+  let myanmar400 = null;
+  /** @type {string | null} */
+  let myanmar600 = null;
+
   if (!existsSync(distBrowserDir)) {
-    return found;
+    return { icons: null, latin: null, latinHeading: null, myanmar: null, myanmarHeading: null };
   }
 
   function walk(dir) {
@@ -184,19 +229,70 @@ export function findBuiltCriticalFonts(distBrowserDir) {
         walk(fullPath);
       } else if (entry.isFile()) {
         const href = `/${relative(distBrowserDir, fullPath).replaceAll('\\', '/')}`;
-        if (!found.icons && ICONS_FONT_PATTERN.test(entry.name)) {
-          found.icons = href;
-        } else if (!found.latin && LATIN_FONT_PATTERN.test(entry.name)) {
-          found.latin = href;
-        } else if (!found.myanmar && MYANMAR_FONT_PATTERN.test(entry.name)) {
-          found.myanmar = href;
+        if (!icons && ICONS_FONT_PATTERN.test(entry.name)) {
+          icons = href;
+        } else if (!latinVariable && LATIN_VARIABLE_FONT_PATTERN.test(entry.name)) {
+          latinVariable = href;
+        } else if (!latin400 && LATIN_FONT_PATTERN.test(entry.name)) {
+          latin400 = href;
+        } else if (!latin600 && LATIN_HEADING_FONT_PATTERN.test(entry.name)) {
+          latin600 = href;
+        } else if (!myanmarVariable && MYANMAR_VARIABLE_FONT_PATTERN.test(entry.name)) {
+          myanmarVariable = href;
+        } else if (!myanmar400 && MYANMAR_FONT_PATTERN.test(entry.name)) {
+          myanmar400 = href;
+        } else if (!myanmar600 && MYANMAR_HEADING_FONT_PATTERN.test(entry.name)) {
+          myanmar600 = href;
         }
       }
     }
   }
 
   walk(distBrowserDir);
-  return found;
+
+  return {
+    icons,
+    latin: latinVariable ?? latin400,
+    latinHeading: latinVariable ? null : latin600,
+    myanmar: myanmarVariable ?? myanmar400,
+    myanmarHeading: myanmarVariable ? null : myanmar600
+  };
+}
+
+/**
+ * Discovers built lazy non-default locale i18n chunks (e.g. `MY_TRANSLATIONS`) under `distBrowserDir`
+ * so Myanmar HTML files can include an early `<link rel="modulepreload">`.
+ * @param {string} distBrowserDir
+ */
+export function findBuiltLocaleChunks(distBrowserDir) {
+  if (!existsSync(distBrowserDir)) {
+    return { myanmarI18n: null };
+  }
+
+  const rootEntries = readdirSync(distBrowserDir, { withFileTypes: true }).filter((entry) => entry.isFile());
+
+  for (const entry of rootEntries) {
+    if (!MAIN_BUNDLE_PATTERN.test(entry.name)) {
+      continue;
+    }
+    const source = readFileSync(join(distBrowserDir, entry.name), 'utf8');
+    const match = MY_TRANSLATIONS_IMPORT_PATTERN.exec(source);
+    if (match?.[1] && existsSync(join(distBrowserDir, match[1]))) {
+      return { myanmarI18n: `/${match[1]}` };
+    }
+  }
+
+  for (const entry of rootEntries) {
+    if (!JS_CHUNK_PATTERN.test(entry.name)) {
+      continue;
+    }
+    const source = readFileSync(join(distBrowserDir, entry.name), 'utf8');
+    if (MY_TRANSLATIONS_EXPORT_PATTERN.test(source)) {
+      return { myanmarI18n: `/${entry.name}` };
+    }
+  }
+
+  return { myanmarI18n: null };
 }
 
 /**
@@ -205,16 +301,40 @@ export function findBuiltCriticalFonts(distBrowserDir) {
  */
 export function findCriticalFontPreloadHrefs(distBrowserDir) {
   const fonts = findBuiltCriticalFonts(distBrowserDir);
-  return [fonts.icons, fonts.latin, fonts.myanmar].filter((href) => typeof href === 'string' && href.length > 0).sort();
+  return [
+    ...new Set(
+      [fonts.icons, fonts.latin, fonts.latinHeading, fonts.myanmar, fonts.myanmarHeading].filter(
+        (href) => typeof href === 'string' && href.length > 0
+      )
+    )
+  ].sort();
+}
+
+function hasModulePreload(headHtml, href) {
+  const bare = href.replace(/^\//, '');
+  return (
+    headHtml.includes(`rel="modulepreload" href="${href}"`) ||
+    headHtml.includes(`rel="modulepreload" href="${bare}"`) ||
+    headHtml.includes(`rel='modulepreload' href='${href}'`) ||
+    headHtml.includes(`rel='modulepreload' href='${bare}'`)
+  );
 }
 
 /**
  * Optimizes a single HTML document's `<head>` by placing locale-aware critical font preloads
- * directly after `<meta name="viewport">` and hoisting SEO metadata before inlined `<style>` tags.
+ * directly after `<meta name="viewport">`, hoisting SEO metadata before inlined `<style>` tags,
+ * and preloading the active lazy non-default locale i18n chunk on Myanmar pages.
  * Leaves executable inline `<script>` bodies untouched so CSP SHA-256 hashes stay valid.
  * @param {string} html
  * @param {{
- *   fonts: { icons: string | null, latin: string | null, myanmar: string | null },
+ *   fonts: {
+ *     icons: string | null,
+ *     latin: string | null,
+ *     latinHeading?: string | null,
+ *     myanmar: string | null,
+ *     myanmarHeading?: string | null
+ *   },
+ *   localeChunks?: { myanmarI18n: string | null },
  *   isMyanmar?: boolean,
  *   stripUnusedCspNoncePlaceholders?: boolean
  * }} options
@@ -238,9 +358,10 @@ export function optimizeHtmlDocumentHead(html, options) {
 
   let workingHead = originalHead.replace(FONT_PRELOAD_TAG_REGEX, '');
 
-  const desiredFontHrefs = [options.fonts.icons, isMyanmarDoc ? options.fonts.myanmar : options.fonts.latin].filter(
-    (href) => typeof href === 'string' && href.length > 0
-  );
+  const rawFontHrefs = isMyanmarDoc
+    ? [options.fonts.icons, options.fonts.myanmar, options.fonts.myanmarHeading]
+    : [options.fonts.icons, options.fonts.latin, options.fonts.latinHeading];
+  const desiredFontHrefs = [...new Set(rawFontHrefs.filter((href) => typeof href === 'string' && href.length > 0))];
   const preloadMarkup = desiredFontHrefs
     .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`)
     .join('');
@@ -272,11 +393,16 @@ export function optimizeHtmlDocumentHead(html, options) {
     }
   }
 
+  const myanmarI18nHref = isMyanmarDoc ? options.localeChunks?.myanmarI18n : null;
+  if (myanmarI18nHref && !hasModulePreload(workingHead, myanmarI18nHref)) {
+    workingHead = `${workingHead}<link rel="modulepreload" href="${myanmarI18nHref}">`;
+  }
+
   return `${documentHtml.slice(0, headStart)}${workingHead}${documentHtml.slice(headCloseIndex)}`;
 }
 
 /**
- * Optimizes `<head>` font preloads and SEO tag order across every built `.html` file in
+ * Optimizes `<head>` font preloads, locale chunk preloads, and SEO tag order across every built `.html` file in
  * `distBrowserDir` and (when present) `distServerDir/index.server.html` (idempotent).
  * @param {string} distBrowserDir
  * @param {string} [distServerDir]
@@ -284,9 +410,8 @@ export function optimizeHtmlDocumentHead(html, options) {
  */
 export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, options = {}) {
   const fonts = findBuiltCriticalFonts(distBrowserDir);
-  const fontHrefs = [fonts.icons, fonts.latin, fonts.myanmar]
-    .filter((href) => typeof href === 'string' && href.length > 0)
-    .sort();
+  const localeChunks = findBuiltLocaleChunks(distBrowserDir);
+  const fontHrefs = findCriticalFontPreloadHrefs(distBrowserDir);
   const stripUnusedCspNoncePlaceholders = options.stripUnusedCspNoncePlaceholders === true;
 
   let updatedHtmlFiles = 0;
@@ -300,6 +425,7 @@ export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, options = 
     const before = readFileSync(filePath, 'utf8');
     const after = optimizeHtmlDocumentHead(before, {
       fonts,
+      localeChunks,
       isMyanmar,
       stripUnusedCspNoncePlaceholders: stripNonces
     });
@@ -334,7 +460,67 @@ export function optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, options = 
     }
   }
 
-  return { fontHrefs, fonts, updatedHtmlFiles };
+  return { fontHrefs, fonts, localeChunks, updatedHtmlFiles };
+}
+
+/**
+ * Pre-compresses compressible static assets under `distBrowserDir` into `.br` (Brotli quality 11,
+ * text mode) and `.gz` (Gzip level 9) sidecar files for SSR Express deployments so static bundles
+ * ship at maximum compression ratio with zero per-request compression CPU overhead.
+ * @param {string} distBrowserDir
+ * @param {{ minBytes?: number }} [options]
+ */
+export function precompressStaticAssets(distBrowserDir, options = {}) {
+  const minBytes = Math.max(0, options.minBytes ?? PRECOMPRESS_MIN_BYTES);
+  let brotliCount = 0;
+  let gzipCount = 0;
+
+  if (!existsSync(distBrowserDir)) {
+    return { brotliCount, gzipCount };
+  }
+
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+        continue;
+      }
+      if (!entry.isFile()) {
+        continue;
+      }
+      const ext = extname(entry.name).toLowerCase();
+      if (!PRECOMPRESS_EXTENSIONS.has(ext)) {
+        continue;
+      }
+
+      const raw = readFileSync(fullPath);
+      if (raw.byteLength < minBytes) {
+        continue;
+      }
+
+      const br = brotliCompressSync(raw, {
+        params: {
+          [zlibConstants.BROTLI_PARAM_QUALITY]: 11,
+          [zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
+          [zlibConstants.BROTLI_PARAM_SIZE_HINT]: raw.byteLength
+        }
+      });
+      if (br.byteLength < raw.byteLength) {
+        writeFileSync(`${fullPath}.br`, br);
+        brotliCount += 1;
+      }
+
+      const gz = gzipSync(raw, { level: 9 });
+      if (gz.byteLength < raw.byteLength) {
+        writeFileSync(`${fullPath}.gz`, gz);
+        gzipCount += 1;
+      }
+    }
+  }
+
+  walk(distBrowserDir);
+  return { brotliCount, gzipCount };
 }
 
 /**
@@ -375,14 +561,23 @@ function runCli() {
       }
 
       const distServerDir = join(ROOT, 'dist', 'app', 'server');
-      const isStaticOnlyBuild = !existsSync(distServerDir);
-      const headResult = optimizeBuiltHtmlHeads(distBrowserDir, distServerDir, {
-        stripUnusedCspNoncePlaceholders: isStaticOnlyBuild
+      const staticOnly = isStaticOnlyBuild(cliArgs, distServerDir);
+      const headResult = optimizeBuiltHtmlHeads(distBrowserDir, staticOnly ? undefined : distServerDir, {
+        stripUnusedCspNoncePlaceholders: staticOnly
       });
       if (headResult.updatedHtmlFiles > 0) {
         process.stdout.write(
-          `[build-app] Optimized <head> font preloads & SEO tag order in ${headResult.updatedHtmlFiles} HTML file(s).\n`
+          `[build-app] Optimized <head> font/locale preloads & SEO tag order in ${headResult.updatedHtmlFiles} HTML file(s).\n`
         );
+      }
+
+      if (!staticOnly) {
+        const precompressed = precompressStaticAssets(distBrowserDir);
+        if (precompressed.brotliCount > 0 || precompressed.gzipCount > 0) {
+          process.stdout.write(
+            `[build-app] Pre-compressed static assets for SSR (${precompressed.brotliCount} .br, ${precompressed.gzipCount} .gz).\n`
+          );
+        }
       }
     }
   }

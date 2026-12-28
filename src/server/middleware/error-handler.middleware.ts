@@ -27,6 +27,7 @@ export function createErrorHandlerMiddleware(options: ErrorHandlerMiddlewareOpti
     const message = isDev && err instanceof Error && err.message.trim() ? err.message.trim() : 'Internal Server Error';
 
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
     const accept = req.get('accept') ?? '';
     if (accept.includes('application/json')) {

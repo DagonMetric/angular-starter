@@ -76,6 +76,8 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
       const headers = response?.headers() ?? {};
       expect(headers['content-security-policy']).toContain('nonce-');
       expect(headers['content-security-policy']).toContain("'strict-dynamic'");
+      expect(headers['content-security-policy']).toContain('trusted-types ');
+      expect(headers['content-security-policy']).toContain("require-trusted-types-for 'script'");
       expect(headers['x-content-type-options']).toBe('nosniff');
       expect(headers['x-frame-options']).toBe('DENY');
       expect(headers['cache-control']).toBe('private, no-store');
@@ -149,6 +151,8 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
     expect(preloadIdx).toBeLessThan(styleIdx);
     expect(ogIdx).toBeLessThan(styleIdx);
     expect(myHtml).toContain('noto-sans-myanmar-myanmar-400-normal');
+    expect(myHtml).toContain('noto-sans-myanmar-myanmar-600-normal');
+    expect(myHtml).toMatch(/<link rel="modulepreload" href="\/chunk-[0-9A-Za-z_-]{8}\.js">/);
 
     const chunkCacheHeaders: string[] = [];
     page.on('response', (res) => {

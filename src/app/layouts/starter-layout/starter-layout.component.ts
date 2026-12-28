@@ -23,6 +23,7 @@ import {
   ActivatedRoute,
   type ActivatedRouteSnapshot,
   NavigationEnd,
+  ResolveEnd,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -96,6 +97,16 @@ export interface StarterLayoutRouteData {
    * or sidebars beside `--app-content-max-width`, or for full-bleed hero bands.
    */
   readonly fullBleedMain?: boolean;
+  /**
+   * Overrides `topNavigation.showNavIn` for this route (and its descendant routes unless overridden),
+   * e.g. `'none'` to hide primary navigation on error/404 or focused checkout routes.
+   */
+  readonly showNavIn?: TopNavLocation;
+  /**
+   * Shorthand route data flag that hides the secondary toolbar navigation (`showNavIn: 'none'`)
+   * for this route (and its descendant routes unless overridden with `false`).
+   */
+  readonly hideSecondaryToolbar?: boolean;
 }
 
 interface SettingsDialogDeps {
@@ -289,6 +300,7 @@ export class StarterLayoutComponent {
 
   private readonly besideBrandFits = signal(true);
   private readonly routeFullBleedMain = signal(this.resolveRouteFullBleedMain());
+  private readonly routeShowNavIn = signal<TopNavLocation | undefined>(this.resolveRouteShowNavIn());
   private cachedContentMaxWidth: number | null = null;
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
@@ -340,7 +352,7 @@ export class StarterLayoutComponent {
     () => this.layoutConfigService.overrides().titleMobileMode ?? this.titleMobileMode()
   );
   protected readonly effectiveShowNavIn = computed(
-    () => this.layoutConfigService.overrides().showNavIn ?? this.showNavIn()
+    () => this.layoutConfigService.overrides().showNavIn ?? this.routeShowNavIn() ?? this.showNavIn()
   );
   protected readonly effectiveTopNavPosition = computed<TopToolbarNavPosition>(() => {
     if (!this.effectiveUseContentContainer() || this.isBesideBrandFallback()) {
@@ -649,11 +661,19 @@ export class StarterLayoutComponent {
   constructor() {
     this.router.events
       .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        filter(
+          (event): event is ResolveEnd | NavigationEnd => event instanceof ResolveEnd || event instanceof NavigationEnd
+        ),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
+        if (event instanceof ResolveEnd) {
+          this.routeFullBleedMain.set(this.resolveRouteFullBleedMain(event.state.root));
+          this.routeShowNavIn.set(this.resolveRouteShowNavIn(event.state.root));
+          return;
+        }
         this.routeFullBleedMain.set(this.resolveRouteFullBleedMain());
+        this.routeShowNavIn.set(this.resolveRouteShowNavIn());
         this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
         if (this.isBrowser) {
           this.handleSettingsDialogUrl(event.urlAfterRedirects);
@@ -1038,8 +1058,8 @@ export class StarterLayoutComponent {
     void this.openSettingsDialog(section);
   }
 
-  private resolveRouteFullBleedMain(): boolean {
-    let current: ActivatedRouteSnapshot | null = this.activatedRoute?.snapshot ?? null;
+  private resolveRouteFullBleedMain(root?: ActivatedRouteSnapshot | null): boolean {
+    let current: ActivatedRouteSnapshot | null = root ?? this.activatedRoute?.snapshot ?? null;
     let fullBleed = false;
     while (current) {
       if (typeof current.data['fullBleedMain'] === 'boolean') {
@@ -1048,6 +1068,21 @@ export class StarterLayoutComponent {
       current = current.firstChild;
     }
     return fullBleed;
+  }
+
+  private resolveRouteShowNavIn(root?: ActivatedRouteSnapshot | null): TopNavLocation | undefined {
+    let current: ActivatedRouteSnapshot | null = root ?? this.activatedRoute?.snapshot ?? null;
+    let resolved: TopNavLocation | undefined;
+    while (current) {
+      const rawShowNavIn: unknown = current.data['showNavIn'];
+      if (rawShowNavIn === 'topToolbar' || rawShowNavIn === 'secondaryToolbar' || rawShowNavIn === 'none') {
+        resolved = rawShowNavIn;
+      } else if (typeof current.data['hideSecondaryToolbar'] === 'boolean') {
+        resolved = current.data['hideSecondaryToolbar'] ? 'none' : undefined;
+      }
+      current = current.firstChild;
+    }
+    return resolved;
   }
 
   private extractPathname(url: string): string {

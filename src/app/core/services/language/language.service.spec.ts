@@ -882,7 +882,7 @@ describe('LanguageService', () => {
     harness.fixture.destroy();
   });
 
-  it('reuses localized parent routes sharing eager component/children or lazy loadComponent/loadChildren', () => {
+  it('reuses localized parent routes sharing eager component/children or lazy loadComponent/loadChildren and respects differing child resolvers', () => {
     const strategy = new LocalizedRouteReuseStrategy();
     const sharedChildren = [{ path: '', component: TestDummyComponent }];
     const sharedLoadComponent = () => Promise.resolve(TestDummyComponent);
@@ -893,12 +893,31 @@ describe('LanguageService', () => {
     const lazyEnParent = { path: 'en', loadComponent: sharedLoadComponent, loadChildren: sharedLoadChildren };
     const lazyMyParent = { path: 'my', loadComponent: sharedLoadComponent, loadChildren: sharedLoadChildren };
     const otherRoute = { path: 'other', component: TestDummyComponent };
+
+    const enResolver = () => 'en-doc';
+    const myResolver = () => 'my-doc';
+    const enChildWithResolver = { path: 'privacy', loadComponent: sharedLoadComponent, resolve: { doc: enResolver } };
+    const myChildWithResolver = { path: 'privacy', loadComponent: sharedLoadComponent, resolve: { doc: myResolver } };
+    const sameChildWithResolver = { path: 'privacy', loadComponent: sharedLoadComponent, resolve: { doc: enResolver } };
+    const enParentWithResolvers = { path: '', component: TestDummyComponent, children: [enChildWithResolver] };
+    const myParentWithResolvers = { path: 'my', component: TestDummyComponent, children: [myChildWithResolver] };
+
     const createSnapshot = (routeConfig: ActivatedRouteSnapshot['routeConfig']): ActivatedRouteSnapshot =>
       ({ routeConfig }) as unknown as ActivatedRouteSnapshot;
 
     expect(strategy.shouldReuseRoute(createSnapshot(myParent), createSnapshot(defaultParent))).toBe(true);
     expect(strategy.shouldReuseRoute(createSnapshot(lazyMyParent), createSnapshot(lazyEnParent))).toBe(true);
     expect(strategy.shouldReuseRoute(createSnapshot(otherRoute), createSnapshot(defaultParent))).toBe(false);
+    // Parent shell stays mounted even when children have locale-specific resolvers, while child re-runs its new resolver
+    expect(
+      strategy.shouldReuseRoute(createSnapshot(myParentWithResolvers), createSnapshot(enParentWithResolvers))
+    ).toBe(true);
+    expect(strategy.shouldReuseRoute(createSnapshot(myChildWithResolver), createSnapshot(enChildWithResolver))).toBe(
+      false
+    );
+    expect(strategy.shouldReuseRoute(createSnapshot(sameChildWithResolver), createSnapshot(enChildWithResolver))).toBe(
+      true
+    );
   });
 
   it('transforms paths via LocalizedRoutePipe using active or explicit language and active routingStrategy', () => {

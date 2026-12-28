@@ -1,9 +1,18 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ICONS_FONT_PATTERN = /^material-symbols-outlined-[0-9A-Za-z_-]{8}\.woff2$/;
+const LATIN_VARIABLE_FONT_PATTERN = /^inter-latin-wght-normal-[0-9A-Za-z_-]{8}\.woff2$/;
 const LATIN_FONT_PATTERN = /^inter-latin-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const LATIN_HEADING_FONT_PATTERN = /^inter-latin-600-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const MYANMAR_VARIABLE_FONT_PATTERN = /^noto-sans-myanmar-myanmar-wght-normal-[0-9A-Za-z_-]{8}\.woff2$/;
 const MYANMAR_FONT_PATTERN = /^noto-sans-myanmar-myanmar-400-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+const MYANMAR_HEADING_FONT_PATTERN = /^noto-sans-myanmar-myanmar-600-normal-[0-9A-Za-z_-]{8}\.woff2$/;
+
+const MAIN_BUNDLE_PATTERN = /^main-[0-9A-Za-z_-]{8}\.js$/;
+const JS_CHUNK_PATTERN = /^chunk-[0-9A-Za-z_-]{8}\.js$/;
+const MY_TRANSLATIONS_IMPORT_PATTERN = /["']\.\/(chunk-[0-9A-Za-z_-]{8}\.js)["']\)\.then\([^)]*MY_TRANSLATIONS\b/;
+const MY_TRANSLATIONS_EXPORT_PATTERN = /\bMY_TRANSLATIONS\b/;
 
 const FONT_PRELOAD_TAG_REGEX = /\r?\n?[ \t]*<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])[^>]*>/gi;
 
@@ -13,11 +22,19 @@ const SEO_HEAD_TAG_REGEX =
 export interface BuiltCriticalFonts {
   readonly icons: string | null;
   readonly latin: string | null;
+  readonly latinHeading?: string | null;
   readonly myanmar: string | null;
+  readonly myanmarHeading?: string | null;
+}
+
+export interface BuiltLocaleChunks {
+  readonly myanmarI18n: string | null;
 }
 
 export interface OptimizeHtmlHeadOptions {
   readonly fonts: BuiltCriticalFonts;
+  /** Optional locale-specific lazy JS chunks to emit as `<link rel="modulepreload">`. */
+  readonly localeChunks?: BuiltLocaleChunks;
   /** Override Myanmar locale detection; when omitted, detected from `<html lang="my...">`. */
   readonly isMyanmar?: boolean;
 }
@@ -25,16 +42,30 @@ export interface OptimizeHtmlHeadOptions {
 /**
  * Discovers built hashed critical WOFF2 font paths under `browserDistDir` so SSR HTML
  * responses can inject locale-aware early `<link rel="preload">` hints.
+ * Automatically prefers variable WOFF2 fonts (`*-wght-normal-*`) when present, otherwise
+ * pairs body (`400`) and heading/LCP (`600`) weights.
  */
 export function discoverBuiltCriticalFonts(browserDistDir: string): BuiltCriticalFonts {
-  const found: { icons: string | null; latin: string | null; myanmar: string | null } = {
+  const found: {
+    icons: string | null;
+    latinVariable: string | null;
+    latin400: string | null;
+    latin600: string | null;
+    myanmarVariable: string | null;
+    myanmar400: string | null;
+    myanmar600: string | null;
+  } = {
     icons: null,
-    latin: null,
-    myanmar: null
+    latinVariable: null,
+    latin400: null,
+    latin600: null,
+    myanmarVariable: null,
+    myanmar400: null,
+    myanmar600: null
   };
 
   if (!existsSync(browserDistDir)) {
-    return found;
+    return { icons: null, latin: null, latinHeading: null, myanmar: null, myanmarHeading: null };
   }
 
   const walk = (currentDir: string): void => {
@@ -46,17 +77,78 @@ export function discoverBuiltCriticalFonts(browserDistDir: string): BuiltCritica
         const href = `/${relative(browserDistDir, fullPath).replaceAll('\\', '/')}`;
         if (!found.icons && ICONS_FONT_PATTERN.test(entry.name)) {
           found.icons = href;
-        } else if (!found.latin && LATIN_FONT_PATTERN.test(entry.name)) {
-          found.latin = href;
-        } else if (!found.myanmar && MYANMAR_FONT_PATTERN.test(entry.name)) {
-          found.myanmar = href;
+        } else if (!found.latinVariable && LATIN_VARIABLE_FONT_PATTERN.test(entry.name)) {
+          found.latinVariable = href;
+        } else if (!found.latin400 && LATIN_FONT_PATTERN.test(entry.name)) {
+          found.latin400 = href;
+        } else if (!found.latin600 && LATIN_HEADING_FONT_PATTERN.test(entry.name)) {
+          found.latin600 = href;
+        } else if (!found.myanmarVariable && MYANMAR_VARIABLE_FONT_PATTERN.test(entry.name)) {
+          found.myanmarVariable = href;
+        } else if (!found.myanmar400 && MYANMAR_FONT_PATTERN.test(entry.name)) {
+          found.myanmar400 = href;
+        } else if (!found.myanmar600 && MYANMAR_HEADING_FONT_PATTERN.test(entry.name)) {
+          found.myanmar600 = href;
         }
       }
     }
   };
 
   walk(browserDistDir);
-  return found;
+
+  return {
+    icons: found.icons,
+    latin: found.latinVariable ?? found.latin400,
+    latinHeading: found.latinVariable ? null : found.latin600,
+    myanmar: found.myanmarVariable ?? found.myanmar400,
+    myanmarHeading: found.myanmarVariable ? null : found.myanmar600
+  };
+}
+
+/**
+ * Discovers built lazy non-default locale i18n chunk paths (e.g. `MY_TRANSLATIONS`) under
+ * `browserDistDir` so Myanmar HTML responses can emit an early `<link rel="modulepreload">`
+ * and eliminate the post-`main.js` hydration waterfall.
+ */
+export function discoverBuiltLocaleChunks(browserDistDir: string): BuiltLocaleChunks {
+  if (!existsSync(browserDistDir)) {
+    return { myanmarI18n: null };
+  }
+
+  const rootEntries = readdirSync(browserDistDir, { withFileTypes: true }).filter((e) => e.isFile());
+
+  for (const entry of rootEntries) {
+    if (!MAIN_BUNDLE_PATTERN.test(entry.name)) {
+      continue;
+    }
+    const source = readFileSync(join(browserDistDir, entry.name), 'utf8');
+    const match = MY_TRANSLATIONS_IMPORT_PATTERN.exec(source);
+    if (match?.[1] && existsSync(join(browserDistDir, match[1]))) {
+      return { myanmarI18n: `/${match[1]}` };
+    }
+  }
+
+  for (const entry of rootEntries) {
+    if (!JS_CHUNK_PATTERN.test(entry.name)) {
+      continue;
+    }
+    const source = readFileSync(join(browserDistDir, entry.name), 'utf8');
+    if (MY_TRANSLATIONS_EXPORT_PATTERN.test(source)) {
+      return { myanmarI18n: `/${entry.name}` };
+    }
+  }
+
+  return { myanmarI18n: null };
+}
+
+function hasModulePreload(headHtml: string, href: string): boolean {
+  const bare = href.replace(/^\//, '');
+  return (
+    headHtml.includes(`rel="modulepreload" href="${href}"`) ||
+    headHtml.includes(`rel="modulepreload" href="${bare}"`) ||
+    headHtml.includes(`rel='modulepreload' href='${href}'`) ||
+    headHtml.includes(`rel='modulepreload' href='${bare}'`)
+  );
 }
 
 /**
@@ -64,7 +156,8 @@ export function discoverBuiltCriticalFonts(browserDistDir: string): BuiltCritica
  * 1. Placing locale-aware critical font `<link rel="preload">` tags directly after `<meta name="viewport">`.
  * 2. Hoisting SEO meta/link/JSON-LD tags before Angular's inlined `<style>` / stylesheet tags so crawlers
  *    and social preview bots read metadata within the first few kilobytes.
- * 3. Leaving every executable inline `<script>` untouched so CSP nonces/hashes stay valid.
+ * 3. Preloading the active lazy non-default locale i18n chunk (`<link rel="modulepreload">`) on Myanmar routes.
+ * 4. Leaving every executable inline `<script>` untouched so CSP nonces/hashes stay valid.
  */
 export function optimizeHtmlHead(html: string, options: OptimizeHtmlHeadOptions): string {
   const headOpenMatch = /<head\b[^>]*>/i.exec(html);
@@ -79,9 +172,12 @@ export function optimizeHtmlHead(html: string, options: OptimizeHtmlHeadOptions)
 
   let workingHead = originalHead.replace(FONT_PRELOAD_TAG_REGEX, '');
 
-  const desiredFontHrefs = [options.fonts.icons, isMyanmarDoc ? options.fonts.myanmar : options.fonts.latin].filter(
-    (href): href is string => typeof href === 'string' && href.length > 0
-  );
+  const rawFontHrefs = isMyanmarDoc
+    ? [options.fonts.icons, options.fonts.myanmar, options.fonts.myanmarHeading]
+    : [options.fonts.icons, options.fonts.latin, options.fonts.latinHeading];
+  const desiredFontHrefs = [
+    ...new Set(rawFontHrefs.filter((href): href is string => typeof href === 'string' && href.length > 0))
+  ];
   const preloadMarkup = desiredFontHrefs
     .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`)
     .join('');
@@ -110,6 +206,11 @@ export function optimizeHtmlHead(html: string, options: OptimizeHtmlHeadOptions)
     } else {
       workingHead = `${workingHead}${seoMarkup}`;
     }
+  }
+
+  const myanmarI18nHref = isMyanmarDoc ? options.localeChunks?.myanmarI18n : null;
+  if (myanmarI18nHref && !hasModulePreload(workingHead, myanmarI18nHref)) {
+    workingHead = `${workingHead}<link rel="modulepreload" href="${myanmarI18nHref}">`;
   }
 
   return `${html.slice(0, headStart)}${workingHead}${html.slice(headCloseIndex)}`;

@@ -6,6 +6,8 @@ import {
   writeResponseToNodeResponse
 } from '@angular/ssr/node';
 import express, { type Express, type Response as ExpressResponse, type Request } from 'express';
+import { existsSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
 
 import { htmlCacheControlMiddleware, setStaticAssetCacheHeaders } from './middleware/cache-control.middleware';
 import {
@@ -17,7 +19,11 @@ import {
   shouldCompressResponse
 } from './middleware/compression.middleware';
 import { createErrorHandlerMiddleware } from './middleware/error-handler.middleware';
-import { discoverBuiltCriticalFonts, optimizeHtmlHead } from './middleware/html-head.middleware';
+import {
+  discoverBuiltCriticalFonts,
+  discoverBuiltLocaleChunks,
+  optimizeHtmlHead
+} from './middleware/html-head.middleware';
 import {
   type RedirectRule,
   type RedirectsMiddlewareOptions,
@@ -73,7 +79,39 @@ export interface StarterServerInstance {
 }
 
 const MISSING_STATIC_ASSET_PATTERN =
-  /\/[^/]+\.(?:js|mjs|cjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|webmanifest|php|env)$/i;
+  /\/[^/]+\.(?:js|mjs|cjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|webmanifest|br|gz|php|env)$/i;
+
+const PRECOMPRESSED_CONTENT_TYPES: Readonly<Record<string, string>> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
+};
+
+function resolveSafeStaticFilePath(browserDistFolder: string, requestPath: string): string | null {
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(requestPath);
+  } catch {
+    return null;
+  }
+
+  if (!decodedPath.startsWith('/') || decodedPath.includes('\0') || decodedPath.includes('\\')) {
+    return null;
+  }
+
+  const distRoot = resolve(browserDistFolder);
+  const candidate = resolve(distRoot, `.${decodedPath}`);
+  if (!candidate.startsWith(`${distRoot}${sep}`)) {
+    return null;
+  }
+
+  return candidate;
+}
 
 function copyFetchHeadersToExpressResponse(headers: Headers, res: ExpressResponse): void {
   const setCookies = typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [];
@@ -141,6 +179,7 @@ function mergeCspOptions(
  */
 export function createStarterServer(options: StarterServerOptions): StarterServerInstance {
   const builtCriticalFonts = discoverBuiltCriticalFonts(options.browserDistFolder);
+  const builtLocaleChunks = discoverBuiltLocaleChunks(options.browserDistFolder);
   const siteUrl = resolveRuntimeSiteUrl(options.siteUrl, process.env['SITE_URL']);
   const allowedHosts = resolveRuntimeAllowedHosts(siteUrl, process.env['NG_ALLOWED_HOSTS']);
   const allowSearchIndexing = resolveRuntimeAllowSearchIndexing(
@@ -179,6 +218,54 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
   app.use(createRedirectsMiddleware(options.redirects ?? [], options.redirectsOptions));
   app.use(createSeoFilesMiddleware({ browserDistFolder: options.browserDistFolder, siteUrl }));
 
+  // Serve build-time pre-compressed .br (q11) / .gz (q9) sidecar assets when present (zero per-request CPU)
+  app.use((req, res, next) => {
+    if (isDevMode() || (req.method !== 'GET' && req.method !== 'HEAD')) {
+      next();
+      return;
+    }
+
+    const lowerPath = req.path.toLowerCase();
+    if (lowerPath.endsWith('.html') || lowerPath.endsWith('.br') || lowerPath.endsWith('.gz')) {
+      next();
+      return;
+    }
+
+    const contentType = PRECOMPRESSED_CONTENT_TYPES[extname(lowerPath)];
+    if (!contentType) {
+      next();
+      return;
+    }
+
+    const encoding = selectCompressionEncoding(req.get('accept-encoding'));
+    if (!encoding) {
+      next();
+      return;
+    }
+
+    const originalFilePath = resolveSafeStaticFilePath(options.browserDistFolder, req.path);
+    if (!originalFilePath) {
+      next();
+      return;
+    }
+
+    const sidecarPath = `${originalFilePath}.${encoding === 'br' ? 'br' : 'gz'}`;
+    if (!existsSync(sidecarPath)) {
+      next();
+      return;
+    }
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Encoding', encoding);
+    appendVaryAcceptEncoding(res);
+    setStaticAssetCacheHeaders(res, originalFilePath);
+    res.sendFile(sidecarPath, (err) => {
+      if (err) {
+        next(err);
+      }
+    });
+  });
+
   const staticFilesMiddleware = express.static(options.browserDistFolder, {
     index: false,
     redirect: false,
@@ -186,7 +273,8 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
   });
 
   app.use((req, res, next) => {
-    if (req.path.toLowerCase().endsWith('.html')) {
+    const lowerPath = req.path.toLowerCase();
+    if (lowerPath.endsWith('.html') || lowerPath.endsWith('.br') || lowerPath.endsWith('.gz')) {
       next();
       return;
     }
@@ -228,6 +316,7 @@ export function createStarterServer(options: StarterServerOptions): StarterServe
           const isMyanmarPath = req.path === '/my' || req.path.startsWith('/my/');
           const optimizedHtml = optimizeHtmlHead(await response.text(), {
             fonts: builtCriticalFonts,
+            localeChunks: builtLocaleChunks,
             isMyanmar: isMyanmarPath || undefined
           });
           const html = applyCspNonceToHtml(optimizedHtml, nonce);

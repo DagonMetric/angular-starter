@@ -4,7 +4,14 @@ import process from 'node:process';
 import ts from 'typescript';
 
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
-import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
+import {
+  EXTRA_ICONS_CONFIG_PATH,
+  FONT_OUTPUT_PATH,
+  MANIFEST_PATH,
+  SRC_APP_DIR,
+  readExtraIconNames,
+  scanUsedMaterialIcons
+} from './sync-material-icons.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
 import {
@@ -486,13 +493,14 @@ function verifyMarkdownLinksAndPaths() {
       if (refPath.includes('<') || refPath.includes('*') || refPath.includes('..') || refPath.includes('{')) {
         continue;
       }
-      // Skip example/placeholder paths, optional on-demand generated files, and starter example pages in derived projects
+      // Skip example/placeholder paths, optional on-demand generated/project files, and starter example pages in derived projects
       if (
         refPath.includes('my-feature') ||
         refPath.includes('my-app') ||
         refPath.includes('example') ||
         refPath.includes('<name>') ||
         refPath === 'src/app/styles/_theme-colors.scss' ||
+        refPath === 'scripts/material-icons.extra.json' ||
         (isDerivedProject && relMd.startsWith('docs/starter/') && refPath.startsWith('src/app/pages/'))
       ) {
         continue;
@@ -659,7 +667,9 @@ function verifyMaterialIconsSync() {
     return;
   }
 
-  const usedIcons = scanUsedMaterialIcons(SRC_APP_DIR);
+  const usedIcons = [
+    ...new Set([...scanUsedMaterialIcons(SRC_APP_DIR), ...readExtraIconNames(EXTRA_ICONS_CONFIG_PATH)])
+  ];
   const missingIcons = usedIcons.filter((name) => !manifestIcons.has(name));
 
   if (missingIcons.length > 0) {

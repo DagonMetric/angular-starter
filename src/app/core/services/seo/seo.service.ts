@@ -900,7 +900,7 @@ export class SeoService {
 
     const urlTemplate = /^https?:\/\//i.test(template)
       ? template
-      : `${origin}${template.startsWith('/') ? template : `/${template}`}`;
+      : this.resolveLocalizedHrefPreservingQuery(origin, template);
 
     return {
       '@type': 'SearchAction',

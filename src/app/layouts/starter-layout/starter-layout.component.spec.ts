@@ -1136,6 +1136,72 @@ describe('StarterLayoutComponent', () => {
     expect(el?.querySelector('main.layout-main--full-bleed')).toBeNull();
   });
 
+  it('supports route data showNavIn and hideSecondaryToolbar overrides cleanly across navigations', async () => {
+    const baseConfig = createTestSiteConfig();
+    const secondaryNavConfig: SiteConfig = {
+      ...baseConfig,
+      layout: {
+        ...baseConfig.layout,
+        useContentContainer: true,
+        topNavigation: {
+          showNavIn: 'secondaryToolbar',
+          showNavIcons: false,
+          textColorMode: 'default',
+          navLinks: [{ id: 'home', labelKey: 'nav.home', path: '/', exact: true }]
+        }
+      }
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(
+          [
+            {
+              path: '',
+              component: StarterLayoutComponent,
+              children: [
+                { path: '', pathMatch: 'full', component: DummyChildComponent },
+                { path: '404', component: DummyChildComponent, data: { hideSecondaryToolbar: true } },
+                { path: 'top-nav', component: DummyChildComponent, data: { showNavIn: 'topToolbar' } }
+              ]
+            }
+          ],
+          withComponentInputBinding()
+        ),
+        provideSiteConfig(secondaryNavConfig),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav',
+            'nav.home': 'Home'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const harness = await RouterTestingHarness.create('/');
+    const el = harness.routeNativeElement;
+    expect(el?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+
+    await harness.navigateByUrl('/404');
+    expect(el?.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el?.querySelector('nav.topbar__nav')).toBeNull();
+
+    await harness.navigateByUrl('/top-nav');
+    expect(el?.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(el?.querySelector('nav.topbar__nav')).not.toBeNull();
+
+    await harness.navigateByUrl('/');
+    expect(el?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+  });
+
   it('supports logo-only topToolbar.showTitle: false with accessible alt text, brand positions, and no-logo fallback', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],

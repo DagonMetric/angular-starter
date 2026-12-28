@@ -4,32 +4,18 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Optional extra/reserved Material Symbols ligature names that are not statically
- * referenced in `src/app/` (e.g., icons loaded dynamically from an API or CMS).
- * Icons used in `<mat-icon>` templates, `icon: '...'` fields, and `*_ICONS` maps
- * under `src/app/` are detected automatically by `scanUsedMaterialIcons()`.
+ * Starter-level default extra icon names (empty — `scanUsedMaterialIcons()` auto-detects
+ * icons referenced in `src/app/`). Derived projects needing extra dynamic/CMS icons can
+ * place `{ "icons": ["..."] }` in project-owned `scripts/material-icons.extra.json`
+ * or pass `--extra icon_a,icon_b`.
  */
-export const EXTRA_ICON_NAMES = [
-  'content_copy',
-  'cookie',
-  'history',
-  'keyboard_arrow_down',
-  'keyboard_arrow_up',
-  'more_vert',
-  'open_in_new',
-  'print',
-  'search',
-  'text_decrease',
-  'text_fields',
-  'text_increase',
-  'thumb_down',
-  'thumb_up'
-];
+export const EXTRA_ICON_NAMES = [];
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const SRC_APP_DIR = resolve(__dirname, '../src/app');
 export const FONT_OUTPUT_PATH = resolve(__dirname, '../src/app/styles/fonts/material-symbols-outlined.woff2');
 export const MANIFEST_PATH = resolve(__dirname, './material-icons.manifest.json');
+export const EXTRA_ICONS_CONFIG_PATH = resolve(__dirname, './material-icons.extra.json');
 
 const ICON_NAME_REGEX = /^[a-z][a-z0-9_]*$/;
 const CHROME_USER_AGENT =
@@ -56,6 +42,46 @@ function addValidIcon(set, candidate) {
   if (ICON_NAME_REGEX.test(trimmed)) {
     set.add(trimmed);
   }
+}
+
+/**
+ * Reads optional project-specific extra Material Symbols icon names from a JSON config file
+ * (`{ "icons": ["..."] }` or `["..."]`) without modifying starter-owned `scripts/sync-material-icons.mjs`.
+ */
+export function readExtraIconNames(configPath = EXTRA_ICONS_CONFIG_PATH) {
+  if (!existsSync(configPath)) {
+    return [];
+  }
+
+  const parsed = JSON.parse(readFileSync(configPath, 'utf8'));
+  const rawList = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.icons) ? parsed.icons : [];
+  const icons = new Set();
+  for (const item of rawList) {
+    if (typeof item === 'string') {
+      addValidIcon(icons, item);
+    }
+  }
+  return [...icons].sort();
+}
+
+function parseCliExtraIcons(argv) {
+  const icons = new Set();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    let raw = '';
+    if (arg === '--extra' && typeof argv[i + 1] === 'string') {
+      raw = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--extra=')) {
+      raw = arg.slice('--extra='.length);
+    }
+    if (raw) {
+      for (const token of raw.split(',')) {
+        addValidIcon(icons, token);
+      }
+    }
+  }
+  return [...icons].sort();
 }
 
 /**
@@ -125,7 +151,10 @@ export function scanUsedMaterialIcons(srcDir = SRC_APP_DIR) {
 
 async function syncMaterialIconsFont() {
   const detectedIcons = scanUsedMaterialIcons(SRC_APP_DIR);
-  const allIcons = [...new Set([...detectedIcons, ...EXTRA_ICON_NAMES])].sort();
+  const configExtraIcons = readExtraIconNames(EXTRA_ICONS_CONFIG_PATH);
+  const cliExtraIcons = parseCliExtraIcons(process.argv.slice(2));
+  const extraIcons = [...new Set([...EXTRA_ICON_NAMES, ...configExtraIcons, ...cliExtraIcons])].sort();
+  const allIcons = [...new Set([...detectedIcons, ...extraIcons])].sort();
 
   const cssUrl =
     'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0' +
@@ -158,7 +187,7 @@ async function syncMaterialIconsFont() {
   await writeFile(MANIFEST_PATH, `${JSON.stringify({ icons: allIcons }, null, 2)}\n`, 'utf8');
 
   process.stdout.write(
-    `[sync-material-icons] Auto-detected ${detectedIcons.length} icons + ${EXTRA_ICON_NAMES.length} extra = ${allIcons.length} unique icons (${fontBytes.byteLength} bytes)\n`
+    `[sync-material-icons] Auto-detected ${detectedIcons.length} icons + ${extraIcons.length} extra = ${allIcons.length} unique icons (${fontBytes.byteLength} bytes)\n`
   );
   process.stdout.write(`[sync-material-icons] Font: ${FONT_OUTPUT_PATH}\n`);
   process.stdout.write(`[sync-material-icons] Manifest: ${MANIFEST_PATH}\n`);

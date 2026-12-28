@@ -123,6 +123,15 @@ const ANALYTICS_CONNECT_ORIGINS = new Set([
   'https://firebase.googleapis.com'
 ]);
 
+export const DEFAULT_TRUSTED_TYPES_POLICIES = [
+  'angular',
+  'angular#bundler',
+  'angular#components',
+  'app#seo-json-ld',
+  'app#gtag',
+  'goog#html'
+];
+
 function stripTsComments(source) {
   return source.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) =>
     m.startsWith('//') || m.startsWith('/*') ? '' : m
@@ -157,21 +166,29 @@ export function detectProductionAnalyticsFlags(rootDir = ROOT) {
 }
 
 /**
- * Replaces `'sha256-...'` tokens inside `script-src` and optionally synchronizes
- * Google/Firebase Analytics allowlist origins across `script-src`, `img-src`, and `connect-src`.
+ * Replaces `'sha256-...'` tokens inside `script-src`, optionally synchronizes
+ * Google/Firebase Analytics allowlist origins across `script-src`, `img-src`, and `connect-src`,
+ * and optionally ensures Trusted Types directives (`trusted-types` + `require-trusted-types-for 'script'`).
  */
-export function updateCspScriptSrcHashes(cspValue, hashes, analyticsFlags = null) {
+export function updateCspScriptSrcHashes(cspValue, hashes, analyticsFlags = null, options = {}) {
   const directives = cspValue
     .split(';')
     .map((part) => part.trim())
     .filter(Boolean);
 
   let foundScriptSrc = false;
+  let foundTrustedTypes = false;
+  let foundRequireTrustedTypes = false;
 
   const needsGoogleAnalytics = analyticsFlags
     ? Boolean(analyticsFlags.enableGtag || analyticsFlags.enableFirebaseAnalytics)
     : null;
   const needsFirebase = analyticsFlags ? Boolean(analyticsFlags.enableFirebaseAnalytics) : null;
+  const trustedTypesEnabled = options.trustedTypes;
+  const trustedTypesPolicies =
+    Array.isArray(options.trustedTypesPolicies) && options.trustedTypesPolicies.length > 0
+      ? options.trustedTypesPolicies
+      : DEFAULT_TRUSTED_TYPES_POLICIES;
 
   const updatedDirectives = directives.map((directive) => {
     const tokens = directive.split(/\s+/).filter(Boolean);
@@ -213,11 +230,39 @@ export function updateCspScriptSrcHashes(cspValue, hashes, analyticsFlags = null
       return ['connect-src', ...preserved].join(' ');
     }
 
+    if (name === 'trusted-types') {
+      foundTrustedTypes = true;
+      const mergedPolicies = [...new Set([...tokens.slice(1), ...trustedTypesPolicies])];
+      return ['trusted-types', ...mergedPolicies].join(' ');
+    }
+
+    if (name === 'require-trusted-types-for') {
+      foundRequireTrustedTypes = true;
+    }
+
     return directive;
   });
 
   if (!foundScriptSrc) {
     throw new Error('Content-Security-Policy header is missing a script-src directive.');
+  }
+
+  if (trustedTypesEnabled === true) {
+    const upgradeIdx = updatedDirectives.findIndex((d) => d.toLowerCase() === 'upgrade-insecure-requests');
+    const insertions = [];
+    if (!foundTrustedTypes) {
+      insertions.push(`trusted-types ${trustedTypesPolicies.join(' ')}`);
+    }
+    if (!foundRequireTrustedTypes) {
+      insertions.push("require-trusted-types-for 'script'");
+    }
+    if (insertions.length > 0) {
+      if (upgradeIdx !== -1) {
+        updatedDirectives.splice(upgradeIdx, 0, ...insertions);
+      } else {
+        updatedDirectives.push(...insertions);
+      }
+    }
   }
 
   return updatedDirectives.join('; ');
@@ -259,7 +304,10 @@ export function syncFirebaseCsp(options = {}) {
   }
 
   const currentCsp = cspHeader.value;
-  const updatedCsp = updateCspScriptSrcHashes(currentCsp, hashes, analyticsFlags);
+  const updatedCsp = updateCspScriptSrcHashes(currentCsp, hashes, analyticsFlags, {
+    trustedTypes: options.trustedTypes,
+    trustedTypesPolicies: options.trustedTypesPolicies
+  });
   const changed = currentCsp !== updatedCsp;
 
   if (changed && !check) {

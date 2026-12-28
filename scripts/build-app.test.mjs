@@ -10,12 +10,15 @@ import {
   buildNgBuildArgs,
   extractBuildConfiguration,
   findBuiltCriticalFonts,
+  findBuiltLocaleChunks,
   findCriticalFontPreloadHrefs,
   injectCriticalFontPreloads,
+  isStaticOnlyBuild,
   optimizeBuiltHtmlHeads,
   optimizeHtmlDocumentHead,
   parseBooleanEnv,
   parseUrlEnv,
+  precompressStaticAssets,
   resolveEffectiveBuildSiteUrl
 } from './build-app.mjs';
 
@@ -149,8 +152,12 @@ describe('build-app script', () => {
 
       writeFileSync(join(mediaDir, 'material-symbols-outlined-ABCD1234.woff2'), 'font');
       writeFileSync(join(mediaDir, 'inter-latin-400-normal-EFGH5678.woff2'), 'font');
+      writeFileSync(join(mediaDir, 'inter-latin-600-normal-EFGH6000.woff2'), 'font');
       writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'), 'font');
+      writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'), 'font');
       writeFileSync(join(mediaDir, 'inter-latin-700-normal-ZZZZ9999.woff2'), 'font');
+      writeFileSync(join(browserDir, 'chunk-MYI18N01.js'), 'export const MY_TRANSLATIONS = {};');
+      writeFileSync(join(browserDir, 'main-MAIN0001.js'), 'import("./chunk-MYI18N01.js").then(m=>m.MY_TRANSLATIONS)');
 
       const inlineScript = '<script nonce="__CSP_NONCE__">window.__antiFouc=1;</script>';
       writeFileSync(
@@ -173,13 +180,21 @@ describe('build-app script', () => {
       assert.deepEqual(findBuiltCriticalFonts(browserDir), {
         icons: '/media/material-symbols-outlined-ABCD1234.woff2',
         latin: '/media/inter-latin-400-normal-EFGH5678.woff2',
-        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
+        latinHeading: '/media/inter-latin-600-normal-EFGH6000.woff2',
+        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2',
+        myanmarHeading: '/media/noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'
+      });
+
+      assert.deepEqual(findBuiltLocaleChunks(browserDir), {
+        myanmarI18n: '/chunk-MYI18N01.js'
       });
 
       assert.deepEqual(findCriticalFontPreloadHrefs(browserDir), [
         '/media/inter-latin-400-normal-EFGH5678.woff2',
+        '/media/inter-latin-600-normal-EFGH6000.woff2',
         '/media/material-symbols-outlined-ABCD1234.woff2',
-        '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
+        '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2',
+        '/media/noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'
       ]);
 
       const first = optimizeBuiltHtmlHeads(browserDir, serverDir);
@@ -197,13 +212,21 @@ describe('build-app script', () => {
           '<link rel="preload" href="/media/inter-latin-400-normal-EFGH5678.woff2" as="font" type="font/woff2" crossorigin>'
         )
       );
+      assert.ok(
+        enHtml.includes(
+          '<link rel="preload" href="/media/inter-latin-600-normal-EFGH6000.woff2" as="font" type="font/woff2" crossorigin>'
+        )
+      );
       assert.ok(!enHtml.includes('noto-sans-myanmar-myanmar-400-normal'));
+      assert.ok(!enHtml.includes('/chunk-MYI18N01.js'));
       assert.ok(enHtml.indexOf('rel="preload"') < enHtml.indexOf('<style>'));
       assert.ok(enHtml.indexOf('property="og:title"') < enHtml.indexOf('<style>'));
       assert.ok(enHtml.indexOf('id="app-seo-json-ld"') < enHtml.indexOf('<style>'));
 
       const myHtml = readFileSync(join(myDir, 'index.html'), 'utf8');
       assert.ok(myHtml.includes('/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'));
+      assert.ok(myHtml.includes('/media/noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'));
+      assert.ok(myHtml.includes('<link rel="modulepreload" href="/chunk-MYI18N01.js">'));
       assert.ok(!myHtml.includes('/media/inter-latin-400-normal-EFGH5678.woff2'));
       assert.ok(myHtml.indexOf('name="description"') < myHtml.indexOf('<style>'));
 
@@ -229,6 +252,42 @@ describe('build-app script', () => {
       assert.ok(stripped.includes('<script>window.__x=1;</script>'));
       assert.ok(stripped.indexOf('rel="prev"') < stripped.indexOf('<style>'));
       assert.ok(stripped.indexOf('name="description"') < stripped.indexOf('<style>'));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('pre-compresses compressible static assets >= threshold into .br and .gz sidecars while skipping small/binary files', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-precompress-test-'));
+    try {
+      const largeJs = `export const msg = "${'angular-starter '.repeat(200)}";\n`;
+      writeFileSync(join(tempDir, 'main-ABCD1234.js'), largeJs, 'utf8');
+      writeFileSync(join(tempDir, 'tiny.js'), 'export const x = 1;\n', 'utf8');
+      writeFileSync(join(tempDir, 'font.woff2'), Buffer.alloc(4096, 1));
+
+      const result = precompressStaticAssets(tempDir);
+      assert.equal(result.brotliCount, 1);
+      assert.equal(result.gzipCount, 1);
+
+      const brBuf = readFileSync(join(tempDir, 'main-ABCD1234.js.br'));
+      const gzBuf = readFileSync(join(tempDir, 'main-ABCD1234.js.gz'));
+      assert.ok(brBuf.byteLength < Buffer.byteLength(largeJs));
+      assert.ok(gzBuf.byteLength < Buffer.byteLength(largeJs));
+      assert.ok(brBuf.byteLength <= gzBuf.byteLength);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('classifies static/spa configurations as static-only even when a stale dist/app/server directory exists', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-static-flag-test-'));
+    try {
+      const staleServerDir = join(tempDir, 'server');
+      mkdirSync(staleServerDir, { recursive: true });
+      assert.equal(isStaticOnlyBuild(['--configuration', 'production,static'], staleServerDir), true);
+      assert.equal(isStaticOnlyBuild(['-c=production,spa'], staleServerDir), true);
+      assert.equal(isStaticOnlyBuild(['--configuration', 'production,ssr'], staleServerDir), false);
+      assert.equal(isStaticOnlyBuild([], join(tempDir, 'missing-server')), true);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

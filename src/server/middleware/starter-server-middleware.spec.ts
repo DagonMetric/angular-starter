@@ -10,6 +10,7 @@ import {
   setStaticAssetCacheHeaders
 } from './cache-control.middleware';
 import {
+  DEFAULT_BROTLI_QUALITY,
   appendVaryAcceptEncoding,
   compressBuffer,
   compressBufferAsync,
@@ -21,7 +22,7 @@ import {
   shouldCompressResponse
 } from './compression.middleware';
 import { createErrorHandlerMiddleware } from './error-handler.middleware';
-import { discoverBuiltCriticalFonts, optimizeHtmlHead } from './html-head.middleware';
+import { discoverBuiltCriticalFonts, discoverBuiltLocaleChunks, optimizeHtmlHead } from './html-head.middleware';
 import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
@@ -237,7 +238,12 @@ describe('Express SSR middleware', () => {
     expect(prodCsp).not.toContain('blob:');
     expect(prodCsp).not.toContain('fonts.googleapis.com');
     expect(prodCsp).not.toContain('fonts.gstatic.com');
+    expect(prodCsp).toContain("require-trusted-types-for 'script'");
     expect(prodCsp).toContain('upgrade-insecure-requests');
+
+    const noTtCsp = buildContentSecurityPolicy({ nonce: 'abc123', trustedTypes: false });
+    expect(noTtCsp).not.toContain('trusted-types');
+    expect(noTtCsp).not.toContain('require-trusted-types-for');
 
     const devCsp = buildContentSecurityPolicy({ isDev: true });
     expect(devCsp).toContain("worker-src 'self' blob:");
@@ -474,9 +480,11 @@ describe('Express SSR middleware', () => {
     expect(shouldCompressResponse('text/html', 2048, { disabled: true })).toBe(false);
     expect(shouldCompressResponse('text/html', 2048, {}, 'public, no-transform')).toBe(false);
 
+    expect(DEFAULT_BROTLI_QUALITY).toBe(5);
     const payload = Buffer.from('<html><body>' + 'hello world '.repeat(200) + '</body></html>', 'utf8');
     expect(compressBuffer(payload, 'br').byteLength).toBeLessThan(payload.byteLength);
     expect(compressBuffer(payload, 'gzip').byteLength).toBeLessThan(payload.byteLength);
+    expect(compressBuffer(payload, 'br').byteLength).toBeLessThanOrEqual(compressBuffer(payload, 'gzip').byteLength);
 
     const asyncBr = await compressBufferAsync(payload, 'br');
     const asyncGzip = await compressBufferAsync(payload, 'gzip');
@@ -724,6 +732,7 @@ describe('Express SSR middleware', () => {
     prodHandler(new Error('DB secret failed'), createMockRequest({}), prodRes.res, next);
     expect(onError).toHaveBeenCalledTimes(1);
     expect(prodRes.headers.get('cache-control')).toBe('no-store');
+    expect(prodRes.headers.get('x-robots-tag')).toBe('noindex, nofollow');
     expect(prodRes.sent).toEqual({ status: 500, body: 'Internal Server Error' });
 
     const devHandler = createErrorHandlerMiddleware({ isDev: true });
@@ -740,21 +749,30 @@ describe('Express SSR middleware', () => {
     });
   });
 
-  it('discovers built critical fonts and optimizes SSR HTML head preloads and SEO tag order', () => {
+  it('discovers built critical fonts (static 400+600 & variable wght), locale i18n chunks, and optimizes SSR HTML head', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'angular-starter-html-head-'));
     try {
       const mediaDir = join(tempDir, 'media');
       mkdirSync(mediaDir, { recursive: true });
       writeFileSync(join(mediaDir, 'material-symbols-outlined-ABCD1234.woff2'), 'icons');
       writeFileSync(join(mediaDir, 'inter-latin-400-normal-EFGH5678.woff2'), 'latin');
+      writeFileSync(join(mediaDir, 'inter-latin-600-normal-EFGH6000.woff2'), 'latin600');
       writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'), 'myanmar');
+      writeFileSync(join(mediaDir, 'noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'), 'myanmar600');
+      writeFileSync(join(tempDir, 'chunk-MYI18N01.js'), 'export const MY_TRANSLATIONS = {};');
+      writeFileSync(join(tempDir, 'main-MAIN0001.js'), 'import("./chunk-MYI18N01.js").then(m=>m.MY_TRANSLATIONS)');
 
       const fonts = discoverBuiltCriticalFonts(tempDir);
       expect(fonts).toEqual({
         icons: '/media/material-symbols-outlined-ABCD1234.woff2',
         latin: '/media/inter-latin-400-normal-EFGH5678.woff2',
-        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2'
+        latinHeading: '/media/inter-latin-600-normal-EFGH6000.woff2',
+        myanmar: '/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2',
+        myanmarHeading: '/media/noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2'
       });
+
+      const localeChunks = discoverBuiltLocaleChunks(tempDir);
+      expect(localeChunks).toEqual({ myanmarI18n: '/chunk-MYI18N01.js' });
 
       const inlineScript = '<script nonce="__CSP_NONCE__">window.__init=1;</script>';
       const rawMyHtml = [
@@ -770,14 +788,22 @@ describe('Express SSR middleware', () => {
         '</head><body></body></html>'
       ].join('');
 
-      const optimized = optimizeHtmlHead(rawMyHtml, { fonts, isMyanmar: true });
+      const optimized = optimizeHtmlHead(rawMyHtml, { fonts, localeChunks, isMyanmar: true });
       expect(optimized).toContain(inlineScript);
       expect(optimized).toContain('/media/noto-sans-myanmar-myanmar-400-normal-IJKL9012.woff2');
+      expect(optimized).toContain('/media/noto-sans-myanmar-myanmar-600-normal-IJKL6000.woff2');
       expect(optimized).not.toContain('/media/inter-latin-400-normal-EFGH5678.woff2');
+      expect(optimized).toContain('<link rel="modulepreload" href="/chunk-MYI18N01.js">');
       expect(optimized.indexOf('rel="preload"')).toBeLessThan(optimized.indexOf('<style '));
       expect(optimized.indexOf('property="og:title"')).toBeLessThan(optimized.indexOf('<style '));
       expect(optimized.indexOf('rel="next"')).toBeLessThan(optimized.indexOf('<style '));
       expect(optimized.indexOf('id="app-seo-json-ld"')).toBeLessThan(optimized.indexOf('<style '));
+
+      // Variable font supersedes separate 400+600 preloads
+      writeFileSync(join(mediaDir, 'inter-latin-wght-normal-VAR00001.woff2'), 'latin-var');
+      const variableFonts = discoverBuiltCriticalFonts(tempDir);
+      expect(variableFonts.latin).toBe('/media/inter-latin-wght-normal-VAR00001.woff2');
+      expect(variableFonts.latinHeading).toBeNull();
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

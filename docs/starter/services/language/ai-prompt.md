@@ -100,7 +100,7 @@ Pure standalone pipes delegating to `LanguageService` (returning `''` for `null`
 
 ### File 6: `src/app/core/services/language/localized-route-reuse.strategy.ts`
 
-`@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share `component`/`loadComponent` and equivalent `children`/`loadChildren`.
+`@Injectable()` class `LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy` overriding `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` to return `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share `component`/`loadComponent`, equivalent `children`/`loadChildren`, and equivalent `resolve` maps (`hasSameResolve`, so parent layout shells stay reused across locale switches while child routes with locale-specific resolvers re-run their resolvers).
 
 ### File 7: `src/app/core/services/language/language.service.spec.ts`
 

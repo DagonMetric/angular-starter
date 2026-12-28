@@ -1134,4 +1134,57 @@ describe('SeoService', () => {
       }
     }
   });
+
+  it('localizes relative WebSite SearchAction urlTemplate for non-default locales while leaving absolute URLs untouched', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(
+          createTestSiteConfig({
+            searchUrlTemplate: '/?q={search_term_string}'
+          })
+        ),
+        provideTranslations({
+          en: { 'site.title': 'Starter App', 'pages.home.title': 'Home' },
+          my: { 'site.title': 'စတင်အက်ပ်', 'pages.home.title': 'ပင်မစာမျက်နှာ' }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const lang = TestBed.inject(LanguageService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'Home', path: '/' });
+    const enGraph = (
+      JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+        '@graph': Record<string, unknown>[];
+      }
+    )['@graph'];
+    expect(enGraph[1]['potentialAction']).toEqual({
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://example.test/?q={search_term_string}'
+      },
+      'query-input': 'required name=search_term_string'
+    });
+
+    lang.setLanguage('my', { navigate: false });
+    seo.updatePageMeta({ titleKey: 'pages.home.title', description: 'ပင်မ', path: '/' });
+    const myGraph = (
+      JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+        '@graph': Record<string, unknown>[];
+      }
+    )['@graph'];
+    expect(myGraph[1]['potentialAction']).toEqual({
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://example.test/my?q={search_term_string}'
+      },
+      'query-input': 'required name=search_term_string'
+    });
+  });
 });

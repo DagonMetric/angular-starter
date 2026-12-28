@@ -36,7 +36,7 @@ Reusable, SSR-safe Angular v22+ internationalization service managing the active
    - Provides `localizeDigits(value, language?)` (and `LocalizedDigitsPipe`) backed by `locale-format.utils.ts` (`localizeDigitsForLocale`, `extractNumberingSystem`, `isMyanmarLocale`, `formatMyanmarDate`) to guarantee localized numerals across arbitrary strings (e.g., version labels `'1.0.0'` -> `'၁.၀.၀'`), `formatNumber`/`formatCurrency`, and deterministic Myanmar (`my`) dates/timestamps (`၂၀၂၆ ဒီဇင်ဘာ ၂၅`, `၂၀၂၆ ဒီဇင်ဘာ ၂၅၊ ၀၀:၀၀ UTC`) even on browsers without bundled `my` ICU locale data (zero SSR hydration mismatch).
 7. **Localized Route Pipe & Reuse Strategy**:
    - Pure pipe `localizedRoute` delegates `transform(path, language?)` to `LanguageService.localizePath(path, language)` (routerLink-safe across all 4 routing strategies and external scheme URLs).
-   - `LocalizedRouteReuseStrategy` reuses sibling localized parent routes sharing either eager `component`/`children` (including Angular-cloned child route arrays) or lazy `loadComponent`/`loadChildren` references to preserve layout state, focus, and scroll position.
+   - `LocalizedRouteReuseStrategy` reuses sibling localized parent routes sharing either eager `component`/`children` (including Angular-cloned child route arrays, even when individual children attach locale-specific `resolve` maps) or lazy `loadComponent`/`loadChildren` references to preserve layout state, focus, and scroll position, while returning `false` on child routes whose `resolve` map differs so Angular re-runs locale-specific resolvers.
 
 ## 2. Architecture & File Layout
 
@@ -169,7 +169,7 @@ src/app/core/services/language/
 ### Route Reuse Strategy (`LocalizedRouteReuseStrategy`)
 
 - Extends `BaseRouteReuseStrategy`
-- `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` — returns `true` when `future.routeConfig === curr.routeConfig` or when both non-null route configs share the same `component`/`loadComponent` and `children`/`loadChildren` references.
+- `shouldReuseRoute(future: ActivatedRouteSnapshot, curr: ActivatedRouteSnapshot): boolean` — returns `true` when `future.routeConfig === curr.routeConfig`, when both non-null parent route configs share the same `component`/`loadComponent` and equivalent `children`/`loadChildren` (preserving the layout shell even if child routes define locale-specific `resolve` maps), or when cloned child routes share identical `path`, `pathMatch`, component, and `resolve` maps.
 
 ## 4. Usage Examples
 

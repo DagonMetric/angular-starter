@@ -8,6 +8,25 @@ function hasSameComponent(a: Route, b: Route): boolean {
   );
 }
 
+function hasSameResolve(a: Route, b: Route): boolean {
+  const resA = a.resolve;
+  const resB = b.resolve;
+  if (resA === resB) {
+    return true;
+  }
+  if (!resA || !resB) {
+    return false;
+  }
+
+  const keysA = Object.keys(resA);
+  const keysB = Object.keys(resB);
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
+
+  return keysA.every((key) => Object.hasOwn(resB, key) && resA[key] === resB[key]);
+}
+
 function hasEquivalentChildren(a: readonly Route[] | undefined, b: readonly Route[] | undefined): boolean {
   if (a === undefined || b === undefined) {
     return false;
@@ -54,6 +73,7 @@ export class LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy {
     }
 
     // Reuse sibling localized parent/shell routes (e.g., '' <-> 'my') sharing equivalent child routes
+    // even when individual child routes attach locale-specific `resolve` maps.
     const sharesChildRoutes =
       hasEquivalentChildren(futureConfig.children, currConfig.children) ||
       (futureConfig.loadChildren !== undefined && futureConfig.loadChildren === currConfig.loadChildren);
@@ -62,7 +82,12 @@ export class LocalizedRouteReuseStrategy extends BaseRouteReuseStrategy {
       return true;
     }
 
-    // Reuse cloned child page routes with identical path and component/loadComponent
-    return futureConfig.path === currConfig.path && futureConfig.pathMatch === currConfig.pathMatch;
+    // Reuse cloned child page routes with identical path, component/loadComponent, and resolvers;
+    // when resolvers differ (e.g., per-locale content loaders), return false so Angular runs the new resolver.
+    return (
+      futureConfig.path === currConfig.path &&
+      futureConfig.pathMatch === currConfig.pathMatch &&
+      hasSameResolve(futureConfig, currConfig)
+    );
   }
 }
