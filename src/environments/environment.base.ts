@@ -13,6 +13,7 @@ export function resolveSiteUrl(defaultValue: string): string {
 export interface FirebaseConfig {
   readonly apiKey: string;
   readonly authDomain?: string;
+  readonly databaseURL?: string;
   readonly projectId: string;
   readonly appId: string;
   readonly measurementId?: string;
