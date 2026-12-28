@@ -130,6 +130,7 @@ interface ResolvedFooterLink {
   readonly label: string;
   readonly path: string;
   readonly kind: 'external' | 'dialog' | 'query' | 'internal';
+  readonly showExternalIcon: boolean;
   readonly href: string;
   readonly localizedPath: string;
   readonly queryParams: Partial<Record<string, string>>;
@@ -287,9 +288,6 @@ export class StarterLayoutComponent {
   readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
     transform: (v) => v ?? this.footerConfig.showLanguagePicker
   });
-  readonly showFooterExternalIcon = input<boolean, boolean | undefined>(this.footerConfig.showExternalIcon ?? true, {
-    transform: (v) => v ?? this.footerConfig.showExternalIcon ?? true
-  });
   readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
     this.footerConfig.links,
     { transform: (v) => v ?? this.footerConfig.links }
@@ -419,9 +417,6 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveShowFooterLanguagePicker = computed(
     () => this.layoutConfigService.overrides().showFooterLanguagePicker ?? this.showFooterLanguagePicker()
-  );
-  protected readonly effectiveShowFooterExternalIcon = computed(
-    () => this.layoutConfigService.overrides().showFooterExternalIcon ?? this.showFooterExternalIcon()
   );
 
   protected readonly activeTopToolbarLogo = computed(() =>
@@ -630,6 +625,7 @@ export class StarterLayoutComponent {
           label,
           path: item.path,
           kind: 'external',
+          showExternalIcon: item.showExternalIcon ?? true,
           href: this.resolveExternalUrl(item.path, lang),
           localizedPath: '',
           queryParams: {},
@@ -645,6 +641,7 @@ export class StarterLayoutComponent {
           label,
           path: item.path,
           kind: isSettingsDialog ? 'dialog' : 'query',
+          showExternalIcon: false,
           href: isSettingsDialog ? `${this.currentPathname()}${item.path}` : '',
           localizedPath: '',
           queryParams,
@@ -656,6 +653,7 @@ export class StarterLayoutComponent {
         label,
         path: item.path,
         kind: 'internal',
+        showExternalIcon: false,
         href: '',
         localizedPath: this.languageService.localizePath(item.path, lang),
         queryParams: {},

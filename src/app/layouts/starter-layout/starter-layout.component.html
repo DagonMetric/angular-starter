@@ -384,7 +384,7 @@
                   rel="noopener noreferrer"
                 >
                   <span>{{ item.label }}</span>
-                  @if (effectiveShowFooterExternalIcon()) {
+                  @if (item.showExternalIcon) {
                     <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
                   }
                   <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>

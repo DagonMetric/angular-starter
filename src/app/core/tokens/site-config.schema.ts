@@ -92,7 +92,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const siteFooterLinkSchema = object({
     labelKey: string().min(1),
     path: safeLinkPathSchema,
-    external: boolean().optional()
+    external: boolean().optional(),
+    showExternalIcon: boolean().optional()
   });
 
   const siteLogoSchema = object({
@@ -149,7 +150,6 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     logoColorMode: logoColorModeSchema.default('original'),
     showCopyright: boolean().default(true),
     showLanguagePicker: boolean().default(true),
-    showExternalIcon: boolean().default(true),
     links: array(siteFooterLinkSchema).default([])
   });
 
