@@ -165,16 +165,12 @@
     <span
       #brandTitleWrap
       class="brand-link__name-wrap"
+      [class.brand-link__name-wrap--with-wordmark]="isTopToolbarWordMarkLogo()"
       [class.brand-link__name-wrap--mobile-ellipsis]="effectiveTitleMobileMode() === 'ellipsis'"
       [class.brand-link__name-wrap--mobile-marquee]="effectiveTitleMobileMode() === 'marquee'"
       [class.brand-link__name-wrap--marquee-active]="isBrandTitleMarqueeActive()"
     >
-      <span
-        #brandTitleText
-        class="brand-link__name"
-        [class.brand-link__name--with-wordmark]="hasVisibleLogo() && effectiveUseWordMarkLogo()"
-        >{{ siteTitle() }}</span
-      >
+      <span #brandTitleText class="brand-link__name">{{ siteTitle() }}</span>
     </span>
   </ng-template>
 
@@ -190,7 +186,7 @@
             [attr.height]="compactLogo.height"
           />
           <img
-            class="brand-link__logo"
+            class="brand-link__logo brand-link__logo--wordmark"
             [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
             [ngSrc]="brandLogo.path"
             [width]="brandLogo.width"
@@ -200,9 +196,9 @@
             decoding="sync"
           />
         </picture>
-      } @else if (effectiveUseWordMarkLogo()) {
+      } @else if (isTopToolbarWordMarkLogo()) {
         <img
-          class="brand-link__logo"
+          class="brand-link__logo brand-link__logo--wordmark"
           [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
           [ngSrc]="brandLogo.path"
           [width]="brandLogo.width"

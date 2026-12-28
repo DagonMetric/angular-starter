@@ -408,6 +408,9 @@ export class StarterLayoutComponent {
   protected readonly activeTopToolbarLogo = computed(() =>
     this.effectiveUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
   );
+  protected readonly isTopToolbarWordMarkLogo = computed(
+    () => this.effectiveUseWordMarkLogo() && Boolean(this.wordMarkLogo())
+  );
   protected readonly showCompactMobileLogo = computed(
     () =>
       this.effectiveUseWordMarkLogo() &&

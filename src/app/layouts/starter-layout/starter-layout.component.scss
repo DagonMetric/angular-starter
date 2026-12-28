@@ -173,6 +173,11 @@
   display: block;
   flex-shrink: 0;
 
+  &--wordmark {
+    // Optical offset so wordmark letterforms with descenders align visually with adjacent title text
+    transform: translateY(var(--app-topbar-wordmark-offset-y, 2px));
+  }
+
   &--monochrome {
     filter: brightness(0) invert(var(--_inv)) opacity(var(--_logo-op));
   }
@@ -185,6 +190,13 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 20px;
+  line-height: 28px;
+
+  &--with-wordmark {
+    font-size: 18px;
+    font-weight: 500;
+  }
 
   &--mobile-marquee,
   &--marquee-active {
@@ -210,13 +222,8 @@
 
 .brand-link__name {
   display: inline-block;
+  vertical-align: top;
   white-space: nowrap;
-  font-size: 20px;
-
-  &--with-wordmark {
-    font-size: 18px;
-    font-weight: 500;
-  }
 }
 
 .topbar__nav-container {
@@ -540,6 +547,7 @@
   .brand-link__picture .brand-link__logo {
     width: auto;
     height: 24px;
+    transform: none;
   }
 }
 

@@ -485,7 +485,11 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
+    expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+    expect(el.querySelector('.brand-link__name-wrap')?.classList.contains('brand-link__name-wrap--with-wordmark')).toBe(
+      true
+    );
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(true);
 
@@ -496,7 +500,11 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
+    expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(false);
+    expect(el.querySelector('.brand-link__name-wrap')?.classList.contains('brand-link__name-wrap--with-wordmark')).toBe(
+      false
+    );
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
 
@@ -821,6 +829,7 @@ describe('StarterLayoutComponent', () => {
     expect(sourceEl?.getAttribute('height')).toBe('32');
     expect(pictureImg?.getAttribute('loading')).toBe('eager');
     expect(pictureImg?.getAttribute('decoding')).toBe('sync');
+    expect(pictureImg?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
   });
 
