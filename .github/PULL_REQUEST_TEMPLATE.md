@@ -34,7 +34,7 @@
 - [ ] Updated `docs/project/team-context/status.md` (if task status, blockers, or next steps changed)
 - [ ] Added or updated an ADR in `docs/project/decisions/` (if architecture, schema, API, or security decisions changed)
 - [ ] Synced affected docs (`docs/project/prd.md`, `docs/starter/`, `README.md`) if contracts or behavior changed
-- [ ] Kept starter-owned files synced upstream (derived projects: no unintended local edits outside `starter-sync.config.json`)
+- [ ] Kept starter-owned files synced upstream (derived projects: zero unintended local edits outside `starter-sync.config.json`, and zero local workarounds/wrappers in `hybridReview` or `scripts/<slug>/` for starter-owned layers)
 
 ### Quality, SSR & Accessibility
 

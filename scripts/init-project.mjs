@@ -514,9 +514,9 @@ export function applyRebrandToDir(rootDir, options) {
       '- **New Common Reusable Code & Starter Changes Go Upstream First**: Whenever you need (a) a bug fix, modification, or new reusable feature in existing starter code, OR (b) a brand-new **non-project-specific / common reusable** service, component, pipe, directive, utility, layout capability, SCSS mixin, or middleware, **do NOT implement it in this derived project** — stop and notify the user to implement it in `angular-starter` upstream first, then pull it here with `npm run sync:starter`.\n' +
       '- **No Workarounds in `hybridReview` Files or `scripts/' +
       options.name +
-      '/`**: Never use `hybridReview` files (`src/server.ts`, `firebase.json`, `src/app/app.config.ts`, `src/app/config/*.adapter.ts`, `_fonts.scss`, `.github/workflows/*`) or `scripts/' +
+      '/`**: Never use `hybridReview` files (`src/server.ts`, `firebase.json`, `src/app/app.config.ts`, `_fonts.scss`, `.github/workflows/*`) or `scripts/' +
       options.name +
-      '/` to add wrapper middleware, header overrides, or generic build/SEO/SSR/CSP/caching/a11y optimizations that belong in `angular-starter` — stop and report them for upstream fixes first.\n' +
+      '/` to add wrapper middleware, header overrides, or generic build/SEO/SSR/CSP/caching/a11y optimizations that belong in `angular-starter` — stop and report them for upstream fixes first (enforced by `npm run sync:starter -- --check`).\n' +
       '- **Implement Locally ONLY for Project-Specific Code**: Author code directly in this repository only for strictly project-specific / domain-specific features (business pages, domain services/UI, `src/app/config/` brand settings & overlays, brand assets/themes, `docs/project/`, `scripts/' +
       options.name +
       '/`, `.agents/skills/' +

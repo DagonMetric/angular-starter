@@ -17,6 +17,7 @@
     "src/app/styles/_print.scss",
     "src/app/styles/_text-size.scss",
     "src/app/styles/_tokens.scss",
+    "src/server/create-starter-server.ts",
     "src/server/middleware/cache-control.middleware.ts",
     "src/server/middleware/compression.middleware.ts",
     "src/server/middleware/error-handler.middleware.ts",

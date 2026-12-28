@@ -115,6 +115,9 @@ To prevent divergence and duplicate implementations across derived projects, **b
 3. **Implement reusable work in `angular-starter` first**: Whether fixing a bug/adding a reusable feature to existing starter code OR creating a **new non-project-specific / common reusable** service, component, pipe, directive, utility, layout feature, or middleware, switch to the `angular-starter` repository first, implement it along with unit tests, synchronized docs (including `docs/starter/starter-catalog.md`), and `starter-sync.config.json` registration, run verification, and commit. (Implement directly in the derived project **only** for strictly project-specific / domain-specific code.)
 4. **Sync into the derived project**: Return to your derived project and pull the committed starter update via `npm run sync:starter`:
    ```bash
+   # Preview upstream diffs in hybridReview files (firebase.json, workflows, app.config.ts, etc.) before syncing
+   npm run sync:starter -- --diff-hybrid
+
    # Preview what will be added, updated, or deleted
    npm run sync:starter -- --dry-run
 
@@ -127,7 +130,7 @@ To prevent divergence and duplicate implementations across derived projects, **b
    # Or pin/upgrade to a specific starter release tag
    npm run sync:starter -- --ref v0.6.0
    ```
-5. **Enforce Zero Local Drift**: Run `npm run sync:starter -- --check` (also runs automatically inside `npm run verify:docs-sync` whenever `starter-sync.lock.json` is present). If a developer or AI agent accidentally edits a starter-owned file locally, the check fails immediately and points them to the upstream-first workflow.
+5. **Enforce Zero Local Drift & Anti-Workaround Guardrails**: Run `npm run sync:starter -- --check` (also runs automatically inside `npm run verify:docs-sync` whenever `starter-sync.lock.json` is present). If a developer or AI agent accidentally edits a starter-owned file locally — or introduces local SSR/script/analytics workarounds in `src/server.ts`, `src/app/config/`, or `scripts/<project-slug>/` — the check fails immediately and points them to the upstream-first workflow.
 
 > [!TIP]
 > **Intentional Local Override (Escape Hatch)**: If a derived project genuinely must diverge on a specific starter file, add that relative path to `"exclude"` in `starter-sync.config.json` and record the decision in an ADR under `docs/project/decisions/`.

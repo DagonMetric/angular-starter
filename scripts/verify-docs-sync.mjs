@@ -7,7 +7,13 @@ import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import { FONT_OUTPUT_PATH, MANIFEST_PATH, SRC_APP_DIR, scanUsedMaterialIcons } from './sync-material-icons.mjs';
 import { syncPwaFiles } from './sync-pwa.mjs';
 import { resolveEnvironmentSiteUrl, syncSeoFiles } from './sync-seo-files.mjs';
-import { CONFIG_FILE_NAME, LOCK_FILE_NAME, checkStarterDrift, loadSyncConfig } from './sync-starter.mjs';
+import {
+  CONFIG_FILE_NAME,
+  LOCK_FILE_NAME,
+  checkDerivedProjectWorkarounds,
+  checkStarterDrift,
+  loadSyncConfig
+} from './sync-starter.mjs';
 
 const ROOT = process.cwd();
 const SRC_SERVICES_DIR = join(ROOT, 'src', 'app', 'core', 'services');
@@ -932,6 +938,10 @@ function verifyStarterSyncConfigAndDrift() {
           `Unexpected local file "${f}" inside a starter-owned directory. Move it to project-owned paths or add to "exclude" in ${CONFIG_FILE_NAME}.`
         );
       }
+    }
+    const workarounds = checkDerivedProjectWorkarounds(ROOT);
+    for (const issue of workarounds.issues) {
+      fail(issue);
     }
   } catch (error) {
     fail(`Starter sync verification failed: ${error instanceof Error ? error.message : String(error)}`);

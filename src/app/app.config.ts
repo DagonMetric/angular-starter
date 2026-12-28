@@ -23,8 +23,8 @@ import {
 } from '@angular/router';
 
 import { provideAppStateSlices } from '@config/app-state.config';
-// import { createFirebaseAnalyticsAdapter } from '@config/firebase-analytics.adapter';
-import { provideGtagAnalytics } from '@config/gtag.adapter';
+// import { createFirebaseAnalyticsAdapter } from '@core/analytics/firebase-analytics.adapter';
+import { provideGtagAnalytics } from '@core/analytics/gtag.adapter';
 import { EN_TRANSLATIONS } from '@config/i18n/en';
 import { SITE_CONFIG_VALUE } from '@config/site.config';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';

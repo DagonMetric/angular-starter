@@ -40,12 +40,13 @@ PWA is **orthogonal** to rendering mode—it works cleanly with Hybrid SSR, Full
   3. `AppUpdateService` automatically guards all Service Worker polling with `isPlatformBrowser`, cleans up on `DestroyRef`, logs lifecycle events via `LoggerService`, and prompts reload via `NotificationService`.
   4. Replace the starter icons in `public/icons/` (and `public/manifest.webmanifest`) with your brand's exported icons from `media-files/icons/` (and update `public/images/` from `media-files/logos/` and `media-files/social-preview/`).
 
-## 3. Reusable Express SSR Middleware (`src/server/middleware/`)
+## 3. Reusable Express SSR Server & Middleware (`src/server/`)
 
-Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`). `src/server.ts` also exposes `GET /healthz` (`Cache-Control: no-store`) for Cloud Run / Firebase App Hosting health probes:
+Applies to **Hybrid SSR** and **Full SSR** deployments (`outputMode: "server"`). `src/server.ts` stays a thin (~25-line) project entrypoint calling starter-owned `createStarterServer(...)` and `startStarterServerIfMain(...)`, which mounts all hardened middleware, `GET /healthz` (`Cache-Control: no-store`), `HEAD` handling, async Brotli/Gzip compression, runtime `<head>` optimization, and 404 `X-Robots-Tag` automatically:
 
 ```text
 src/server/
+├── create-starter-server.ts             # Starter-owned Express 5 + Angular SSR server factory & main-module runner
 └── middleware/
     ├── security-headers.middleware.ts   # Hardened HTTP response headers, CORP, optional Trusted Types & Web Crypto CSP nonce
     ├── cache-control.middleware.ts      # HTML revalidation vs. immutable hashed static assets (uppercase & mixed-case bundles)

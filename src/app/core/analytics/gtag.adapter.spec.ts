@@ -7,8 +7,7 @@ import { LOG_SINK } from '@core/services/logger/logger.models';
 import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { provideDebugModeConfig } from '@core/tokens/debug-mode.token';
-import { provideSiteConfig } from '@core/tokens/site-config.token';
-import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import {
   GTAG_TRUSTED_TYPES_POLICY_NAME,
@@ -16,6 +15,24 @@ import {
   isGtagConfigured,
   provideGtagAnalytics
 } from './gtag.adapter';
+
+const TEST_SITE_CONFIG: SiteConfig = {
+  siteUrl: 'https://example.test',
+  storagePrefix: 'test:',
+  titleKey: 'site.title',
+  descriptionKey: 'site.description',
+  organizationNameKey: 'site.org',
+  defaultLanguage: 'en',
+  supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
+  defaultColorMode: 'system',
+  defaultTextSize: 'default',
+  cookieConsent: {
+    enabled: true,
+    showDecline: true,
+    position: 'right',
+    useInverseColorMode: true
+  }
+};
 
 interface TestGtagWindow extends Window {
   dataLayer?: unknown[];
@@ -173,15 +190,7 @@ describe('gtag.adapter', () => {
         { provide: WINDOW, useValue: window },
         { provide: LOCAL_STORAGE, useValue: null },
         { provide: CSP_NONCE, useValue: 'consent-nonce-1' },
-        provideSiteConfig({
-          ...SITE_CONFIG_VALUE,
-          cookieConsent: {
-            enabled: true,
-            showDecline: true,
-            position: 'right',
-            useInverseColorMode: true
-          }
-        }),
+        provideSiteConfig(TEST_SITE_CONFIG),
         provideDebugModeConfig({ forceEnabled: false }),
         provideGtagAnalytics('G-DEFER99')
       ]
