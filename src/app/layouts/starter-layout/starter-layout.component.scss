@@ -90,7 +90,7 @@
 .topbar {
   height: var(--app-topbar-height);
   padding-inline: 12px;
-  gap: 8px;
+  gap: 10px;
   justify-content: flex-start;
 
   &--with-secondary {
@@ -151,7 +151,7 @@
 }
 
 .brand-link {
-  gap: 8px;
+  gap: 10px;
   min-width: 24px;
   min-height: 32px;
   padding-block: 4px;
@@ -557,6 +557,11 @@
     padding-inline: 16px;
   }
 
+  .topbar,
+  .brand-link {
+    gap: 12px;
+  }
+
   .topbar--content-left-brand,
   .secondary-toolbar__inner--contained,
   .layout-main:not(.layout-main--full-bleed) {
@@ -646,7 +651,7 @@
 
 @mixin topbar-grid-flex-vars {
   --_g-d: flex;
-  --_g-gap: 8px;
+  --_g-gap: 12px;
   --_g-pad: 16px;
   --_g-w: auto;
   --_g-bp: 0;

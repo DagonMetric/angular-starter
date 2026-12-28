@@ -741,7 +741,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.brand-link--beside-content-container .brand-link__logo')).not.toBeNull();
 
     // At 1440px, gutter is (1440 - 1200) / 2 - 24 = 96px.
-    // beside-content-container needs logo (32) + gap (8) + title (140) = 180px -> falls back to toolbar-left with adjacent nav.
+    // beside-content-container needs logo (32) + gap (12) + title (140) = 184px -> falls back to toolbar-left with adjacent nav.
     fixture.componentRef.setInput('topToolbarNavPosition', 'content-container-right');
     if (topbarEl && titleEl) {
       Object.defineProperty(topbarEl, 'clientWidth', { value: 1440, configurable: true });
