@@ -3,6 +3,7 @@
 :host {
   display: block;
   min-height: 100dvh;
+  --_px: var(--app-container-padding-inline);
   --_hdr-bg: var(--mat-sys-surface);
   --_hdr-shadow: none;
   --_hdr-border: transparent;
@@ -64,15 +65,6 @@
 
 .layout-header--sticky {
   transition: box-shadow var(--app-transition-normal);
-
-  .topbar,
-  .secondary-toolbar {
-    background-color: var(--_hdr-bg);
-  }
-}
-
-.layout-shell--sticky-secondary-only .topbar {
-  background-color: var(--_hdr-bg);
 }
 
 .topbar,
@@ -87,6 +79,13 @@
     box-shadow var(--app-transition-normal);
 }
 
+.layout-header--sticky .topbar,
+.layout-header--sticky .secondary-toolbar,
+.layout-shell--sticky-secondary-only .topbar,
+.secondary-toolbar--sticky-solo {
+  background-color: var(--_hdr-bg);
+}
+
 .topbar {
   height: var(--app-topbar-height);
   padding-inline: 12px;
@@ -99,10 +98,6 @@
 
   &--with-non-sticky-secondary {
     border-bottom-color: var(--_hdr-border);
-  }
-
-  &--content-left-brand {
-    padding-inline: var(--app-container-padding-inline);
   }
 
   &--text-muted {
@@ -204,24 +199,22 @@
     font-weight: 500;
   }
 
-  &--mobile-marquee,
-  &--marquee-active {
+  &--mobile-marquee {
     text-overflow: clip;
   }
 
   &--marquee-active {
+    text-overflow: clip;
+
     .brand-link__name {
       will-change: transform;
       // Finite 2-cycle marquee satisfies WCAG 2.2 SC 2.2.2 (Pause, Stop, Hide) on mobile touch screens
       animation: app-brand-marquee var(--app-brand-marquee-duration, 5s) ease-in-out 2 alternate;
     }
-
-    &:hover .brand-link__name {
-      animation-play-state: paused;
-    }
   }
 }
 
+.brand-link__name-wrap--marquee-active:hover .brand-link__name,
 .brand-link:focus-visible .brand-link__name {
   animation-play-state: paused;
 }
@@ -306,7 +299,6 @@
   padding: 0;
 
   &--sticky-solo {
-    background-color: var(--_hdr-bg);
     // Clip upward box-shadow blur so it does not bleed onto the non-sticky topbar above while scrolling out
     clip-path: inset(0 0 -24px 0);
   }
@@ -392,7 +384,7 @@
 .layout-main {
   flex: 1 0 auto;
   width: 100%;
-  padding-inline: var(--app-container-padding-inline);
+  padding-inline: var(--_px);
   padding-block: var(--app-space-6);
   scroll-margin-top: var(--app-scroll-margin-top);
 
@@ -442,36 +434,28 @@
 
 .site-footer__inner {
   width: 100%;
-  padding-inline: var(--app-container-padding-inline);
+  padding-inline: var(--_px);
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: flex-start;
 }
 
-.site-footer__meta,
-.site-footer__nav {
+.site-footer__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.site-footer__meta {
   gap: 8px;
 }
 
-.site-footer__logo-link,
-.site-footer__link {
+.site-footer__logo-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 24px;
   min-height: 24px;
   padding-block: 4px;
   border-radius: var(--app-radius-sm);
-}
-
-.site-footer__logo-link {
-  justify-content: center;
-  min-width: 24px;
   flex-shrink: 0;
 }
 
@@ -500,10 +484,18 @@
 }
 
 .site-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 4px 16px;
 }
 
 .site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 4px;
+  border-radius: var(--app-radius-sm);
   font-size: 14px;
   color: var(--mat-sys-on-surface-variant);
   text-decoration: none;
@@ -550,10 +542,6 @@
   margin-inline: auto;
 }
 
-.secondary-toolbar__inner--contained {
-  padding-inline: var(--app-container-padding-inline);
-}
-
 @include m.respond-below(m.$breakpoint-tablet) {
   .brand-link__picture .brand-link__logo {
     width: auto;
@@ -563,20 +551,21 @@
 }
 
 @include m.respond-above(m.$breakpoint-tablet) {
-  .topbar,
+  :host {
+    --_px: var(--app-container-padding-inline-tablet);
+  }
+
+  .topbar {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+
   .secondary-toolbar__inner {
     padding-inline: 16px;
   }
 
-  .topbar,
   .brand-link {
     gap: 12px;
-  }
-
-  .topbar--content-left-brand,
-  .secondary-toolbar__inner--contained,
-  .layout-main:not(.layout-main--full-bleed) {
-    padding-inline: var(--app-container-padding-inline-tablet);
   }
 
   .topbar__nav-container--contained {
@@ -584,10 +573,8 @@
   }
 
   .site-footer__inner {
-    padding-inline: var(--app-container-padding-inline-tablet);
     flex-direction: row;
     flex-wrap: nowrap;
-    align-items: flex-start;
     gap: 12px 32px;
   }
 
@@ -601,7 +588,6 @@
     flex: 1 1 auto;
     min-width: 0;
     padding-block: 2px;
-    align-items: center;
     align-content: center;
   }
 
@@ -614,29 +600,34 @@
   }
 }
 
+.topbar--content-left-brand,
+.secondary-toolbar__inner--contained {
+  padding-inline: var(--_px);
+}
+
 @media (min-width: 1200px) {
   .topbar--contained-grid {
-    --_g-d: grid;
-    --_g-gap: 0;
-    --_g-pad: 0;
-    --_g-w: 100%;
-    --_g-bp: 16px 8px;
-    --_g-np: var(--app-container-padding-inline-tablet);
-    --_g-am: 0;
-    --_g-ap: 16px;
+    --_d: grid;
+    --_g: 0;
+    --_p: 0;
+    --_w: 100%;
+    --_b: 16px 8px;
+    --_n: var(--_px);
+    --_m: 0;
+    --_e: 16px;
 
-    display: var(--_g-d);
+    display: var(--_d);
     grid-template-columns:
       minmax(max-content, max(0px, (100% - var(--app-content-max-width)) / 2))
       minmax(0, var(--app-content-max-width))
       minmax(max-content, 1fr);
     align-items: center;
-    gap: var(--_g-gap);
-    padding-inline: var(--_g-pad);
+    gap: var(--_g);
+    padding-inline: var(--_p);
 
     .topbar__brand {
-      width: var(--_g-w);
-      padding-inline: var(--_g-bp);
+      width: var(--_w);
+      padding-inline: var(--_b);
 
       &--empty {
         display: block;
@@ -645,30 +636,30 @@
     }
 
     .topbar__nav-container--contained {
-      width: var(--_g-w);
-      padding-inline: var(--_g-np);
+      width: var(--_w);
+      padding-inline: var(--_n);
     }
 
     .topbar__actions {
-      margin-inline-start: var(--_g-am);
-      padding-inline-end: var(--_g-ap);
+      margin-inline-start: var(--_m);
+      padding-inline-end: var(--_e);
     }
   }
 
   .topbar--toolbar-left-brand {
-    --_g-np: 0 8px;
+    --_n: 0 8px;
   }
 }
 
 @mixin topbar-grid-flex-vars {
-  --_g-d: flex;
-  --_g-gap: 12px;
-  --_g-pad: 16px;
-  --_g-w: auto;
-  --_g-bp: 0;
-  --_g-np: 0;
-  --_g-am: auto;
-  --_g-ap: 0;
+  --_d: flex;
+  --_g: 12px;
+  --_p: 16px;
+  --_w: auto;
+  --_b: 0;
+  --_n: 0;
+  --_m: auto;
+  --_e: 0;
 }
 
 @media (min-width: 1200px) and (max-width: 1439.98px) {
