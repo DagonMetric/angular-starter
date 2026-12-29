@@ -19,6 +19,14 @@ When working inside a **derived project** created from `angular-starter` (detect
 - **AI Skills Naming**: Keep all skills directly under `.agents/skills/<skill-name>/SKILL.md` (1-level deep so AI agents auto-discover them). Prefix derived-project skills with `<project-prefix>-<skill-name>/` so they stay cleanly separated from starter skills listed in `starter-sync.config.json`.
 - **Project-Specific Scripts Naming**: Keep starter-owned scripts directly under `scripts/` (listed in `starter-sync.config.json`). Place all project-specific scripts and their Node tests inside a dedicated subfolder `scripts/<project-slug>/` (using the unscoped `package.json` `name` or project folder name, e.g., `scripts/my-app/build-content.mjs` and `scripts/my-app/build-content.test.mjs`) so they never mix with starter scripts.
 
+## Media & Image Asset Archiving Policy (Mandatory)
+
+Before modifying, regenerating, or overwriting **any existing image or media asset** (including SVG, PNG, JPG, WebP, AVIF, ICO, or editable artwork under `media-files/` or `public/`):
+
+1. **Archive Before Overwriting**: Copy the existing image file into `media-files/archives/` **before** replacing it.
+2. **Versioned Backup Filenames**: Include an incrementing version suffix in the archived filename using `<basename>-v<n>.<ext>` (e.g., `media-files/archives/footer-divider-v1.svg`, `media-files/archives/hero-it-flow-v2.svg`). Always check `media-files/archives/` first and use the next unused version number (`v1`, `v2`, `v3`, …) so previous backups are never overwritten.
+3. **Keep Source & Served Copies Synchronized**: Whenever an active image is updated, keep both its source copy under `media-files/` and its served asset under `public/` in sync.
+
 ## Architecture & Folder Structure
 
 Strictly separate reusable, brand-agnostic layers from project-specific configuration and pages:

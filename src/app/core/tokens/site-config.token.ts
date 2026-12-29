@@ -26,6 +26,8 @@ export type TopNavigationTextColorMode = 'default' | 'muted';
 export type CookieConsentPosition = 'left' | 'center' | 'right';
 export type LogoColorMode = 'original' | 'monochrome';
 export type FooterLogoColorMode = LogoColorMode;
+export type FooterDividerLayout = 'center-ornament' | 'repeat' | 'full-width';
+export type FooterDividerColorMode = 'theme' | 'original';
 
 export type SiteOrganizationType =
   | 'Organization'
@@ -117,9 +119,18 @@ export interface SecondaryToolbarConfig {
   sticky: boolean;
 }
 
+export interface SiteFooterDivider {
+  path: string;
+  width: number;
+  height: number;
+  layout?: FooterDividerLayout;
+  colorMode?: FooterDividerColorMode;
+}
+
 export interface SiteFooterConfig {
   showFooter: boolean;
   showDivider: boolean;
+  divider?: SiteFooterDivider;
   showLogo: boolean;
   useWordMarkLogo: boolean;
   logoColorMode: FooterLogoColorMode;

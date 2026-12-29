@@ -1491,4 +1491,96 @@ describe('StarterLayoutComponent', () => {
       expect(topNavEl.classList.contains('nav-scroll--can-scroll-end')).toBe(false);
     }
   });
+
+  it('supports custom footer divider SVG across center-ornament, repeat, and full-width layouts and color modes', () => {
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.copyright': '© {{year}} {{organization}}',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary navigation',
+            'nav.footer': 'Footer navigation',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.footerAbout': 'About {{organization}}',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+
+    // Default divider renders the built-in wavy SVG + star ornament
+    expect(el.querySelector('.site-footer__divider-wave')).not.toBeNull();
+    expect(el.querySelector('.site-footer__divider--custom')).toBeNull();
+
+    // Custom center-ornament with original colors renders tapered hairline + lazy <img>
+    fixture.componentRef.setInput('footerDivider', {
+      path: '/images/footer-divider.svg',
+      width: 120,
+      height: 18,
+      layout: 'center-ornament',
+      colorMode: 'original'
+    });
+    fixture.detectChanges();
+
+    expect(el.querySelector('.site-footer__divider-wave')).toBeNull();
+    const dividerEl = el.querySelector<HTMLElement>('.site-footer__divider--custom');
+    expect(dividerEl?.classList.contains('site-footer__divider--center-ornament')).toBe(true);
+    expect(dividerEl?.classList.contains('site-footer__divider--original')).toBe(true);
+    expect(dividerEl?.querySelector('.site-footer__divider-line')).not.toBeNull();
+    const imgEl = dividerEl?.querySelector<HTMLImageElement>('img.site-footer__divider-custom-img');
+    expect(imgEl).not.toBeNull();
+    expect(imgEl?.getAttribute('alt')).toBe('');
+    expect(imgEl?.getAttribute('width')).toBe('120');
+    expect(imgEl?.getAttribute('height')).toBe('18');
+
+    // Theme color mode renders CSS mask element instead of <img>
+    fixture.componentRef.setInput('footerDivider', {
+      path: '/images/footer-divider.svg',
+      width: 64,
+      height: 14,
+      layout: 'center-ornament',
+      colorMode: 'theme'
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__divider--theme .site-footer__divider-custom-mask')).not.toBeNull();
+    expect(el.querySelector('img.site-footer__divider-custom-img')).toBeNull();
+
+    // Repeat layout renders repeating divider band
+    fixture.componentRef.setInput('footerDivider', {
+      path: '/images/footer-pattern.svg',
+      width: 32,
+      height: 10,
+      layout: 'repeat',
+      colorMode: 'theme'
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__divider--repeat .site-footer__divider-custom-repeat')).not.toBeNull();
+
+    // Full-width layout with original colors renders full-width <img>
+    fixture.componentRef.setInput('footerDivider', {
+      path: '/images/footer-banner.svg',
+      width: 600,
+      height: 20,
+      layout: 'full-width',
+      colorMode: 'original'
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('img.site-footer__divider-custom-img--full')).not.toBeNull();
+  });
 });

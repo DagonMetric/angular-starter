@@ -36,6 +36,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topNavigationTextColorModeSchema = zEnum(['default', 'muted']);
   const cookieConsentPositionSchema = zEnum(['left', 'center', 'right']);
   const logoColorModeSchema = zEnum(['original', 'monochrome']);
+  const footerDividerLayoutSchema = zEnum(['center-ornament', 'repeat', 'full-width']);
+  const footerDividerColorModeSchema = zEnum(['theme', 'original']);
 
   const siteOrganizationTypeSchema: ZodType<SiteOrganizationType> = string()
     .trim()
@@ -149,9 +151,18 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     sticky: boolean().default(true)
   });
 
+  const siteFooterDividerSchema = object({
+    path: safeUrlPathSchema,
+    width: number().int().positive(),
+    height: number().int().positive(),
+    layout: footerDividerLayoutSchema.default('center-ornament'),
+    colorMode: footerDividerColorModeSchema.default('theme')
+  });
+
   const siteFooterConfigSchema = object({
     showFooter: boolean().default(true),
     showDivider: boolean().default(true),
+    divider: siteFooterDividerSchema.optional(),
     showLogo: boolean().default(false),
     useWordMarkLogo: boolean().default(true),
     logoColorMode: logoColorModeSchema.default('original'),

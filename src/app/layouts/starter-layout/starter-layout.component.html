@@ -400,28 +400,73 @@
   @if (effectiveShowFooter() && hasFooterContent()) {
     <footer class="site-footer" [class.site-footer--with-divider]="effectiveShowFooterDivider()">
       @if (effectiveShowFooterDivider()) {
-        <div class="site-footer__divider" aria-hidden="true">
-          <svg class="site-footer__divider-wave" width="100%" height="10" focusable="false">
-            <defs>
-              <pattern id="starter-footer-divider-wave" width="28" height="10" patternUnits="userSpaceOnUse">
-                <path
-                  d="M0 5 Q7 1.5 14 5 T28 5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.25"
-                  stroke-linecap="round"
+        @if (activeFooterDivider(); as customDivider) {
+          <div
+            class="site-footer__divider site-footer__divider--custom"
+            [class.site-footer__divider--center-ornament]="footerDividerLayout() === 'center-ornament'"
+            [class.site-footer__divider--repeat]="footerDividerLayout() === 'repeat'"
+            [class.site-footer__divider--full-width]="footerDividerLayout() === 'full-width'"
+            [class.site-footer__divider--theme]="footerDividerColorMode() === 'theme'"
+            [class.site-footer__divider--original]="footerDividerColorMode() === 'original'"
+            aria-hidden="true"
+          >
+            @if (footerDividerLayout() === 'center-ornament') {
+              <span class="site-footer__divider-line"></span>
+              <span class="site-footer__divider-ornament-wrap">
+                @if (footerDividerColorMode() === 'original') {
+                  <img
+                    class="site-footer__divider-custom-img"
+                    [ngSrc]="customDivider.path"
+                    [width]="customDivider.width"
+                    [height]="customDivider.height"
+                    alt=""
+                    loading="lazy"
+                  />
+                } @else {
+                  <span class="site-footer__divider-custom-mask"></span>
+                }
+              </span>
+            } @else if (footerDividerLayout() === 'repeat') {
+              <span class="site-footer__divider-custom-repeat"></span>
+            } @else {
+              @if (footerDividerColorMode() === 'original') {
+                <img
+                  class="site-footer__divider-custom-img site-footer__divider-custom-img--full"
+                  [ngSrc]="customDivider.path"
+                  [width]="customDivider.width"
+                  [height]="customDivider.height"
+                  alt=""
+                  loading="lazy"
                 />
-              </pattern>
-            </defs>
-            <rect width="100%" height="10" fill="url(#starter-footer-divider-wave)" />
-          </svg>
-          <svg class="site-footer__divider-ornament" viewBox="0 0 16 16" width="12" height="12" focusable="false">
-            <path
-              d="M8 1.5 C9.1 5.1 10.9 6.9 14.5 8 C10.9 9.1 9.1 10.9 8 14.5 C6.9 10.9 5.1 9.1 1.5 8 C5.1 6.9 6.9 5.1 8 1.5 Z"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
+              } @else {
+                <span class="site-footer__divider-custom-full"></span>
+              }
+            }
+          </div>
+        } @else {
+          <div class="site-footer__divider" aria-hidden="true">
+            <svg class="site-footer__divider-wave" width="100%" height="10" focusable="false">
+              <defs>
+                <pattern id="starter-footer-divider-wave" width="28" height="10" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0 5 Q7 1.5 14 5 T28 5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linecap="round"
+                  />
+                </pattern>
+              </defs>
+              <rect width="100%" height="10" fill="url(#starter-footer-divider-wave)" />
+            </svg>
+            <svg class="site-footer__divider-ornament" viewBox="0 0 16 16" width="12" height="12" focusable="false">
+              <path
+                d="M8 1.5 C9.1 5.1 10.9 6.9 14.5 8 C10.9 9.1 9.1 10.9 8 14.5 C6.9 10.9 5.1 9.1 1.5 8 C5.1 6.9 6.9 5.1 8 1.5 Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+        }
       }
       <div class="site-footer__inner" [class.site-footer__inner--contained]="effectiveUseContentContainer()">
         @if (hasFooterMeta()) {

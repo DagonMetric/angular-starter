@@ -414,6 +414,23 @@ describe('site-config.token', () => {
         secondaryToolbar: {
           navPosition: 'toolbar-left',
           sticky: false
+        },
+        footer: {
+          showFooter: true,
+          showDivider: true,
+          divider: {
+            path: '/images/footer-divider.svg',
+            width: 120,
+            height: 18,
+            layout: 'center-ornament',
+            colorMode: 'original'
+          },
+          showLogo: true,
+          useWordMarkLogo: true,
+          logoColorMode: 'monochrome',
+          showCopyright: true,
+          showLanguagePicker: true,
+          links: [{ labelKey: 'nav.home', path: '/' }]
         }
       }
     });
@@ -440,6 +457,13 @@ describe('site-config.token', () => {
     expect(parsed.layout?.secondaryToolbar).toEqual({
       navPosition: 'toolbar-left',
       sticky: false
+    });
+    expect(parsed.layout?.footer?.divider).toEqual({
+      path: '/images/footer-divider.svg',
+      width: 120,
+      height: 18,
+      layout: 'center-ornament',
+      colorMode: 'original'
     });
   });
 
@@ -507,6 +531,27 @@ describe('site-config.token', () => {
           ...createValidSiteConfig().layout,
           useContentContainer: true,
           logo: { path: 'data:image/svg+xml,<svg/>', altKey: 'site.logoAlt', width: 32, height: 32 }
+        }
+      })
+    ).toThrow(/path/);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          ...createValidSiteConfig().layout,
+          useContentContainer: true,
+          footer: {
+            showFooter: true,
+            showDivider: true,
+            divider: { path: 'javascript:alert(1)', width: 120, height: 18 },
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showLanguagePicker: true,
+            links: []
+          }
         }
       })
     ).toThrow(/path/);

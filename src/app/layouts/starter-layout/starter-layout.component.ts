@@ -39,12 +39,15 @@ import {
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_NAVIGATION_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
+  type FooterDividerColorMode,
+  type FooterDividerLayout,
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
   type SecondaryToolbarConfig,
   type SecondaryToolbarNavPosition,
   type SiteFooterConfig,
+  type SiteFooterDivider,
   type SiteFooterLink,
   type SiteLogo,
   type SiteNavItem,
@@ -162,7 +165,12 @@ interface ResolvedFooterLink {
     CookieConsentComponent
   ],
   templateUrl: './starter-layout.component.html',
-  styleUrl: './starter-layout.component.scss'
+  styleUrl: './starter-layout.component.scss',
+  host: {
+    '[style.--_divider-img]': 'footerDividerCssUrl()',
+    '[style.--_divider-w.px]': 'activeFooterDivider()?.width ?? null',
+    '[style.--_divider-h.px]': 'activeFooterDivider()?.height ?? null'
+  }
 })
 export class StarterLayoutComponent {
   private readonly injector = inject(Injector);
@@ -293,6 +301,10 @@ export class StarterLayoutComponent {
   readonly showFooterDivider = input<boolean, boolean | undefined>(this.footerConfig.showDivider, {
     transform: (v) => v ?? this.footerConfig.showDivider
   });
+  readonly footerDivider = input<SiteFooterDivider | undefined, SiteFooterDivider | undefined>(
+    this.footerConfig.divider,
+    { transform: (v) => v ?? this.footerConfig.divider }
+  );
   readonly showFooterLogo = input<boolean, boolean | undefined>(this.footerConfig.showLogo, {
     transform: (v) => v ?? this.footerConfig.showLogo
   });
@@ -494,6 +506,20 @@ export class StarterLayoutComponent {
   protected readonly activeFooterLogo = computed(() =>
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()
   );
+  protected readonly activeFooterDivider = computed(() => this.footerDivider());
+  protected readonly footerDividerLayout = computed<FooterDividerLayout>(
+    () => this.activeFooterDivider()?.layout ?? 'center-ornament'
+  );
+  protected readonly footerDividerColorMode = computed<FooterDividerColorMode>(
+    () => this.activeFooterDivider()?.colorMode ?? 'theme'
+  );
+  protected readonly footerDividerCssUrl = computed<string | null>(() => {
+    const path = this.activeFooterDivider()?.path.trim();
+    if (!path) {
+      return null;
+    }
+    return `url("${path.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}")`;
+  });
   protected readonly hasFooterMeta = computed(
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
