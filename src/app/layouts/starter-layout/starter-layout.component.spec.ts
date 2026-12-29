@@ -1362,4 +1362,109 @@ describe('StarterLayoutComponent', () => {
     expect(noLogoEl.querySelector('.brand-link__logo')).toBeNull();
     expect(noLogoEl.querySelector('.brand-link__name')?.textContent.trim()).toBe('Starter App');
   });
+
+  it('supports responsive mobileNavMode ("menu" & "secondaryToolbar"), collapsePickersOnMobile, and nav scroll overflow classes', () => {
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary navigation',
+            'nav.menu': 'Navigation menu',
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    const layoutConfigService = TestBed.inject(StarterLayoutConfigService);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const topbarEl = el.querySelector<HTMLElement>('mat-toolbar.topbar');
+    const shellEl = el.querySelector<HTMLElement>('.layout-shell');
+
+    // Default mobileNavMode is 'scroll': no menu trigger and no fallback secondary toolbar
+    expect(el.querySelector('.topbar__nav-menu-trigger')).toBeNull();
+    expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+
+    // Switch to mobileNavMode: 'menu' with 'tablet' breakpoint
+    layoutConfigService.patch({ mobileNavMode: 'menu', mobileNavBreakpoint: 'tablet' });
+    fixture.detectChanges();
+
+    const menuTrigger = el.querySelector<HTMLButtonElement>('.topbar__nav-menu-trigger');
+    expect(menuTrigger).not.toBeNull();
+    expect(menuTrigger?.getAttribute('aria-label')).toBe('Navigation menu');
+    expect(topbarEl?.classList.contains('topbar--mobile-nav-menu')).toBe(true);
+    expect(topbarEl?.classList.contains('topbar--mobile-nav-bp-tablet')).toBe(true);
+    expect(el.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+
+    // Switch to mobileNavMode: 'secondaryToolbar' with 'desktop' breakpoint
+    layoutConfigService.patch({ mobileNavMode: 'secondaryToolbar', mobileNavBreakpoint: 'desktop' });
+    fixture.detectChanges();
+
+    expect(el.querySelector('.topbar__nav-menu-trigger')).toBeNull();
+    expect(topbarEl?.classList.contains('topbar--mobile-nav-secondary')).toBe(true);
+    expect(topbarEl?.classList.contains('topbar--mobile-nav-bp-desktop')).toBe(true);
+    expect(shellEl?.classList.contains('layout-shell--mobile-secondary-sticky-both')).toBe(true);
+    expect(shellEl?.classList.contains('layout-shell--mobile-nav-bp-desktop')).toBe(true);
+
+    const fallbackSecondary = el.querySelector<HTMLElement>('mat-toolbar.secondary-toolbar');
+    expect(fallbackSecondary).not.toBeNull();
+    expect(fallbackSecondary?.classList.contains('secondary-toolbar--mobile-fallback')).toBe(true);
+    expect(fallbackSecondary?.classList.contains('secondary-toolbar--mobile-bp-desktop')).toBe(true);
+
+    // collapsePickersOnMobile only activates when showMoreMenu is true
+    layoutConfigService.patch({
+      showLanguagePicker: true,
+      showColorModePicker: true,
+      collapsePickersOnMobile: true,
+      showMoreMenu: true
+    });
+    fixture.detectChanges();
+    expect(topbarEl?.classList.contains('topbar--collapse-pickers-mobile')).toBe(true);
+
+    layoutConfigService.patch({ showMoreMenu: false });
+    fixture.detectChanges();
+    expect(topbarEl?.classList.contains('topbar--collapse-pickers-mobile')).toBe(false);
+
+    // Verify horizontal overflow detection toggles start/end scroll fade classes
+    const topNavEl = el.querySelector<HTMLElement>('nav.topbar__nav');
+    expect(topNavEl).not.toBeNull();
+    if (topNavEl) {
+      Object.defineProperty(topNavEl, 'clientWidth', { value: 200, configurable: true });
+      Object.defineProperty(topNavEl, 'scrollWidth', { value: 420, configurable: true });
+      Object.defineProperty(topNavEl, 'scrollLeft', { value: 0, writable: true, configurable: true });
+
+      topNavEl.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-start')).toBe(false);
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-end')).toBe(true);
+
+      topNavEl.scrollLeft = 100;
+      topNavEl.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-start')).toBe(true);
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-end')).toBe(true);
+
+      topNavEl.scrollLeft = 220;
+      topNavEl.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-start')).toBe(true);
+      expect(topNavEl.classList.contains('nav-scroll--can-scroll-end')).toBe(false);
+    }
+  });
 });

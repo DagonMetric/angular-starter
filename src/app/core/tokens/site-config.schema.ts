@@ -21,6 +21,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const colorModePreferenceSchema = zEnum(['light', 'dark', 'system']);
   const textSizePreferenceSchema = zEnum(['small', 'default', 'large']);
   const topNavLocationSchema = zEnum(['topToolbar', 'secondaryToolbar', 'none']);
+  const topNavMobileModeSchema = zEnum(['scroll', 'menu', 'secondaryToolbar']);
+  const topNavMobileBreakpointSchema = zEnum(['tablet', 'desktop']);
   const topToolbarNavPositionSchema = zEnum(['content-container-left', 'content-container-right']);
   const secondaryToolbarNavPositionSchema = zEnum(['toolbar-left', 'content-container-left']);
   const topToolbarBrandPositionSchema = zEnum([
@@ -120,6 +122,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     showNavIn: topNavLocationSchema.default('topToolbar'),
     showNavIcons: boolean().default(false),
     textColorMode: topNavigationTextColorModeSchema.default('default'),
+    mobileNavMode: topNavMobileModeSchema.default('scroll'),
+    mobileNavBreakpoint: topNavMobileBreakpointSchema.default('desktop'),
     navLinks: array(siteNavItemSchema).default([])
   });
 
@@ -134,6 +138,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
     showLanguagePicker: boolean().default(false),
     showColorModePicker: boolean().default(false),
+    collapsePickersOnMobile: boolean().default(false),
     showMoreMenu: boolean().default(true)
   });
 

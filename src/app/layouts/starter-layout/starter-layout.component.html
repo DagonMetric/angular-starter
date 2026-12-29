@@ -18,6 +18,14 @@
   [class.layout-shell--no-sticky-header]="!effectiveTopToolbarSticky() && !hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-secondary-only]="!effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-both]="effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
+  [class.layout-shell--mobile-secondary-sticky-both]="hasStickyMobileSecondaryToolbar() && effectiveTopToolbarSticky()"
+  [class.layout-shell--mobile-secondary-sticky-solo]="hasStickyMobileSecondaryToolbar() && !effectiveTopToolbarSticky()"
+  [class.layout-shell--mobile-nav-bp-tablet]="
+    hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'
+  "
+  [class.layout-shell--mobile-nav-bp-desktop]="
+    hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
+  "
 >
   <header class="layout-header no-print" [class.layout-header--sticky]="effectiveTopToolbarSticky()">
     <mat-toolbar
@@ -33,7 +41,58 @@
       [class.topbar--with-non-sticky-secondary]="
         effectiveTopToolbarSticky() && hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()
       "
+      [class.topbar--mobile-nav-menu]="hasMobileNavMenu()"
+      [class.topbar--mobile-nav-secondary]="hasMobileSecondaryToolbar()"
+      [class.topbar--mobile-nav-secondary-non-sticky]="
+        hasMobileSecondaryToolbar() && effectiveTopToolbarSticky() && !effectiveSecondaryToolbarSticky()
+      "
+      [class.topbar--mobile-nav-bp-tablet]="
+        (hasMobileNavMenu() || hasMobileSecondaryToolbar()) && effectiveMobileNavBreakpoint() === 'tablet'
+      "
+      [class.topbar--mobile-nav-bp-desktop]="
+        (hasMobileNavMenu() || hasMobileSecondaryToolbar()) && effectiveMobileNavBreakpoint() === 'desktop'
+      "
+      [class.topbar--collapse-pickers-mobile]="effectiveCollapsePickersOnMobile()"
     >
+      @if (hasMobileNavMenu()) {
+        <button
+          type="button"
+          mat-icon-button
+          class="topbar__nav-menu-trigger"
+          [matMenuTriggerFor]="topbarNavMenu"
+          [attr.aria-label]="navMenuLabel()"
+        >
+          <mat-icon aria-hidden="true">menu</mat-icon>
+        </button>
+
+        <mat-menu #topbarNavMenu="matMenu" [aria-label]="primaryNavLabel()">
+          @for (item of resolvedNavLinks(); track item.id) {
+            @if (item.external) {
+              <a mat-menu-item class="topbar__nav-menu-item" [href]="item.href" target="_blank" [attr.rel]="item.rel">
+                @if (effectiveShowNavIcons() && item.icon) {
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                }
+                <span>{{ item.label }}</span>
+                <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
+              </a>
+            } @else {
+              <a
+                mat-menu-item
+                class="topbar__nav-menu-item"
+                [routerLink]="item.localizedPath"
+                routerLinkActive="topbar__nav-menu-item--active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
+              >
+                @if (effectiveShowNavIcons() && item.icon) {
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                }
+                <span>{{ item.label }}</span>
+              </a>
+            }
+          }
+        </mat-menu>
+      }
       <div
         class="topbar__brand"
         [class.topbar__brand--empty]="!hasToolbarLeftBrand() && !hasBesideContentBrand()"
@@ -116,18 +175,22 @@
 
       <div class="topbar__actions">
         @if (effectiveShowLanguagePicker() && languageService.isMultiLanguage) {
-          @defer (on immediate; hydrate on idle; hydrate on interaction) {
-            <app-language-switcher />
-          } @placeholder {
-            <span class="topbar__action-placeholder" aria-hidden="true"></span>
-          }
+          <span class="topbar__picker">
+            @defer (on immediate; hydrate on idle; hydrate on interaction) {
+              <app-language-switcher />
+            } @placeholder {
+              <span class="topbar__action-placeholder" aria-hidden="true"></span>
+            }
+          </span>
         }
         @if (effectiveShowColorModePicker()) {
-          @defer (on immediate; hydrate on idle; hydrate on interaction) {
-            <app-color-mode-switcher />
-          } @placeholder {
-            <span class="topbar__action-placeholder" aria-hidden="true"></span>
-          }
+          <span class="topbar__picker">
+            @defer (on immediate; hydrate on idle; hydrate on interaction) {
+              <app-color-mode-switcher />
+            } @placeholder {
+              <span class="topbar__action-placeholder" aria-hidden="true"></span>
+            }
+          </span>
         }
 
         @if (effectiveShowMoreMenu()) {
@@ -153,12 +216,12 @@
       </div>
     </mat-toolbar>
 
-    @if (hasSecondaryToolbar() && effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()) {
+    @if (hasRenderedSecondaryToolbar() && effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()) {
       <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
     }
   </header>
 
-  @if (hasSecondaryToolbar() && (!effectiveTopToolbarSticky() || !effectiveSecondaryToolbarSticky())) {
+  @if (hasRenderedSecondaryToolbar() && (!effectiveTopToolbarSticky() || !effectiveSecondaryToolbarSticky())) {
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
 
@@ -225,9 +288,12 @@
 
   <ng-template #topToolbarNavTpl>
     <nav
+      #topNav
       class="topbar__nav"
       [class.topbar__nav--content-container-left]="effectiveTopNavPosition() === 'content-container-left'"
       [class.topbar__nav--content-container-right]="effectiveTopNavPosition() === 'content-container-right'"
+      [class.nav-scroll--can-scroll-start]="topNavCanScrollStart()"
+      [class.nav-scroll--can-scroll-end]="topNavCanScrollEnd()"
       [attr.aria-label]="primaryNavLabel()"
     >
       @for (item of resolvedNavLinks(); track item.id) {
@@ -263,6 +329,13 @@
       class="secondary-toolbar no-print"
       [class.secondary-toolbar--sticky-solo]="!effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()"
       [class.secondary-toolbar--text-muted]="effectiveTextColorMode() === 'muted'"
+      [class.secondary-toolbar--mobile-fallback]="hasMobileSecondaryToolbar()"
+      [class.secondary-toolbar--mobile-bp-tablet]="
+        hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'
+      "
+      [class.secondary-toolbar--mobile-bp-desktop]="
+        hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
+      "
     >
       <div
         class="secondary-toolbar__inner"
@@ -272,7 +345,13 @@
           effectiveSecondaryNavPosition() === 'content-container-left'
         "
       >
-        <nav class="secondary-toolbar__nav" [attr.aria-label]="primaryNavLabel()">
+        <nav
+          #secondaryNav
+          class="secondary-toolbar__nav"
+          [class.nav-scroll--can-scroll-start]="secondaryNavCanScrollStart()"
+          [class.nav-scroll--can-scroll-end]="secondaryNavCanScrollEnd()"
+          [attr.aria-label]="primaryNavLabel()"
+        >
           @for (item of resolvedNavLinks(); track item.id) {
             @if (item.external) {
               <a class="secondary-toolbar__tab" [href]="item.href" target="_blank" [attr.rel]="item.rel">

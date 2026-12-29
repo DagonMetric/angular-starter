@@ -14,6 +14,8 @@ export type SiteTerm = 'app' | 'website';
 export type ColorModePreference = 'light' | 'dark' | 'system';
 export type TextSizePreference = 'small' | 'default' | 'large';
 export type TopNavLocation = 'topToolbar' | 'secondaryToolbar' | 'none';
+export type TopNavMobileMode = 'scroll' | 'menu' | 'secondaryToolbar';
+export type TopNavMobileBreakpoint = 'tablet' | 'desktop';
 export type TopToolbarNavPosition = 'content-container-left' | 'content-container-right';
 export type SecondaryToolbarNavPosition = 'toolbar-left' | 'content-container-left';
 export type TopToolbarBrandPosition =
@@ -88,6 +90,8 @@ export interface TopNavigationConfig {
   showNavIn: TopNavLocation;
   showNavIcons: boolean;
   textColorMode: TopNavigationTextColorMode;
+  mobileNavMode?: TopNavMobileMode;
+  mobileNavBreakpoint?: TopNavMobileBreakpoint;
   navLinks: SiteNavItem[];
 }
 
@@ -102,6 +106,7 @@ export interface TopToolbarConfig {
   titleMobileMode: TopToolbarTitleMobileMode;
   showLanguagePicker: boolean;
   showColorModePicker: boolean;
+  collapsePickersOnMobile?: boolean;
   showMoreMenu: boolean;
 }
 
@@ -183,14 +188,16 @@ export const DEFAULT_SITE_TERM_LABEL: SiteTermLabelConfig = {
   appNameKey: 'site.term.app'
 };
 
-export const DEFAULT_TOP_NAVIGATION_CONFIG: TopNavigationConfig = {
+export const DEFAULT_TOP_NAVIGATION_CONFIG: Required<TopNavigationConfig> = {
   showNavIn: 'topToolbar',
   showNavIcons: false,
   textColorMode: 'default',
+  mobileNavMode: 'scroll',
+  mobileNavBreakpoint: 'desktop',
   navLinks: []
 };
 
-export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
+export const DEFAULT_TOP_TOOLBAR_CONFIG: Required<TopToolbarConfig> = {
   brandPosition: 'cross-content-container',
   navPosition: 'content-container-left',
   sticky: true,
@@ -201,6 +208,7 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: TopToolbarConfig = {
   titleMobileMode: 'marquee',
   showLanguagePicker: false,
   showColorModePicker: false,
+  collapsePickersOnMobile: false,
   showMoreMenu: true
 };
 

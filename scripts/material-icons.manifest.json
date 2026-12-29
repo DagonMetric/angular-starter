@@ -2,7 +2,6 @@
   "icons": [
     "check",
     "close",
-    "content_copy",
     "contrast",
     "cookie",
     "dark_mode",
@@ -11,20 +10,16 @@
     "home",
     "info",
     "keyboard_arrow_down",
-    "keyboard_arrow_up",
     "language",
     "light_mode",
     "link",
+    "menu",
     "more_vert",
     "open_in_new",
     "palette",
-    "print",
-    "search",
     "settings",
     "text_decrease",
     "text_fields",
-    "text_increase",
-    "thumb_down",
-    "thumb_up"
+    "text_increase"
   ]
 }

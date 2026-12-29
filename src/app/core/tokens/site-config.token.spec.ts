@@ -389,6 +389,8 @@ describe('site-config.token', () => {
           showNavIn: 'secondaryToolbar',
           showNavIcons: true,
           textColorMode: 'muted',
+          mobileNavMode: 'secondaryToolbar',
+          mobileNavBreakpoint: 'tablet',
           navLinks: [
             { id: 'home', labelKey: 'nav.home', path: '/' },
             { id: 'partner', labelKey: 'nav.partner', path: 'https://partner.example', external: true, rel: 'nofollow' }
@@ -405,6 +407,7 @@ describe('site-config.token', () => {
           titleMobileMode: 'ellipsis',
           showLanguagePicker: false,
           showColorModePicker: false,
+          collapsePickersOnMobile: true,
           showMoreMenu: true
         },
         secondaryToolbar: {
@@ -418,6 +421,8 @@ describe('site-config.token', () => {
       showNavIn: 'secondaryToolbar',
       showNavIcons: true,
       textColorMode: 'muted',
+      mobileNavMode: 'secondaryToolbar',
+      mobileNavBreakpoint: 'tablet',
       navLinks: [
         { id: 'home', labelKey: 'nav.home', path: '/' },
         { id: 'partner', labelKey: 'nav.partner', path: 'https://partner.example', external: true, rel: 'nofollow' }
@@ -428,6 +433,7 @@ describe('site-config.token', () => {
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
     expect(parsed.layout?.topToolbar?.showTitle).toBe(false);
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');
+    expect(parsed.layout?.topToolbar?.collapsePickersOnMobile).toBe(true);
     expect(parsed.layout?.secondaryToolbar).toEqual({
       navPosition: 'toolbar-left',
       sticky: false

@@ -10,6 +10,8 @@ import {
   SITE_CONFIG,
   type SecondaryToolbarNavPosition,
   type TopNavLocation,
+  type TopNavMobileBreakpoint,
+  type TopNavMobileMode,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
   type TopToolbarNavPosition,
@@ -21,6 +23,8 @@ export interface StarterLayoutOverrides {
   readonly showNavIn?: TopNavLocation;
   readonly showNavIcons?: boolean;
   readonly textColorMode?: TopNavigationTextColorMode;
+  readonly mobileNavMode?: TopNavMobileMode;
+  readonly mobileNavBreakpoint?: TopNavMobileBreakpoint;
   readonly brandPosition?: TopToolbarBrandPosition;
   readonly topToolbarNavPosition?: TopToolbarNavPosition;
   readonly topToolbarSticky?: boolean;
@@ -31,6 +35,7 @@ export interface StarterLayoutOverrides {
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
   readonly showColorModePicker?: boolean;
+  readonly collapsePickersOnMobile?: boolean;
   readonly showMoreMenu?: boolean;
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: boolean;
@@ -58,6 +63,9 @@ export class StarterLayoutConfigService {
     showNavIn: this.siteConfig.layout?.topNavigation?.showNavIn ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIn,
     showNavIcons: this.siteConfig.layout?.topNavigation?.showNavIcons ?? DEFAULT_TOP_NAVIGATION_CONFIG.showNavIcons,
     textColorMode: this.siteConfig.layout?.topNavigation?.textColorMode ?? DEFAULT_TOP_NAVIGATION_CONFIG.textColorMode,
+    mobileNavMode: this.siteConfig.layout?.topNavigation?.mobileNavMode ?? DEFAULT_TOP_NAVIGATION_CONFIG.mobileNavMode,
+    mobileNavBreakpoint:
+      this.siteConfig.layout?.topNavigation?.mobileNavBreakpoint ?? DEFAULT_TOP_NAVIGATION_CONFIG.mobileNavBreakpoint,
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
     topToolbarNavPosition: this.siteConfig.layout?.topToolbar?.navPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.navPosition,
     topToolbarSticky: this.siteConfig.layout?.topToolbar?.sticky ?? DEFAULT_TOP_TOOLBAR_CONFIG.sticky,
@@ -71,6 +79,8 @@ export class StarterLayoutConfigService {
       this.siteConfig.layout?.topToolbar?.showLanguagePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLanguagePicker,
     showColorModePicker:
       this.siteConfig.layout?.topToolbar?.showColorModePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showColorModePicker,
+    collapsePickersOnMobile:
+      this.siteConfig.layout?.topToolbar?.collapsePickersOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.collapsePickersOnMobile,
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
     secondaryToolbarNavPosition:
       this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,

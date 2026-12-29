@@ -37,6 +37,7 @@ export const STARTER_EN_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.ok': 'OK, Got it',
 
   'nav.primary': 'Primary navigation',
+  'nav.menu': 'Navigation menu',
   'nav.footer': 'Footer navigation',
 
   'appearance.settings.title': 'Appearance & language',

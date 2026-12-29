@@ -37,6 +37,7 @@ export const STARTER_MY_TRANSLATIONS: TranslationDictionary = {
   'cookieConsent.ok': 'နားလည်ပါပြီ',
 
   'nav.primary': 'အဓိက လမ်းညွှန်',
+  'nav.menu': 'လမ်းညွှန် မီနူး',
   'nav.footer': 'အောက်ခြေ လမ်းညွှန်',
 
   'appearance.settings.title': 'အသွင်အပြင်နှင့် ဘာသာစကား',

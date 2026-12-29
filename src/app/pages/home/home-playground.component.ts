@@ -22,6 +22,8 @@ import {
   type SecondaryToolbarNavPosition,
   type SiteTerm,
   type TopNavLocation,
+  type TopNavMobileBreakpoint,
+  type TopNavMobileMode,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
   type TopToolbarNavPosition,
@@ -90,6 +92,8 @@ export class HomePlaygroundComponent {
   protected readonly titleMobileModes: readonly TopToolbarTitleMobileMode[] = ['marquee', 'ellipsis'];
   protected readonly textColorModes: readonly TopNavigationTextColorMode[] = ['default', 'muted'];
   protected readonly navLocations: readonly TopNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
+  protected readonly mobileNavModes: readonly TopNavMobileMode[] = ['scroll', 'menu', 'secondaryToolbar'];
+  protected readonly mobileNavBreakpoints: readonly TopNavMobileBreakpoint[] = ['tablet', 'desktop'];
   protected readonly topToolbarNavPositions: readonly TopToolbarNavPosition[] = [
     'content-container-left',
     'content-container-right'

@@ -299,6 +299,39 @@
               }
             </mat-select>
           </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.topNavigation.mobileNavMode')
+            }}</mat-label>
+            <mat-select
+              [disabled]="layoutConfig.effective().showNavIn !== 'topToolbar'"
+              [value]="layoutConfig.effective().mobileNavMode"
+              (selectionChange)="updateLayout({ mobileNavMode: $event.value })"
+            >
+              @for (mode of mobileNavModes; track mode) {
+                <mat-option [value]="mode">{{ mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.topNavigation.mobileNavBreakpoint')
+            }}</mat-label>
+            <mat-select
+              [disabled]="
+                layoutConfig.effective().showNavIn !== 'topToolbar' ||
+                layoutConfig.effective().mobileNavMode === 'scroll'
+              "
+              [value]="layoutConfig.effective().mobileNavBreakpoint"
+              (selectionChange)="updateLayout({ mobileNavBreakpoint: $event.value })"
+            >
+              @for (bp of mobileNavBreakpoints; track bp) {
+                <mat-option [value]="bp">{{ bp }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
 
         <div class="layout-toggles">
@@ -425,6 +458,13 @@
             (change)="updateLayout({ showColorModePicker: $event.checked })"
           >
             {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showColorModePicker') }}
+          </mat-slide-toggle>
+          <mat-slide-toggle
+            [disabled]="!layoutConfig.effective().showMoreMenu"
+            [checked]="layoutConfig.effective().collapsePickersOnMobile"
+            (change)="updateLayout({ collapsePickersOnMobile: $event.checked })"
+          >
+            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.collapsePickersOnMobile') }}
           </mat-slide-toggle>
           <mat-slide-toggle
             [checked]="layoutConfig.effective().showMoreMenu"

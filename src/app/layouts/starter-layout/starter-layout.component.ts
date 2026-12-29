@@ -49,6 +49,8 @@ import {
   type SiteLogo,
   type SiteNavItem,
   type TopNavLocation,
+  type TopNavMobileBreakpoint,
+  type TopNavMobileMode,
   type TopNavigationConfig,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
@@ -72,6 +74,7 @@ import {
 import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
+const NAV_SCROLL_EDGE_EPSILON_PX = 2;
 const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
 const BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1440;
 const WIDE_BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1536;
@@ -177,11 +180,11 @@ export class StarterLayoutComponent {
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
   private readonly defaultLogo = this.siteConfig.layout?.logo;
   private readonly defaultWordMarkLogo = this.siteConfig.layout?.wordMarkLogo;
-  private readonly topNavigationConfig: TopNavigationConfig = {
+  private readonly topNavigationConfig: Required<TopNavigationConfig> = {
     ...DEFAULT_TOP_NAVIGATION_CONFIG,
     ...this.siteConfig.layout?.topNavigation
   };
-  private readonly topToolbarConfig: TopToolbarConfig = {
+  private readonly topToolbarConfig: Required<TopToolbarConfig> = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
   };
@@ -216,6 +219,14 @@ export class StarterLayoutComponent {
   readonly textColorMode = input<TopNavigationTextColorMode, TopNavigationTextColorMode | undefined>(
     this.topNavigationConfig.textColorMode,
     { transform: (v) => v ?? this.topNavigationConfig.textColorMode }
+  );
+  readonly mobileNavMode = input<TopNavMobileMode, TopNavMobileMode | undefined>(
+    this.topNavigationConfig.mobileNavMode,
+    { transform: (v) => v ?? this.topNavigationConfig.mobileNavMode }
+  );
+  readonly mobileNavBreakpoint = input<TopNavMobileBreakpoint, TopNavMobileBreakpoint | undefined>(
+    this.topNavigationConfig.mobileNavBreakpoint,
+    { transform: (v) => v ?? this.topNavigationConfig.mobileNavBreakpoint }
   );
   readonly logo = input<SiteLogo | undefined, SiteLogo | undefined>(this.defaultLogo, {
     transform: (v) => v ?? this.defaultLogo
@@ -256,6 +267,10 @@ export class StarterLayoutComponent {
   readonly showColorModePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showColorModePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showColorModePicker
   });
+  readonly collapsePickersOnMobile = input<boolean, boolean | undefined>(
+    this.topToolbarConfig.collapsePickersOnMobile,
+    { transform: (v) => v ?? this.topToolbarConfig.collapsePickersOnMobile }
+  );
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
   });
@@ -298,10 +313,16 @@ export class StarterLayoutComponent {
   private readonly mainContentRef = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
   private readonly brandTitleText = viewChild<ElementRef<HTMLElement>>('brandTitleText');
+  private readonly topNavRef = viewChild<ElementRef<HTMLElement>>('topNav');
+  private readonly secondaryNavRef = viewChild<ElementRef<HTMLElement>>('secondaryNav');
 
   private readonly besideBrandFits = signal(true);
   private readonly routeFullBleedMain = signal(this.resolveRouteFullBleedMain());
   private readonly routeShowNavIn = signal<TopNavLocation | undefined>(this.resolveRouteShowNavIn());
+  protected readonly topNavCanScrollStart = signal(false);
+  protected readonly topNavCanScrollEnd = signal(false);
+  protected readonly secondaryNavCanScrollStart = signal(false);
+  protected readonly secondaryNavCanScrollEnd = signal(false);
   private cachedContentMaxWidth: number | null = null;
   private lastMeasuredTitleWidth = 0;
   private lastMeasuredTitleLang = '';
@@ -346,6 +367,12 @@ export class StarterLayoutComponent {
   protected readonly effectiveTextColorMode = computed(
     () => this.layoutConfigService.overrides().textColorMode ?? this.textColorMode()
   );
+  protected readonly effectiveMobileNavMode = computed(
+    () => this.layoutConfigService.overrides().mobileNavMode ?? this.mobileNavMode()
+  );
+  protected readonly effectiveMobileNavBreakpoint = computed(
+    () => this.layoutConfigService.overrides().mobileNavBreakpoint ?? this.mobileNavBreakpoint()
+  );
   protected readonly configuredShowTitle = computed(
     () => this.layoutConfigService.overrides().showTitle ?? this.showTitle()
   );
@@ -376,6 +403,11 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowMoreMenu = computed(
     () => this.layoutConfigService.overrides().showMoreMenu ?? this.showMoreMenu()
   );
+  protected readonly effectiveCollapsePickersOnMobile = computed(
+    () =>
+      (this.layoutConfigService.overrides().collapsePickersOnMobile ?? this.collapsePickersOnMobile()) &&
+      this.effectiveShowMoreMenu()
+  );
   protected readonly effectiveSecondaryToolbarSticky = computed(
     () => this.layoutConfigService.overrides().secondaryToolbarSticky ?? this.secondaryToolbarSticky()
   );
@@ -388,11 +420,23 @@ export class StarterLayoutComponent {
   protected readonly hasTopToolbarNav = computed(
     () => this.effectiveShowNavIn() === 'topToolbar' && this.navLinks().length > 0
   );
+  protected readonly hasMobileNavMenu = computed(
+    () => this.hasTopToolbarNav() && this.effectiveMobileNavMode() === 'menu'
+  );
+  protected readonly hasMobileSecondaryToolbar = computed(
+    () => this.hasTopToolbarNav() && this.effectiveMobileNavMode() === 'secondaryToolbar'
+  );
   protected readonly hasSecondaryToolbar = computed(
     () => this.effectiveShowNavIn() === 'secondaryToolbar' && this.navLinks().length > 0
   );
+  protected readonly hasRenderedSecondaryToolbar = computed(
+    () => this.hasSecondaryToolbar() || this.hasMobileSecondaryToolbar()
+  );
   protected readonly hasStickySecondaryToolbar = computed(
     () => this.hasSecondaryToolbar() && this.effectiveSecondaryToolbarSticky()
+  );
+  protected readonly hasStickyMobileSecondaryToolbar = computed(
+    () => this.hasMobileSecondaryToolbar() && this.effectiveSecondaryToolbarSticky()
   );
   protected readonly secondaryToolbarUseContainer = computed(
     () => this.effectiveUseContentContainer() && this.effectiveSecondaryNavPosition() === 'content-container-left'
@@ -513,8 +557,11 @@ export class StarterLayoutComponent {
   protected readonly needsTitleMarqueeMeasure = computed(
     () => this.effectiveShowTitle() && this.effectiveTitleMobileMode() === 'marquee'
   );
+  protected readonly needsNavScrollMeasure = computed(
+    () => this.hasTopToolbarNav() || this.hasRenderedSecondaryToolbar()
+  );
   protected readonly needsLayoutMeasure = computed(
-    () => this.needsBesideBrandMeasure() || this.needsTitleMarqueeMeasure()
+    () => this.needsBesideBrandMeasure() || this.needsTitleMarqueeMeasure() || this.needsNavScrollMeasure()
   );
   protected readonly showLogoInContentContainerLeft = computed(
     () => this.hasVisibleLogo() && this.effectiveBrandPosition() === 'content-container-left'
@@ -554,6 +601,7 @@ export class StarterLayoutComponent {
   protected readonly moreOptionsLabel = computed(() => this.languageService.translate('common.moreOptions'));
   protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
   protected readonly primaryNavLabel = computed(() => this.languageService.translate('nav.primary'));
+  protected readonly navMenuLabel = computed(() => this.languageService.translate('nav.menu'));
   protected readonly footerNavLabel = computed(() => this.languageService.translate('nav.footer'));
   protected readonly compactLogoMimeType = computed<string | null>(() => {
     const path = this.logo()?.path;
@@ -681,6 +729,7 @@ export class StarterLayoutComponent {
         this.currentPathname.set(this.extractPathname(event.urlAfterRedirects));
         if (this.isBrowser) {
           this.handleSettingsDialogUrl(event.urlAfterRedirects);
+          this.scheduleActiveNavScroll();
         }
       });
 
@@ -691,13 +740,28 @@ export class StarterLayoutComponent {
     let isInitialized = false;
     let resizeObserver: ResizeObserver | null = null;
     let hasResizeListener = false;
+    let hasNavResizeListener = false;
     let observedTopbar: HTMLElement | null = null;
     let observedWrap: HTMLElement | null = null;
     let observedText: HTMLElement | null = null;
+    let observedTopNav: HTMLElement | null = null;
+    let observedSecondaryNav: HTMLElement | null = null;
     let lastObservedTopbarWidth = -1;
     let lastObservedWrapWidth = -1;
     let lastObservedTextWidth = -1;
     let rafId: number | null = null;
+
+    const handleTopNavScroll = (): void => {
+      this.measureNavScrollOverflow('top');
+    };
+
+    const handleSecondaryNavScroll = (): void => {
+      this.measureNavScrollOverflow('secondary');
+    };
+
+    const handleNavResize = (): void => {
+      this.measureAllNavScrollOverflow();
+    };
 
     const runMeasure = (): void => {
       if (rafId !== null && this.win && typeof this.win.cancelAnimationFrame === 'function') {
@@ -707,6 +771,7 @@ export class StarterLayoutComponent {
 
       this.measureBesideBrandFit();
       this.measureBrandTitleOverflow();
+      this.measureAllNavScrollOverflow();
     };
 
     const scheduleRafMeasure = (): void => {
@@ -722,10 +787,12 @@ export class StarterLayoutComponent {
           rafId = null;
           this.measureBesideBrandFit();
           this.measureBrandTitleOverflow();
+          this.measureAllNavScrollOverflow();
         });
       } else {
         this.measureBesideBrandFit();
         this.measureBrandTitleOverflow();
+        this.measureAllNavScrollOverflow();
       }
     };
 
@@ -734,13 +801,41 @@ export class StarterLayoutComponent {
       return firstBox ? firstBox.inlineSize : entry.contentRect.width;
     };
 
+    const syncNavScrollListeners = (nextTopNav: HTMLElement | null, nextSecondaryNav: HTMLElement | null): void => {
+      if (observedTopNav !== nextTopNav) {
+        observedTopNav?.removeEventListener('scroll', handleTopNavScroll);
+        observedTopNav = nextTopNav;
+        observedTopNav?.addEventListener('scroll', handleTopNavScroll, { passive: true });
+      }
+      if (observedSecondaryNav !== nextSecondaryNav) {
+        observedSecondaryNav?.removeEventListener('scroll', handleSecondaryNavScroll);
+        observedSecondaryNav = nextSecondaryNav;
+        observedSecondaryNav?.addEventListener('scroll', handleSecondaryNavScroll, { passive: true });
+      }
+
+      const hasNavTargets = Boolean(observedTopNav || observedSecondaryNav);
+      if (hasNavTargets && !hasNavResizeListener) {
+        this.win?.addEventListener('resize', handleNavResize, { passive: true });
+        hasNavResizeListener = true;
+      } else if (!hasNavTargets && hasNavResizeListener) {
+        this.win?.removeEventListener('resize', handleNavResize);
+        hasNavResizeListener = false;
+      }
+    };
+
     const syncObservers = (): void => {
       const nextTopbar = this.needsBesideBrandMeasure()
         ? ((this.topbarRef()?.nativeElement as HTMLElement | undefined) ?? null)
         : null;
       const nextWrap = this.needsTitleMarqueeMeasure() ? (this.brandTitleWrap()?.nativeElement ?? null) : null;
       const nextText = this.needsTitleMarqueeMeasure() ? (this.brandTitleText()?.nativeElement ?? null) : null;
+      const nextTopNav = this.hasTopToolbarNav() ? (this.topNavRef()?.nativeElement ?? null) : null;
+      const nextSecondaryNav = this.hasRenderedSecondaryToolbar()
+        ? (this.secondaryNavRef()?.nativeElement ?? null)
+        : null;
       const hasTargets = Boolean(nextTopbar || nextWrap || nextText);
+
+      syncNavScrollListeners(nextTopNav, nextSecondaryNav);
 
       if (typeof ResizeObserver !== 'undefined') {
         if (!hasTargets) {
@@ -827,6 +922,7 @@ export class StarterLayoutComponent {
       isInitialized = true;
       syncObservers();
       runMeasure();
+      this.scrollActiveNavLinksIntoView();
 
       this.handleSettingsDialogUrl(this.router.url);
 
@@ -841,6 +937,14 @@ export class StarterLayoutComponent {
       this.destroyRef.onDestroy(() => {
         resizeObserver?.disconnect();
         resizeObserver = null;
+        observedTopNav?.removeEventListener('scroll', handleTopNavScroll);
+        observedSecondaryNav?.removeEventListener('scroll', handleSecondaryNavScroll);
+        observedTopNav = null;
+        observedSecondaryNav = null;
+        if (hasNavResizeListener) {
+          this.win?.removeEventListener('resize', handleNavResize);
+          hasNavResizeListener = false;
+        }
         if (hasResizeListener) {
           this.win?.removeEventListener('resize', runMeasure);
           hasResizeListener = false;
@@ -861,15 +965,21 @@ export class StarterLayoutComponent {
       this.effectiveTitleMobileMode();
       this.effectiveUseContentContainer();
       this.effectiveShowNavIn();
+      this.effectiveMobileNavMode();
+      this.effectiveMobileNavBreakpoint();
       this.navLinks();
       this.effectiveTopNavPosition();
       this.effectiveShowLanguagePicker();
       this.effectiveShowColorModePicker();
+      this.effectiveCollapsePickersOnMobile();
       this.effectiveShowMoreMenu();
       this.needsBesideBrandMeasure();
       this.needsTitleMarqueeMeasure();
+      this.needsNavScrollMeasure();
       this.brandTitleWrap();
       this.brandTitleText();
+      this.topNavRef();
+      this.secondaryNavRef();
 
       if (!isInitialized) {
         return;
@@ -1219,6 +1329,75 @@ export class StarterLayoutComponent {
     } else {
       wrapEl.style.removeProperty('--app-brand-marquee-offset');
       wrapEl.style.removeProperty('--app-brand-marquee-duration');
+    }
+  }
+
+  private measureAllNavScrollOverflow(): void {
+    this.measureNavScrollOverflow('top');
+    this.measureNavScrollOverflow('secondary');
+  }
+
+  private measureNavScrollOverflow(target: 'top' | 'secondary'): void {
+    const el =
+      target === 'top'
+        ? this.hasTopToolbarNav()
+          ? (this.topNavRef()?.nativeElement ?? null)
+          : null
+        : this.hasRenderedSecondaryToolbar()
+          ? (this.secondaryNavRef()?.nativeElement ?? null)
+          : null;
+    const startSignal = target === 'top' ? this.topNavCanScrollStart : this.secondaryNavCanScrollStart;
+    const endSignal = target === 'top' ? this.topNavCanScrollEnd : this.secondaryNavCanScrollEnd;
+
+    if (!el || el.clientWidth <= 0) {
+      startSignal.set(false);
+      endSignal.set(false);
+      return;
+    }
+
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= NAV_SCROLL_EDGE_EPSILON_PX) {
+      startSignal.set(false);
+      endSignal.set(false);
+      return;
+    }
+
+    const scrolled = Math.abs(el.scrollLeft);
+    startSignal.set(scrolled > NAV_SCROLL_EDGE_EPSILON_PX);
+    endSignal.set(scrolled < maxScroll - NAV_SCROLL_EDGE_EPSILON_PX);
+  }
+
+  private scheduleActiveNavScroll(): void {
+    if (!this.isBrowser || !this.needsNavScrollMeasure()) {
+      return;
+    }
+
+    if (this.win && typeof this.win.requestAnimationFrame === 'function') {
+      this.win.requestAnimationFrame(() => {
+        if (!this.destroyRef.destroyed) {
+          this.scrollActiveNavLinksIntoView();
+          this.measureAllNavScrollOverflow();
+        }
+      });
+    } else {
+      this.scrollActiveNavLinksIntoView();
+      this.measureAllNavScrollOverflow();
+    }
+  }
+
+  private scrollActiveNavLinksIntoView(): void {
+    this.scrollActiveItemInNav(this.topNavRef()?.nativeElement ?? null, '.topbar__nav-link--active');
+    this.scrollActiveItemInNav(this.secondaryNavRef()?.nativeElement ?? null, '.secondary-toolbar__tab--active');
+  }
+
+  private scrollActiveItemInNav(navEl: HTMLElement | null, activeSelector: string): void {
+    if (!navEl || navEl.clientWidth <= 0 || navEl.scrollWidth <= navEl.clientWidth + NAV_SCROLL_EDGE_EPSILON_PX) {
+      return;
+    }
+
+    const activeEl = navEl.querySelector<HTMLElement>(activeSelector);
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' });
     }
   }
 }
