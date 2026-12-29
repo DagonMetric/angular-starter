@@ -129,6 +129,7 @@ export const DEFAULT_TRUSTED_TYPES_POLICIES = [
   'angular#components',
   'app#seo-json-ld',
   'app#gtag',
+  'firebase-js-sdk-policy',
   'goog#html'
 ];
 

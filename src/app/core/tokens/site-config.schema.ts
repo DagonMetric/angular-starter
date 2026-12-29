@@ -209,6 +209,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const siteCookieConsentConfigSchema = object({
     enabled: boolean().default(false),
     showDecline: boolean().default(true),
+    repromptDeclinedAfterDays: number().int().positive().nullable().optional(),
     learnMorePath: string().min(1).nullable().optional(),
     position: cookieConsentPositionSchema.default('right'),
     useInverseColorMode: boolean().default(true)

@@ -13,6 +13,8 @@ export interface CookieConsentConfig {
   readonly enabled?: boolean;
   /** Override whether the Decline button is shown. Defaults to `siteConfig.cookieConsent?.showDecline ?? true`. */
   readonly showDecline?: boolean;
+  /** Override how many days after a decline before re-prompting with Accept/Decline (`null` disables re-prompting). Defaults to `siteConfig.cookieConsent?.repromptDeclinedAfterDays ?? null`. */
+  readonly repromptDeclinedAfterDays?: number | null;
   /** Override the Privacy / Cookie Policy route path. Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`. */
   readonly learnMorePath?: string | null;
   /** Override the horizontal position of the banner (`left` | `center` | `right`). Defaults to `siteConfig.cookieConsent?.position ?? 'right'`. */

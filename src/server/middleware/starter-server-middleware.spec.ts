@@ -238,6 +238,7 @@ describe('Express SSR middleware', () => {
     expect(prodCsp).not.toContain('blob:');
     expect(prodCsp).not.toContain('fonts.googleapis.com');
     expect(prodCsp).not.toContain('fonts.gstatic.com');
+    expect(prodCsp).toContain('firebase-js-sdk-policy');
     expect(prodCsp).toContain("require-trusted-types-for 'script'");
     expect(prodCsp).toContain('upgrade-insecure-requests');
 
@@ -428,7 +429,7 @@ describe('Express SSR middleware', () => {
     });
     expect(strictCsp).toContain("script-src 'nonce-abc123' 'strict-dynamic';");
     expect(strictCsp).toContain(
-      'trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag goog#html'
+      'trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag firebase-js-sdk-policy goog#html'
     );
     expect(strictCsp).toContain("require-trusted-types-for 'script'");
     expect(strictCsp).toContain('report-to csp-endpoint');

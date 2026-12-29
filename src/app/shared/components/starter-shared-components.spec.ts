@@ -342,35 +342,100 @@ describe('Shared UI Components', () => {
     ).toBe(true);
   });
 
-  it('renders only the OK, Got it button in CookieConsentComponent when showDecline is false, and re-prompts with Accept if declined', async () => {
-    const fixture = TestBed.createComponent(CookieConsentComponent);
-    fixture.componentRef.setInput('showDecline', false);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+  it('renders only the OK, Got it button in CookieConsentComponent when showDecline is false, stays hidden after decline, and re-prompts with Decline and Accept after expiry', async () => {
+    const baseTime = new Date('2026-01-01T00:00:00.000Z').getTime();
+    const thirtyDaysMs = 30 * 86_400_000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseTime);
 
-    const el = fixture.nativeElement as HTMLElement;
-    const cookieConsent = TestBed.inject(CookieConsentService);
-    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
-    expect(buttons.length).toBe(1);
-    expect(buttons[0].textContent.trim()).toBe('OK, Got it');
-    expect(el.querySelector('.cookie-consent__decline-btn')).toBeNull();
+    try {
+      const storageMap = new Map<string, string>();
+      const fakeStorage = {
+        getItem: (key: string) => storageMap.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          storageMap.set(key, value);
+        },
+        removeItem: (key: string) => {
+          storageMap.delete(key);
+        }
+      } as unknown as Storage;
 
-    buttons[0].click();
-    fixture.detectChanges();
-    expect(el.querySelector('section.cookie-consent')).toBeNull();
+      const reConfig: SiteConfig = {
+        ...createTestSiteConfig(),
+        cookieConsent: {
+          enabled: true,
+          showDecline: false,
+          repromptDeclinedAfterDays: 30,
+          position: 'right',
+          useInverseColorMode: true
+        }
+      };
 
-    cookieConsent.decline();
-    fixture.detectChanges();
-    const repromptButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
-    expect(el.querySelector('section.cookie-consent')).not.toBeNull();
-    expect(repromptButtons.length).toBe(1);
-    expect(repromptButtons[0].textContent.trim()).toBe('Accept');
+      const configure = (): void => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+          providers: [
+            provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+            provideSiteConfig(reConfig),
+            provideTranslations({
+              en: {
+                'cookieConsent.title': 'Cookie preferences',
+                'cookieConsent.message': 'We use cookies.',
+                'cookieConsent.learnMore': 'Learn more',
+                'cookieConsent.accept': 'Accept',
+                'cookieConsent.decline': 'Decline',
+                'cookieConsent.ok': 'OK, Got it'
+              }
+            }),
+            { provide: LOCAL_STORAGE, useValue: fakeStorage }
+          ]
+        });
+      };
 
-    repromptButtons[0].click();
-    fixture.detectChanges();
-    expect(el.querySelector('section.cookie-consent')).toBeNull();
-    expect(cookieConsent.decision()).toBe('accepted');
+      configure();
+      const fixture = TestBed.createComponent(CookieConsentComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const cookieConsent = TestBed.inject(CookieConsentService);
+      const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
+      expect(buttons.length).toBe(1);
+      expect(buttons[0].textContent.trim()).toBe('OK, Got it');
+      expect(el.querySelector('.cookie-consent__decline-btn')).toBeNull();
+
+      // Declining hides the banner immediately (no re-prompt before expiry)
+      cookieConsent.decline();
+      fixture.detectChanges();
+      expect(el.querySelector('section.cookie-consent')).toBeNull();
+      expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
+
+      // After 30 days on next page load -> re-prompts with both Decline and Accept buttons
+      nowSpy.mockReturnValue(baseTime + thirtyDaysMs);
+      configure();
+      const repromptFixture = TestBed.createComponent(CookieConsentComponent);
+      repromptFixture.detectChanges();
+      await repromptFixture.whenStable();
+      repromptFixture.detectChanges();
+
+      const repromptEl = repromptFixture.nativeElement as HTMLElement;
+      const repromptConsent = TestBed.inject(CookieConsentService);
+      expect(repromptConsent.isAnalyticsAllowed()).toBe(false);
+      expect(repromptEl.querySelector('section.cookie-consent')).not.toBeNull();
+      const repromptButtons = Array.from(repromptEl.querySelectorAll<HTMLButtonElement>('button')).map((b) =>
+        b.textContent.trim()
+      );
+      expect(repromptButtons).toEqual(['Decline', 'Accept']);
+
+      // Clicking Decline hides banner again and refreshes declinedAt
+      repromptEl.querySelector<HTMLButtonElement>('.cookie-consent__decline-btn')?.click();
+      repromptFixture.detectChanges();
+      expect(repromptEl.querySelector('section.cookie-consent')).toBeNull();
+      expect(repromptConsent.decision()).toBe('declined');
+      expect(repromptConsent.isAnalyticsAllowed()).toBe(false);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it('preserves #fragment in CookieConsentComponent learnMorePath without URL-encoding the hash', async () => {

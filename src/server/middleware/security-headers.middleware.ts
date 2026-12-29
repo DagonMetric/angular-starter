@@ -11,6 +11,7 @@ export const DEFAULT_TRUSTED_TYPES_POLICIES: readonly string[] = [
   'angular#components',
   'app#seo-json-ld',
   'app#gtag',
+  'firebase-js-sdk-policy',
   'goog#html'
 ];
 

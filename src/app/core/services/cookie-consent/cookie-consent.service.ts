@@ -6,7 +6,51 @@ import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import { type CookieConsentPosition, SITE_CONFIG } from '@core/tokens/site-config.token';
 
-import { COOKIE_CONSENT_CONFIG, type CookieConsentDecision, isCookieConsentDecision } from './cookie-consent.models';
+import { COOKIE_CONSENT_CONFIG, type CookieConsentDecision } from './cookie-consent.models';
+
+const MS_PER_DAY = 86_400_000;
+const DECLINED_STORAGE_PREFIX = 'declined:';
+
+interface StoredCookieConsentState {
+  readonly decision: CookieConsentDecision | null;
+  readonly declinedAt: number | null;
+}
+
+function normalizeRepromptDays(value: number | null | undefined): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return null;
+  }
+
+  return Math.floor(value);
+}
+
+function parseStoredConsent(raw: string | null): StoredCookieConsentState {
+  if (raw === 'accepted') {
+    return { decision: 'accepted', declinedAt: null };
+  }
+
+  if (raw === 'declined') {
+    return { decision: 'declined', declinedAt: null };
+  }
+
+  if (raw?.startsWith(DECLINED_STORAGE_PREFIX)) {
+    const parsedTs = Number(raw.slice(DECLINED_STORAGE_PREFIX.length));
+    return {
+      decision: 'declined',
+      declinedAt: Number.isFinite(parsedTs) && parsedTs > 0 ? parsedTs : null
+    };
+  }
+
+  return { decision: null, declinedAt: null };
+}
+
+function serializeStoredConsent(decision: CookieConsentDecision, declinedAt: number | null): string {
+  if (decision === 'declined' && declinedAt !== null && Number.isFinite(declinedAt) && declinedAt > 0) {
+    return `${DECLINED_STORAGE_PREFIX}${String(Math.floor(declinedAt))}`;
+  }
+
+  return decision;
+}
 
 @Service()
 export class CookieConsentService {
@@ -21,26 +65,46 @@ export class CookieConsentService {
   readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}cookie-consent`;
   readonly enabled = this.config?.enabled ?? this.siteConfig.cookieConsent?.enabled ?? false;
   readonly showDecline = this.config?.showDecline ?? this.siteConfig.cookieConsent?.showDecline ?? true;
+  readonly repromptDeclinedAfterDays = normalizeRepromptDays(
+    this.config?.repromptDeclinedAfterDays !== undefined
+      ? this.config.repromptDeclinedAfterDays
+      : this.siteConfig.cookieConsent?.repromptDeclinedAfterDays
+  );
   readonly learnMorePath = this.config?.learnMorePath ?? this.siteConfig.cookieConsent?.learnMorePath ?? null;
   readonly position: CookieConsentPosition =
     this.config?.position ?? this.siteConfig.cookieConsent?.position ?? 'right';
   readonly useInverseColorMode =
     this.config?.useInverseColorMode ?? this.siteConfig.cookieConsent?.useInverseColorMode ?? true;
 
-  private readonly decisionSignal = signal<CookieConsentDecision | null>(this.readStoredDecision());
+  private readonly initialState = this.readStoredState();
+  private readonly decisionSignal = signal<CookieConsentDecision | null>(this.initialState.decision);
+  private readonly declinedAtSignal = signal<number | null>(this.initialState.declinedAt);
 
   readonly decision = this.decisionSignal.asReadonly();
+  readonly declinedAt = this.declinedAtSignal.asReadonly();
   readonly hasDecision = computed(() => this.decisionSignal() !== null);
+  readonly isDeclineExpired = computed(() => {
+    if (this.decisionSignal() !== 'declined' || this.repromptDeclinedAfterDays === null) {
+      return false;
+    }
+
+    const declinedAt = this.declinedAtSignal();
+    if (declinedAt === null) {
+      return false;
+    }
+
+    return Date.now() - declinedAt >= this.repromptDeclinedAfterDays * MS_PER_DAY;
+  });
   readonly shouldShowBanner = computed(() => {
     if (!this.enabled) {
       return false;
     }
 
-    if (!this.showDecline) {
-      return this.decisionSignal() !== 'accepted';
+    if (this.decisionSignal() === null) {
+      return true;
     }
 
-    return this.decisionSignal() === null;
+    return this.isDeclineExpired();
   });
   readonly isAnalyticsAllowed = computed(() => {
     if (!this.enabled) {
@@ -60,7 +124,9 @@ export class CookieConsentService {
         if (event.key !== this.storageKey) {
           return;
         }
-        this.decisionSignal.set(isCookieConsentDecision(event.newValue) ? event.newValue : null);
+        const nextState = parseStoredConsent(event.newValue);
+        this.decisionSignal.set(nextState.decision);
+        this.declinedAtSignal.set(nextState.declinedAt);
       };
 
       this.windowRef.addEventListener('storage', onStorage);
@@ -72,8 +138,10 @@ export class CookieConsentService {
 
   setDecision(decision: CookieConsentDecision): void {
     const previous = this.decisionSignal();
-    this.saveDecision(decision);
+    const declinedAt = decision === 'declined' ? Date.now() : null;
+    this.saveState(decision, declinedAt);
     this.decisionSignal.set(decision);
+    this.declinedAtSignal.set(declinedAt);
 
     if (previous !== decision) {
       this.injector.get(LoggerService, null)?.trackEvent({
@@ -93,20 +161,20 @@ export class CookieConsentService {
   reset(): void {
     this.clearDecision();
     this.decisionSignal.set(null);
+    this.declinedAtSignal.set(null);
   }
 
-  private readStoredDecision(): CookieConsentDecision | null {
+  private readStoredState(): StoredCookieConsentState {
     try {
-      const value = this.storage.getItem(this.storageKey);
-      return isCookieConsentDecision(value) ? value : null;
+      return parseStoredConsent(this.storage.getItem(this.storageKey));
     } catch {
-      return null;
+      return { decision: null, declinedAt: null };
     }
   }
 
-  private saveDecision(decision: CookieConsentDecision): void {
+  private saveState(decision: CookieConsentDecision, declinedAt: number | null): void {
     try {
-      this.storage.setItem(this.storageKey, decision);
+      this.storage.setItem(this.storageKey, serializeStoredConsent(decision, declinedAt));
     } catch {
       // Ignore storage write errors in restricted contexts
     }

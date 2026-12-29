@@ -239,17 +239,7 @@ export function createFirebaseAnalyticsAdapter(
       enqueueOrDispatch({ kind: 'setDefaultEventParameters', properties });
     },
     setAnalyticsConsent(granted: boolean): void {
-      consentGranted = granted;
-      if (!granted) {
-        pendingCalls.length = 0;
-      }
-
-      if (ready) {
-        ready.sdk.setConsent?.(buildConsentPayload(granted));
-        ready.sdk.setAnalyticsCollectionEnabled?.(ready.analytics, granted);
-      } else if (granted && !failed) {
-        void init();
-      }
+      applyAnalyticsConsent(granted);
     }
   };
 }
@@ -269,15 +259,16 @@ export function provideFirebaseAnalytics(
 
   return provideFirebaseAnalyticsLogger(
     () => {
-      const cookieConsent = inject(CookieConsentService);
+      const cookieConsent = inject(CookieConsentService, { optional: true });
+      const initialAnalyticsConsent = cookieConsent ? cookieConsent.isAnalyticsAllowed() : true;
       const adapter = createFirebaseAnalyticsAdapter(config, {
         debugMode: inject(APP_DEBUG_MODE),
-        initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed(),
-        getAnalyticsConsent: () => cookieConsent.isAnalyticsAllowed(),
+        initialAnalyticsConsent,
+        getAnalyticsConsent: cookieConsent ? () => cookieConsent.isAnalyticsAllowed() : undefined,
         sendPageView: options?.sendPageView
       });
 
-      if (adapter && cookieConsent.enabled) {
+      if (adapter && cookieConsent?.enabled) {
         effect(() => {
           adapter.setAnalyticsConsent(cookieConsent.isAnalyticsAllowed());
         });

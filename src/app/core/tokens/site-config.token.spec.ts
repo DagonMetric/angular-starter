@@ -670,4 +670,56 @@ describe('site-config.token', () => {
       })
     ).toThrow(/path/);
   });
+
+  it('validates optional cookieConsent.repromptDeclinedAfterDays as a positive integer or null', () => {
+    const withDays = validateSiteConfig({
+      ...createValidSiteConfig(),
+      cookieConsent: {
+        enabled: true,
+        showDecline: false,
+        repromptDeclinedAfterDays: 30,
+        position: 'right',
+        useInverseColorMode: true
+      }
+    });
+    expect(withDays.cookieConsent?.repromptDeclinedAfterDays).toBe(30);
+
+    const withNull = validateSiteConfig({
+      ...createValidSiteConfig(),
+      cookieConsent: {
+        enabled: true,
+        showDecline: false,
+        repromptDeclinedAfterDays: null,
+        position: 'right',
+        useInverseColorMode: true
+      }
+    });
+    expect(withNull.cookieConsent?.repromptDeclinedAfterDays).toBeNull();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        cookieConsent: {
+          enabled: true,
+          showDecline: false,
+          repromptDeclinedAfterDays: 0,
+          position: 'right',
+          useInverseColorMode: true
+        }
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        cookieConsent: {
+          enabled: true,
+          showDecline: false,
+          repromptDeclinedAfterDays: 14.5,
+          position: 'right',
+          useInverseColorMode: true
+        }
+      })
+    ).toThrow();
+  });
 });

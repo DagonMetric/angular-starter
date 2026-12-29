@@ -147,7 +147,7 @@ describe('sync-firebase-csp script', () => {
     const withTt = updateCspScriptSrcHashes(baseCsp, ["'sha256-xyz='"], null, { trustedTypes: true });
     assert.equal(
       withTt,
-      "default-src 'self'; script-src 'self' 'sha256-xyz='; trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag goog#html; require-trusted-types-for 'script'; upgrade-insecure-requests"
+      "default-src 'self'; script-src 'self' 'sha256-xyz='; trusted-types angular angular#bundler angular#components app#seo-json-ld app#gtag firebase-js-sdk-policy goog#html; require-trusted-types-for 'script'; upgrade-insecure-requests"
     );
 
     // Merges existing custom trusted-types policy without losing it

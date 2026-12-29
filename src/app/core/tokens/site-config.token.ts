@@ -164,6 +164,7 @@ export interface SiteLayoutConfig {
 export interface SiteCookieConsentConfig {
   enabled: boolean;
   showDecline: boolean;
+  repromptDeclinedAfterDays?: number | null;
   learnMorePath?: string | null;
   position: CookieConsentPosition;
   useInverseColorMode: boolean;

@@ -283,13 +283,13 @@ export class CookieConsentComponent {
     return fragment || undefined;
   });
 
-  protected readonly resolvedShowDecline = computed(() =>
-    this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline
-  );
+  protected readonly resolvedShowDecline = computed(() => {
+    const configured =
+      this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline;
+    return configured || this.cookieConsentService.isDeclineExpired();
+  });
 
-  protected readonly showAcceptLabel = computed(
-    () => this.resolvedShowDecline() || this.cookieConsentService.decision() === 'declined'
-  );
+  protected readonly showAcceptLabel = computed(() => this.resolvedShowDecline());
 
   protected readonly resolvedPosition = computed<CookieConsentPosition>(
     () => this.position() ?? this.cookieConsentService.position
@@ -308,11 +308,7 @@ export class CookieConsentComponent {
       return false;
     }
 
-    if (!this.resolvedShowDecline()) {
-      return this.cookieConsentService.decision() !== 'accepted';
-    }
-
-    return !this.cookieConsentService.hasDecision();
+    return !this.cookieConsentService.hasDecision() || this.cookieConsentService.isDeclineExpired();
   });
 
   constructor() {
