@@ -72,9 +72,9 @@ src/app/core/services/logger/
 
 ```ts
 // app.config.ts
-// Prefer starter-owned `@core/analytics/analytics.providers` (`provideAppAnalytics(environment)`),
-// `@core/analytics/gtag.adapter` (`provideGtagAnalytics`), or
-// `@core/analytics/firebase-analytics.adapter` (`provideFirebaseAnalytics`) for
+// Prefer starter-owned `@core/analytics/gtag.adapter` (`provideGtagAnalytics`) or
+// `@core/analytics/firebase-analytics.adapter` (`provideFirebaseAnalytics`) — run
+// `npm run sync:analytics` after changing `environment.production.ts` to keep `app.config.ts` in sync.
 // CSP-compliant, Consent Mode v2-gated production telemetry.
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -90,7 +90,8 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     provideConsoleLogger({ disabled: !isDevMode() }),
-    provideAppAnalytics(environment)
+    provideGtagAnalytics(environment.gtagMeasurementId)
+    // provideFirebaseAnalytics(environment.firebaseConfig)
   ]
 };
 ```

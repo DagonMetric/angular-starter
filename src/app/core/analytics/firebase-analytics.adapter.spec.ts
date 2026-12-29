@@ -2,10 +2,18 @@ import type { Analytics } from 'firebase/analytics';
 import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import { vi } from 'vitest';
 
+import { TestBed } from '@angular/core/testing';
+
+import { LOG_SINK } from '@core/services/logger/logger.models';
+import { FIREBASE_ANALYTICS_LOG_SINK_NAME } from '@core/services/logger/providers/firebase-analytics-logger.sink';
+import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
+import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+
 import {
   type FirebaseAnalyticsSdk,
   createFirebaseAnalyticsAdapter,
-  isFirebaseAnalyticsConfigured
+  isFirebaseAnalyticsConfigured,
+  provideFirebaseAnalytics
 } from './firebase-analytics.adapter';
 
 const VALID_CONFIG: FirebaseOptions = {
@@ -220,5 +228,40 @@ describe('firebase-analytics.adapter', () => {
 
     expect(sdkLoader).toHaveBeenCalledTimes(1);
     expect(sdk.logEvent).toHaveBeenCalledWith(expect.anything(), 'accept_cookies', undefined);
+  });
+
+  it('registers Firebase Analytics LOG_SINK via provideFirebaseAnalytics only when configured and enabled', () => {
+    const siteConfig: SiteConfig = {
+      siteUrl: 'https://example.test',
+      storagePrefix: 'test:',
+      titleKey: 'site.title',
+      descriptionKey: 'site.description',
+      organizationNameKey: 'site.organizationName',
+      cookieConsent: { enabled: true, showDecline: true, position: 'right', useInverseColorMode: true },
+      defaultLanguage: 'en',
+      supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
+      defaultColorMode: 'system',
+      defaultTextSize: 'default'
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(siteConfig),
+        { provide: LOCAL_STORAGE, useValue: null },
+        provideFirebaseAnalytics(null)
+      ]
+    });
+    expect(TestBed.inject(LOG_SINK, [])).toEqual([]);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideSiteConfig(siteConfig),
+        { provide: LOCAL_STORAGE, useValue: null },
+        provideFirebaseAnalytics(VALID_CONFIG)
+      ]
+    });
+    expect(TestBed.inject(LOG_SINK, []).map((s) => s.name)).toEqual([FIREBASE_ANALYTICS_LOG_SINK_NAME]);
+    TestBed.resetTestingModule();
   });
 });

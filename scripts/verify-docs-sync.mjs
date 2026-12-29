@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import ts from 'typescript';
 
+import { syncAnalyticsProviders } from './sync-analytics.mjs';
 import { syncAppearanceInit } from './sync-appearance-init.mjs';
 import {
   EXTRA_ICONS_CONFIG_PATH,
@@ -378,6 +379,18 @@ function verifyIndexHtmlContract(queryParamConsts) {
     }
   } catch (error) {
     fail(`PWA sync verification failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  // Verify app.config.ts analytics providers match environment.production.ts
+  try {
+    const analyticsSyncResult = syncAnalyticsProviders(ROOT, { check: true });
+    if (!analyticsSyncResult.inSync) {
+      for (const issue of analyticsSyncResult.issues) {
+        fail(`${issue} Run "npm run sync:analytics" to synchronize.`);
+      }
+    }
+  } catch (error) {
+    fail(`Analytics sync verification failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

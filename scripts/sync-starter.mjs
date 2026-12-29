@@ -16,6 +16,7 @@ const RESERVED_STARTER_SCRIPT_BASENAMES = new Set([
   'optimize-html-head',
   'release',
   'set-theme-color',
+  'sync-analytics',
   'sync-appearance-init',
   'sync-firebase-csp',
   'sync-material-icons',
