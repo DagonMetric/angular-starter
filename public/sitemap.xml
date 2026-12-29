@@ -2,56 +2,56 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://angular-starter.dagonmetric.dev/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/about</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/about" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/about" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/my</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/my/about</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/about" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/about" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/privacy</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/privacy" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/privacy" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/privacy" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/my/privacy</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/privacy" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/privacy" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/privacy" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/terms</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/terms" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/terms" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/terms" />
   </url>
   <url>
     <loc>https://angular-starter.dagonmetric.dev/my/terms</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://angular-starter.dagonmetric.dev/terms" />
     <xhtml:link rel="alternate" hreflang="my" href="https://angular-starter.dagonmetric.dev/my/terms" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://angular-starter.dagonmetric.dev/terms" />
