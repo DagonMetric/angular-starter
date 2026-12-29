@@ -23,6 +23,8 @@ export type SeoWebPageSchemaType =
 
 export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});
 
+export type SeoBrandTitlePosition = 'suffix' | 'prefix' | 'none';
+
 export interface SeoOpenGraphArticleOptions {
   publishedTime?: string;
   modifiedTime?: string;
@@ -107,6 +109,7 @@ export type SeoPageOptions = SeoTitleInput &
   SeoDescriptionInput & {
     path: string;
     canonicalPath?: string;
+    brandTitlePosition?: SeoBrandTitlePosition;
     appendBrandTitle?: boolean;
     appendOrganizationName?: boolean;
     noIndex?: boolean;

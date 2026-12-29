@@ -8,6 +8,7 @@ import {
   type JsonLdNode,
   SEO_JSON_LD_SCRIPT_ID,
   SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME,
+  type SeoBrandTitlePosition,
   type SeoBreadcrumbItem,
   type SeoJsonLdIds,
   type SeoOpenGraphArticleOptions,
@@ -73,7 +74,8 @@ export class SeoService {
     ).trim();
 
     const titleSeparator = this.siteConfig.titleSeparator?.trim() || '|';
-    const shouldAppendBrand = options.appendBrandTitle !== false;
+    const brandTitlePosition: SeoBrandTitlePosition =
+      options.brandTitlePosition ?? (options.appendBrandTitle === false ? 'none' : 'suffix');
     const shouldAppendOrganization =
       options.appendOrganizationName ?? this.siteConfig.appendOrganizationNameToTitle === true;
     const organizationName = this.languageService.hasTranslation(this.siteConfig.organizationNameKey)
@@ -81,10 +83,13 @@ export class SeoService {
       : '';
 
     const titleParts: string[] = [];
-    if (pageTitle) {
+    if (brandTitlePosition === 'prefix' && brandName) {
+      titleParts.push(brandName);
+    }
+    if (pageTitle && !titleParts.includes(pageTitle)) {
       titleParts.push(pageTitle);
     }
-    if (shouldAppendBrand && brandName && !titleParts.includes(brandName)) {
+    if (brandTitlePosition === 'suffix' && brandName && !titleParts.includes(brandName)) {
       titleParts.push(brandName);
     }
     if (titleParts.length === 0 && brandName) {

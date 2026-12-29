@@ -1187,4 +1187,82 @@ describe('SeoService', () => {
       'query-input': 'required name=search_term_string'
     });
   });
+
+  it('supports brandTitlePosition ("prefix" | "suffix" | "none") for brand-first home titles across title, og:title, and JSON-LD', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig({ titleSeparator: '-' })),
+        provideTranslations({
+          en: {
+            'site.title': 'DagonMetric',
+            'pages.home.seoTitle': 'Official Site',
+            'pages.home.description': 'Official site description'
+          },
+          my: {
+            'site.title': 'ဒဂုန်မက်ထရစ်',
+            'pages.home.seoTitle': 'တရားဝင် ဆိုက်',
+            'pages.home.description': 'တရားဝင် ဆိုက် ဖော်ပြချက်'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const seo = TestBed.inject(SeoService);
+    const title = TestBed.inject(Title);
+    const meta = TestBed.inject(Meta);
+    const lang = TestBed.inject(LanguageService);
+    const doc = TestBed.inject(DOCUMENT);
+
+    // Brand-first prefix format for Home page
+    seo.updatePageMeta({
+      titleKey: 'pages.home.seoTitle',
+      descriptionKey: 'pages.home.description',
+      brandTitlePosition: 'prefix',
+      path: '/'
+    });
+
+    expect(title.getTitle()).toBe('DagonMetric - Official Site');
+    expect(meta.getTag('property="og:title"')?.content).toBe('DagonMetric - Official Site');
+    expect(meta.getTag('property="og:site_name"')?.content).toBe('DagonMetric');
+    const enGraph = (
+      JSON.parse(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)?.textContent ?? '{}') as {
+        '@graph': Record<string, unknown>[];
+      }
+    )['@graph'];
+    expect(enGraph[1]['name']).toBe('DagonMetric');
+    expect(enGraph[2]['name']).toBe('DagonMetric - Official Site');
+
+    // Deduplicates when pageTitle matches brandName in prefix mode
+    seo.updatePageMeta({
+      titleKey: 'site.title',
+      descriptionKey: 'pages.home.description',
+      brandTitlePosition: 'prefix',
+      path: '/'
+    });
+    expect(title.getTitle()).toBe('DagonMetric');
+
+    // Explicit brandTitlePosition: 'none' omits brand even when appendBrandTitle is not set
+    seo.updatePageMeta({
+      titleKey: 'pages.home.seoTitle',
+      descriptionKey: 'pages.home.description',
+      brandTitlePosition: 'none',
+      path: '/'
+    });
+    expect(title.getTitle()).toBe('Official Site');
+
+    // Explicit brandTitlePosition: 'prefix' takes precedence over legacy appendBrandTitle: false and localizes to Myanmar
+    lang.setLanguage('my', { navigate: false });
+    seo.updatePageMeta({
+      titleKey: 'pages.home.seoTitle',
+      descriptionKey: 'pages.home.description',
+      brandTitlePosition: 'prefix',
+      appendBrandTitle: false,
+      path: '/'
+    });
+    expect(title.getTitle()).toBe('ဒဂုန်မက်ထရစ် - တရားဝင် ဆိုက်');
+    expect(meta.getTag('property="og:title"')?.content).toBe('ဒဂုန်မက်ထရစ် - တရားဝင် ဆိုက်');
+    expect(meta.getTag('property="og:site_name"')?.content).toBe('ဒဂုန်မက်ထရစ်');
+  });
 });

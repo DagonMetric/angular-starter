@@ -7,7 +7,7 @@ Reusable, SSR-safe Angular v22+ service managing localized and dynamic `<title>`
 1. **White-Label Portability**: Reads `siteUrl`, `titleKey`, `titleSeparator`, `appendOrganizationNameToTitle`, `descriptionKey`, `organizationNameKey`, `organizationType`, `organizationLogoPath`, `organizationSameAs`, `contactEmail`, `contactTelephone`, `address`, `searchUrlTemplate`, `twitterSite`, `useDefaultOpenGraphFallback`, `ogImagePath`, `ogImageWidth`, `ogImageHeight`, `ogImageAltKey`, `allowSearchIndexing`, `supportedLanguages` (including optional `intlLocale`), and `defaultLanguage` exclusively from `SITE_CONFIG`.
 2. **Localized & Dynamic Metadata**:
    - Accepts either i18n keys (`titleKey` / `descriptionKey`, translated via `LanguageService.translate()`) or literal dynamic strings (`title` / `description`, ideal for CMS/blog/product pages).
-   - Formats `<title>` by joining non-empty deduplicated segments (`pageTitle`, `brandName` when `options.appendBrandTitle !== false`, and `organizationName` when `options.appendOrganizationName ?? siteConfig.appendOrganizationNameToTitle === true`) with `${titleSeparator}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`).
+   - Formats `<title>` by joining non-empty deduplicated segments (`brandName` first when `brandTitlePosition === 'prefix'` — recommended for Home pages such as `Brand - Official Site` — or after `pageTitle` when `brandTitlePosition === 'suffix'` / default unless `appendBrandTitle === false` or `brandTitlePosition === 'none'`, plus `organizationName` when `options.appendOrganizationName ?? siteConfig.appendOrganizationNameToTitle === true`) with `${titleSeparator}` (where `titleSeparator` is `siteConfig.titleSeparator?.trim() || '|'`). `og:title` and JSON-LD `WebPage.name` automatically inherit `fullTitle` while `og:site_name` and `WebSite.name` remain the clean `brandName`.
    - Updates `<meta name="description">`, or removes it when empty/whitespace.
 3. **Open Graph & Twitter Cards**:
    - When `options.openGraph === false`, removes all `og:*` meta tags (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:locale:alternate`, `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`), `article:*` meta tags, and `twitter:card` / `twitter:site` / `twitter:creator`.
@@ -81,6 +81,8 @@ export type SeoWebPageSchemaType =
   | (string & {});
 
 export type SeoOpenGraphType = 'website' | 'article' | 'profile' | 'book' | 'product' | (string & {});
+
+export type SeoBrandTitlePosition = 'suffix' | 'prefix' | 'none';
 
 export interface SeoOpenGraphArticleOptions {
   publishedTime?: string;
@@ -166,6 +168,7 @@ export type SeoPageOptions = SeoTitleInput &
   SeoDescriptionInput & {
     path: string;
     canonicalPath?: string;
+    brandTitlePosition?: SeoBrandTitlePosition;
     appendBrandTitle?: boolean;
     appendOrganizationName?: boolean;
     noIndex?: boolean;
@@ -186,13 +189,32 @@ export type SeoPageOptions = SeoTitleInput &
 
 ```ts
 @Component({ ... })
+export class HomePage {
+  private readonly seoService = inject(SeoService);
+  protected readonly languageService = inject(LanguageService);
+
+  constructor() {
+    effect(() => {
+      // Brand-first SEO title for Home pages (e.g., "DagonMetric - Official Site")
+      this.languageService.language();
+      this.seoService.updatePageMeta({
+        titleKey: 'pages.home.seoTitle',
+        descriptionKey: 'pages.home.description',
+        brandTitlePosition: 'prefix',
+        path: '/'
+      });
+    });
+  }
+}
+
+@Component({ ... })
 export class AboutPage {
   private readonly seoService = inject(SeoService);
   protected readonly languageService = inject(LanguageService);
 
   constructor() {
     effect(() => {
-      // Re-run whenever active language changes
+      // Topic-first SEO title for subpages (default brandTitlePosition: 'suffix', e.g., "About - DagonMetric")
       this.languageService.language();
       this.seoService.updatePageMeta({
         titleKey: 'pages.about.title',
