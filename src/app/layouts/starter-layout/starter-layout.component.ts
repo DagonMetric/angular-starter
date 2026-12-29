@@ -169,7 +169,9 @@ interface ResolvedFooterLink {
   host: {
     '[style.--_divider-img]': 'footerDividerCssUrl()',
     '[style.--_divider-w.px]': 'activeFooterDivider()?.width ?? null',
-    '[style.--_divider-h.px]': 'activeFooterDivider()?.height ?? null'
+    '[style.--_divider-h.px]': 'activeFooterDivider()?.height ?? null',
+    '[style.--_logo-sheen-mask]': 'logoSheenMaskCssUrl()',
+    '[style.--_logo-sheen-compact-mask]': 'logoSheenCompactMaskCssUrl()'
   }
 })
 export class StarterLayoutComponent {
@@ -264,6 +266,9 @@ export class StarterLayoutComponent {
   readonly logoColorMode = input<LogoColorMode, LogoColorMode | undefined>(this.topToolbarConfig.logoColorMode, {
     transform: (v) => v ?? this.topToolbarConfig.logoColorMode
   });
+  readonly logoSheenOnLoad = input<boolean, boolean | undefined>(this.topToolbarConfig.logoSheenOnLoad, {
+    transform: (v) => v ?? this.topToolbarConfig.logoSheenOnLoad
+  });
   readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
     transform: (v) => v ?? this.topToolbarConfig.showTitle
   });
@@ -335,6 +340,7 @@ export class StarterLayoutComponent {
   private readonly secondaryNavRef = viewChild<ElementRef<HTMLElement>>('secondaryNav');
 
   private readonly besideBrandFits = signal(true);
+  private readonly isLogoSheenReady = signal(false);
   private readonly routeFullBleedMain = signal(this.resolveRouteFullBleedMain());
   private readonly routeShowNavIn = signal<TopNavLocation | undefined>(this.resolveRouteShowNavIn());
   protected readonly topNavCanScrollStart = signal(false);
@@ -381,6 +387,9 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveLogoColorMode = computed(
     () => this.layoutConfigService.overrides().logoColorMode ?? this.logoColorMode()
+  );
+  protected readonly effectiveLogoSheenOnLoad = computed(
+    () => this.layoutConfigService.overrides().logoSheenOnLoad ?? this.logoSheenOnLoad()
   );
   protected readonly effectiveTextColorMode = computed(
     () => this.layoutConfigService.overrides().textColorMode ?? this.textColorMode()
@@ -513,13 +522,18 @@ export class StarterLayoutComponent {
   protected readonly footerDividerColorMode = computed<FooterDividerColorMode>(
     () => this.activeFooterDivider()?.colorMode ?? 'theme'
   );
-  protected readonly footerDividerCssUrl = computed<string | null>(() => {
-    const path = this.activeFooterDivider()?.path.trim();
-    if (!path) {
-      return null;
-    }
-    return `url("${path.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}")`;
-  });
+  protected readonly footerDividerCssUrl = computed<string | null>(() =>
+    this.toSafeCssUrl(this.activeFooterDivider()?.path)
+  );
+  protected readonly isLogoSheenActive = computed(
+    () => this.effectiveLogoSheenOnLoad() && this.isLogoSheenReady() && this.hasVisibleLogo()
+  );
+  protected readonly logoSheenMaskCssUrl = computed<string | null>(() =>
+    this.effectiveLogoSheenOnLoad() ? this.toSafeCssUrl(this.activeTopToolbarLogo()?.path) : null
+  );
+  protected readonly logoSheenCompactMaskCssUrl = computed<string | null>(() =>
+    this.effectiveLogoSheenOnLoad() && this.showCompactMobileLogo() ? this.toSafeCssUrl(this.logo()?.path) : null
+  );
   protected readonly hasFooterMeta = computed(
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
@@ -791,6 +805,13 @@ export class StarterLayoutComponent {
     let lastObservedWrapWidth = -1;
     let lastObservedTextWidth = -1;
     let rafId: number | null = null;
+    let loadListenerAttached = false;
+
+    const markLogoSheenReady = (): void => {
+      if (!this.destroyRef.destroyed) {
+        this.isLogoSheenReady.set(true);
+      }
+    };
 
     const handleTopNavScroll = (): void => {
       this.measureNavScrollOverflow('top');
@@ -965,6 +986,13 @@ export class StarterLayoutComponent {
       runMeasure();
       this.scrollActiveNavLinksIntoView();
 
+      if (this.document.readyState === 'complete') {
+        markLogoSheenReady();
+      } else if (this.win) {
+        this.win.addEventListener('load', markLogoSheenReady, { once: true });
+        loadListenerAttached = true;
+      }
+
       this.handleSettingsDialogUrl(this.router.url);
 
       if ('fonts' in this.document && this.document.fonts.status !== 'loaded') {
@@ -982,6 +1010,10 @@ export class StarterLayoutComponent {
         observedSecondaryNav?.removeEventListener('scroll', handleSecondaryNavScroll);
         observedTopNav = null;
         observedSecondaryNav = null;
+        if (loadListenerAttached) {
+          this.win?.removeEventListener('load', markLogoSheenReady);
+          loadListenerAttached = false;
+        }
         if (hasNavResizeListener) {
           this.win?.removeEventListener('resize', handleNavResize);
           hasNavResizeListener = false;
@@ -1072,6 +1104,14 @@ export class StarterLayoutComponent {
 
   private isQueryOnlyPath(path: string): boolean {
     return path.trim().startsWith('?');
+  }
+
+  private toSafeCssUrl(rawPath: string | undefined): string | null {
+    const path = rawPath?.trim();
+    if (!path) {
+      return null;
+    }
+    return `url("${path.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}")`;
   }
 
   protected prefetchSettingsDialog(): void {

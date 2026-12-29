@@ -158,6 +158,72 @@
   border-radius: var(--app-radius-sm);
 }
 
+.brand-link__logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-link__logo-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: var(--_logo-sheen-mask);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: 100% 100%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: -40%;
+    inset-inline-start: 0;
+    width: 55%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgb(255 255 255 / 16%) 28%,
+      rgb(255 255 255 / 92%) 50%,
+      rgb(255 255 255 / 16%) 72%,
+      transparent 100%
+    );
+    transform: translateX(-160%);
+    will-change: transform;
+    animation: app-logo-sheen 950ms cubic-bezier(0.25, 0.1, 0.25, 1) 180ms 1 forwards;
+  }
+}
+
+.brand-link__logo-wrap--wordmark .brand-link__logo-sheen {
+  transform: translateY(var(--app-topbar-wordmark-offset-y, 2px));
+}
+
+:host-context([dir='rtl']) .brand-link__logo-sheen::before {
+  transform: translateX(260%);
+  animation-name: app-logo-sheen-rtl;
+}
+
+@keyframes app-logo-sheen {
+  from {
+    transform: translateX(-160%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes app-logo-sheen-rtl {
+  from {
+    transform: translateX(260%);
+  }
+
+  to {
+    transform: translateX(-160%);
+  }
+}
+
 .brand-link__picture {
   display: inline-flex;
   align-items: center;
@@ -670,6 +736,11 @@
     transform: none;
   }
 
+  .brand-link__logo-wrap--bp-tablet .brand-link__logo-sheen {
+    mask-image: var(--_logo-sheen-compact-mask, var(--_logo-sheen-mask));
+    transform: none;
+  }
+
   .topbar--collapse-language-picker-mobile .topbar__picker--language,
   .topbar--collapse-color-mode-picker-mobile .topbar__picker--color-mode {
     display: none;
@@ -724,6 +795,11 @@
   .brand-link__picture--bp-desktop .brand-link__logo {
     width: auto;
     height: 24px;
+    transform: none;
+  }
+
+  .brand-link__logo-wrap--bp-desktop .brand-link__logo-sheen {
+    mask-image: var(--_logo-sheen-compact-mask, var(--_logo-sheen-mask));
     transform: none;
   }
 
@@ -880,6 +956,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand-link__logo-sheen {
+    display: none;
+  }
+
   .brand-link__name-wrap--mobile-marquee,
   .brand-link__name-wrap--marquee-active {
     text-overflow: ellipsis;
@@ -892,6 +972,10 @@
 }
 
 @media (forced-colors: active) {
+  .brand-link__logo-sheen {
+    display: none;
+  }
+
   .brand-link__logo--monochrome,
   .site-footer__logo--monochrome {
     filter: none;

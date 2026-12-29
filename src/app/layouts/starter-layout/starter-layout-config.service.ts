@@ -32,6 +32,7 @@ export interface StarterLayoutOverrides {
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: TopToolbarCompactLogoBreakpoint;
   readonly logoColorMode?: LogoColorMode;
+  readonly logoSheenOnLoad?: boolean;
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
@@ -75,6 +76,7 @@ export class StarterLayoutConfigService {
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
     logoColorMode: this.siteConfig.layout?.topToolbar?.logoColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoColorMode,
+    logoSheenOnLoad: this.siteConfig.layout?.topToolbar?.logoSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoSheenOnLoad,
     showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:

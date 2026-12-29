@@ -450,6 +450,13 @@
           </mat-slide-toggle>
           <mat-slide-toggle
             [disabled]="!hasBrandLogo"
+            [checked]="layoutConfig.effective().logoSheenOnLoad"
+            (change)="updateLayout({ logoSheenOnLoad: $event.checked })"
+          >
+            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.logoSheenOnLoad') }}
+          </mat-slide-toggle>
+          <mat-slide-toggle
+            [disabled]="!hasBrandLogo"
             [checked]="!hasBrandLogo || layoutConfig.effective().showTitle"
             (change)="updateLayout({ showTitle: $event.checked })"
           >

@@ -137,6 +137,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     useWordMarkLogo: boolean().default(true),
     useCompactLogoOnMobile: topToolbarCompactLogoBreakpointSchema.default('none'),
     logoColorMode: logoColorModeSchema.default('original'),
+    logoSheenOnLoad: boolean().default(false),
     showTitle: boolean().default(true),
     titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
     showLanguagePicker: boolean().default(false),

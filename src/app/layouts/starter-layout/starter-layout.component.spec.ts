@@ -1583,4 +1583,48 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('img.site-footer__divider-custom-img--full')).not.toBeNull();
   });
+
+  it('renders masked topbar logo sheen overlay after page load when logoSheenOnLoad is enabled', () => {
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig(createTestSiteConfig()),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary navigation',
+            'nav.home': 'Home'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    // Disabled by default
+    expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
+
+    // Enabling logoSheenOnLoad activates the masked sheen overlay once document is complete
+    fixture.componentRef.setInput('logoSheenOnLoad', true);
+    fixture.detectChanges();
+    const sheenEl = el.querySelector<HTMLElement>('.brand-link__logo-sheen');
+    expect(sheenEl).not.toBeNull();
+    expect(sheenEl?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.style.getPropertyValue('--_logo-sheen-mask')).toContain('/icons/favicon.svg');
+
+    // Disabling logoSheenOnLoad removes the overlay and CSS mask variable
+    fixture.componentRef.setInput('logoSheenOnLoad', false);
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
+    expect(el.style.getPropertyValue('--_logo-sheen-mask')).toBe('');
+  });
 });

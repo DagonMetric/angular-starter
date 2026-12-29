@@ -403,6 +403,7 @@ describe('site-config.token', () => {
           useWordMarkLogo: true,
           useCompactLogoOnMobile: 'desktop',
           logoColorMode: 'monochrome',
+          logoSheenOnLoad: true,
           showTitle: false,
           titleMobileMode: 'ellipsis',
           showLanguagePicker: false,
@@ -450,6 +451,7 @@ describe('site-config.token', () => {
     expect(parsed.layout?.topToolbar?.sticky).toBe(false);
     expect(parsed.layout?.topToolbar?.useCompactLogoOnMobile).toBe('desktop');
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
+    expect(parsed.layout?.topToolbar?.logoSheenOnLoad).toBe(true);
     expect(parsed.layout?.topToolbar?.showTitle).toBe(false);
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');
     expect(parsed.layout?.topToolbar?.collapseLanguagePickerOnMobile).toBe(true);

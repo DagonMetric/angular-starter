@@ -105,6 +105,7 @@ export interface TopToolbarConfig {
   useWordMarkLogo: boolean;
   useCompactLogoOnMobile: TopToolbarCompactLogoBreakpoint;
   logoColorMode: LogoColorMode;
+  logoSheenOnLoad?: boolean;
   showTitle: boolean;
   titleMobileMode: TopToolbarTitleMobileMode;
   showLanguagePicker: boolean;
@@ -217,6 +218,7 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: Required<TopToolbarConfig> = {
   useWordMarkLogo: true,
   useCompactLogoOnMobile: 'none',
   logoColorMode: 'original',
+  logoSheenOnLoad: false,
   showTitle: true,
   titleMobileMode: 'marquee',
   showLanguagePicker: false,

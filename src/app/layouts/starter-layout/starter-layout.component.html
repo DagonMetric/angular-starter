@@ -241,19 +241,41 @@
 
   <ng-template #topToolbarLogoTpl let-hasAdjacentTitle="hasAdjacentTitle">
     @if (activeTopToolbarLogo(); as brandLogo) {
-      @if (showCompactMobileLogo() && logo(); as compactLogo) {
-        <picture
-          class="brand-link__picture"
-          [class.brand-link__picture--bp-tablet]="effectiveUseCompactLogoOnMobile() === 'tablet'"
-          [class.brand-link__picture--bp-desktop]="effectiveUseCompactLogoOnMobile() === 'desktop'"
-        >
-          <source
-            [attr.media]="compactLogoMediaQuery()"
-            [attr.srcset]="compactLogo.path"
-            [attr.type]="compactLogoMimeType()"
-            [attr.width]="compactLogo.width"
-            [attr.height]="compactLogo.height"
-          />
+      <span
+        class="brand-link__logo-wrap"
+        [class.brand-link__logo-wrap--wordmark]="isTopToolbarWordMarkLogo()"
+        [class.brand-link__logo-wrap--bp-tablet]="
+          showCompactMobileLogo() && effectiveUseCompactLogoOnMobile() === 'tablet'
+        "
+        [class.brand-link__logo-wrap--bp-desktop]="
+          showCompactMobileLogo() && effectiveUseCompactLogoOnMobile() === 'desktop'
+        "
+      >
+        @if (showCompactMobileLogo() && logo(); as compactLogo) {
+          <picture
+            class="brand-link__picture"
+            [class.brand-link__picture--bp-tablet]="effectiveUseCompactLogoOnMobile() === 'tablet'"
+            [class.brand-link__picture--bp-desktop]="effectiveUseCompactLogoOnMobile() === 'desktop'"
+          >
+            <source
+              [attr.media]="compactLogoMediaQuery()"
+              [attr.srcset]="compactLogo.path"
+              [attr.type]="compactLogoMimeType()"
+              [attr.width]="compactLogo.width"
+              [attr.height]="compactLogo.height"
+            />
+            <img
+              class="brand-link__logo brand-link__logo--wordmark"
+              [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
+              [ngSrc]="brandLogo.path"
+              [width]="brandLogo.width"
+              [height]="brandLogo.height"
+              [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
+              loading="eager"
+              decoding="sync"
+            />
+          </picture>
+        } @else if (isTopToolbarWordMarkLogo()) {
           <img
             class="brand-link__logo brand-link__logo--wordmark"
             [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
@@ -264,30 +286,22 @@
             loading="eager"
             decoding="sync"
           />
-        </picture>
-      } @else if (isTopToolbarWordMarkLogo()) {
-        <img
-          class="brand-link__logo brand-link__logo--wordmark"
-          [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
-          [ngSrc]="brandLogo.path"
-          [width]="brandLogo.width"
-          [height]="brandLogo.height"
-          [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
-          loading="eager"
-          decoding="sync"
-        />
-      } @else {
-        <img
-          class="brand-link__logo"
-          [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
-          [ngSrc]="brandLogo.path"
-          [width]="brandLogo.width"
-          [height]="brandLogo.height"
-          [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
-          loading="eager"
-          decoding="sync"
-        />
-      }
+        } @else {
+          <img
+            class="brand-link__logo"
+            [class.brand-link__logo--monochrome]="effectiveLogoColorMode() === 'monochrome'"
+            [ngSrc]="brandLogo.path"
+            [width]="brandLogo.width"
+            [height]="brandLogo.height"
+            [alt]="hasAdjacentTitle ? '' : topToolbarLogoAlt()"
+            loading="eager"
+            decoding="sync"
+          />
+        }
+        @if (isLogoSheenActive()) {
+          <span class="brand-link__logo-sheen" aria-hidden="true"></span>
+        }
+      </span>
     }
   </ng-template>
 
