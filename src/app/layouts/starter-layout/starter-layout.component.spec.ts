@@ -51,7 +51,7 @@ const createTestSiteConfig = (): SiteConfig => ({
       navPosition: 'content-container-left',
       sticky: true,
       useWordMarkLogo: false,
-      useCompactLogoOnMobile: false,
+      useCompactLogoOnMobile: 'none',
       logoColorMode: 'original',
       showTitle: true,
       titleMobileMode: 'marquee',
@@ -136,7 +136,7 @@ describe('StarterLayoutComponent', () => {
               navPosition: 'content-container-right',
               sticky: true,
               useWordMarkLogo: false,
-              useCompactLogoOnMobile: false,
+              useCompactLogoOnMobile: 'none',
               logoColorMode: 'original',
               showTitle: true,
               titleMobileMode: 'marquee',
@@ -827,12 +827,14 @@ describe('StarterLayoutComponent', () => {
       Object.defineProperty(window, 'innerWidth', { value: originalInnerWidth, configurable: true });
     }
 
-    // Enabling useCompactLogoOnMobile wraps wordmark in <picture> with mobile <source> and loading="eager".
-    fixture.componentRef.setInput('useCompactLogoOnMobile', true);
+    // Setting useCompactLogoOnMobile to 'tablet' or 'desktop' wraps wordmark in <picture> with matching <source> media query and loading="eager".
+    fixture.componentRef.setInput('useCompactLogoOnMobile', 'tablet');
     fixture.componentRef.setInput('logoColorMode', 'monochrome');
     fixture.detectChanges();
+    const pictureEl = el.querySelector<HTMLPictureElement>('picture.brand-link__picture');
     const sourceEl = el.querySelector<HTMLSourceElement>('picture.brand-link__picture source');
     const pictureImg = el.querySelector<HTMLImageElement>('picture.brand-link__picture img.brand-link__logo');
+    expect(pictureEl?.classList.contains('brand-link__picture--bp-tablet')).toBe(true);
     expect(sourceEl).not.toBeNull();
     expect(sourceEl?.getAttribute('media')).toBe('(max-width: 599.98px)');
     expect(sourceEl?.getAttribute('srcset')).toBe('/icons/favicon.svg');
@@ -843,6 +845,15 @@ describe('StarterLayoutComponent', () => {
     expect(pictureImg?.getAttribute('decoding')).toBe('sync');
     expect(pictureImg?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+
+    fixture.componentRef.setInput('useCompactLogoOnMobile', 'desktop');
+    fixture.detectChanges();
+    expect(pictureEl?.classList.contains('brand-link__picture--bp-desktop')).toBe(true);
+    expect(sourceEl?.getAttribute('media')).toBe('(max-width: 959.98px)');
+
+    fixture.componentRef.setInput('useCompactLogoOnMobile', 'none');
+    fixture.detectChanges();
+    expect(el.querySelector('picture.brand-link__picture')).toBeNull();
   });
 
   it('detaches ResizeObserver when neither beside-brand nor marquee layout measurement is needed', () => {
@@ -878,7 +889,7 @@ describe('StarterLayoutComponent', () => {
                 navPosition: 'content-container-left',
                 sticky: true,
                 useWordMarkLogo: false,
-                useCompactLogoOnMobile: false,
+                useCompactLogoOnMobile: 'none',
                 logoColorMode: 'original',
                 showTitle: true,
                 titleMobileMode: 'ellipsis',

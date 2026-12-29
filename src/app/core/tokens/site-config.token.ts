@@ -16,6 +16,7 @@ export type TextSizePreference = 'small' | 'default' | 'large';
 export type TopNavLocation = 'topToolbar' | 'secondaryToolbar' | 'none';
 export type TopNavMobileMode = 'scroll' | 'menu' | 'secondaryToolbar';
 export type TopNavMobileBreakpoint = 'tablet' | 'desktop';
+export type TopToolbarCompactLogoBreakpoint = 'none' | TopNavMobileBreakpoint;
 export type TopToolbarNavPosition = 'content-container-left' | 'content-container-right';
 export type SecondaryToolbarNavPosition = 'toolbar-left' | 'content-container-left';
 export type TopToolbarBrandPosition =
@@ -100,7 +101,7 @@ export interface TopToolbarConfig {
   navPosition: TopToolbarNavPosition;
   sticky: boolean;
   useWordMarkLogo: boolean;
-  useCompactLogoOnMobile: boolean;
+  useCompactLogoOnMobile: TopToolbarCompactLogoBreakpoint;
   logoColorMode: LogoColorMode;
   showTitle: boolean;
   titleMobileMode: TopToolbarTitleMobileMode;
@@ -203,7 +204,7 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: Required<TopToolbarConfig> = {
   navPosition: 'content-container-left',
   sticky: true,
   useWordMarkLogo: true,
-  useCompactLogoOnMobile: false,
+  useCompactLogoOnMobile: 'none',
   logoColorMode: 'original',
   showTitle: true,
   titleMobileMode: 'marquee',

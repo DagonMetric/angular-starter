@@ -54,6 +54,7 @@ import {
   type TopNavigationConfig,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
+  type TopToolbarCompactLogoBreakpoint,
   type TopToolbarConfig,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
@@ -248,9 +249,10 @@ export class StarterLayoutComponent {
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
     transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
-  readonly useCompactLogoOnMobile = input<boolean, boolean | undefined>(this.topToolbarConfig.useCompactLogoOnMobile, {
-    transform: (v) => v ?? this.topToolbarConfig.useCompactLogoOnMobile
-  });
+  readonly useCompactLogoOnMobile = input<TopToolbarCompactLogoBreakpoint, TopToolbarCompactLogoBreakpoint | undefined>(
+    this.topToolbarConfig.useCompactLogoOnMobile,
+    { transform: (v) => v ?? this.topToolbarConfig.useCompactLogoOnMobile }
+  );
   readonly logoColorMode = input<LogoColorMode, LogoColorMode | undefined>(this.topToolbarConfig.logoColorMode, {
     transform: (v) => v ?? this.topToolbarConfig.logoColorMode
   });
@@ -482,9 +484,12 @@ export class StarterLayoutComponent {
   protected readonly showCompactMobileLogo = computed(
     () =>
       this.effectiveUseWordMarkLogo() &&
-      this.effectiveUseCompactLogoOnMobile() &&
+      this.effectiveUseCompactLogoOnMobile() !== 'none' &&
       Boolean(this.wordMarkLogo()) &&
       Boolean(this.logo())
+  );
+  protected readonly compactLogoMediaQuery = computed<string>(() =>
+    this.effectiveUseCompactLogoOnMobile() === 'desktop' ? '(max-width: 959.98px)' : '(max-width: 599.98px)'
   );
   protected readonly activeFooterLogo = computed(() =>
     this.effectiveFooterUseWordMarkLogo() ? (this.wordMarkLogo() ?? this.logo()) : this.logo()

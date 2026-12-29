@@ -48,7 +48,7 @@ const createValidSiteConfig = (): SiteConfig => ({
       navPosition: 'content-container-left',
       sticky: true,
       useWordMarkLogo: false,
-      useCompactLogoOnMobile: false,
+      useCompactLogoOnMobile: 'none',
       logoColorMode: 'original',
       showTitle: true,
       titleMobileMode: 'marquee',
@@ -401,7 +401,7 @@ describe('site-config.token', () => {
           navPosition: 'content-container-right',
           sticky: false,
           useWordMarkLogo: true,
-          useCompactLogoOnMobile: false,
+          useCompactLogoOnMobile: 'desktop',
           logoColorMode: 'monochrome',
           showTitle: false,
           titleMobileMode: 'ellipsis',
@@ -431,6 +431,7 @@ describe('site-config.token', () => {
     });
     expect(parsed.layout?.topToolbar?.navPosition).toBe('content-container-right');
     expect(parsed.layout?.topToolbar?.sticky).toBe(false);
+    expect(parsed.layout?.topToolbar?.useCompactLogoOnMobile).toBe('desktop');
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
     expect(parsed.layout?.topToolbar?.showTitle).toBe(false);
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');

@@ -23,6 +23,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topNavLocationSchema = zEnum(['topToolbar', 'secondaryToolbar', 'none']);
   const topNavMobileModeSchema = zEnum(['scroll', 'menu', 'secondaryToolbar']);
   const topNavMobileBreakpointSchema = zEnum(['tablet', 'desktop']);
+  const topToolbarCompactLogoBreakpointSchema = zEnum(['none', 'tablet', 'desktop']);
   const topToolbarNavPositionSchema = zEnum(['content-container-left', 'content-container-right']);
   const secondaryToolbarNavPositionSchema = zEnum(['toolbar-left', 'content-container-left']);
   const topToolbarBrandPositionSchema = zEnum([
@@ -132,7 +133,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     navPosition: topToolbarNavPositionSchema.default('content-container-left'),
     sticky: boolean().default(true),
     useWordMarkLogo: boolean().default(true),
-    useCompactLogoOnMobile: boolean().default(false),
+    useCompactLogoOnMobile: topToolbarCompactLogoBreakpointSchema.default('none'),
     logoColorMode: logoColorModeSchema.default('original'),
     showTitle: boolean().default(true),
     titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),

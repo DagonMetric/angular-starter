@@ -585,7 +585,7 @@
 }
 
 @include m.respond-below(m.$breakpoint-tablet) {
-  .brand-link__picture .brand-link__logo {
+  .brand-link__picture--bp-tablet .brand-link__logo {
     width: auto;
     height: 24px;
     transform: none;
@@ -642,6 +642,12 @@
 }
 
 @media (max-width: 959.98px) {
+  .brand-link__picture--bp-desktop .brand-link__logo {
+    width: auto;
+    height: 24px;
+    transform: none;
+  }
+
   @include mobile-nav-responsive-rules(desktop);
 }
 

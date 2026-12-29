@@ -26,6 +26,7 @@ import {
   type TopNavMobileMode,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
+  type TopToolbarCompactLogoBreakpoint,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
@@ -94,6 +95,7 @@ export class HomePlaygroundComponent {
   protected readonly navLocations: readonly TopNavLocation[] = ['topToolbar', 'secondaryToolbar', 'none'];
   protected readonly mobileNavModes: readonly TopNavMobileMode[] = ['scroll', 'menu', 'secondaryToolbar'];
   protected readonly mobileNavBreakpoints: readonly TopNavMobileBreakpoint[] = ['tablet', 'desktop'];
+  protected readonly compactLogoBreakpoints: readonly TopToolbarCompactLogoBreakpoint[] = ['none', 'tablet', 'desktop'];
   protected readonly topToolbarNavPositions: readonly TopToolbarNavPosition[] = [
     'content-container-left',
     'content-container-right'

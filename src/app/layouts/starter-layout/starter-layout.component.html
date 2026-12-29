@@ -242,9 +242,13 @@
   <ng-template #topToolbarLogoTpl let-hasAdjacentTitle="hasAdjacentTitle">
     @if (activeTopToolbarLogo(); as brandLogo) {
       @if (showCompactMobileLogo() && logo(); as compactLogo) {
-        <picture class="brand-link__picture">
+        <picture
+          class="brand-link__picture"
+          [class.brand-link__picture--bp-tablet]="effectiveUseCompactLogoOnMobile() === 'tablet'"
+          [class.brand-link__picture--bp-desktop]="effectiveUseCompactLogoOnMobile() === 'desktop'"
+        >
           <source
-            media="(max-width: 599.98px)"
+            [attr.media]="compactLogoMediaQuery()"
             [attr.srcset]="compactLogo.path"
             [attr.type]="compactLogoMimeType()"
             [attr.width]="compactLogo.width"

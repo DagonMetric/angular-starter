@@ -14,6 +14,7 @@ import {
   type TopNavMobileMode,
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
+  type TopToolbarCompactLogoBreakpoint,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
@@ -29,7 +30,7 @@ export interface StarterLayoutOverrides {
   readonly topToolbarNavPosition?: TopToolbarNavPosition;
   readonly topToolbarSticky?: boolean;
   readonly useWordMarkLogo?: boolean;
-  readonly useCompactLogoOnMobile?: boolean;
+  readonly useCompactLogoOnMobile?: TopToolbarCompactLogoBreakpoint;
   readonly logoColorMode?: LogoColorMode;
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;

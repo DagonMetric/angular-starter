@@ -62,7 +62,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       navPosition: 'content-container-left',
       sticky: false,
       useWordMarkLogo: true,
-      useCompactLogoOnMobile: false,
+      useCompactLogoOnMobile: 'none',
       logoColorMode: 'original',
       showTitle: true,
       titleMobileMode: 'marquee',
