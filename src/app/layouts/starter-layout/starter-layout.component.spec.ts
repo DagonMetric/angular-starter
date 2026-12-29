@@ -1625,14 +1625,14 @@ describe('StarterLayoutComponent', () => {
     expect(sheenEl?.getAttribute('aria-hidden')).toBe('true');
     expect(el.style.getPropertyValue('--_logo-sheen-mask')).toContain('/icons/favicon.svg');
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('2');
-    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('1790ms');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('2140ms');
     expect(el.querySelector('.topbar__nav--sheen-active')).not.toBeNull();
 
     // Updating to 3 sweeps updates iteration count and chains nav delay further
     fixture.componentRef.setInput('logoSheenOnLoad', 3);
     fixture.detectChanges();
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('3');
-    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('2740ms');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('3190ms');
 
     // Finishing the last nav link sheen animation cleanly removes the active sheen class
     const navLabels = el.querySelectorAll<HTMLElement>('.topbar__nav-label');
@@ -1641,12 +1641,12 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.topbar__nav--sheen-active')).toBeNull();
 
-    // Disabling logoSheenOnLoad removes the overlay and CSS mask/count variables (while navLinksSheenOnLoad starts at 180ms)
+    // Disabling logoSheenOnLoad removes the overlay and CSS mask/count variables (while navLinksSheenOnLoad starts at 350ms)
     fixture.componentRef.setInput('logoSheenOnLoad', 0);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
     expect(el.style.getPropertyValue('--_logo-sheen-mask')).toBe('');
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('');
-    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('180ms');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('350ms');
   });
 });
