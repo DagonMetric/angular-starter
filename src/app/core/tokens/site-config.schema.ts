@@ -1,4 +1,17 @@
-import { type ZodType, array, boolean, config, email, number, object, string, url, enum as zEnum } from 'zod';
+import {
+  type ZodType,
+  array,
+  boolean,
+  config,
+  email,
+  literal,
+  number,
+  object,
+  string,
+  union,
+  url,
+  enum as zEnum
+} from 'zod';
 
 import type { SiteConfig, SiteOrganizationType } from './site-config.token';
 
@@ -24,6 +37,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topNavMobileModeSchema = zEnum(['scroll', 'menu', 'secondaryToolbar']);
   const topNavMobileBreakpointSchema = zEnum(['tablet', 'desktop']);
   const topToolbarCompactLogoBreakpointSchema = zEnum(['none', 'tablet', 'desktop']);
+  const topToolbarLogoSheenCountSchema = union([literal(0), literal(1), literal(2), literal(3)]);
   const topToolbarNavPositionSchema = zEnum(['content-container-left', 'content-container-right']);
   const secondaryToolbarNavPositionSchema = zEnum(['toolbar-left', 'content-container-left']);
   const topToolbarBrandPositionSchema = zEnum([
@@ -137,7 +151,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     useWordMarkLogo: boolean().default(true),
     useCompactLogoOnMobile: topToolbarCompactLogoBreakpointSchema.default('none'),
     logoColorMode: logoColorModeSchema.default('original'),
-    logoSheenOnLoad: boolean().default(false),
+    logoSheenOnLoad: topToolbarLogoSheenCountSchema.default(0),
+    navLinksSheenOnLoad: boolean().default(false),
     showTitle: boolean().default(true),
     titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
     showLanguagePicker: boolean().default(false),

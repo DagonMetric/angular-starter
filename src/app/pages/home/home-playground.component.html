@@ -433,6 +433,21 @@
               }
             </mat-select>
           </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.topToolbar.logoSheenOnLoad')
+            }}</mat-label>
+            <mat-select
+              [disabled]="!hasBrandLogo"
+              [value]="layoutConfig.effective().logoSheenOnLoad"
+              (selectionChange)="updateLayout({ logoSheenOnLoad: $event.value })"
+            >
+              @for (count of logoSheenCounts; track count) {
+                <mat-option [value]="count">{{ count === 0 ? '0 (off)' : count }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
 
         <div class="layout-toggles">
@@ -449,11 +464,11 @@
             {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.useWordMarkLogo') }}
           </mat-slide-toggle>
           <mat-slide-toggle
-            [disabled]="!hasBrandLogo"
-            [checked]="layoutConfig.effective().logoSheenOnLoad"
-            (change)="updateLayout({ logoSheenOnLoad: $event.checked })"
+            [disabled]="layoutConfig.effective().showNavIn !== 'topToolbar'"
+            [checked]="layoutConfig.effective().navLinksSheenOnLoad"
+            (change)="updateLayout({ navLinksSheenOnLoad: $event.checked })"
           >
-            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.logoSheenOnLoad') }}
+            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.navLinksSheenOnLoad') }}
           </mat-slide-toggle>
           <mat-slide-toggle
             [disabled]="!hasBrandLogo"

@@ -59,6 +59,7 @@ import {
   type TopToolbarBrandPosition,
   type TopToolbarCompactLogoBreakpoint,
   type TopToolbarConfig,
+  type TopToolbarLogoSheenCount,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
@@ -79,6 +80,9 @@ import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 const NAV_SCROLL_EDGE_EPSILON_PX = 2;
+const LOGO_SHEEN_INITIAL_DELAY_MS = 180;
+const LOGO_SHEEN_CYCLE_MS = 950;
+const LOGO_SHEEN_EXIT_OFFSET_MS = 660;
 const DEFAULT_CONTENT_MAX_WIDTH_PX = 1200;
 const BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1440;
 const WIDE_BESIDE_BRAND_DESKTOP_GRID_MIN_WIDTH_PX = 1536;
@@ -171,7 +175,9 @@ interface ResolvedFooterLink {
     '[style.--_divider-w.px]': 'activeFooterDivider()?.width ?? null',
     '[style.--_divider-h.px]': 'activeFooterDivider()?.height ?? null',
     '[style.--_logo-sheen-mask]': 'logoSheenMaskCssUrl()',
-    '[style.--_logo-sheen-compact-mask]': 'logoSheenCompactMaskCssUrl()'
+    '[style.--_logo-sheen-compact-mask]': 'logoSheenCompactMaskCssUrl()',
+    '[style.--_logo-sheen-count]': 'logoSheenCountCss()',
+    '[style.--_nav-sheen-delay]': 'navLinksSheenDelayCss()'
   }
 })
 export class StarterLayoutComponent {
@@ -266,8 +272,12 @@ export class StarterLayoutComponent {
   readonly logoColorMode = input<LogoColorMode, LogoColorMode | undefined>(this.topToolbarConfig.logoColorMode, {
     transform: (v) => v ?? this.topToolbarConfig.logoColorMode
   });
-  readonly logoSheenOnLoad = input<boolean, boolean | undefined>(this.topToolbarConfig.logoSheenOnLoad, {
-    transform: (v) => v ?? this.topToolbarConfig.logoSheenOnLoad
+  readonly logoSheenOnLoad = input<TopToolbarLogoSheenCount, TopToolbarLogoSheenCount | undefined>(
+    this.topToolbarConfig.logoSheenOnLoad,
+    { transform: (v) => v ?? this.topToolbarConfig.logoSheenOnLoad }
+  );
+  readonly navLinksSheenOnLoad = input<boolean, boolean | undefined>(this.topToolbarConfig.navLinksSheenOnLoad, {
+    transform: (v) => v ?? this.topToolbarConfig.navLinksSheenOnLoad
   });
   readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
     transform: (v) => v ?? this.topToolbarConfig.showTitle
@@ -340,7 +350,8 @@ export class StarterLayoutComponent {
   private readonly secondaryNavRef = viewChild<ElementRef<HTMLElement>>('secondaryNav');
 
   private readonly besideBrandFits = signal(true);
-  private readonly isLogoSheenReady = signal(false);
+  private readonly isPageLoadReady = signal(false);
+  private readonly navLinksSheenCompleted = signal(false);
   private readonly routeFullBleedMain = signal(this.resolveRouteFullBleedMain());
   private readonly routeShowNavIn = signal<TopNavLocation | undefined>(this.resolveRouteShowNavIn());
   protected readonly topNavCanScrollStart = signal(false);
@@ -388,8 +399,11 @@ export class StarterLayoutComponent {
   protected readonly effectiveLogoColorMode = computed(
     () => this.layoutConfigService.overrides().logoColorMode ?? this.logoColorMode()
   );
-  protected readonly effectiveLogoSheenOnLoad = computed(
+  protected readonly effectiveLogoSheenOnLoad = computed<TopToolbarLogoSheenCount>(
     () => this.layoutConfigService.overrides().logoSheenOnLoad ?? this.logoSheenOnLoad()
+  );
+  protected readonly effectiveNavLinksSheenOnLoad = computed(
+    () => this.layoutConfigService.overrides().navLinksSheenOnLoad ?? this.navLinksSheenOnLoad()
   );
   protected readonly effectiveTextColorMode = computed(
     () => this.layoutConfigService.overrides().textColorMode ?? this.textColorMode()
@@ -526,14 +540,36 @@ export class StarterLayoutComponent {
     this.toSafeCssUrl(this.activeFooterDivider()?.path)
   );
   protected readonly isLogoSheenActive = computed(
-    () => this.effectiveLogoSheenOnLoad() && this.isLogoSheenReady() && this.hasVisibleLogo()
+    () => this.effectiveLogoSheenOnLoad() > 0 && this.isPageLoadReady() && this.hasVisibleLogo()
+  );
+  protected readonly isNavLinksSheenActive = computed(
+    () =>
+      this.effectiveNavLinksSheenOnLoad() &&
+      this.isPageLoadReady() &&
+      !this.navLinksSheenCompleted() &&
+      this.hasTopToolbarNav()
   );
   protected readonly logoSheenMaskCssUrl = computed<string | null>(() =>
-    this.effectiveLogoSheenOnLoad() ? this.toSafeCssUrl(this.activeTopToolbarLogo()?.path) : null
+    this.effectiveLogoSheenOnLoad() > 0 ? this.toSafeCssUrl(this.activeTopToolbarLogo()?.path) : null
   );
   protected readonly logoSheenCompactMaskCssUrl = computed<string | null>(() =>
-    this.effectiveLogoSheenOnLoad() && this.showCompactMobileLogo() ? this.toSafeCssUrl(this.logo()?.path) : null
+    this.effectiveLogoSheenOnLoad() > 0 && this.showCompactMobileLogo() ? this.toSafeCssUrl(this.logo()?.path) : null
   );
+  protected readonly logoSheenCountCss = computed<string | null>(() => {
+    const count = this.effectiveLogoSheenOnLoad();
+    return count > 0 ? String(count) : null;
+  });
+  protected readonly navLinksSheenDelayCss = computed<string | null>(() => {
+    if (!this.effectiveNavLinksSheenOnLoad()) {
+      return null;
+    }
+    const logoCount = this.hasVisibleLogo() ? this.effectiveLogoSheenOnLoad() : 0;
+    const delayMs =
+      logoCount > 0
+        ? LOGO_SHEEN_INITIAL_DELAY_MS + (logoCount - 1) * LOGO_SHEEN_CYCLE_MS + LOGO_SHEEN_EXIT_OFFSET_MS
+        : LOGO_SHEEN_INITIAL_DELAY_MS;
+    return `${String(delayMs)}ms`;
+  });
   protected readonly hasFooterMeta = computed(
     () => (this.effectiveShowFooterLogo() && Boolean(this.activeFooterLogo())) || this.effectiveShowCopyright()
   );
@@ -807,9 +843,9 @@ export class StarterLayoutComponent {
     let rafId: number | null = null;
     let loadListenerAttached = false;
 
-    const markLogoSheenReady = (): void => {
+    const markPageLoadReady = (): void => {
       if (!this.destroyRef.destroyed) {
-        this.isLogoSheenReady.set(true);
+        this.isPageLoadReady.set(true);
       }
     };
 
@@ -987,9 +1023,9 @@ export class StarterLayoutComponent {
       this.scrollActiveNavLinksIntoView();
 
       if (this.document.readyState === 'complete') {
-        markLogoSheenReady();
+        markPageLoadReady();
       } else if (this.win) {
-        this.win.addEventListener('load', markLogoSheenReady, { once: true });
+        this.win.addEventListener('load', markPageLoadReady, { once: true });
         loadListenerAttached = true;
       }
 
@@ -1011,7 +1047,7 @@ export class StarterLayoutComponent {
         observedTopNav = null;
         observedSecondaryNav = null;
         if (loadListenerAttached) {
-          this.win?.removeEventListener('load', markLogoSheenReady);
+          this.win?.removeEventListener('load', markPageLoadReady);
           loadListenerAttached = false;
         }
         if (hasNavResizeListener) {
@@ -1062,6 +1098,19 @@ export class StarterLayoutComponent {
       syncObservers();
       runMeasure();
     });
+
+    effect(() => {
+      // Reset nav sheen completion when sheen toggles change (e.g. live playground testing)
+      this.effectiveNavLinksSheenOnLoad();
+      this.effectiveLogoSheenOnLoad();
+      this.navLinksSheenCompleted.set(false);
+    });
+  }
+
+  protected onNavLinkSheenEnd(isLast: boolean): void {
+    if (isLast) {
+      this.navLinksSheenCompleted.set(true);
+    }
   }
 
   protected onBesideBrandMouseDown(event: MouseEvent): void {

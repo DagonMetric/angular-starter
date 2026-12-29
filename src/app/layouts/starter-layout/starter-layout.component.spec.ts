@@ -1584,7 +1584,7 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('img.site-footer__divider-custom-img--full')).not.toBeNull();
   });
 
-  it('renders masked topbar logo sheen overlay after page load when logoSheenOnLoad is enabled', () => {
+  it('renders configurable logo sheen repeat count (1-3) and sequential navLinksSheenOnLoad after page load', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
@@ -1599,7 +1599,9 @@ describe('StarterLayoutComponent', () => {
             'common.moreOptions': 'More options',
             'settings.title': 'Settings',
             'nav.primary': 'Primary navigation',
-            'nav.home': 'Home'
+            'nav.home': 'Home',
+            'nav.about': 'About',
+            'nav.docs': 'Docs'
           }
         }),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -1610,21 +1612,41 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    // Disabled by default
+    // Disabled by default (0)
     expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
+    expect(el.querySelector('.topbar__nav--sheen-active')).toBeNull();
 
-    // Enabling logoSheenOnLoad activates the masked sheen overlay once document is complete
-    fixture.componentRef.setInput('logoSheenOnLoad', true);
+    // Enabling logoSheenOnLoad (2 sweeps) + navLinksSheenOnLoad sets iteration count and chained nav delay
+    fixture.componentRef.setInput('logoSheenOnLoad', 2);
+    fixture.componentRef.setInput('navLinksSheenOnLoad', true);
     fixture.detectChanges();
     const sheenEl = el.querySelector<HTMLElement>('.brand-link__logo-sheen');
     expect(sheenEl).not.toBeNull();
     expect(sheenEl?.getAttribute('aria-hidden')).toBe('true');
     expect(el.style.getPropertyValue('--_logo-sheen-mask')).toContain('/icons/favicon.svg');
+    expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('2');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('1790ms');
+    expect(el.querySelector('.topbar__nav--sheen-active')).not.toBeNull();
 
-    // Disabling logoSheenOnLoad removes the overlay and CSS mask variable
-    fixture.componentRef.setInput('logoSheenOnLoad', false);
+    // Updating to 3 sweeps updates iteration count and chains nav delay further
+    fixture.componentRef.setInput('logoSheenOnLoad', 3);
+    fixture.detectChanges();
+    expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('3');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('2740ms');
+
+    // Finishing the last nav link sheen animation cleanly removes the active sheen class
+    const navLabels = el.querySelectorAll<HTMLElement>('.topbar__nav-label');
+    expect(navLabels.length).toBeGreaterThan(0);
+    navLabels.item(navLabels.length - 1).dispatchEvent(new Event('animationend'));
+    fixture.detectChanges();
+    expect(el.querySelector('.topbar__nav--sheen-active')).toBeNull();
+
+    // Disabling logoSheenOnLoad removes the overlay and CSS mask/count variables (while navLinksSheenOnLoad starts at 180ms)
+    fixture.componentRef.setInput('logoSheenOnLoad', 0);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
     expect(el.style.getPropertyValue('--_logo-sheen-mask')).toBe('');
+    expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('');
+    expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('180ms');
   });
 });

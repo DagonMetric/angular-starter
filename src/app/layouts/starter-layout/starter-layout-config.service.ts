@@ -15,6 +15,7 @@ import {
   type TopNavigationTextColorMode,
   type TopToolbarBrandPosition,
   type TopToolbarCompactLogoBreakpoint,
+  type TopToolbarLogoSheenCount,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
 } from '@core/tokens/site-config.token';
@@ -32,7 +33,8 @@ export interface StarterLayoutOverrides {
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: TopToolbarCompactLogoBreakpoint;
   readonly logoColorMode?: LogoColorMode;
-  readonly logoSheenOnLoad?: boolean;
+  readonly logoSheenOnLoad?: TopToolbarLogoSheenCount;
+  readonly navLinksSheenOnLoad?: boolean;
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
@@ -77,6 +79,8 @@ export class StarterLayoutConfigService {
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
     logoColorMode: this.siteConfig.layout?.topToolbar?.logoColorMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoColorMode,
     logoSheenOnLoad: this.siteConfig.layout?.topToolbar?.logoSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoSheenOnLoad,
+    navLinksSheenOnLoad:
+      this.siteConfig.layout?.topToolbar?.navLinksSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.navLinksSheenOnLoad,
     showTitle: this.siteConfig.layout?.topToolbar?.showTitle ?? DEFAULT_TOP_TOOLBAR_CONFIG.showTitle,
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:
