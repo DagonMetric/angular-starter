@@ -35,11 +35,11 @@ This directory contains the **single source of truth** documentation for all 6 s
 - **Inputs** (all optional — default to `SITE_CONFIG.cookieConsent` via `CookieConsentService`):
   - `messageKey`: `string` (default `'cookieConsent.message'`)
   - `learnMorePath`: `string | null | undefined` (internal route like `'/privacy'` or `'/privacy#cookies'`, or external `http(s)://.../{lang}/...` URL)
-  - `showDecline`: `boolean | undefined` (`false` renders notice-only `cookieConsent.ok` button)
+  - `showDecline`: `boolean | undefined` (`false` omits Decline and renders `cookieConsent.ok` initially, or `cookieConsent.accept` if the user later disables cookies in Settings)
   - `position`: `CookieConsentPosition | undefined` (`'left' | 'center' | 'right'`)
   - `useInverseColorMode`: `boolean | undefined`
 - **Outputs**: `accepted` (`void`), `declined` (`void`)
-- **Public Signals / Methods**: `visible` (`Signal<boolean>`, browser-only after `afterNextRender` when `!cookieConsentService.hasDecision()`), `accept()`, `decline()`.
+- **Public Signals / Methods**: `visible` (`Signal<boolean>`, browser-only after `afterNextRender`; when `showDecline` is `true`, shown while `!hasDecision()`; when `showDecline` is `false`, shown until `decision() === 'accepted'`), `accept()`, `decline()`.
 - **Usage**: Mounted automatically by `StarterLayoutComponent` behind `@defer (when isBrowser)`.
 
 ### 3. `LanguageSwitcherComponent` (`app-language-switcher`)

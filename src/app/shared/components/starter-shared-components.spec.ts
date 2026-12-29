@@ -342,7 +342,7 @@ describe('Shared UI Components', () => {
     ).toBe(true);
   });
 
-  it('renders only the OK, Got it button in CookieConsentComponent when showDecline is false', async () => {
+  it('renders only the OK, Got it button in CookieConsentComponent when showDecline is false, and re-prompts with Accept if declined', async () => {
     const fixture = TestBed.createComponent(CookieConsentComponent);
     fixture.componentRef.setInput('showDecline', false);
     fixture.detectChanges();
@@ -350,6 +350,7 @@ describe('Shared UI Components', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    const cookieConsent = TestBed.inject(CookieConsentService);
     const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
     expect(buttons.length).toBe(1);
     expect(buttons[0].textContent.trim()).toBe('OK, Got it');
@@ -357,7 +358,19 @@ describe('Shared UI Components', () => {
 
     buttons[0].click();
     fixture.detectChanges();
-    expect(el.querySelector('aside.cookie-consent')).toBeNull();
+    expect(el.querySelector('section.cookie-consent')).toBeNull();
+
+    cookieConsent.decline();
+    fixture.detectChanges();
+    const repromptButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
+    expect(el.querySelector('section.cookie-consent')).not.toBeNull();
+    expect(repromptButtons.length).toBe(1);
+    expect(repromptButtons[0].textContent.trim()).toBe('Accept');
+
+    repromptButtons[0].click();
+    fixture.detectChanges();
+    expect(el.querySelector('section.cookie-consent')).toBeNull();
+    expect(cookieConsent.decision()).toBe('accepted');
   });
 
   it('preserves #fragment in CookieConsentComponent learnMorePath without URL-encoding the hash', async () => {
@@ -448,6 +461,73 @@ describe('Shared UI Components', () => {
     expect(cookieConsent.decision()).toBe('declined');
     expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
     expect(switchButton?.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('keeps the cookie toggle interactive when showDecline is false and blocks analytics when turned off', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: false,
+            learnMorePath: '/privacy',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select language.',
+            'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose theme.',
+            'appearance.colorMode.light': 'Light',
+            'appearance.colorMode.dark': 'Dark',
+            'appearance.colorMode.system': 'System',
+            'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust scale.',
+            'appearance.textSize.small': 'Small',
+            'appearance.textSize.default': 'Default',
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics.',
+            'cookieConsent.learnMore': 'Privacy & Cookie Policy'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const cookieConsent = TestBed.inject(CookieConsentService);
+    const switchButton = el.querySelector<HTMLButtonElement>(
+      'mat-slide-toggle.settings-dialog__cookie-toggle button[role="switch"]'
+    );
+    expect(switchButton).not.toBeNull();
+    expect(switchButton?.disabled).toBe(false);
+    expect(switchButton?.getAttribute('aria-checked')).toBe('true');
+
+    switchButton?.click();
+    fixture.detectChanges();
+    expect(cookieConsent.decision()).toBe('declined');
+    expect(cookieConsent.isAnalyticsAllowed()).toBe(false);
+    expect(switchButton?.getAttribute('aria-checked')).toBe('false');
+
+    switchButton?.click();
+    fixture.detectChanges();
+    expect(cookieConsent.decision()).toBe('accepted');
+    expect(cookieConsent.isAnalyticsAllowed()).toBe(true);
+    expect(switchButton?.getAttribute('aria-checked')).toBe('true');
   });
 
   it('renders external learnMorePath in SettingsDialogComponent with external marker, new tab, {lang} interpolation, and without closing dialog', () => {

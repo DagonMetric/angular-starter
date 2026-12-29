@@ -108,10 +108,17 @@ a {
   box-shadow:
     0 16px 40px color-mix(in srgb, var(--mat-sys-shadow) 36%, transparent),
     0 4px 12px color-mix(in srgb, var(--mat-sys-shadow) 22%, transparent);
+
+  &:has(.mat-mdc-dialog-content) {
+    overflow: hidden;
+  }
 }
 
 .mat-mdc-dialog-container .mat-mdc-dialog-content {
   background-color: inherit;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow-x: hidden;
   overflow-y: auto;
   overflow-wrap: anywhere;

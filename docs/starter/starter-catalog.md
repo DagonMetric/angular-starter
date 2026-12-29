@@ -183,13 +183,13 @@ Defined and validated in [`src/app/core/tokens/site-config.token.ts`](../../src/
 
 ### 8.2 `SITE_CONFIG.cookieConsent` (`SiteCookieConsentConfig`)
 
-| Field                 | Type                            | Default     | Description                                                                                                    |
-| --------------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| `enabled`             | `boolean`                       | `false`     | Enables cookie banner, Settings dialog Cookie section, and Consent Mode v2 gating (`isAnalyticsAllowed()`)     |
-| `showDecline`         | `boolean`                       | `true`      | Shows Decline button on banner and enables toggle in Settings dialog (`false` = notice-only "OK, Got it" mode) |
-| `learnMorePath`       | `string \| null \| undefined`   | `undefined` | Internal route (`'/privacy'`, `'/privacy#cookies'`) or external URL (`'https://.../{lang}/privacy'`)           |
-| `position`            | `'left' \| 'center' \| 'right'` | `'right'`   | Horizontal placement of the floating cookie banner on tablet+ viewports                                        |
-| `useInverseColorMode` | `boolean`                       | `true`      | Renders banner with high-contrast M3 `--mat-sys-inverse-surface` / `--mat-sys-inverse-on-surface` colors       |
+| Field                 | Type                            | Default     | Description                                                                                                                                                                           |
+| --------------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`             | `boolean`                       | `false`     | Enables cookie banner, Settings dialog Cookie section, and Consent Mode v2 gating (`isAnalyticsAllowed()`)                                                                            |
+| `showDecline`         | `boolean`                       | `true`      | Shows Decline button on banner (`false` starts in notice-only "OK, Got it" mode; disabling cookies in Settings blocks analytics and re-shows the banner with "Accept" until accepted) |
+| `learnMorePath`       | `string \| null \| undefined`   | `undefined` | Internal route (`'/privacy'`, `'/privacy#cookies'`) or external URL (`'https://.../{lang}/privacy'`)                                                                                  |
+| `position`            | `'left' \| 'center' \| 'right'` | `'right'`   | Horizontal placement of the floating cookie banner on tablet+ viewports                                                                                                               |
+| `useInverseColorMode` | `boolean`                       | `true`      | Renders banner with high-contrast M3 `--mat-sys-inverse-surface` / `--mat-sys-inverse-on-surface` colors                                                                              |
 
 ### 8.3 `SITE_CONFIG.supportedLanguages[]` (`SiteLanguageOption`)
 

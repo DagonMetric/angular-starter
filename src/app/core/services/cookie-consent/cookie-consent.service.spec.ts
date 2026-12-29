@@ -115,7 +115,7 @@ describe('CookieConsentService', () => {
     expect(service.isAnalyticsAllowed()).toBe(true);
   });
 
-  it('allows analytics without prior consent when cookieConsent is enabled with showDecline disabled', () => {
+  it('allows analytics without prior consent when showDecline is false, and blocks analytics if explicitly declined', () => {
     TestBed.configureTestingModule({
       providers: [
         provideSiteConfig(
@@ -135,6 +135,14 @@ describe('CookieConsentService', () => {
     expect(service.showDecline).toBe(false);
     expect(service.decision()).toBeNull();
     expect(service.hasDecision()).toBe(false);
+    expect(service.isAnalyticsAllowed()).toBe(true);
+
+    service.decline();
+    expect(service.decision()).toBe('declined');
+    expect(service.isAnalyticsAllowed()).toBe(false);
+
+    service.accept();
+    expect(service.decision()).toBe('accepted');
     expect(service.isAnalyticsAllowed()).toBe(true);
   });
 

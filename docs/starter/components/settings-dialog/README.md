@@ -11,7 +11,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
 2. **Analytics Cookie Consent Toggle (`cookies`)**:
    - Shown only when `CookieConsentService.enabled` is `true` (separated by `<mat-divider />`).
    - Uses a Material 3 `<mat-slide-toggle>` aligned with the section heading (`[aria-labelledby]` + `[aria-describedby]`) instead of separate Accept / Decline buttons.
-   - Reflects `cookieConsentService.isAnalyticsAllowed()`, sets `'accepted'` / `'declined'` on toggle, and disables the switch when `cookieConsentService.showDecline` is `false`.
+   - Reflects `cookieConsentService.isAnalyticsAllowed()`, stays interactive regardless of `showDecline`, and sets `'accepted'` / `'declined'` on toggle (when `showDecline` is `false`, turning it off blocks analytics and re-shows `CookieConsentComponent` until the user accepts).
 3. **Internal & External Privacy / Cookie Policy Link**:
    - Reads `CookieConsentService.learnMorePath`.
    - **External URL (`http://` or `https://`)**: Interpolates optional `{lang}` placeholders with `encodeURIComponent(languageService.language())`, renders with an `open_in_new` external link icon and visually-hidden `(opens in a new tab)` hint, and opens in a new tab (`target="_blank" rel="noopener noreferrer"`) **without closing the dialog**.

@@ -59,7 +59,7 @@ export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie
               </button>
             }
             <button type="button" mat-flat-button class="cookie-consent__accept-btn" (click)="accept()">
-              {{ languageService.translate(resolvedShowDecline() ? 'cookieConsent.accept' : 'cookieConsent.ok') }}
+              {{ languageService.translate(showAcceptLabel() ? 'cookieConsent.accept' : 'cookieConsent.ok') }}
             </button>
           </div>
         </div>
@@ -287,6 +287,10 @@ export class CookieConsentComponent {
     this.showDecline() !== undefined ? Boolean(this.showDecline()) : this.cookieConsentService.showDecline
   );
 
+  protected readonly showAcceptLabel = computed(
+    () => this.resolvedShowDecline() || this.cookieConsentService.decision() === 'declined'
+  );
+
   protected readonly resolvedPosition = computed<CookieConsentPosition>(
     () => this.position() ?? this.cookieConsentService.position
   );
@@ -302,6 +306,10 @@ export class CookieConsentComponent {
   readonly visible = computed(() => {
     if (!this.hydratedSignal() || !isPlatformBrowser(this.platformId)) {
       return false;
+    }
+
+    if (!this.resolvedShowDecline()) {
+      return this.cookieConsentService.decision() !== 'accepted';
     }
 
     return !this.cookieConsentService.hasDecision();

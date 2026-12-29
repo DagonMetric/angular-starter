@@ -80,220 +80,226 @@ let nextSettingsDialogInstanceId = 0;
       </button>
     </div>
 
-    <mat-divider />
+    <mat-divider class="settings-dialog__divider" />
 
     <mat-dialog-content class="settings-dialog__body">
-      <section class="settings-dialog__section" [attr.aria-labelledby]="ids.appearanceHeading">
-        <h3 [id]="ids.appearanceHeading" class="settings-dialog__section-title">
-          {{ labels().appearanceTitle }}
-        </h3>
+      <div class="settings-dialog__sections">
+        <section class="settings-dialog__section" [attr.aria-labelledby]="ids.appearanceHeading">
+          <h3 [id]="ids.appearanceHeading" class="settings-dialog__section-title">
+            {{ labels().appearanceTitle }}
+          </h3>
 
-        <div
-          class="settings-dialog__group"
-          data-settings-section="color-mode"
-          role="group"
-          tabindex="-1"
-          [attr.aria-labelledby]="ids.colorModeHeading"
-          [attr.aria-describedby]="ids.colorModeDesc"
-          [class.settings-dialog__group--highlighted]="highlightedSection() === 'color-mode'"
-        >
-          <h4 [id]="ids.colorModeHeading" class="settings-dialog__heading">
-            <mat-icon aria-hidden="true">palette</mat-icon>
-            <span>{{ labels().colorModeLabel }}</span>
-          </h4>
-          <p [id]="ids.colorModeDesc" class="settings-dialog__description">
-            {{ labels().colorModeDescription }}
-          </p>
+          <div
+            class="settings-dialog__group"
+            data-settings-section="color-mode"
+            role="group"
+            tabindex="-1"
+            [attr.aria-labelledby]="ids.colorModeHeading"
+            [attr.aria-describedby]="ids.colorModeDesc"
+            [class.settings-dialog__group--highlighted]="highlightedSection() === 'color-mode'"
+          >
+            <h4 [id]="ids.colorModeHeading" class="settings-dialog__heading">
+              <mat-icon aria-hidden="true">palette</mat-icon>
+              <span>{{ labels().colorModeLabel }}</span>
+            </h4>
+            <p [id]="ids.colorModeDesc" class="settings-dialog__description">
+              {{ labels().colorModeDescription }}
+            </p>
 
-          <div class="settings-dialog__button-group">
-            @for (option of colorModeOptions(); track option.value) {
-              <button
-                type="button"
-                class="settings-dialog__toggle-btn"
-                [class.settings-dialog__toggle-btn--selected]="colorModeService.mode() === option.value"
-                [attr.aria-pressed]="colorModeService.mode() === option.value"
-                (click)="selectColorMode(option.value)"
-              >
-                @if (colorModeService.mode() === option.value) {
-                  <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                }
-                <mat-icon class="settings-dialog__option-icon" aria-hidden="true">{{ option.icon }}</mat-icon>
-                <span>{{ option.label }}</span>
-              </button>
-            }
-          </div>
-        </div>
-
-        <div
-          class="settings-dialog__group"
-          data-settings-section="text-size"
-          role="group"
-          tabindex="-1"
-          [attr.aria-labelledby]="ids.textSizeHeading"
-          [attr.aria-describedby]="ids.textSizeDesc"
-          [class.settings-dialog__group--highlighted]="highlightedSection() === 'text-size'"
-        >
-          <h4 [id]="ids.textSizeHeading" class="settings-dialog__heading">
-            <mat-icon aria-hidden="true">format_size</mat-icon>
-            <span>{{ labels().textSizeLabel }}</span>
-          </h4>
-          <p [id]="ids.textSizeDesc" class="settings-dialog__description">
-            {{ labels().textSizeDescription }}
-          </p>
-
-          <div class="settings-dialog__slider-block">
-            <mat-slider
-              class="settings-dialog__slider"
-              [min]="0"
-              [max]="textSizes.length - 1"
-              [step]="1"
-              [displayWith]="formatTextSizeThumb"
-              showTickMarks
-            >
-              <input
-                matSliderThumb
-                [value]="textSizeIndex()"
-                [attr.aria-label]="labels().textSizeLabel"
-                [attr.aria-valuetext]="currentTextSizeLabel()"
-                [attr.aria-describedby]="ids.textSizeDesc"
-                (valueChange)="onTextSizeSliderChange($event)"
-              />
-            </mat-slider>
-
-            <div class="settings-dialog__slider-icons">
-              @for (option of textSizeOptions(); track option.value) {
+            <div class="settings-dialog__button-group">
+              @for (option of colorModeOptions(); track option.value) {
                 <button
                   type="button"
-                  class="settings-dialog__slider-stop"
-                  [class.settings-dialog__slider-stop--active]="textSizeService.textSize() === option.value"
-                  [attr.aria-pressed]="textSizeService.textSize() === option.value"
-                  (click)="selectTextSize(option.value)"
+                  class="settings-dialog__toggle-btn"
+                  [class.settings-dialog__toggle-btn--selected]="colorModeService.mode() === option.value"
+                  [attr.aria-pressed]="colorModeService.mode() === option.value"
+                  (click)="selectColorMode(option.value)"
                 >
-                  <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                  @if (colorModeService.mode() === option.value) {
+                    <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
+                  }
+                  <mat-icon class="settings-dialog__option-icon" aria-hidden="true">{{ option.icon }}</mat-icon>
                   <span>{{ option.label }}</span>
                 </button>
               }
             </div>
           </div>
-        </div>
 
-        @if (languageService.isMultiLanguage) {
           <div
             class="settings-dialog__group"
-            data-settings-section="language"
+            data-settings-section="text-size"
             role="group"
             tabindex="-1"
-            [attr.aria-labelledby]="ids.languageHeading"
-            [attr.aria-describedby]="ids.languageDesc"
-            [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
-            [class.settings-dialog__group--highlighted]="highlightedSection() === 'language'"
+            [attr.aria-labelledby]="ids.textSizeHeading"
+            [attr.aria-describedby]="ids.textSizeDesc"
+            [class.settings-dialog__group--highlighted]="highlightedSection() === 'text-size'"
           >
-            <h4 [id]="ids.languageHeading" class="settings-dialog__heading">
-              <mat-icon aria-hidden="true">language</mat-icon>
-              <span>{{ labels().languageLabel }}</span>
+            <h4 [id]="ids.textSizeHeading" class="settings-dialog__heading">
+              <mat-icon aria-hidden="true">format_size</mat-icon>
+              <span>{{ labels().textSizeLabel }}</span>
             </h4>
-            <p [id]="ids.languageDesc" class="settings-dialog__description">
-              {{ labels().languageDescription }}
+            <p [id]="ids.textSizeDesc" class="settings-dialog__description">
+              {{ labels().textSizeDescription }}
             </p>
 
-            @if (useLanguageSelect) {
-              <app-language-switcher
-                class="settings-dialog__language-switcher"
-                variant="select"
-                [fullWidth]="true"
-                [ariaDescribedBy]="ids.languageDesc"
-              />
-            } @else {
-              <div class="settings-dialog__button-group">
-                @for (lang of languageService.supportedLanguages; track lang.code) {
+            <div class="settings-dialog__slider-block">
+              <mat-slider
+                class="settings-dialog__slider"
+                [min]="0"
+                [max]="textSizes.length - 1"
+                [step]="1"
+                [displayWith]="formatTextSizeThumb"
+                showTickMarks
+              >
+                <input
+                  matSliderThumb
+                  [value]="textSizeIndex()"
+                  [attr.aria-label]="labels().textSizeLabel"
+                  [attr.aria-valuetext]="currentTextSizeLabel()"
+                  [attr.aria-describedby]="ids.textSizeDesc"
+                  (valueChange)="onTextSizeSliderChange($event)"
+                />
+              </mat-slider>
+
+              <div class="settings-dialog__slider-icons">
+                @for (option of textSizeOptions(); track option.value) {
                   <button
                     type="button"
-                    class="settings-dialog__toggle-btn"
-                    [class.settings-dialog__toggle-btn--selected]="languageService.language() === lang.code"
-                    [attr.aria-pressed]="languageService.language() === lang.code"
-                    (click)="selectLanguage(lang.code)"
+                    class="settings-dialog__slider-stop"
+                    [class.settings-dialog__slider-stop--active]="textSizeService.textSize() === option.value"
+                    [attr.aria-pressed]="textSizeService.textSize() === option.value"
+                    (click)="selectTextSize(option.value)"
                   >
-                    @if (languageService.language() === lang.code) {
-                      <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                    }
-                    <span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span>
+                    <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                    <span>{{ option.label }}</span>
                   </button>
                 }
               </div>
-            }
-          </div>
-        }
-      </section>
-
-      @if (cookieConsentService.enabled) {
-        <mat-divider />
-
-        <section class="settings-dialog__section" [attr.aria-labelledby]="ids.cookiesSectionHeading">
-          <h3 [id]="ids.cookiesSectionHeading" class="settings-dialog__section-title">
-            {{ labels().cookiesTitle }}
-          </h3>
-
-          <div
-            class="settings-dialog__group"
-            data-settings-section="cookies"
-            role="group"
-            tabindex="-1"
-            [attr.aria-labelledby]="ids.cookieConsentHeading"
-            [attr.aria-describedby]="ids.cookieConsentDesc"
-            [class.settings-dialog__group--highlighted]="highlightedSection() === 'cookies'"
-          >
-            <div class="settings-dialog__toggle-row">
-              <h4 [id]="ids.cookieConsentHeading" class="settings-dialog__heading">
-                <mat-icon aria-hidden="true">cookie</mat-icon>
-                <span>{{ labels().analyticsLabel }}</span>
-              </h4>
-
-              <mat-slide-toggle
-                class="settings-dialog__cookie-toggle"
-                [checked]="cookieConsentService.isAnalyticsAllowed()"
-                [disabled]="!cookieConsentService.showDecline"
-                [aria-labelledby]="ids.cookieConsentHeading"
-                [aria-describedby]="ids.cookieConsentDesc"
-                (change)="onCookieConsentToggle($event.checked)"
-              />
             </div>
-
-            <p [id]="ids.cookieConsentDesc" class="settings-dialog__description">
-              {{ labels().analyticsDescription }}
-              @if (isLearnMoreExternal && learnMoreExternalUrl(); as externalUrl) {
-                <a
-                  class="settings-dialog__link settings-dialog__link--external"
-                  [href]="externalUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>{{ labels().learnMore }}</span>
-                  <mat-icon class="settings-dialog__external-icon" aria-hidden="true">open_in_new</mat-icon>
-                  <span class="visually-hidden">&#32;({{ labels().opensInNewTab }})</span>
-                </a>
-              } @else if (learnMoreRoutePath; as routePath) {
-                <a
-                  class="settings-dialog__link"
-                  mat-dialog-close
-                  [routerLink]="routePath | localizedRoute: languageService.language()"
-                  [fragment]="learnMoreFragment"
-                >
-                  {{ labels().learnMore }}
-                </a>
-              }
-            </p>
           </div>
+
+          @if (languageService.isMultiLanguage) {
+            <div
+              class="settings-dialog__group"
+              data-settings-section="language"
+              role="group"
+              tabindex="-1"
+              [attr.aria-labelledby]="ids.languageHeading"
+              [attr.aria-describedby]="ids.languageDesc"
+              [attr.aria-busy]="languageService.isLoading() ? 'true' : null"
+              [class.settings-dialog__group--highlighted]="highlightedSection() === 'language'"
+            >
+              <h4 [id]="ids.languageHeading" class="settings-dialog__heading">
+                <mat-icon aria-hidden="true">language</mat-icon>
+                <span>{{ labels().languageLabel }}</span>
+              </h4>
+              <p [id]="ids.languageDesc" class="settings-dialog__description">
+                {{ labels().languageDescription }}
+              </p>
+
+              @if (useLanguageSelect) {
+                <app-language-switcher
+                  class="settings-dialog__language-switcher"
+                  variant="select"
+                  [fullWidth]="true"
+                  [ariaDescribedBy]="ids.languageDesc"
+                />
+              } @else {
+                <div class="settings-dialog__button-group">
+                  @for (lang of languageService.supportedLanguages; track lang.code) {
+                    <button
+                      type="button"
+                      class="settings-dialog__toggle-btn"
+                      [class.settings-dialog__toggle-btn--selected]="languageService.language() === lang.code"
+                      [attr.aria-pressed]="languageService.language() === lang.code"
+                      (click)="selectLanguage(lang.code)"
+                    >
+                      @if (languageService.language() === lang.code) {
+                        <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
+                      }
+                      <span [attr.lang]="lang.code">{{ lang.nativeLabel }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
         </section>
-      }
+
+        @if (cookieConsentService.enabled) {
+          <mat-divider />
+
+          <section class="settings-dialog__section" [attr.aria-labelledby]="ids.cookiesSectionHeading">
+            <h3 [id]="ids.cookiesSectionHeading" class="settings-dialog__section-title">
+              {{ labels().cookiesTitle }}
+            </h3>
+
+            <div
+              class="settings-dialog__group"
+              data-settings-section="cookies"
+              role="group"
+              tabindex="-1"
+              [attr.aria-labelledby]="ids.cookieConsentHeading"
+              [attr.aria-describedby]="ids.cookieConsentDesc"
+              [class.settings-dialog__group--highlighted]="highlightedSection() === 'cookies'"
+            >
+              <div class="settings-dialog__toggle-row">
+                <h4 [id]="ids.cookieConsentHeading" class="settings-dialog__heading">
+                  <mat-icon aria-hidden="true">cookie</mat-icon>
+                  <span>{{ labels().analyticsLabel }}</span>
+                </h4>
+
+                <mat-slide-toggle
+                  class="settings-dialog__cookie-toggle"
+                  [checked]="cookieConsentService.isAnalyticsAllowed()"
+                  [aria-labelledby]="ids.cookieConsentHeading"
+                  [aria-describedby]="ids.cookieConsentDesc"
+                  (change)="onCookieConsentToggle($event.checked)"
+                />
+              </div>
+
+              <p [id]="ids.cookieConsentDesc" class="settings-dialog__description">
+                {{ labels().analyticsDescription }}
+                @if (isLearnMoreExternal && learnMoreExternalUrl(); as externalUrl) {
+                  <a
+                    class="settings-dialog__link settings-dialog__link--external"
+                    [href]="externalUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>{{ labels().learnMore }}</span>
+                    <mat-icon class="settings-dialog__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                    <span class="visually-hidden">&#32;({{ labels().opensInNewTab }})</span>
+                  </a>
+                } @else if (learnMoreRoutePath; as routePath) {
+                  <a
+                    class="settings-dialog__link"
+                    mat-dialog-close
+                    [routerLink]="routePath | localizedRoute: languageService.language()"
+                    [fragment]="learnMoreFragment"
+                  >
+                    {{ labels().learnMore }}
+                  </a>
+                }
+              </p>
+            </div>
+          </section>
+        }
+      </div>
     </mat-dialog-content>
   `,
   styles: `
     .settings-dialog__header {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: space-between;
       gap: var(--app-space-2);
       padding: var(--app-space-3) var(--app-dialog-content-padding);
+    }
+
+    .settings-dialog__divider {
+      flex-shrink: 0;
     }
 
     .settings-dialog__title {
@@ -304,10 +310,14 @@ let nextSettingsDialogInstanceId = 0;
     }
 
     .settings-dialog__body {
+      display: block;
+      padding: var(--app-dialog-content-padding);
+    }
+
+    .settings-dialog__sections {
       display: flex;
       flex-direction: column;
       gap: var(--app-dialog-section-gap);
-      padding: var(--app-dialog-content-padding);
     }
 
     .settings-dialog__section {
