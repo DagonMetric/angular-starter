@@ -1,8 +1,14 @@
+import { type EnvironmentProviders, effect, inject, makeEnvironmentProviders } from '@angular/core';
 import type { Analytics, AnalyticsSettings } from 'firebase/analytics';
 import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 
+import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import type { LogEventParams } from '@core/services/logger/logger.models';
-import type { FirebaseAnalyticsAdapter } from '@core/services/logger/providers/firebase-analytics-logger.sink';
+import {
+  type FirebaseAnalyticsAdapter,
+  provideFirebaseAnalyticsLogger
+} from '@core/services/logger/providers/firebase-analytics-logger.sink';
+import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
 
 export interface FirebaseAnalyticsSdk {
   getApps(): readonly FirebaseApp[];
@@ -246,4 +252,39 @@ export function createFirebaseAnalyticsAdapter(
       }
     }
   };
+}
+
+export interface FirebaseAnalyticsProviderOptions {
+  readonly disabled?: boolean;
+  readonly sendPageView?: boolean;
+}
+
+export function provideFirebaseAnalytics(
+  config: FirebaseOptions | null | undefined,
+  options?: FirebaseAnalyticsProviderOptions
+): EnvironmentProviders {
+  if (options?.disabled === true || !isFirebaseAnalyticsConfigured(config)) {
+    return makeEnvironmentProviders([]);
+  }
+
+  return provideFirebaseAnalyticsLogger(
+    () => {
+      const cookieConsent = inject(CookieConsentService);
+      const adapter = createFirebaseAnalyticsAdapter(config, {
+        debugMode: inject(APP_DEBUG_MODE),
+        initialAnalyticsConsent: cookieConsent.isAnalyticsAllowed(),
+        getAnalyticsConsent: () => cookieConsent.isAnalyticsAllowed(),
+        sendPageView: options?.sendPageView
+      });
+
+      if (adapter && cookieConsent.enabled) {
+        effect(() => {
+          adapter.setAnalyticsConsent(cookieConsent.isAnalyticsAllowed());
+        });
+      }
+
+      return adapter;
+    },
+    { disabled: options?.disabled }
+  );
 }
