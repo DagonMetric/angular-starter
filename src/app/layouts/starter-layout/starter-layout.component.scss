@@ -591,7 +591,8 @@
     transform: none;
   }
 
-  .topbar--collapse-pickers-mobile .topbar__picker {
+  .topbar--collapse-language-picker-mobile .topbar__picker--language,
+  .topbar--collapse-color-mode-picker-mobile .topbar__picker--color-mode {
     display: none;
   }
 }

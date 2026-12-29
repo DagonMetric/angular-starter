@@ -52,7 +52,8 @@
       [class.topbar--mobile-nav-bp-desktop]="
         (hasMobileNavMenu() || hasMobileSecondaryToolbar()) && effectiveMobileNavBreakpoint() === 'desktop'
       "
-      [class.topbar--collapse-pickers-mobile]="effectiveCollapsePickersOnMobile()"
+      [class.topbar--collapse-language-picker-mobile]="effectiveCollapseLanguagePickerOnMobile()"
+      [class.topbar--collapse-color-mode-picker-mobile]="effectiveCollapseColorModePickerOnMobile()"
     >
       @if (hasMobileNavMenu()) {
         <button
@@ -175,7 +176,7 @@
 
       <div class="topbar__actions">
         @if (effectiveShowLanguagePicker() && languageService.isMultiLanguage) {
-          <span class="topbar__picker">
+          <span class="topbar__picker topbar__picker--language">
             @defer (on immediate; hydrate on idle; hydrate on interaction) {
               <app-language-switcher />
             } @placeholder {
@@ -184,7 +185,7 @@
           </span>
         }
         @if (effectiveShowColorModePicker()) {
-          <span class="topbar__picker">
+          <span class="topbar__picker topbar__picker--color-mode">
             @defer (on immediate; hydrate on idle; hydrate on interaction) {
               <app-color-mode-switcher />
             } @placeholder {

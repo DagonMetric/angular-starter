@@ -1363,7 +1363,7 @@ describe('StarterLayoutComponent', () => {
     expect(noLogoEl.querySelector('.brand-link__name')?.textContent.trim()).toBe('Starter App');
   });
 
-  it('supports responsive mobileNavMode ("menu" & "secondaryToolbar"), collapsePickersOnMobile, and nav scroll overflow classes', () => {
+  it('supports responsive mobileNavMode ("menu" & "secondaryToolbar"), per-picker mobile collapse, and nav scroll overflow classes', () => {
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
@@ -1427,19 +1427,32 @@ describe('StarterLayoutComponent', () => {
     expect(fallbackSecondary?.classList.contains('secondary-toolbar--mobile-fallback')).toBe(true);
     expect(fallbackSecondary?.classList.contains('secondary-toolbar--mobile-bp-desktop')).toBe(true);
 
-    // collapsePickersOnMobile only activates when showMoreMenu is true
+    // Per-picker mobile collapse toggles independently with fallback safety guards
     layoutConfigService.patch({
       showLanguagePicker: true,
+      collapseLanguagePickerOnMobile: true,
       showColorModePicker: true,
-      collapsePickersOnMobile: true,
+      collapseColorModePickerOnMobile: false,
       showMoreMenu: true
     });
     fixture.detectChanges();
-    expect(topbarEl?.classList.contains('topbar--collapse-pickers-mobile')).toBe(true);
+    expect(topbarEl?.classList.contains('topbar--collapse-language-picker-mobile')).toBe(true);
+    expect(topbarEl?.classList.contains('topbar--collapse-color-mode-picker-mobile')).toBe(false);
 
+    layoutConfigService.patch({ collapseColorModePickerOnMobile: true });
+    fixture.detectChanges();
+    expect(topbarEl?.classList.contains('topbar--collapse-color-mode-picker-mobile')).toBe(true);
+
+    // Without showMoreMenu, color-mode collapse is suppressed; language collapse stays active while footer picker exists
     layoutConfigService.patch({ showMoreMenu: false });
     fixture.detectChanges();
-    expect(topbarEl?.classList.contains('topbar--collapse-pickers-mobile')).toBe(false);
+    expect(topbarEl?.classList.contains('topbar--collapse-color-mode-picker-mobile')).toBe(false);
+    expect(topbarEl?.classList.contains('topbar--collapse-language-picker-mobile')).toBe(true);
+
+    // Without both showMoreMenu and footer language picker, language collapse is also safely suppressed
+    layoutConfigService.patch({ showFooterLanguagePicker: false });
+    fixture.detectChanges();
+    expect(topbarEl?.classList.contains('topbar--collapse-language-picker-mobile')).toBe(false);
 
     // Verify horizontal overflow detection toggles start/end scroll fade classes
     const topNavEl = el.querySelector<HTMLElement>('nav.topbar__nav');

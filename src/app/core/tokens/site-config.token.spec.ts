@@ -406,8 +406,9 @@ describe('site-config.token', () => {
           showTitle: false,
           titleMobileMode: 'ellipsis',
           showLanguagePicker: false,
+          collapseLanguagePickerOnMobile: true,
           showColorModePicker: false,
-          collapsePickersOnMobile: true,
+          collapseColorModePickerOnMobile: true,
           showMoreMenu: true
         },
         secondaryToolbar: {
@@ -433,7 +434,8 @@ describe('site-config.token', () => {
     expect(parsed.layout?.topToolbar?.logoColorMode).toBe('monochrome');
     expect(parsed.layout?.topToolbar?.showTitle).toBe(false);
     expect(parsed.layout?.topToolbar?.titleMobileMode).toBe('ellipsis');
-    expect(parsed.layout?.topToolbar?.collapsePickersOnMobile).toBe(true);
+    expect(parsed.layout?.topToolbar?.collapseLanguagePickerOnMobile).toBe(true);
+    expect(parsed.layout?.topToolbar?.collapseColorModePickerOnMobile).toBe(true);
     expect(parsed.layout?.secondaryToolbar).toEqual({
       navPosition: 'toolbar-left',
       sticky: false

@@ -34,8 +34,9 @@ export interface StarterLayoutOverrides {
   readonly showTitle?: boolean;
   readonly titleMobileMode?: TopToolbarTitleMobileMode;
   readonly showLanguagePicker?: boolean;
+  readonly collapseLanguagePickerOnMobile?: boolean;
   readonly showColorModePicker?: boolean;
-  readonly collapsePickersOnMobile?: boolean;
+  readonly collapseColorModePickerOnMobile?: boolean;
   readonly showMoreMenu?: boolean;
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: boolean;
@@ -77,10 +78,14 @@ export class StarterLayoutConfigService {
     titleMobileMode: this.siteConfig.layout?.topToolbar?.titleMobileMode ?? DEFAULT_TOP_TOOLBAR_CONFIG.titleMobileMode,
     showLanguagePicker:
       this.siteConfig.layout?.topToolbar?.showLanguagePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showLanguagePicker,
+    collapseLanguagePickerOnMobile:
+      this.siteConfig.layout?.topToolbar?.collapseLanguagePickerOnMobile ??
+      DEFAULT_TOP_TOOLBAR_CONFIG.collapseLanguagePickerOnMobile,
     showColorModePicker:
       this.siteConfig.layout?.topToolbar?.showColorModePicker ?? DEFAULT_TOP_TOOLBAR_CONFIG.showColorModePicker,
-    collapsePickersOnMobile:
-      this.siteConfig.layout?.topToolbar?.collapsePickersOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.collapsePickersOnMobile,
+    collapseColorModePickerOnMobile:
+      this.siteConfig.layout?.topToolbar?.collapseColorModePickerOnMobile ??
+      DEFAULT_TOP_TOOLBAR_CONFIG.collapseColorModePickerOnMobile,
     showMoreMenu: this.siteConfig.layout?.topToolbar?.showMoreMenu ?? DEFAULT_TOP_TOOLBAR_CONFIG.showMoreMenu,
     secondaryToolbarNavPosition:
       this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,

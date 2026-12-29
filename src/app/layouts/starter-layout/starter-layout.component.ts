@@ -264,12 +264,16 @@ export class StarterLayoutComponent {
   readonly showLanguagePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showLanguagePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showLanguagePicker
   });
+  readonly collapseLanguagePickerOnMobile = input<boolean, boolean | undefined>(
+    this.topToolbarConfig.collapseLanguagePickerOnMobile,
+    { transform: (v) => v ?? this.topToolbarConfig.collapseLanguagePickerOnMobile }
+  );
   readonly showColorModePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showColorModePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showColorModePicker
   });
-  readonly collapsePickersOnMobile = input<boolean, boolean | undefined>(
-    this.topToolbarConfig.collapsePickersOnMobile,
-    { transform: (v) => v ?? this.topToolbarConfig.collapsePickersOnMobile }
+  readonly collapseColorModePickerOnMobile = input<boolean, boolean | undefined>(
+    this.topToolbarConfig.collapseColorModePickerOnMobile,
+    { transform: (v) => v ?? this.topToolbarConfig.collapseColorModePickerOnMobile }
   );
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
@@ -403,9 +407,15 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowMoreMenu = computed(
     () => this.layoutConfigService.overrides().showMoreMenu ?? this.showMoreMenu()
   );
-  protected readonly effectiveCollapsePickersOnMobile = computed(
+  protected readonly effectiveCollapseLanguagePickerOnMobile = computed(
     () =>
-      (this.layoutConfigService.overrides().collapsePickersOnMobile ?? this.collapsePickersOnMobile()) &&
+      (this.layoutConfigService.overrides().collapseLanguagePickerOnMobile ?? this.collapseLanguagePickerOnMobile()) &&
+      (this.effectiveShowMoreMenu() || (this.effectiveShowFooter() && this.hasFooterLanguagePicker()))
+  );
+  protected readonly effectiveCollapseColorModePickerOnMobile = computed(
+    () =>
+      (this.layoutConfigService.overrides().collapseColorModePickerOnMobile ??
+        this.collapseColorModePickerOnMobile()) &&
       this.effectiveShowMoreMenu()
   );
   protected readonly effectiveSecondaryToolbarSticky = computed(
@@ -970,8 +980,9 @@ export class StarterLayoutComponent {
       this.navLinks();
       this.effectiveTopNavPosition();
       this.effectiveShowLanguagePicker();
+      this.effectiveCollapseLanguagePickerOnMobile();
       this.effectiveShowColorModePicker();
-      this.effectiveCollapsePickersOnMobile();
+      this.effectiveCollapseColorModePickerOnMobile();
       this.effectiveShowMoreMenu();
       this.needsBesideBrandMeasure();
       this.needsTitleMarqueeMeasure();

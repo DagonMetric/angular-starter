@@ -105,8 +105,9 @@ export interface TopToolbarConfig {
   showTitle: boolean;
   titleMobileMode: TopToolbarTitleMobileMode;
   showLanguagePicker: boolean;
+  collapseLanguagePickerOnMobile?: boolean;
   showColorModePicker: boolean;
-  collapsePickersOnMobile?: boolean;
+  collapseColorModePickerOnMobile?: boolean;
   showMoreMenu: boolean;
 }
 
@@ -207,8 +208,9 @@ export const DEFAULT_TOP_TOOLBAR_CONFIG: Required<TopToolbarConfig> = {
   showTitle: true,
   titleMobileMode: 'marquee',
   showLanguagePicker: false,
+  collapseLanguagePickerOnMobile: false,
   showColorModePicker: false,
-  collapsePickersOnMobile: false,
+  collapseColorModePickerOnMobile: false,
   showMoreMenu: true
 };
 

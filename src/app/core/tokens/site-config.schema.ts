@@ -137,8 +137,9 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     showTitle: boolean().default(true),
     titleMobileMode: topToolbarTitleMobileModeSchema.default('marquee'),
     showLanguagePicker: boolean().default(false),
+    collapseLanguagePickerOnMobile: boolean().default(false),
     showColorModePicker: boolean().default(false),
-    collapsePickersOnMobile: boolean().default(false),
+    collapseColorModePickerOnMobile: boolean().default(false),
     showMoreMenu: boolean().default(true)
   });
 

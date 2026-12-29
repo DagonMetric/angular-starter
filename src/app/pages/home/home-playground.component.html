@@ -454,17 +454,29 @@
             {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showLanguagePicker') }}
           </mat-slide-toggle>
           <mat-slide-toggle
+            [disabled]="
+              !layoutConfig.effective().showLanguagePicker ||
+              !languageService.isMultiLanguage ||
+              (!layoutConfig.effective().showMoreMenu &&
+                !(layoutConfig.effective().showFooter && layoutConfig.effective().showFooterLanguagePicker))
+            "
+            [checked]="layoutConfig.effective().collapseLanguagePickerOnMobile"
+            (change)="updateLayout({ collapseLanguagePickerOnMobile: $event.checked })"
+          >
+            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.collapseLanguagePickerOnMobile') }}
+          </mat-slide-toggle>
+          <mat-slide-toggle
             [checked]="layoutConfig.effective().showColorModePicker"
             (change)="updateLayout({ showColorModePicker: $event.checked })"
           >
             {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.showColorModePicker') }}
           </mat-slide-toggle>
           <mat-slide-toggle
-            [disabled]="!layoutConfig.effective().showMoreMenu"
-            [checked]="layoutConfig.effective().collapsePickersOnMobile"
-            (change)="updateLayout({ collapsePickersOnMobile: $event.checked })"
+            [disabled]="!layoutConfig.effective().showColorModePicker || !layoutConfig.effective().showMoreMenu"
+            [checked]="layoutConfig.effective().collapseColorModePickerOnMobile"
+            (change)="updateLayout({ collapseColorModePickerOnMobile: $event.checked })"
           >
-            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.collapsePickersOnMobile') }}
+            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.collapseColorModePickerOnMobile') }}
           </mat-slide-toggle>
           <mat-slide-toggle
             [checked]="layoutConfig.effective().showMoreMenu"
