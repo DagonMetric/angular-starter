@@ -52,6 +52,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const logoColorModeSchema = zEnum(['original', 'monochrome']);
   const footerDividerLayoutSchema = zEnum(['center-ornament', 'repeat', 'full-width']);
   const footerDividerColorModeSchema = zEnum(['theme', 'original']);
+  const footerLinksLayoutSchema = zEnum(['inline', 'columns']);
 
   const siteOrganizationTypeSchema: ZodType<SiteOrganizationType> = string()
     .trim()
@@ -113,6 +114,12 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     path: safeLinkPathSchema,
     external: boolean().optional(),
     showExternalIcon: boolean().optional()
+  });
+
+  const siteFooterLinkGroupSchema = object({
+    id: string().trim().min(1).optional(),
+    titleKey: string().trim().min(1).optional(),
+    links: array(siteFooterLinkSchema).default([])
   });
 
   const siteLogoSchema = object({
@@ -184,7 +191,9 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     logoColorMode: logoColorModeSchema.default('original'),
     showCopyright: boolean().default(true),
     showLanguagePicker: boolean().default(true),
-    links: array(siteFooterLinkSchema).default([])
+    linksLayout: footerLinksLayoutSchema.default('inline'),
+    links: array(siteFooterLinkSchema).default([]),
+    linkGroups: array(siteFooterLinkGroupSchema).default([])
   });
 
   const siteLayoutConfigSchema = object({

@@ -41,6 +41,7 @@ import {
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterDividerColorMode,
   type FooterDividerLayout,
+  type FooterLinksLayout,
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
@@ -49,6 +50,7 @@ import {
   type SiteFooterConfig,
   type SiteFooterDivider,
   type SiteFooterLink,
+  type SiteFooterLinkGroup,
   type SiteLogo,
   type SiteNavItem,
   type TopNavLocation,
@@ -146,6 +148,13 @@ interface ResolvedFooterLink {
   readonly localizedPath: string;
   readonly queryParams: Partial<Record<string, string>>;
   readonly exact: boolean;
+}
+
+interface ResolvedFooterLinkGroup {
+  readonly trackKey: string;
+  readonly titleId: string | null;
+  readonly title: string | null;
+  readonly links: readonly ResolvedFooterLink[];
 }
 
 @Component({
@@ -336,9 +345,17 @@ export class StarterLayoutComponent {
   readonly showFooterLanguagePicker = input<boolean, boolean | undefined>(this.footerConfig.showLanguagePicker, {
     transform: (v) => v ?? this.footerConfig.showLanguagePicker
   });
+  readonly footerLinksLayout = input<FooterLinksLayout, FooterLinksLayout | undefined>(
+    this.footerConfig.linksLayout ?? 'inline',
+    { transform: (v) => v ?? this.footerConfig.linksLayout ?? 'inline' }
+  );
   readonly footerLinks = input<readonly SiteFooterLink[], readonly SiteFooterLink[] | undefined>(
-    this.footerConfig.links,
-    { transform: (v) => v ?? this.footerConfig.links }
+    this.footerConfig.links ?? [],
+    { transform: (v) => v ?? this.footerConfig.links ?? [] }
+  );
+  readonly footerLinkGroups = input<readonly SiteFooterLinkGroup[], readonly SiteFooterLinkGroup[] | undefined>(
+    this.footerConfig.linkGroups ?? [],
+    { transform: (v) => v ?? this.footerConfig.linkGroups ?? [] }
   );
 
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
@@ -494,6 +511,9 @@ export class StarterLayoutComponent {
   protected readonly effectiveShowFooterDivider = computed(
     () => this.layoutConfigService.overrides().showFooterDivider ?? this.showFooterDivider()
   );
+  protected readonly effectiveFooterLinksLayout = computed<FooterLinksLayout>(
+    () => this.layoutConfigService.overrides().footerLinksLayout ?? this.footerLinksLayout()
+  );
   protected readonly effectiveShowFooterLogo = computed(
     () => this.layoutConfigService.overrides().showFooterLogo ?? this.showFooterLogo()
   );
@@ -578,22 +598,23 @@ export class StarterLayoutComponent {
   );
 
   protected readonly visibleFooterLinks = computed(() =>
-    this.footerLinks().filter((item) => {
-      const queryParams = this.extractQueryParams(item.path);
-      if (queryParams?.[SETTINGS_DIALOG_QUERY_PARAM]?.toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE) {
-        const section = queryParams[SETTINGS_DIALOG_SECTION_QUERY_PARAM]?.toLowerCase();
-        if (section === 'cookies') {
-          return this.cookieConsentService.enabled;
-        }
-        if (section === 'language') {
-          return this.languageService.isMultiLanguage;
-        }
-      }
-      return true;
-    })
+    this.footerLinks().filter((item) => this.isFooterLinkVisible(item))
   );
 
-  protected readonly hasFooterNav = computed(() => this.visibleFooterLinks().length > 0);
+  protected readonly visibleFooterLinkGroups = computed(() =>
+    this.footerLinkGroups()
+      .map((group) => ({
+        ...group,
+        links: group.links.filter((item) => this.isFooterLinkVisible(item))
+      }))
+      .filter((group) => group.links.length > 0)
+  );
+
+  protected readonly hasFooterLinkGroups = computed(() => this.visibleFooterLinkGroups().length > 0);
+  protected readonly isFooterColumnsLayout = computed(
+    () => this.hasFooterLinkGroups() && this.effectiveFooterLinksLayout() === 'columns'
+  );
+  protected readonly hasFooterNav = computed(() => this.hasFooterLinkGroups() || this.visibleFooterLinks().length > 0);
   protected readonly hasFooterLanguagePicker = computed(
     () => this.effectiveShowFooterLanguagePicker() && this.languageService.isMultiLanguage
   );
@@ -755,51 +776,87 @@ export class StarterLayoutComponent {
   protected readonly resolvedFooterLinks = computed<readonly ResolvedFooterLink[]>(() => {
     const lang = this.languageService.language();
     const params = this.footerTranslationParams();
-    return this.visibleFooterLinks().map((item) => {
-      const label = this.languageService.translate(item.labelKey, params);
-      const trackKey = `${item.labelKey}:${item.path}`;
-      if (item.external) {
-        return {
-          trackKey,
-          label,
-          path: item.path,
-          kind: 'external',
-          showExternalIcon: item.showExternalIcon ?? true,
-          href: this.resolveExternalUrl(item.path, lang),
-          localizedPath: '',
-          queryParams: {},
-          exact: false
-        };
+    return this.visibleFooterLinks().map((item) => this.resolveFooterLink(item, lang, params));
+  });
+
+  protected readonly resolvedFooterLinkGroups = computed<readonly ResolvedFooterLinkGroup[]>(() => {
+    const lang = this.languageService.language();
+    const params = this.footerTranslationParams();
+    return this.visibleFooterLinkGroups().map((group, index) => {
+      const title = group.titleKey ? this.languageService.translate(group.titleKey, params).trim() || null : null;
+      const trackKey = group.id?.trim() || group.titleKey?.trim() || `group-${String(index)}`;
+      const titleId = title ? `starter-footer-group-${String(index)}` : null;
+      return {
+        trackKey,
+        titleId,
+        title,
+        links: group.links.map((item) => this.resolveFooterLink(item, lang, params))
+      };
+    });
+  });
+
+  private isFooterLinkVisible(item: SiteFooterLink): boolean {
+    const queryParams = this.extractQueryParams(item.path);
+    if (queryParams?.[SETTINGS_DIALOG_QUERY_PARAM]?.toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE) {
+      const section = queryParams[SETTINGS_DIALOG_SECTION_QUERY_PARAM]?.toLowerCase();
+      if (section === 'cookies') {
+        return this.cookieConsentService.enabled;
       }
-      if (this.isQueryOnlyPath(item.path)) {
-        const queryParams = this.extractQueryParams(item.path) ?? {};
-        const isSettingsDialog =
-          queryParams[SETTINGS_DIALOG_QUERY_PARAM]?.trim().toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE;
-        return {
-          trackKey,
-          label,
-          path: item.path,
-          kind: isSettingsDialog ? 'dialog' : 'query',
-          showExternalIcon: false,
-          href: isSettingsDialog ? `${this.currentPathname()}${item.path}` : '',
-          localizedPath: '',
-          queryParams,
-          exact: false
-        };
+      if (section === 'language') {
+        return this.languageService.isMultiLanguage;
       }
+    }
+    return true;
+  }
+
+  private resolveFooterLink(
+    item: SiteFooterLink,
+    lang: string,
+    params: { readonly organization: string }
+  ): ResolvedFooterLink {
+    const label = this.languageService.translate(item.labelKey, params);
+    const trackKey = `${item.labelKey}:${item.path}`;
+    if (item.external) {
       return {
         trackKey,
         label,
         path: item.path,
-        kind: 'internal',
-        showExternalIcon: false,
-        href: '',
-        localizedPath: this.languageService.localizePath(item.path, lang),
+        kind: 'external',
+        showExternalIcon: item.showExternalIcon ?? true,
+        href: this.resolveExternalUrl(item.path, lang),
+        localizedPath: '',
         queryParams: {},
-        exact: item.path === '/'
+        exact: false
       };
-    });
-  });
+    }
+    if (this.isQueryOnlyPath(item.path)) {
+      const queryParams = this.extractQueryParams(item.path) ?? {};
+      const isSettingsDialog =
+        queryParams[SETTINGS_DIALOG_QUERY_PARAM]?.trim().toLowerCase() === SETTINGS_DIALOG_QUERY_VALUE;
+      return {
+        trackKey,
+        label,
+        path: item.path,
+        kind: isSettingsDialog ? 'dialog' : 'query',
+        showExternalIcon: false,
+        href: isSettingsDialog ? `${this.currentPathname()}${item.path}` : '',
+        localizedPath: '',
+        queryParams,
+        exact: false
+      };
+    }
+    return {
+      trackKey,
+      label,
+      path: item.path,
+      kind: 'internal',
+      showExternalIcon: false,
+      href: '',
+      localizedPath: this.languageService.localizePath(item.path, lang),
+      queryParams: {},
+      exact: item.path === '/'
+    };
+  }
 
   constructor() {
     this.router.events

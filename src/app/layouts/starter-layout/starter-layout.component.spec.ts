@@ -1649,4 +1649,105 @@ describe('StarterLayoutComponent', () => {
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('');
     expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('350ms');
   });
+
+  it('renders grouped footer links in inline and columns layouts, omits empty filtered groups, and wires group headings', () => {
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([{ path: '**', component: DummyChildComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: false,
+            showDecline: true,
+            position: 'right',
+            useInverseColorMode: true
+          },
+          layout: {
+            ...createTestSiteConfig().layout,
+            useContentContainer: true,
+            footer: {
+              showFooter: true,
+              showDivider: true,
+              showLogo: false,
+              useWordMarkLogo: true,
+              logoColorMode: 'original',
+              showCopyright: true,
+              showLanguagePicker: false,
+              linksLayout: 'inline',
+              linkGroups: [
+                {
+                  id: 'primary',
+                  titleKey: 'nav.footerGroupPrimary',
+                  links: [
+                    { labelKey: 'nav.about', path: '/about' },
+                    { labelKey: 'nav.docs', path: 'https://docs.example.test', external: true }
+                  ]
+                },
+                {
+                  id: 'hidden-cookies-only',
+                  links: [
+                    { labelKey: 'nav.footerCookiePreferences', path: '?open-dialog=settings&dialog-section=cookies' }
+                  ]
+                },
+                {
+                  id: 'legal',
+                  links: [{ labelKey: 'nav.footerPrivacy', path: '/privacy' }]
+                }
+              ]
+            }
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
+            'common.copyright': '© {{year}} {{organization}}',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.footer': 'Footer nav',
+            'nav.footerGroupPrimary': 'Explore',
+            'nav.about': 'About',
+            'nav.docs': 'Docs',
+            'nav.footerPrivacy': 'Privacy',
+            'nav.footerCookiePreferences': 'Cookie preferences'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const nav = el.querySelector<HTMLElement>('footer.site-footer nav.site-footer__nav');
+    expect(nav?.classList.contains('site-footer__nav--grouped')).toBe(true);
+    expect(nav?.classList.contains('site-footer__nav--columns')).toBe(false);
+
+    const groups = Array.from(el.querySelectorAll<HTMLElement>('.site-footer__link-group'));
+    // The cookies-only group is automatically omitted when cookieConsent.enabled is false
+    expect(groups.length).toBe(2);
+    expect(groups[0].getAttribute('role')).toBe('group');
+    const titleId = groups[0].getAttribute('aria-labelledby');
+    expect(titleId).toBeTruthy();
+    expect(groups[0].querySelector(`#${titleId ?? ''}`)?.textContent.trim()).toBe('Explore');
+    expect(groups[0].querySelectorAll('a.site-footer__link').length).toBe(2);
+
+    // Group without titleKey omits role="group" and heading
+    expect(groups[1].getAttribute('role')).toBeNull();
+    expect(groups[1].querySelector('.site-footer__group-title')).toBeNull();
+    expect(groups[1].querySelectorAll('a.site-footer__link').length).toBe(1);
+
+    // Switching to columns layout via StarterLayoutConfigService applies column classes
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
+    layoutConfig.patch({ footerLinksLayout: 'columns' });
+    fixture.detectChanges();
+    expect(el.querySelector('.site-footer__inner')?.classList.contains('site-footer__inner--columns')).toBe(true);
+    expect(nav?.classList.contains('site-footer__nav--columns')).toBe(true);
+  });
 });

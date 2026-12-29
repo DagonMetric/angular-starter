@@ -31,6 +31,17 @@ export class CookieConsentService {
 
   readonly decision = this.decisionSignal.asReadonly();
   readonly hasDecision = computed(() => this.decisionSignal() !== null);
+  readonly shouldShowBanner = computed(() => {
+    if (!this.enabled) {
+      return false;
+    }
+
+    if (!this.showDecline) {
+      return this.decisionSignal() !== 'accepted';
+    }
+
+    return this.decisionSignal() === null;
+  });
   readonly isAnalyticsAllowed = computed(() => {
     if (!this.enabled) {
       return true;

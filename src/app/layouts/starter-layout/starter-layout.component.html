@@ -485,7 +485,11 @@
           </div>
         }
       }
-      <div class="site-footer__inner" [class.site-footer__inner--contained]="effectiveUseContentContainer()">
+      <div
+        class="site-footer__inner"
+        [class.site-footer__inner--contained]="effectiveUseContentContainer()"
+        [class.site-footer__inner--columns]="isFooterColumnsLayout()"
+      >
         @if (hasFooterMeta()) {
           <div class="site-footer__meta">
             @if (effectiveShowFooterLogo()) {
@@ -520,59 +524,87 @@
         }
 
         @if (hasFooterNav()) {
-          <nav class="site-footer__nav no-print" [attr.aria-label]="footerNavLabel()">
-            @for (item of resolvedFooterLinks(); track item.trackKey) {
-              @if (item.kind === 'external') {
-                <a
-                  class="site-footer__link site-footer__link--external"
-                  [href]="item.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
+          <nav
+            class="site-footer__nav no-print"
+            [class.site-footer__nav--grouped]="hasFooterLinkGroups()"
+            [class.site-footer__nav--columns]="isFooterColumnsLayout()"
+            [attr.aria-label]="footerNavLabel()"
+          >
+            @if (hasFooterLinkGroups()) {
+              @for (group of resolvedFooterLinkGroups(); track group.trackKey) {
+                <div
+                  class="site-footer__link-group"
+                  [attr.role]="group.titleId ? 'group' : null"
+                  [attr.aria-labelledby]="group.titleId"
                 >
-                  <span>{{ item.label }}</span>
-                  @if (item.showExternalIcon) {
-                    <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                  @if (group.title && group.titleId) {
+                    <p class="site-footer__group-title" [id]="group.titleId">{{ group.title }}</p>
                   }
-                  <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
-                </a>
-              } @else if (item.kind === 'dialog') {
-                <a
-                  class="site-footer__link"
-                  [href]="item.href"
-                  rel="nofollow"
-                  (pointerenter)="prefetchSettingsDialog()"
-                  (focus)="prefetchSettingsDialog()"
-                  (click)="onFooterQueryLinkClick($event, item.path)"
-                >
-                  {{ item.label }}
-                </a>
-              } @else if (item.kind === 'query') {
-                <a
-                  class="site-footer__link"
-                  [routerLink]="currentPathname()"
-                  [queryParams]="item.queryParams"
-                  queryParamsHandling="merge"
-                  preserveFragment
-                  rel="nofollow"
-                  (pointerenter)="prefetchQueryLinkDialog(item.path)"
-                  (focus)="prefetchQueryLinkDialog(item.path)"
-                  (click)="onFooterQueryLinkClick($event, item.path)"
-                >
-                  {{ item.label }}
-                </a>
-              } @else {
-                <a
-                  class="site-footer__link"
-                  [routerLink]="item.localizedPath"
-                  routerLinkActive="site-footer__link--active"
-                  ariaCurrentWhenActive="page"
-                  [routerLinkActiveOptions]="{ exact: item.exact }"
-                >
-                  {{ item.label }}
-                </a>
+                  <div class="site-footer__group-links">
+                    @for (item of group.links; track item.trackKey) {
+                      <ng-container *ngTemplateOutlet="footerLinkTpl; context: { $implicit: item }" />
+                    }
+                  </div>
+                </div>
+              }
+            } @else {
+              @for (item of resolvedFooterLinks(); track item.trackKey) {
+                <ng-container *ngTemplateOutlet="footerLinkTpl; context: { $implicit: item }" />
               }
             }
           </nav>
+
+          <ng-template #footerLinkTpl let-item>
+            @if (item.kind === 'external') {
+              <a
+                class="site-footer__link site-footer__link--external"
+                [href]="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{{ item.label }}</span>
+                @if (item.showExternalIcon) {
+                  <mat-icon class="site-footer__external-icon" aria-hidden="true">open_in_new</mat-icon>
+                }
+                <span class="visually-hidden">&#32;({{ opensInNewTabLabel() }})</span>
+              </a>
+            } @else if (item.kind === 'dialog') {
+              <a
+                class="site-footer__link"
+                [href]="item.href"
+                rel="nofollow"
+                (pointerenter)="prefetchSettingsDialog()"
+                (focus)="prefetchSettingsDialog()"
+                (click)="onFooterQueryLinkClick($event, item.path)"
+              >
+                {{ item.label }}
+              </a>
+            } @else if (item.kind === 'query') {
+              <a
+                class="site-footer__link"
+                [routerLink]="currentPathname()"
+                [queryParams]="item.queryParams"
+                queryParamsHandling="merge"
+                preserveFragment
+                rel="nofollow"
+                (pointerenter)="prefetchQueryLinkDialog(item.path)"
+                (focus)="prefetchQueryLinkDialog(item.path)"
+                (click)="onFooterQueryLinkClick($event, item.path)"
+              >
+                {{ item.label }}
+              </a>
+            } @else {
+              <a
+                class="site-footer__link"
+                [routerLink]="item.localizedPath"
+                routerLinkActive="site-footer__link--active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
+              >
+                {{ item.label }}
+              </a>
+            }
+          </ng-template>
         }
 
         @if (hasFooterLanguagePicker()) {
@@ -588,7 +620,7 @@
     </footer>
   }
 
-  @if (cookieConsentService.enabled && !cookieConsentService.hasDecision()) {
+  @if (cookieConsentService.shouldShowBanner()) {
     @defer (when isBrowser) {
       <app-cookie-consent />
     }

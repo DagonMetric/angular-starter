@@ -42,6 +42,7 @@ describe('CookieConsentService', () => {
     const service = TestBed.inject(CookieConsentService);
     expect(service.enabled).toBe(false);
     expect(service.decision()).toBeNull();
+    expect(service.shouldShowBanner()).toBe(false);
     expect(service.isAnalyticsAllowed()).toBe(true);
   });
 
@@ -68,22 +69,26 @@ describe('CookieConsentService', () => {
     expect(service.learnMorePath).toBe('/privacy');
     expect(service.decision()).toBeNull();
     expect(service.hasDecision()).toBe(false);
+    expect(service.shouldShowBanner()).toBe(true);
     expect(service.isAnalyticsAllowed()).toBe(false);
 
     service.accept();
     expect(service.decision()).toBe('accepted');
     expect(service.hasDecision()).toBe(true);
+    expect(service.shouldShowBanner()).toBe(false);
     expect(service.isAnalyticsAllowed()).toBe(true);
     expect(logger.events().some((e) => e.name === 'accept_cookies')).toBe(true);
 
     service.decline();
     expect(service.decision()).toBe('declined');
+    expect(service.shouldShowBanner()).toBe(false);
     expect(service.isAnalyticsAllowed()).toBe(false);
     expect(logger.events().some((e) => e.name === 'decline_cookies')).toBe(true);
 
     service.reset();
     expect(service.decision()).toBeNull();
     expect(service.hasDecision()).toBe(false);
+    expect(service.shouldShowBanner()).toBe(true);
     expect(service.isAnalyticsAllowed()).toBe(false);
   });
 
@@ -135,14 +140,17 @@ describe('CookieConsentService', () => {
     expect(service.showDecline).toBe(false);
     expect(service.decision()).toBeNull();
     expect(service.hasDecision()).toBe(false);
+    expect(service.shouldShowBanner()).toBe(true);
     expect(service.isAnalyticsAllowed()).toBe(true);
 
     service.decline();
     expect(service.decision()).toBe('declined');
+    expect(service.shouldShowBanner()).toBe(true);
     expect(service.isAnalyticsAllowed()).toBe(false);
 
     service.accept();
     expect(service.decision()).toBe('accepted');
+    expect(service.shouldShowBanner()).toBe(false);
     expect(service.isAnalyticsAllowed()).toBe(true);
   });
 

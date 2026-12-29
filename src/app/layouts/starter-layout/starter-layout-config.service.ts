@@ -5,6 +5,7 @@ import {
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_NAVIGATION_CONFIG,
   DEFAULT_TOP_TOOLBAR_CONFIG,
+  type FooterLinksLayout,
   type FooterLogoColorMode,
   type LogoColorMode,
   SITE_CONFIG,
@@ -51,6 +52,7 @@ export interface StarterLayoutOverrides {
   readonly footerLogoColorMode?: FooterLogoColorMode;
   readonly showCopyright?: boolean;
   readonly showFooterLanguagePicker?: boolean;
+  readonly footerLinksLayout?: FooterLinksLayout;
 }
 
 export type ResolvedStarterLayoutSettings = Required<StarterLayoutOverrides>;
@@ -104,7 +106,8 @@ export class StarterLayoutConfigService {
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
     showFooterLanguagePicker:
-      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker
+      this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,
+    footerLinksLayout: this.siteConfig.layout?.footer?.linksLayout ?? DEFAULT_FOOTER_CONFIG.linksLayout ?? 'inline'
   };
 
   readonly effective = computed<ResolvedStarterLayoutSettings>(() => ({

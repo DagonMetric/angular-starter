@@ -29,6 +29,7 @@ export type LogoColorMode = 'original' | 'monochrome';
 export type FooterLogoColorMode = LogoColorMode;
 export type FooterDividerLayout = 'center-ornament' | 'repeat' | 'full-width';
 export type FooterDividerColorMode = 'theme' | 'original';
+export type FooterLinksLayout = 'inline' | 'columns';
 
 export type SiteOrganizationType =
   | 'Organization'
@@ -68,6 +69,12 @@ export interface SiteFooterLink {
   path: string;
   external?: boolean;
   showExternalIcon?: boolean;
+}
+
+export interface SiteFooterLinkGroup {
+  id?: string;
+  titleKey?: string;
+  links: SiteFooterLink[];
 }
 
 export interface SiteLogo {
@@ -139,7 +146,9 @@ export interface SiteFooterConfig {
   logoColorMode: FooterLogoColorMode;
   showCopyright: boolean;
   showLanguagePicker: boolean;
-  links: SiteFooterLink[];
+  linksLayout?: FooterLinksLayout;
+  links?: SiteFooterLink[];
+  linkGroups?: SiteFooterLinkGroup[];
 }
 
 export interface SiteLayoutConfig {
@@ -244,7 +253,9 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   logoColorMode: 'original',
   showCopyright: true,
   showLanguagePicker: true,
-  links: []
+  linksLayout: 'inline',
+  links: [],
+  linkGroups: []
 };
 
 export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');

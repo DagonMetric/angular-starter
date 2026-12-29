@@ -590,4 +590,84 @@ describe('site-config.token', () => {
     expect(fallback.siteUrl).toBe(config.siteUrl);
     expect(fallback.allowSearchIndexing).toBe(config.allowSearchIndexing);
   });
+
+  it('validates optional footer.linkGroups and footer.linksLayout', () => {
+    const validGrouped = validateSiteConfig({
+      ...createValidSiteConfig(),
+      layout: {
+        useContentContainer: true,
+        footer: {
+          showFooter: true,
+          showDivider: true,
+          showLogo: false,
+          useWordMarkLogo: true,
+          logoColorMode: 'original',
+          showCopyright: true,
+          showLanguagePicker: true,
+          linksLayout: 'columns',
+          linkGroups: [
+            {
+              id: 'company',
+              titleKey: 'nav.footerGroupCompany',
+              links: [{ labelKey: 'nav.about', path: '/about' }]
+            },
+            {
+              id: 'legal',
+              links: [
+                { labelKey: 'nav.footerPrivacy', path: 'https://legal.example.test/privacy', external: true },
+                { labelKey: 'nav.footerCookiePreferences', path: '?open-dialog=settings&dialog-section=cookies' }
+              ]
+            }
+          ]
+        }
+      }
+    });
+
+    expect(validGrouped.layout?.footer?.linksLayout).toBe('columns');
+    expect(validGrouped.layout?.footer?.linkGroups?.length).toBe(2);
+    expect(validGrouped.layout?.footer?.links).toEqual([]);
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          useContentContainer: true,
+          footer: {
+            showFooter: true,
+            showDivider: true,
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showLanguagePicker: true,
+            linksLayout: 'grid' as 'inline',
+            linkGroups: []
+          }
+        }
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...createValidSiteConfig(),
+        layout: {
+          useContentContainer: true,
+          footer: {
+            showFooter: true,
+            showDivider: true,
+            showLogo: false,
+            useWordMarkLogo: true,
+            logoColorMode: 'original',
+            showCopyright: true,
+            showLanguagePicker: true,
+            linkGroups: [
+              {
+                links: [{ labelKey: 'nav.bad', path: 'javascript:alert(1)' }]
+              }
+            ]
+          }
+        }
+      })
+    ).toThrow(/path/);
+  });
 });
