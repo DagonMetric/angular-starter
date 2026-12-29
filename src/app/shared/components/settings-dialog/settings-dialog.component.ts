@@ -461,12 +461,12 @@ let nextSettingsDialogInstanceId = 0;
       }
 
       &--selected {
-        border-color: var(--mat-sys-primary);
+        border-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
         background-color: var(--mat-sys-secondary-container);
         color: var(--mat-sys-on-secondary-container);
 
         &:hover {
-          border-color: var(--mat-sys-primary);
+          border-color: color-mix(in srgb, var(--mat-sys-primary) 50%, transparent);
           background-color: var(--mat-sys-secondary-container);
         }
 

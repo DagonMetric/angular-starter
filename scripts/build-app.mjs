@@ -310,6 +310,135 @@ export function findCriticalFontPreloadHrefs(distBrowserDir) {
   ].sort();
 }
 
+function readHtmlAttr(tag, attrName) {
+  const regex = new RegExp(`\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i');
+  const match = regex.exec(tag);
+  return match ? (match[1] ?? match[2] ?? '').trim() : null;
+}
+
+function isSafePreloadHref(href) {
+  if (typeof href !== 'string') {
+    return false;
+  }
+  const trimmed = href.trim();
+  if (!trimmed || /[\s"'<>]/.test(trimmed)) {
+    return false;
+  }
+  return (trimmed.startsWith('/') && !trimmed.startsWith('//')) || /^https?:\/\//i.test(trimmed);
+}
+
+function inferImageMimeType(href) {
+  const cleanPath = (href.split(/[?#]/, 1)[0] ?? '').toLowerCase();
+  if (cleanPath.endsWith('.svg')) {
+    return 'image/svg+xml';
+  }
+  if (cleanPath.endsWith('.webp')) {
+    return 'image/webp';
+  }
+  if (cleanPath.endsWith('.avif')) {
+    return 'image/avif';
+  }
+  if (cleanPath.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (cleanPath.endsWith('.jpg') || cleanPath.endsWith('.jpeg')) {
+    return 'image/jpeg';
+  }
+  return undefined;
+}
+
+function invertMediaQuery(media) {
+  const trimmed = media.trim();
+  if (/^not\s+/i.test(trimmed)) {
+    return trimmed.replace(/^not\s+/i, '').trim();
+  }
+  return `not all and ${trimmed}`;
+}
+
+/**
+ * Extracts unique top-toolbar brand logo image preload candidates from rendered HTML
+ * (`<picture class="...brand-link__picture...">` or `<img class="...brand-link__logo...">`).
+ * @param {string} html
+ * @returns {Array<{ href: string, type?: string, media?: string }>}
+ */
+export function extractTopToolbarLogoPreloads(html) {
+  const headCloseIndex = html.search(/<\/head>/i);
+  const bodyHtml = headCloseIndex === -1 ? html : html.slice(headCloseIndex);
+  /** @type {Array<{ href: string, type?: string, media?: string }>} */
+  const results = [];
+  const seen = new Set();
+
+  const addCandidate = (href, type, media) => {
+    if (!isSafePreloadHref(href)) {
+      return;
+    }
+    const normalizedMedia = typeof media === 'string' && media.trim() ? media.trim() : undefined;
+    const key = `${href}|${normalizedMedia ?? ''}`;
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    const resolvedType = (typeof type === 'string' && type.trim()) || inferImageMimeType(href);
+    results.push({
+      href,
+      ...(resolvedType ? { type: resolvedType } : {}),
+      ...(normalizedMedia ? { media: normalizedMedia } : {})
+    });
+  };
+
+  const pictureRegex =
+    /<picture\b[^>]*\bclass=(?:"[^"]*\bbrand-link__picture\b[^"]*"|'[^']*\bbrand-link__picture\b[^']*')[^>]*>([\s\S]*?)<\/picture>/gi;
+  let matchedPicture = false;
+  let pictureMatch;
+  while ((pictureMatch = pictureRegex.exec(bodyHtml)) !== null) {
+    matchedPicture = true;
+    const innerHtml = pictureMatch[1] ?? '';
+    const sourceMatch = /<source\b[^>]*>/i.exec(innerHtml);
+    const imgMatch = /<img\b[^>]*>/i.exec(innerHtml);
+
+    const sourceSrcset = sourceMatch ? readHtmlAttr(sourceMatch[0], 'srcset') : null;
+    const sourceHref = sourceSrcset ? (sourceSrcset.split(',')[0]?.trim().split(/\s+/)[0] ?? null) : null;
+    const sourceMedia = sourceMatch ? readHtmlAttr(sourceMatch[0], 'media') : null;
+    const sourceType = sourceMatch ? readHtmlAttr(sourceMatch[0], 'type') : null;
+    const imgHref = imgMatch ? readHtmlAttr(imgMatch[0], 'src') : null;
+
+    if (sourceHref && sourceMedia) {
+      addCandidate(sourceHref, sourceType, sourceMedia);
+      if (imgHref && imgHref !== sourceHref) {
+        addCandidate(imgHref, undefined, invertMediaQuery(sourceMedia));
+      }
+    } else if (imgHref) {
+      addCandidate(imgHref);
+    }
+  }
+
+  if (!matchedPicture) {
+    const imgRegex = /<img\b[^>]*\bclass=(?:"[^"]*\bbrand-link__logo\b[^"]*"|'[^']*\bbrand-link__logo\b[^']*')[^>]*>/gi;
+    let imgMatch;
+    while ((imgMatch = imgRegex.exec(bodyHtml)) !== null) {
+      addCandidate(readHtmlAttr(imgMatch[0], 'src'));
+    }
+  }
+
+  return results;
+}
+
+function hasImagePreload(headHtml, href) {
+  const linkRegex = /<link\b[^>]*>/gi;
+  let match;
+  while ((match = linkRegex.exec(headHtml)) !== null) {
+    const tag = match[0];
+    if (
+      readHtmlAttr(tag, 'rel')?.toLowerCase() === 'preload' &&
+      readHtmlAttr(tag, 'as')?.toLowerCase() === 'image' &&
+      readHtmlAttr(tag, 'href') === href
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function hasModulePreload(headHtml, href) {
   const bare = href.replace(/^\//, '');
   return (
@@ -362,9 +491,19 @@ export function optimizeHtmlDocumentHead(html, options) {
     ? [options.fonts.icons, options.fonts.myanmar, options.fonts.myanmarHeading]
     : [options.fonts.icons, options.fonts.latin, options.fonts.latinHeading];
   const desiredFontHrefs = [...new Set(rawFontHrefs.filter((href) => typeof href === 'string' && href.length > 0))];
-  const preloadMarkup = desiredFontHrefs
+  const fontPreloadMarkup = desiredFontHrefs
     .map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`)
     .join('');
+
+  const logoPreloadMarkup = extractTopToolbarLogoPreloads(documentHtml)
+    .filter((item) => !hasImagePreload(workingHead, item.href))
+    .map(
+      (item) =>
+        `<link rel="preload" href="${item.href}" as="image"${item.type ? ` type="${item.type}"` : ''}${item.media ? ` media="${item.media}"` : ''}>`
+    )
+    .join('');
+
+  const preloadMarkup = `${fontPreloadMarkup}${logoPreloadMarkup}`;
 
   /** @type {string[]} */
   const seoTags = [];

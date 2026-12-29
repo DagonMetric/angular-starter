@@ -9,6 +9,7 @@ import {
   SITE_URL_DEFINE_KEY,
   buildNgBuildArgs,
   extractBuildConfiguration,
+  extractTopToolbarLogoPreloads,
   findBuiltCriticalFonts,
   findBuiltLocaleChunks,
   findCriticalFontPreloadHrefs,
@@ -291,5 +292,54 @@ describe('build-app script', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it('preloads top-toolbar brand logo images (plain img & responsive picture) idempotently without touching hero preloads', () => {
+    const emptyFonts = { icons: null, latin: null, myanmar: null };
+    const plainHtml = [
+      '<html lang="en"><head>',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<link rel="preload" href="/images/hero.webp" as="image" fetchpriority="high">',
+      '<style>body{}</style>',
+      '</head><body>',
+      '<img class="brand-link__logo brand-link__logo--wordmark" src="/images/wordmark-logo-22h.svg">',
+      '<img class="brand-link__logo brand-link__logo--wordmark" src="/images/wordmark-logo-22h.svg">',
+      '<img class="site-footer__logo" src="/images/footer.svg">',
+      '</body></html>'
+    ].join('');
+
+    assert.deepEqual(extractTopToolbarLogoPreloads(plainHtml), [
+      { href: '/images/wordmark-logo-22h.svg', type: 'image/svg+xml' }
+    ]);
+
+    const optimized = optimizeHtmlDocumentHead(plainHtml, { fonts: emptyFonts });
+    assert.ok(
+      optimized.includes('<link rel="preload" href="/images/wordmark-logo-22h.svg" as="image" type="image/svg+xml">')
+    );
+    assert.ok(optimized.includes('<link rel="preload" href="/images/hero.webp" as="image" fetchpriority="high">'));
+    assert.ok(!optimized.includes('href="/images/footer.svg"'));
+    assert.ok(optimized.indexOf('href="/images/wordmark-logo-22h.svg"') < optimized.indexOf('<style>'));
+    assert.equal(optimizeHtmlDocumentHead(optimized, { fonts: emptyFonts }), optimized);
+
+    const pictureHtml = [
+      '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{}</style></head><body>',
+      '<picture class="brand-link__picture">',
+      '<source media="(max-width: 767.98px)" srcset="/images/logo-32h.svg" type="image/svg+xml">',
+      '<img class="brand-link__logo" src="/images/wordmark-logo-22h.svg">',
+      '</picture></body></html>'
+    ].join('');
+
+    const optimizedPicture = optimizeHtmlDocumentHead(pictureHtml, { fonts: emptyFonts });
+    assert.ok(
+      optimizedPicture.includes(
+        '<link rel="preload" href="/images/logo-32h.svg" as="image" type="image/svg+xml" media="(max-width: 767.98px)">'
+      )
+    );
+    assert.ok(
+      optimizedPicture.includes(
+        '<link rel="preload" href="/images/wordmark-logo-22h.svg" as="image" type="image/svg+xml" media="not all and (max-width: 767.98px)">'
+      )
+    );
+    assert.equal(optimizeHtmlDocumentHead(optimizedPicture, { fonts: emptyFonts }), optimizedPicture);
   });
 });

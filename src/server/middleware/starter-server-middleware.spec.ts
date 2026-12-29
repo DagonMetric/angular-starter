@@ -22,7 +22,12 @@ import {
   shouldCompressResponse
 } from './compression.middleware';
 import { createErrorHandlerMiddleware } from './error-handler.middleware';
-import { discoverBuiltCriticalFonts, discoverBuiltLocaleChunks, optimizeHtmlHead } from './html-head.middleware';
+import {
+  discoverBuiltCriticalFonts,
+  discoverBuiltLocaleChunks,
+  extractTopToolbarLogoPreloads,
+  optimizeHtmlHead
+} from './html-head.middleware';
 import { createRedirectsMiddleware } from './redirects.middleware';
 import {
   CSP_NONCE_PLACEHOLDER,
@@ -808,5 +813,55 @@ describe('Express SSR middleware', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it('auto-preloads configured top-toolbar brand logo (plain img and responsive picture) without duplicating existing preloads', () => {
+    const emptyFonts = { icons: null, latin: null, myanmar: null };
+    const plainLogoHtml = [
+      '<!doctype html><html lang="en"><head>',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<link rel="preload" href="/images/hero.webp" as="image" fetchpriority="high">',
+      '<style>body{}</style>',
+      '</head><body>',
+      '<header><img class="brand-link__logo brand-link__logo--wordmark" src="/images/wordmark-logo-22h.svg" width="128" height="22">',
+      '<img class="brand-link__logo brand-link__logo--wordmark" src="/images/wordmark-logo-22h.svg" width="128" height="22"></header>',
+      '<footer><img class="site-footer__logo" src="/images/footer-only.svg" width="26" height="32"></footer>',
+      '</body></html>'
+    ].join('');
+
+    expect(extractTopToolbarLogoPreloads(plainLogoHtml)).toEqual([
+      { href: '/images/wordmark-logo-22h.svg', type: 'image/svg+xml' }
+    ]);
+
+    const optimized = optimizeHtmlHead(plainLogoHtml, { fonts: emptyFonts });
+    expect(optimized).toContain(
+      '<link rel="preload" href="/images/wordmark-logo-22h.svg" as="image" type="image/svg+xml">'
+    );
+    expect(optimized).toContain('<link rel="preload" href="/images/hero.webp" as="image" fetchpriority="high">');
+    expect(optimized).not.toContain('href="/images/footer-only.svg"');
+    expect(optimized.indexOf('href="/images/wordmark-logo-22h.svg"')).toBeLessThan(optimized.indexOf('<style>'));
+    // Idempotent on second pass
+    expect(optimizeHtmlHead(optimized, { fonts: emptyFonts })).toBe(optimized);
+
+    const pictureLogoHtml = [
+      '<!doctype html><html lang="en"><head>',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<style>body{}</style>',
+      '</head><body>',
+      '<picture class="brand-link__picture">',
+      '<source media="(max-width: 767.98px)" srcset="/images/logo-32h.svg" type="image/svg+xml">',
+      '<img class="brand-link__logo brand-link__logo--wordmark" src="/images/wordmark-logo-22h.svg">',
+      '</picture>',
+      '</body></html>'
+    ].join('');
+
+    const optimizedPicture = optimizeHtmlHead(pictureLogoHtml, { fonts: emptyFonts });
+    expect(optimizedPicture).toContain(
+      '<link rel="preload" href="/images/logo-32h.svg" as="image" type="image/svg+xml" media="(max-width: 767.98px)">'
+    );
+    expect(optimizedPicture).toContain(
+      '<link rel="preload" href="/images/wordmark-logo-22h.svg" as="image" type="image/svg+xml" media="not all and (max-width: 767.98px)">'
+    );
+    expect(optimizeHtmlHead(optimizedPicture, { fonts: emptyFonts })).toBe(optimizedPicture);
   });
 });
