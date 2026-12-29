@@ -5,7 +5,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
 ## 1. Requirements
 
 1. **Unified Appearance & Language Controls**:
-   - **Color Mode (`color-mode`)**: Horizontal pill toggle buttons for `COLOR_MODES` (`light`, `dark`, `system`) with active `check` icon and `aria-pressed` state via `ColorModeService`.
+   - **Color Mode (`color-mode`)**: 3-column CSS-only visual theme radio cards (`.settings-dialog__theme-grid` / `.settings-dialog__theme-card`) backed by native `<input type="radio">` elements for `COLOR_MODES` (`light`, `dark`, `system`), each pairing a light/dark/split mini preview swatch, mode icon, active `check` badge, and localized label underneath via `ColorModeService` (0 KB extra JS, native arrow-key navigation, single-row mobile fit at `320px`).
    - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks` + `[displayWith]="formatTextSizeThumb"` so localized `aria-valuetext` stays synchronized with slider movement and live language switches) paired with clickable icon stops (`small`, `default`, `large`) inside the single `role="group"` section container (`aria-labelledby` + `aria-describedby`, avoiding nested duplicate group announcements) via `TextSizeService`.
    - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons (with WCAG 3.1.2 `[attr.lang]="lang.code"` on each native label) when `supportedLanguages.length <= 2`, and reuses the lightweight `<app-language-switcher variant="select" [fullWidth]="true" [ariaDescribedBy]="ids.languageDesc" />` when `supportedLanguages.length > 2` (keeping `@angular/material/select` and `@angular/material/form-field` out of the settings dialog chunk). Exposes `[attr.aria-busy]` while `LanguageService.isLoading()` is active.
 2. **Analytics Cookie Consent Toggle (`cookies`)**:
@@ -83,7 +83,7 @@ Tests live in:
 | `appearance.settings.close`                 | Close icon button `aria-label`                                                      |
 | `appearance.colorMode.label`                | Color mode group heading                                                            |
 | `appearance.colorMode.description`          | Color mode helper description                                                       |
-| `appearance.colorMode.{light,dark,system}`  | Color mode button labels                                                            |
+| `appearance.colorMode.{light,dark,system}`  | Color mode radio card labels                                                        |
 | `appearance.textSize.label`                 | Text size group heading & slider `aria-label`                                       |
 | `appearance.textSize.description`           | Text size helper description                                                        |
 | `appearance.textSize.{small,default,large}` | Text size slider stop labels & `aria-valuetext`                                     |

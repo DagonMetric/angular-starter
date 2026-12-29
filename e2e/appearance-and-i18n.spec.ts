@@ -26,7 +26,7 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     await expect(dialog).toBeVisible();
 
     // Switch color mode to Dark
-    await dialog.getByRole('button', { name: 'Dark' }).click();
+    await dialog.getByRole('radio', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
 
     // Switch text size to Large

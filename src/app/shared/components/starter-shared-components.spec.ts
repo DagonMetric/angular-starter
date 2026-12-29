@@ -184,7 +184,7 @@ describe('Shared UI Components', () => {
     }
   });
 
-  it('renders SettingsDialogComponent with unified Appearance & language section, horizontal toggle buttons, and text size slider', () => {
+  it('renders SettingsDialogComponent with unified Appearance & language section, visual color mode radio cards, and text size slider', () => {
     const fixture = TestBed.createComponent(SettingsDialogComponent);
     fixture.detectChanges();
 
@@ -210,6 +210,7 @@ describe('Shared UI Components', () => {
     expect(textSizeGroup?.getAttribute('aria-labelledby')).toBeTruthy();
     expect(textSizeGroup?.getAttribute('aria-describedby')).toBeTruthy();
     expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('role')).toBeNull();
+    expect(el.querySelector('.settings-dialog__theme-grid')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('.settings-dialog__button-group')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('app-language-switcher')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
@@ -217,12 +218,17 @@ describe('Shared UI Components', () => {
     const sliderInput = el.querySelector<HTMLInputElement>('input[matSliderThumb]');
     expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Default');
 
-    const toggleButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
-    const darkBtn = toggleButtons.find((btn) => btn.textContent.includes('Dark'));
-    darkBtn?.click();
+    const colorModeCards = Array.from(el.querySelectorAll<HTMLLabelElement>('.settings-dialog__theme-card'));
+    expect(colorModeCards.length).toBe(3);
+    const darkCard = colorModeCards.find((card) => card.textContent.includes('Dark'));
+    const darkRadio = darkCard?.querySelector<HTMLInputElement>('input[type="radio"]');
+    expect(darkRadio?.value).toBe('dark');
+    darkRadio?.click();
     fixture.detectChanges();
     expect(TestBed.inject(ColorModeService).mode()).toBe('dark');
-    expect(darkBtn?.querySelector('.settings-dialog__check-icon')?.textContent.trim()).toBe('check');
+    expect(darkRadio?.checked).toBe(true);
+    expect(darkCard?.classList.contains('settings-dialog__theme-card--selected')).toBe(true);
+    expect(darkCard?.querySelector('.settings-dialog__theme-check')?.textContent.trim()).toBe('check');
 
     const smallStop = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__slider-stop')).find((btn) =>
       btn.textContent.includes('Small')
@@ -232,6 +238,7 @@ describe('Shared UI Components', () => {
     expect(TestBed.inject(TextSizeService).textSize()).toBe('small');
     expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Small');
 
+    const toggleButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
     const myBtn = toggleButtons.find((btn) => btn.textContent.includes('မြန်မာ'));
     expect(myBtn?.querySelector('span[lang="my"]')?.textContent.trim()).toBe('မြန်မာ');
     myBtn?.click();

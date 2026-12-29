@@ -106,21 +106,36 @@ let nextSettingsDialogInstanceId = 0;
               {{ labels().colorModeDescription }}
             </p>
 
-            <div class="settings-dialog__button-group">
+            <div class="settings-dialog__theme-grid">
               @for (option of colorModeOptions(); track option.value) {
-                <button
-                  type="button"
-                  class="settings-dialog__toggle-btn"
-                  [class.settings-dialog__toggle-btn--selected]="colorModeService.mode() === option.value"
-                  [attr.aria-pressed]="colorModeService.mode() === option.value"
-                  (click)="selectColorMode(option.value)"
+                <label
+                  class="settings-dialog__theme-card"
+                  [class.settings-dialog__theme-card--selected]="colorModeService.mode() === option.value"
                 >
-                  @if (colorModeService.mode() === option.value) {
-                    <mat-icon class="settings-dialog__check-icon" aria-hidden="true">check</mat-icon>
-                  }
-                  <mat-icon class="settings-dialog__option-icon" aria-hidden="true">{{ option.icon }}</mat-icon>
-                  <span>{{ option.label }}</span>
-                </button>
+                  <input
+                    type="radio"
+                    class="settings-dialog__theme-input"
+                    [name]="ids.colorModeRadioGroup"
+                    [value]="option.value"
+                    [checked]="colorModeService.mode() === option.value"
+                    (change)="selectColorMode(option.value)"
+                  />
+                  <span
+                    class="settings-dialog__theme-swatch"
+                    [class.settings-dialog__theme-swatch--light]="option.value === 'light'"
+                    [class.settings-dialog__theme-swatch--dark]="option.value === 'dark'"
+                    [class.settings-dialog__theme-swatch--system]="option.value === 'system'"
+                    aria-hidden="true"
+                  >
+                    <mat-icon class="settings-dialog__theme-icon">{{ option.icon }}</mat-icon>
+                    @if (colorModeService.mode() === option.value) {
+                      <span class="settings-dialog__theme-badge">
+                        <mat-icon class="settings-dialog__theme-check">check</mat-icon>
+                      </span>
+                    }
+                  </span>
+                  <span class="settings-dialog__theme-label">{{ option.label }}</span>
+                </label>
               }
             </div>
           </div>
@@ -409,6 +424,144 @@ let nextSettingsDialogInstanceId = 0;
       line-height: 0.875rem;
     }
 
+    .settings-dialog__theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--app-space-2);
+      padding-top: var(--app-space-1);
+    }
+
+    .settings-dialog__theme-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--app-space-2);
+      min-width: 0;
+      padding: var(--app-space-2);
+      border: 1.5px solid var(--mat-sys-outline-variant);
+      border-radius: var(--app-radius-md);
+      background-color: var(--mat-sys-surface-container-low);
+      color: var(--mat-sys-on-surface);
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color var(--app-transition-fast),
+        border-color var(--app-transition-fast),
+        color var(--app-transition-fast);
+
+      &:hover {
+        border-color: var(--mat-sys-outline);
+        background-color: var(--mat-sys-surface-container-high);
+      }
+
+      &:has(.settings-dialog__theme-input:focus-visible) {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+      }
+
+      &--selected {
+        border-color: var(--mat-sys-primary);
+        background-color: var(--mat-sys-secondary-container);
+        color: var(--mat-sys-on-secondary-container);
+
+        &:hover {
+          border-color: var(--mat-sys-primary);
+          background-color: var(--mat-sys-secondary-container);
+        }
+
+        .settings-dialog__theme-label {
+          font-weight: 600;
+        }
+      }
+    }
+
+    .settings-dialog__theme-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .settings-dialog__theme-swatch {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 2.75rem;
+      border: 1px solid color-mix(in srgb, var(--mat-sys-outline) 35%, transparent);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      pointer-events: none;
+
+      &--light {
+        background: linear-gradient(180deg, #e8edf4 0 28%, #ffffff 28% 100%);
+        color: #1f2937;
+      }
+
+      &--dark {
+        background: linear-gradient(180deg, #252b37 0 28%, #141820 28% 100%);
+        color: #f1f5f9;
+      }
+
+      &--system {
+        background: linear-gradient(135deg, #ffffff 0 50%, #141820 50% 100%);
+
+        .settings-dialog__theme-icon {
+          padding: 3px;
+          border-radius: 50%;
+          box-sizing: content-box;
+          background-color: var(--mat-sys-surface-container-highest);
+          color: var(--mat-sys-on-surface);
+        }
+      }
+    }
+
+    .settings-dialog__theme-icon {
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      line-height: 1.25rem;
+    }
+
+    .settings-dialog__theme-badge {
+      position: absolute;
+      top: 4px;
+      inset-inline-end: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 50%;
+      background-color: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary);
+    }
+
+    .settings-dialog__theme-check {
+      font-size: 0.75rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      line-height: 0.75rem;
+    }
+
+    .settings-dialog__theme-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+
+      &:lang(my) {
+        line-height: 1.55;
+      }
+    }
+
     .settings-dialog__button-group {
       display: flex;
       flex-wrap: wrap;
@@ -456,8 +609,7 @@ let nextSettingsDialogInstanceId = 0;
       }
     }
 
-    .settings-dialog__check-icon,
-    .settings-dialog__option-icon {
+    .settings-dialog__check-icon {
       flex-shrink: 0;
       font-size: 1.125rem;
       width: 1.125rem;
@@ -531,17 +683,25 @@ let nextSettingsDialogInstanceId = 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .settings-dialog__group {
+      .settings-dialog__group,
+      .settings-dialog__theme-card {
         transition: none;
       }
     }
 
     @media (forced-colors: active) {
+      .settings-dialog__theme-card--selected,
       .settings-dialog__toggle-btn--selected {
         border: 2px solid Highlight;
         forced-color-adjust: none;
         background-color: Highlight;
         color: HighlightText;
+      }
+
+      .settings-dialog__theme-badge {
+        forced-color-adjust: none;
+        background-color: HighlightText;
+        color: Highlight;
       }
 
       .settings-dialog__group--highlighted {
@@ -572,6 +732,7 @@ export class SettingsDialogComponent {
     appearanceHeading: `${this.idPrefix}-appearance-heading`,
     colorModeHeading: `${this.idPrefix}-color-mode-heading`,
     colorModeDesc: `${this.idPrefix}-color-mode-desc`,
+    colorModeRadioGroup: `${this.idPrefix}-color-mode-radio-group`,
     textSizeHeading: `${this.idPrefix}-text-size-heading`,
     textSizeDesc: `${this.idPrefix}-text-size-desc`,
     languageHeading: `${this.idPrefix}-language-heading`,
