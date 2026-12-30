@@ -126,7 +126,7 @@ export class ScreenTrackingService {
       return null;
     }
 
-    let current: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
+    let current = this.router.routerState.snapshot.root;
     while (current.firstChild) {
       current = current.firstChild;
     }

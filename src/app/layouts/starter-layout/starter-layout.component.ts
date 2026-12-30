@@ -1361,7 +1361,7 @@ export class StarterLayoutComponent {
   }
 
   private resolveRouteFullBleedMain(root?: ActivatedRouteSnapshot | null): boolean {
-    let current: ActivatedRouteSnapshot | null = root ?? this.activatedRoute?.snapshot ?? null;
+    let current = root ?? this.activatedRoute?.snapshot ?? null;
     let fullBleed = false;
     while (current) {
       if (typeof current.data['fullBleedMain'] === 'boolean') {
@@ -1373,7 +1373,7 @@ export class StarterLayoutComponent {
   }
 
   private resolveRouteShowNavIn(root?: ActivatedRouteSnapshot | null): TopNavLocation | undefined {
-    let current: ActivatedRouteSnapshot | null = root ?? this.activatedRoute?.snapshot ?? null;
+    let current = root ?? this.activatedRoute?.snapshot ?? null;
     let resolved: TopNavLocation | undefined;
     while (current) {
       const rawShowNavIn: unknown = current.data['showNavIn'];

@@ -39,7 +39,7 @@ const CHUNK_LOAD_ERROR_PATTERNS: readonly RegExp[] = [
 ];
 
 export function unwrapError(error: unknown): unknown {
-  let current: unknown = error;
+  let current = error;
 
   for (let depth = 0; depth < 3; depth += 1) {
     if (!current || typeof current !== 'object' || current instanceof Error) {
