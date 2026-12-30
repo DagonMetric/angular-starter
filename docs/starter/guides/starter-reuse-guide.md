@@ -62,7 +62,7 @@ Edit `src/app/config/` (the single source of truth for project-specific settings
 - **Theme palettes & backgrounds**: Run `npm run theme:color` (interactive or with `--primary`, `--tertiary`, `--light-bg`, `--dark-bg`, `--dry-run`) to apply hex colors or built-in Angular Material M3 palette names and automatically sync `src/app/styles/_theme.scss`, `src/app/styles/_theme-colors.scss`, `src/index.html` (theme-color meta tags + inline anti-FOUC script), and `public/manifest.webmanifest`. See [ui-ux-design-system.md](../specs/ui-ux-design-system.md) (Theme Color CLI) for the full list of built-in palettes, flags, and examples.
 - **Fonts & typography**: Edit `src/app/styles/_fonts.scss` and `_typography.scss` if custom fonts or locale scripts are needed. Never edit the reusable SCSS foundation files (`_base.scss`, `_mixins.scss`, `_print.scss`, `_text-size.scss`, `_tokens.scss`) directly in a derived project.
 - **Source media**: Place editable source media files in `media-files/` (`icons/`, `logos/`, `social-preview/`).
-- **Static brand assets**: Replace served static assets (`favicon.ico`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
+- **Static brand assets**: Replace served static assets (`favicon.ico`, `icons/favicon-96x96.png`, `icons/favicon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/apple-touch-icon.png`, `images/logo-32h.svg`, `images/wordmark-logo-22h.svg`, `images/logo-512.png`, `images/og-image-wide.jpg`) in `public/`.
 
 ## 5. Keep Docs & AI Agent Files Cleanly Separated
 
