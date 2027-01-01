@@ -104,17 +104,18 @@ a {
   background-color: light-dark(var(--mat-sys-surface-container-high), var(--mat-sys-surface-container-highest));
   border: 1px solid
     light-dark(var(--mat-sys-outline-variant), color-mix(in srgb, var(--mat-sys-outline) 55%, transparent));
-  overflow-x: hidden;
+  overflow-x: clip;
   box-shadow:
     0 16px 40px color-mix(in srgb, var(--mat-sys-shadow) 36%, transparent),
     0 4px 12px color-mix(in srgb, var(--mat-sys-shadow) 22%, transparent);
 
   &:has(.mat-mdc-dialog-content) {
-    overflow: hidden;
+    overflow: clip;
   }
 }
 
 .mat-mdc-dialog-container .mat-mdc-dialog-content {
+  position: relative;
   background-color: inherit;
   flex: 1 1 auto;
   min-height: 0;

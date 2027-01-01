@@ -325,6 +325,7 @@ let nextSettingsDialogInstanceId = 0;
     }
 
     .settings-dialog__body {
+      position: relative;
       display: block;
       padding: var(--app-dialog-content-padding);
     }
@@ -881,13 +882,9 @@ export class SettingsDialogComponent {
     const prefersReducedMotion =
       typeof this.windowRef?.matchMedia === 'function' &&
       this.windowRef.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
 
-    if (typeof sectionEl.scrollIntoView === 'function') {
-      sectionEl.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'center'
-      });
-    }
+    this.scrollSectionIntoDialogBody(sectionEl, behavior);
 
     sectionEl.focus({ preventScroll: true });
 
@@ -907,6 +904,38 @@ export class SettingsDialogComponent {
       this.highlightedSection.set(null);
       this.highlightTimer = null;
     }, SETTINGS_DIALOG_HIGHLIGHT_DURATION_MS);
+  }
+
+  private scrollSectionIntoDialogBody(sectionEl: HTMLElement, behavior: ScrollBehavior): void {
+    const scrollContainer = this.hostElement.nativeElement.querySelector<HTMLElement>('.settings-dialog__body');
+    if (!scrollContainer) {
+      if (typeof sectionEl.scrollIntoView === 'function') {
+        sectionEl.scrollIntoView({ behavior, block: 'nearest' });
+      }
+      return;
+    }
+
+    const maxScrollTop = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+    if (maxScrollTop <= 0) {
+      return;
+    }
+
+    const containerRect = scrollContainer.getBoundingClientRect();
+    const sectionRect = sectionEl.getBoundingClientRect();
+    const scaleY =
+      scrollContainer.clientHeight > 0 && containerRect.height > 0
+        ? containerRect.height / scrollContainer.clientHeight
+        : 1;
+    const sectionTopInContainer = scrollContainer.scrollTop + (sectionRect.top - containerRect.top) / scaleY;
+    const sectionHeight = sectionRect.height / scaleY;
+    const centeredTop = sectionTopInContainer - (scrollContainer.clientHeight - sectionHeight) / 2;
+    const targetTop = Math.max(0, Math.min(maxScrollTop, centeredTop));
+
+    if (typeof scrollContainer.scrollTo === 'function') {
+      scrollContainer.scrollTo({ top: targetTop, behavior });
+    } else {
+      scrollContainer.scrollTop = targetTop;
+    }
   }
 
   protected selectColorMode(mode: ColorMode): void {

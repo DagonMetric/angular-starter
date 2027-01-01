@@ -142,6 +142,47 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.locator('[data-settings-section="cookies"]')).toBeFocused();
+    await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+
+    // Dialog surface must never scroll (header stays pinned, no blank gap below body, scrolling up reaches top)
+    const dialogGeometry = await page.evaluate(() => {
+      const surface = document.querySelector<HTMLElement>('.mat-mdc-dialog-surface');
+      const header = document.querySelector<HTMLElement>('.settings-dialog__header');
+      const body = document.querySelector<HTMLElement>('.settings-dialog__body');
+      const appearanceTitle = document.querySelector<HTMLElement>('.settings-dialog__section-title');
+      if (!surface || !header || !body || !appearanceTitle) {
+        return null;
+      }
+
+      const sr = surface.getBoundingClientRect();
+      const hr = header.getBoundingClientRect();
+      const br = body.getBoundingClientRect();
+      const surfaceScrollTop = surface.scrollTop;
+      const surfaceOverflowY = surface.scrollHeight - surface.clientHeight;
+      const bodyBottomGap = Math.round(sr.bottom - br.bottom);
+      const headerVisibleOnOpen = hr.top >= sr.top - 1 && hr.bottom <= sr.bottom + 1;
+
+      body.scrollTop = 0;
+      const hrAfter = header.getBoundingClientRect();
+      const brAfter = body.getBoundingClientRect();
+      const arAfter = appearanceTitle.getBoundingClientRect();
+
+      return {
+        surfaceScrollTop,
+        surfaceOverflowY,
+        bodyBottomGap,
+        headerVisibleOnOpen,
+        headerVisibleAfterScrollUp: hrAfter.top >= sr.top - 1 && hrAfter.bottom <= sr.bottom + 1,
+        appearanceVisibleAfterScrollUp: arAfter.top >= brAfter.top - 1 && arAfter.top >= sr.top - 1
+      };
+    });
+    expect(dialogGeometry).not.toBeNull();
+    expect(dialogGeometry?.surfaceScrollTop).toBe(0);
+    expect(dialogGeometry?.surfaceOverflowY).toBeLessThanOrEqual(1);
+    expect(dialogGeometry?.bodyBottomGap).toBeLessThanOrEqual(2);
+    expect(dialogGeometry?.headerVisibleOnOpen).toBe(true);
+    expect(dialogGeometry?.headerVisibleAfterScrollUp).toBe(true);
+    expect(dialogGeometry?.appearanceVisibleAfterScrollUp).toBe(true);
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

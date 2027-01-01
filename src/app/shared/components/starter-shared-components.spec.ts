@@ -728,6 +728,87 @@ describe('Shared UI Components', () => {
     }
   });
 
+  it('scrolls only .settings-dialog__body (never ancestor scrollIntoView) when focusing a section, normalizing open-animation scale', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
+        provideSiteConfig({
+          ...createTestSiteConfig(),
+          cookieConsent: {
+            enabled: true,
+            showDecline: true,
+            learnMorePath: 'https://example.com/privacy#cookies',
+            position: 'right',
+            useInverseColorMode: true
+          }
+        }),
+        provideTranslations({
+          en: {
+            'settings.title': 'Settings',
+            'common.opensInNewTab': 'opens in a new tab',
+            'appearance.settings.title': 'Appearance & language',
+            'appearance.settings.close': 'Close settings',
+            'appearance.language': 'Language',
+            'appearance.language.description': 'Select language.',
+            'appearance.colorMode.label': 'Color mode',
+            'appearance.colorMode.description': 'Choose theme.',
+            'appearance.colorMode.light': 'Light',
+            'appearance.colorMode.dark': 'Dark',
+            'appearance.colorMode.system': 'System',
+            'appearance.textSize.label': 'Text size',
+            'appearance.textSize.description': 'Adjust scale.',
+            'appearance.textSize.small': 'Small',
+            'appearance.textSize.default': 'Default',
+            'appearance.textSize.large': 'Large',
+            'cookieConsent.title': 'Cookie preferences',
+            'cookieConsent.analytics.label': 'Analytics cookies',
+            'cookieConsent.analytics.description': 'Allow analytics.',
+            'cookieConsent.learnMore': 'Learn more'
+          }
+        }),
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(SettingsDialogComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const bodyEl = el.querySelector<HTMLElement>('.settings-dialog__body');
+    const cookiesGroup = el.querySelector<HTMLElement>('[data-settings-section="cookies"]');
+    expect(bodyEl).not.toBeNull();
+    expect(cookiesGroup).not.toBeNull();
+    if (!bodyEl || !cookiesGroup) {
+      return;
+    }
+
+    // Simulate a 0.8x MatDialog open-animation transform scale on a scrollable dialog body
+    Object.defineProperty(bodyEl, 'clientHeight', { value: 500, configurable: true });
+    Object.defineProperty(bodyEl, 'scrollHeight', { value: 800, configurable: true });
+    bodyEl.scrollTop = 0;
+    vi.spyOn(bodyEl, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      height: 400
+    } as DOMRect);
+    vi.spyOn(cookiesGroup, 'getBoundingClientRect').mockReturnValue({
+      top: 100 + 650 * 0.8,
+      height: 120 * 0.8
+    } as DOMRect);
+
+    const scrollToSpy = vi.fn();
+    bodyEl.scrollTo = scrollToSpy;
+    const scrollIntoViewSpy = vi.fn();
+    cookiesGroup.scrollIntoView = scrollIntoViewSpy;
+
+    fixture.componentInstance.focusSection('cookies');
+    fixture.detectChanges();
+
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+    expect(scrollToSpy).toHaveBeenCalledTimes(1);
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 300, behavior: 'smooth' });
+  });
+
   it('preserves #fragment in SettingsDialogComponent learnMorePath without URL-encoding the hash', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
