@@ -40,6 +40,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topToolbarLogoSheenCountSchema = union([literal(0), literal(1), literal(2), literal(3)]);
   const topToolbarNavPositionSchema = zEnum(['content-container-left', 'content-container-right']);
   const secondaryToolbarNavPositionSchema = zEnum(['toolbar-left', 'content-container-left']);
+  const toolbarStickyModeSchema = union([boolean(), literal('scroll-up')]);
   const topToolbarBrandPositionSchema = zEnum([
     'toolbar-left',
     'beside-content-container',
@@ -154,7 +155,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topToolbarConfigSchema = object({
     brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
     navPosition: topToolbarNavPositionSchema.default('content-container-left'),
-    sticky: boolean().default(true),
+    sticky: toolbarStickyModeSchema.default(true),
     useWordMarkLogo: boolean().default(true),
     useCompactLogoOnMobile: topToolbarCompactLogoBreakpointSchema.default('none'),
     logoColorMode: logoColorModeSchema.default('original'),
@@ -171,7 +172,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
 
   const secondaryToolbarConfigSchema = object({
     navPosition: secondaryToolbarNavPositionSchema.default('content-container-left'),
-    sticky: boolean().default(true)
+    sticky: toolbarStickyModeSchema.default(true)
   });
 
   const siteFooterDividerSchema = object({

@@ -15,11 +15,11 @@
 <div
   class="layout-shell"
   [class.layout-shell--fluid]="!effectiveUseContentContainer()"
-  [class.layout-shell--no-sticky-header]="!effectiveTopToolbarSticky() && !hasStickySecondaryToolbar()"
-  [class.layout-shell--sticky-secondary-only]="!effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
-  [class.layout-shell--sticky-both]="effectiveTopToolbarSticky() && hasStickySecondaryToolbar()"
-  [class.layout-shell--mobile-secondary-sticky-both]="hasStickyMobileSecondaryToolbar() && effectiveTopToolbarSticky()"
-  [class.layout-shell--mobile-secondary-sticky-solo]="hasStickyMobileSecondaryToolbar() && !effectiveTopToolbarSticky()"
+  [class.layout-shell--no-sticky-header]="!isTopToolbarSticky() && !hasStickySecondaryToolbar()"
+  [class.layout-shell--sticky-secondary-only]="!isTopToolbarSticky() && hasStickySecondaryToolbar()"
+  [class.layout-shell--sticky-both]="isTopToolbarSticky() && hasStickySecondaryToolbar()"
+  [class.layout-shell--mobile-secondary-sticky-both]="hasStickyMobileSecondaryToolbar() && isTopToolbarSticky()"
+  [class.layout-shell--mobile-secondary-sticky-solo]="hasStickyMobileSecondaryToolbar() && !isTopToolbarSticky()"
   [class.layout-shell--mobile-nav-bp-tablet]="
     hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'
   "
@@ -27,7 +27,21 @@
     hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
   "
 >
-  <header class="layout-header no-print" [class.layout-header--sticky]="effectiveTopToolbarSticky()">
+  <header
+    #layoutHeader
+    class="layout-header no-print"
+    [class.layout-header--sticky]="isTopToolbarSticky()"
+    [class.layout-header--scroll-up]="isTopToolbarScrollUp()"
+    [class.layout-header--scroll-up-hidden]="isHeaderScrollUpHidden() && !isHeaderScrollUpTopbarOnly()"
+    [class.layout-header--scroll-up-topbar-only]="isHeaderScrollUpHidden() && isHeaderScrollUpTopbarOnly()"
+    [class.layout-header--mobile-secondary]="hasMobileSecondaryToolbar()"
+    [class.layout-header--defer-shadow]="isHeaderDeferringShadow()"
+    [class.layout-header--defer-shadow-mobile]="isHeaderDeferringMobileShadow()"
+    [class.layout-header--mobile-bp-tablet]="hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'"
+    [class.layout-header--mobile-bp-desktop]="
+      hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
+    "
+  >
     <mat-toolbar
       #topbar
       class="topbar"
@@ -39,12 +53,16 @@
       [class.topbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.topbar--with-secondary]="hasSecondaryToolbar()"
       [class.topbar--with-non-sticky-secondary]="
-        effectiveTopToolbarSticky() && hasSecondaryToolbar() && !effectiveSecondaryToolbarSticky()
+        isTopToolbarSticky() &&
+        hasSecondaryToolbar() &&
+        (!isSecondaryToolbarSticky() || isSecondaryToolbarScrollUpHidden())
       "
       [class.topbar--mobile-nav-menu]="hasMobileNavMenu()"
       [class.topbar--mobile-nav-secondary]="hasMobileSecondaryToolbar()"
       [class.topbar--mobile-nav-secondary-non-sticky]="
-        hasMobileSecondaryToolbar() && effectiveTopToolbarSticky() && !effectiveSecondaryToolbarSticky()
+        hasMobileSecondaryToolbar() &&
+        isTopToolbarSticky() &&
+        (!isSecondaryToolbarSticky() || isSecondaryToolbarScrollUpHidden())
       "
       [class.topbar--mobile-nav-bp-tablet]="
         (hasMobileNavMenu() || hasMobileSecondaryToolbar()) && effectiveMobileNavBreakpoint() === 'tablet'
@@ -217,12 +235,12 @@
       </div>
     </mat-toolbar>
 
-    @if (hasRenderedSecondaryToolbar() && effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()) {
+    @if (isSecondaryToolbarInsideHeader()) {
       <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
     }
   </header>
 
-  @if (hasRenderedSecondaryToolbar() && (!effectiveTopToolbarSticky() || !effectiveSecondaryToolbarSticky())) {
+  @if (hasRenderedSecondaryToolbar() && !isSecondaryToolbarInsideHeader()) {
     <ng-container [ngTemplateOutlet]="secondaryToolbarTpl" />
   }
 
@@ -348,8 +366,12 @@
 
   <ng-template #secondaryToolbarTpl>
     <mat-toolbar
+      #secondaryToolbar
       class="secondary-toolbar no-print"
-      [class.secondary-toolbar--sticky-solo]="!effectiveTopToolbarSticky() && effectiveSecondaryToolbarSticky()"
+      [class.secondary-toolbar--sticky-solo]="isSecondaryToolbarStickySolo()"
+      [class.secondary-toolbar--sticky-below-topbar]="isSecondaryToolbarStickyBelowTopbar()"
+      [class.secondary-toolbar--scroll-up]="isSecondaryToolbarScrollUp() && !isSecondaryToolbarInsideHeader()"
+      [class.secondary-toolbar--scroll-up-hidden]="isSecondaryToolbarScrollUpHidden()"
       [class.secondary-toolbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.secondary-toolbar--mobile-fallback]="hasMobileSecondaryToolbar()"
       [class.secondary-toolbar--mobile-bp-tablet]="

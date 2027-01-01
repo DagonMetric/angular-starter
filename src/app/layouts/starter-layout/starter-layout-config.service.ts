@@ -10,6 +10,7 @@ import {
   type LogoColorMode,
   SITE_CONFIG,
   type SecondaryToolbarNavPosition,
+  type ToolbarStickyMode,
   type TopNavLocation,
   type TopNavMobileBreakpoint,
   type TopNavMobileMode,
@@ -30,7 +31,7 @@ export interface StarterLayoutOverrides {
   readonly mobileNavBreakpoint?: TopNavMobileBreakpoint;
   readonly brandPosition?: TopToolbarBrandPosition;
   readonly topToolbarNavPosition?: TopToolbarNavPosition;
-  readonly topToolbarSticky?: boolean;
+  readonly topToolbarSticky?: ToolbarStickyMode;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: TopToolbarCompactLogoBreakpoint;
   readonly logoColorMode?: LogoColorMode;
@@ -44,7 +45,7 @@ export interface StarterLayoutOverrides {
   readonly collapseColorModePickerOnMobile?: boolean;
   readonly showMoreMenu?: boolean;
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
-  readonly secondaryToolbarSticky?: boolean;
+  readonly secondaryToolbarSticky?: ToolbarStickyMode;
   readonly showFooter?: boolean;
   readonly showFooterDivider?: boolean;
   readonly showFooterLogo?: boolean;

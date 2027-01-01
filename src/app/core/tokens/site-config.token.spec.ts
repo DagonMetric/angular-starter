@@ -469,6 +469,45 @@ describe('site-config.token', () => {
       layout: 'center-ornament',
       colorMode: 'original'
     });
+
+    const validBase = createValidSiteConfig();
+    const baseTopToolbar = validBase.layout?.topToolbar;
+    const baseSecondaryToolbar = validBase.layout?.secondaryToolbar;
+    if (!baseTopToolbar || !baseSecondaryToolbar) {
+      throw new Error('Expected default topToolbar and secondaryToolbar in test fixture');
+    }
+
+    const scrollUpSticky = validateSiteConfig({
+      ...validBase,
+      layout: {
+        ...validBase.layout,
+        useContentContainer: true,
+        topToolbar: {
+          ...baseTopToolbar,
+          sticky: 'scroll-up'
+        },
+        secondaryToolbar: {
+          ...baseSecondaryToolbar,
+          sticky: 'scroll-up'
+        }
+      }
+    });
+    expect(scrollUpSticky.layout?.topToolbar?.sticky).toBe('scroll-up');
+    expect(scrollUpSticky.layout?.secondaryToolbar?.sticky).toBe('scroll-up');
+
+    expect(() =>
+      validateSiteConfig({
+        ...validBase,
+        layout: {
+          ...validBase.layout,
+          useContentContainer: true,
+          topToolbar: {
+            ...baseTopToolbar,
+            sticky: 'always' as 'scroll-up'
+          }
+        }
+      })
+    ).toThrow();
   });
 
   it('rejects unsafe javascript:, data:, and protocol-relative URL schemes in nav, footer, and logo paths', () => {

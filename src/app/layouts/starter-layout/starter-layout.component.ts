@@ -33,6 +33,7 @@ import { filter } from 'rxjs';
 
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
+import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import {
   DEFAULT_FOOTER_CONFIG,
@@ -53,6 +54,7 @@ import {
   type SiteFooterLinkGroup,
   type SiteLogo,
   type SiteNavItem,
+  type ToolbarStickyMode,
   type TopNavLocation,
   type TopNavMobileBreakpoint,
   type TopNavMobileMode,
@@ -82,6 +84,8 @@ import { StarterLayoutConfigService } from './starter-layout-config.service';
 
 const MARQUEE_EDGE_BUFFER_PX = 4;
 const NAV_SCROLL_EDGE_EPSILON_PX = 2;
+const DEFAULT_TOPBAR_HEIGHT_PX = 64;
+const DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX = 44;
 const LOGO_SHEEN_INITIAL_DELAY_MS = 350;
 const LOGO_SHEEN_CYCLE_MS = 1050;
 const LOGO_SHEEN_EXIT_OFFSET_MS = 740;
@@ -201,6 +205,7 @@ export class StarterLayoutComponent {
   protected readonly siteConfig = inject(SITE_CONFIG);
   protected readonly languageService = inject(LanguageService);
   protected readonly cookieConsentService = inject(CookieConsentService);
+  private readonly scrollSpyService = inject(ScrollSpyService);
   private readonly layoutConfigService = inject(StarterLayoutConfigService);
 
   private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
@@ -268,7 +273,7 @@ export class StarterLayoutComponent {
     this.topToolbarConfig.navPosition,
     { transform: (v) => v ?? this.topToolbarConfig.navPosition }
   );
-  readonly topToolbarSticky = input<boolean, boolean | undefined>(this.topToolbarConfig.sticky, {
+  readonly topToolbarSticky = input<ToolbarStickyMode, ToolbarStickyMode | undefined>(this.topToolbarConfig.sticky, {
     transform: (v) => v ?? this.topToolbarConfig.sticky
   });
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
@@ -316,9 +321,12 @@ export class StarterLayoutComponent {
     this.secondaryToolbarConfig.navPosition,
     { transform: (v) => v ?? this.secondaryToolbarConfig.navPosition }
   );
-  readonly secondaryToolbarSticky = input<boolean, boolean | undefined>(this.secondaryToolbarConfig.sticky, {
-    transform: (v) => v ?? this.secondaryToolbarConfig.sticky
-  });
+  readonly secondaryToolbarSticky = input<ToolbarStickyMode, ToolbarStickyMode | undefined>(
+    this.secondaryToolbarConfig.sticky,
+    {
+      transform: (v) => v ?? this.secondaryToolbarConfig.sticky
+    }
+  );
   readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
     transform: (v) => v ?? this.footerConfig.showFooter
   });
@@ -358,7 +366,9 @@ export class StarterLayoutComponent {
     { transform: (v) => v ?? this.footerConfig.linkGroups ?? [] }
   );
 
+  private readonly headerRef = viewChild<ElementRef<HTMLElement>>('layoutHeader');
   private readonly topbarRef = viewChild('topbar', { read: ElementRef });
+  private readonly secondaryToolbarRef = viewChild('secondaryToolbar', { read: ElementRef });
   private readonly moreMenuTriggerRef = viewChild('moreMenuTrigger', { read: ElementRef });
   private readonly mainContentRef = viewChild<ElementRef<HTMLElement>>('mainContent');
   private readonly brandTitleWrap = viewChild<ElementRef<HTMLElement>>('brandTitleWrap');
@@ -446,9 +456,11 @@ export class StarterLayoutComponent {
     }
     return this.layoutConfigService.overrides().topToolbarNavPosition ?? this.topToolbarNavPosition();
   });
-  protected readonly effectiveTopToolbarSticky = computed(
+  protected readonly effectiveTopToolbarSticky = computed<ToolbarStickyMode>(
     () => this.layoutConfigService.overrides().topToolbarSticky ?? this.topToolbarSticky()
   );
+  protected readonly isTopToolbarSticky = computed(() => this.effectiveTopToolbarSticky() !== false);
+  protected readonly isTopToolbarScrollUp = computed(() => this.effectiveTopToolbarSticky() === 'scroll-up');
   protected readonly effectiveShowNavIcons = computed(
     () => this.layoutConfigService.overrides().showNavIcons ?? this.showNavIcons()
   );
@@ -472,8 +484,12 @@ export class StarterLayoutComponent {
         this.collapseColorModePickerOnMobile()) &&
       this.effectiveShowMoreMenu()
   );
-  protected readonly effectiveSecondaryToolbarSticky = computed(
+  protected readonly effectiveSecondaryToolbarSticky = computed<ToolbarStickyMode>(
     () => this.layoutConfigService.overrides().secondaryToolbarSticky ?? this.secondaryToolbarSticky()
+  );
+  protected readonly isSecondaryToolbarSticky = computed(() => this.effectiveSecondaryToolbarSticky() !== false);
+  protected readonly isSecondaryToolbarScrollUp = computed(
+    () => this.effectiveSecondaryToolbarSticky() === 'scroll-up'
   );
   protected readonly effectiveSecondaryNavPosition = computed<SecondaryToolbarNavPosition>(() => {
     if (!this.effectiveUseContentContainer()) {
@@ -497,10 +513,71 @@ export class StarterLayoutComponent {
     () => this.hasSecondaryToolbar() || this.hasMobileSecondaryToolbar()
   );
   protected readonly hasStickySecondaryToolbar = computed(
-    () => this.hasSecondaryToolbar() && this.effectiveSecondaryToolbarSticky()
+    () => this.hasSecondaryToolbar() && this.isSecondaryToolbarSticky()
   );
   protected readonly hasStickyMobileSecondaryToolbar = computed(
-    () => this.hasMobileSecondaryToolbar() && this.effectiveSecondaryToolbarSticky()
+    () => this.hasMobileSecondaryToolbar() && this.isSecondaryToolbarSticky()
+  );
+  protected readonly isSecondaryToolbarInsideHeader = computed(
+    () =>
+      this.hasRenderedSecondaryToolbar() &&
+      this.isTopToolbarSticky() &&
+      this.isSecondaryToolbarSticky() &&
+      !(this.effectiveTopToolbarSticky() === true && this.isSecondaryToolbarScrollUp())
+  );
+  protected readonly isSecondaryToolbarStickySolo = computed(
+    () => !this.isTopToolbarSticky() && this.isSecondaryToolbarSticky()
+  );
+  protected readonly isSecondaryToolbarStickyBelowTopbar = computed(
+    () => this.effectiveTopToolbarSticky() === true && this.isSecondaryToolbarScrollUp()
+  );
+  protected readonly isHeaderScrollUpTopbarOnly = computed(
+    () =>
+      this.isTopToolbarScrollUp() &&
+      this.hasRenderedSecondaryToolbar() &&
+      this.effectiveSecondaryToolbarSticky() === true
+  );
+  protected readonly isHeaderScrollUpHidden = computed(() => {
+    if (!this.isTopToolbarScrollUp() || this.scrollSpyService.direction() !== 'down') {
+      return false;
+    }
+    const scrollY = this.scrollSpyService.scrollY();
+    if (this.isSecondaryToolbarInsideHeader() && this.isSecondaryToolbarScrollUp()) {
+      const headerEl = this.headerRef()?.nativeElement;
+      const fallbackHeight = this.hasSecondaryToolbar()
+        ? DEFAULT_TOPBAR_HEIGHT_PX + DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX
+        : DEFAULT_TOPBAR_HEIGHT_PX;
+      return scrollY > (headerEl?.offsetHeight || fallbackHeight);
+    }
+    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
+    return scrollY > (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX);
+  });
+  protected readonly isSecondaryToolbarScrollUpHidden = computed(() => {
+    if (
+      !this.isSecondaryToolbarScrollUp() ||
+      this.isSecondaryToolbarInsideHeader() ||
+      this.scrollSpyService.direction() !== 'down'
+    ) {
+      return false;
+    }
+    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
+    const secondaryEl = this.secondaryToolbarRef()?.nativeElement as HTMLElement | undefined;
+    const hideThreshold =
+      (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX) +
+      (secondaryEl?.offsetHeight || DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX);
+    return this.scrollSpyService.scrollY() > hideThreshold;
+  });
+  protected readonly isHeaderDeferringShadow = computed(
+    () =>
+      this.hasSecondaryToolbar() &&
+      this.isSecondaryToolbarStickyBelowTopbar() &&
+      !this.isSecondaryToolbarScrollUpHidden()
+  );
+  protected readonly isHeaderDeferringMobileShadow = computed(
+    () =>
+      this.hasMobileSecondaryToolbar() &&
+      this.isSecondaryToolbarStickyBelowTopbar() &&
+      !this.isSecondaryToolbarScrollUpHidden()
   );
   protected readonly secondaryToolbarUseContainer = computed(
     () => this.effectiveUseContentContainer() && this.effectiveSecondaryNavPosition() === 'content-container-left'

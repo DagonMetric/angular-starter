@@ -20,6 +20,7 @@ export type TopToolbarCompactLogoBreakpoint = 'none' | TopNavMobileBreakpoint;
 export type TopToolbarLogoSheenCount = 0 | 1 | 2 | 3;
 export type TopToolbarNavPosition = 'content-container-left' | 'content-container-right';
 export type SecondaryToolbarNavPosition = 'toolbar-left' | 'content-container-left';
+export type ToolbarStickyMode = boolean | 'scroll-up';
 export type TopToolbarBrandPosition =
   'toolbar-left' | 'beside-content-container' | 'content-container-left' | 'cross-content-container';
 export type TopToolbarTitleMobileMode = 'marquee' | 'ellipsis';
@@ -109,7 +110,7 @@ export interface TopNavigationConfig {
 export interface TopToolbarConfig {
   brandPosition: TopToolbarBrandPosition;
   navPosition: TopToolbarNavPosition;
-  sticky: boolean;
+  sticky: ToolbarStickyMode;
   useWordMarkLogo: boolean;
   useCompactLogoOnMobile: TopToolbarCompactLogoBreakpoint;
   logoColorMode: LogoColorMode;
@@ -126,7 +127,7 @@ export interface TopToolbarConfig {
 
 export interface SecondaryToolbarConfig {
   navPosition: SecondaryToolbarNavPosition;
-  sticky: boolean;
+  sticky: ToolbarStickyMode;
 }
 
 export interface SiteFooterDivider {

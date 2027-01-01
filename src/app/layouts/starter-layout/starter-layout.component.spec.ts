@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
@@ -6,6 +6,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { LanguageService } from '@core/services/language/language.service';
 import { provideTranslations } from '@core/services/language/language.models';
+import type { ScrollDirection } from '@core/services/scroll-spy/scroll-spy.models';
+import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
 import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
@@ -1749,5 +1751,160 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.site-footer__inner')?.classList.contains('site-footer__inner--columns')).toBe(true);
     expect(nav?.classList.contains('site-footer__nav--columns')).toBe(true);
+  });
+
+  it('hides on scroll-down past threshold and reveals on scroll-up across topToolbar and secondaryToolbar sticky combinations', () => {
+    const scrollY = signal(0);
+    const direction = signal<ScrollDirection>('none');
+    const mockScrollSpy = {
+      scrollY: scrollY.asReadonly(),
+      direction: direction.asReadonly(),
+      isScrolled: signal(false).asReadonly(),
+      isAtBottom: signal(false).asReadonly(),
+      enabled: signal(true).asReadonly()
+    };
+
+    const baseConfig = createTestSiteConfig();
+    const baseTopToolbar = baseConfig.layout?.topToolbar;
+    if (!baseTopToolbar) {
+      throw new Error('Expected default topToolbar in test fixture');
+    }
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig({
+          ...baseConfig,
+          layout: {
+            ...baseConfig.layout,
+            useContentContainer: true,
+            topNavigation: {
+              showNavIn: 'topToolbar',
+              showNavIcons: false,
+              textColorMode: 'default',
+              mobileNavMode: 'secondaryToolbar',
+              mobileNavBreakpoint: 'desktop',
+              navLinks: [
+                { id: 'home', labelKey: 'nav.home', path: '/', exact: true },
+                { id: 'about', labelKey: 'nav.about', path: '/about' }
+              ]
+            },
+            topToolbar: {
+              ...baseTopToolbar,
+              sticky: 'scroll-up'
+            },
+            secondaryToolbar: {
+              navPosition: 'content-container-left',
+              sticky: true
+            }
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About'
+          }
+        }),
+        { provide: ScrollSpyService, useValue: mockScrollSpy },
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const header = el.querySelector<HTMLElement>('header.layout-header');
+
+    // Case 1: topToolbar 'scroll-up' + mobile fallback secondaryToolbar true -> unified inside header, hides topbar only on scroll-down
+    expect(header?.classList.contains('layout-header--sticky')).toBe(true);
+    expect(header?.classList.contains('layout-header--scroll-up')).toBe(true);
+    expect(header?.classList.contains('layout-header--scroll-up-topbar-only')).toBe(false);
+    expect(header?.classList.contains('layout-header--scroll-up-hidden')).toBe(false);
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+
+    // Below hide threshold (64px) -> remains visible even when scrolling down
+    scrollY.set(48);
+    direction.set('down');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-topbar-only')).toBe(false);
+
+    // Past hide threshold -> shifts topbar out while keeping sticky secondary toolbar pinned on mobile
+    scrollY.set(140);
+    direction.set('down');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-topbar-only')).toBe(true);
+    expect(header?.classList.contains('layout-header--mobile-secondary')).toBe(true);
+    expect(header?.classList.contains('layout-header--mobile-bp-desktop')).toBe(true);
+
+    // Slight scroll up -> reveals immediately
+    scrollY.set(132);
+    direction.set('up');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-topbar-only')).toBe(false);
+
+    // Case 2: Both topToolbar & secondaryToolbar 'scroll-up' with visible secondaryToolbar -> unified hide past combined height (108px)
+    layoutConfig.patch({
+      showNavIn: 'secondaryToolbar',
+      topToolbarSticky: 'scroll-up',
+      secondaryToolbarSticky: 'scroll-up'
+    });
+    scrollY.set(90);
+    direction.set('down');
+    fixture.detectChanges();
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+    expect(header?.classList.contains('layout-header--scroll-up-hidden')).toBe(false);
+
+    scrollY.set(140);
+    direction.set('down');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-hidden')).toBe(true);
+
+    direction.set('up');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-hidden')).toBe(false);
+
+    // Case 3: topToolbar true + secondaryToolbar 'scroll-up' -> secondary renders outside header and tucks behind topbar on scroll-down
+    layoutConfig.patch({ topToolbarSticky: true, secondaryToolbarSticky: 'scroll-up' });
+    scrollY.set(140);
+    direction.set('up');
+    fixture.detectChanges();
+    const secondaryBelow = el.querySelector<HTMLElement>('mat-toolbar.secondary-toolbar');
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(secondaryBelow?.classList.contains('secondary-toolbar--sticky-below-topbar')).toBe(true);
+    expect(secondaryBelow?.classList.contains('secondary-toolbar--scroll-up')).toBe(true);
+    expect(secondaryBelow?.classList.contains('secondary-toolbar--scroll-up-hidden')).toBe(false);
+    expect(header?.classList.contains('layout-header--defer-shadow')).toBe(true);
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(false);
+
+    direction.set('down');
+    fixture.detectChanges();
+    expect(secondaryBelow?.classList.contains('secondary-toolbar--scroll-up-hidden')).toBe(true);
+    expect(header?.classList.contains('layout-header--defer-shadow')).toBe(false);
+    expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--with-non-sticky-secondary')).toBe(true);
+
+    // Case 4: topToolbar false + secondaryToolbar 'scroll-up' -> solo sticky secondary toolbar hides on scroll-down and reveals on scroll-up
+    layoutConfig.patch({ topToolbarSticky: false, secondaryToolbarSticky: 'scroll-up' });
+    scrollY.set(140);
+    direction.set('down');
+    fixture.detectChanges();
+    const soloSecondary = el.querySelector<HTMLElement>('mat-toolbar.secondary-toolbar');
+    expect(header?.classList.contains('layout-header--sticky')).toBe(false);
+    expect(soloSecondary?.classList.contains('secondary-toolbar--sticky-solo')).toBe(true);
+    expect(soloSecondary?.classList.contains('secondary-toolbar--scroll-up')).toBe(true);
+    expect(soloSecondary?.classList.contains('secondary-toolbar--scroll-up-hidden')).toBe(true);
+
+    direction.set('up');
+    fixture.detectChanges();
+    expect(soloSecondary?.classList.contains('secondary-toolbar--scroll-up-hidden')).toBe(false);
   });
 });

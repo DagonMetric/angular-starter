@@ -21,6 +21,7 @@ import {
   SITE_TERMS,
   type SecondaryToolbarNavPosition,
   type SiteTerm,
+  type ToolbarStickyMode,
   type TopNavLocation,
   type TopNavMobileBreakpoint,
   type TopNavMobileMode,
@@ -106,6 +107,7 @@ export class HomePlaygroundComponent {
     'toolbar-left',
     'content-container-left'
   ];
+  protected readonly toolbarStickyModes: readonly ToolbarStickyMode[] = [true, 'scroll-up', false];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
   protected readonly hasBrandLogo = Boolean(this.siteConfig.layout?.logo || this.siteConfig.layout?.wordMarkLogo);
 

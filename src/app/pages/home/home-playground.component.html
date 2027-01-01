@@ -435,6 +435,18 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.topToolbar.sticky') }}</mat-label>
+            <mat-select
+              [value]="layoutConfig.effective().topToolbarSticky"
+              (selectionChange)="updateLayout({ topToolbarSticky: $event.value })"
+            >
+              @for (mode of toolbarStickyModes; track mode) {
+                <mat-option [value]="mode">{{ mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{
               languageService.translate('pages.home.layoutAdjustments.topToolbar.logoSheenOnLoad')
             }}</mat-label>
@@ -451,12 +463,6 @@
         </div>
 
         <div class="layout-toggles">
-          <mat-slide-toggle
-            [checked]="layoutConfig.effective().topToolbarSticky"
-            (change)="updateLayout({ topToolbarSticky: $event.checked })"
-          >
-            {{ languageService.translate('pages.home.layoutAdjustments.topToolbar.sticky') }}
-          </mat-slide-toggle>
           <mat-slide-toggle
             [checked]="layoutConfig.effective().useWordMarkLogo"
             (change)="updateLayout({ useWordMarkLogo: $event.checked })"
@@ -545,16 +551,26 @@
               }
             </mat-select>
           </mat-form-field>
-        </div>
-
-        <div class="layout-toggles">
-          <mat-slide-toggle
-            [disabled]="layoutConfig.effective().showNavIn !== 'secondaryToolbar'"
-            [checked]="layoutConfig.effective().secondaryToolbarSticky"
-            (change)="updateLayout({ secondaryToolbarSticky: $event.checked })"
-          >
-            {{ languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.sticky') }}
-          </mat-slide-toggle>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.sticky')
+            }}</mat-label>
+            <mat-select
+              [disabled]="
+                layoutConfig.effective().showNavIn !== 'secondaryToolbar' &&
+                !(
+                  layoutConfig.effective().showNavIn === 'topToolbar' &&
+                  layoutConfig.effective().mobileNavMode === 'secondaryToolbar'
+                )
+              "
+              [value]="layoutConfig.effective().secondaryToolbarSticky"
+              (selectionChange)="updateLayout({ secondaryToolbarSticky: $event.value })"
+            >
+              @for (mode of toolbarStickyModes; track mode) {
+                <mat-option [value]="mode">{{ mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
       </div>
 
