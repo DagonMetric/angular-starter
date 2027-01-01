@@ -37,12 +37,10 @@
 
 ### 3.5 Example Pages
 
-Include reference pages under `src/app/pages/` demonstrating layouts, i18n, legal/consent UX, and appearance controls:
+Include reference pages under `src/app/pages/` demonstrating layouts, i18n, and appearance controls:
 
-- **Home Page** (`/`, `/my`) — Landing showcase demonstrating language & appearance controls, site terminology, layout adjustments, application state data, and application information (title, app ID, version, UTC release date, build mode).
-- **About Page** (`/about`, `/my/about`) — Minimal localized placeholder page (`<h1>` heading and `AboutPage` SEO metadata) ready for project-specific overview copy.
-- **Privacy & Cookie Policy Page** (`/privacy`, `/my/privacy`) — Localized privacy/cookie policy with interactive cookie consent controls.
-- **Terms of Service Page** (`/terms`, `/my/terms`) — Localized terms of service page.
+- **Home Page** (`/`, `/my`) — Landing showcase with a GitHub repository link button, language & appearance controls, site terminology, and layout adjustments.
+- **About Page** (`/about`, `/my/about`) — Localized about page (`<h1>` heading, `AboutPage` SEO metadata, and application information table showing title, app ID, version, UTC release date, and build mode).
 - **404 Not Found Page** (`/404`, `/my/404`, and wildcard fallback) — Accessible error page (`320px` reflow + `forced-colors` support) with navigation back to Home, defensive `RESPONSE_INIT` HTTP `404` status in SSR, and genuine Static SSG `/404.html` via `npm run sync:static-404`.
 
 ## 4. Non-Functional Requirements

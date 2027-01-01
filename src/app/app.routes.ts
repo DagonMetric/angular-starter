@@ -14,14 +14,6 @@ const localizedPageRoutes: Routes = [
     loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage)
   },
   {
-    path: 'privacy',
-    loadComponent: () => import('./pages/privacy/privacy.page').then((m) => m.PrivacyPage)
-  },
-  {
-    path: 'terms',
-    loadComponent: () => import('./pages/terms/terms.page').then((m) => m.TermsPage)
-  },
-  {
     path: '404',
     loadComponent: () => import('./pages/not-found/not-found.page').then((m) => m.NotFoundPage)
   },

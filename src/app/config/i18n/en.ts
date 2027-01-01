@@ -15,9 +15,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   'nav.home': 'Home',
   'nav.about': 'About',
   'nav.footerAbout': 'About {{organization}}',
-  'nav.privacy': 'Privacy',
   'nav.footerPrivacy': 'Privacy Policy',
-  'nav.terms': 'Terms',
   'nav.footerTerms': 'Terms of Service',
   'nav.footerCookiePreferences': 'Cookie Preferences'
 };

@@ -18,7 +18,7 @@ This starter is designed so derived projects can select the rendering mode that 
 
 Each rendering mode has a ready-to-use server route preset under `src/app/`:
 
-- `app.routes.server.ts` — **Hybrid SSR** (default): prerenders EN/MY static pages (`/`, `/about`, `/privacy`, `/terms`, `/my`, `/my/about`, `/my/privacy`, `/my/terms`), serves `/404`, `/my/404`, `/my/**`, and `**` dynamically with HTTP `404`.
+- `app.routes.server.ts` — **Hybrid SSR** (default): prerenders EN/MY static pages (`/`, `/about`, `/my`, `/my/about`), serves `/404`, `/my/404`, `/my/**`, and `**` dynamically with HTTP `404`.
 - `app.routes.server.ssr.ts` — **Full SSR**: renders known EN/MY routes dynamically on the server (`RenderMode.Server`), returning HTTP `404` for `/404`, `/my/404`, `/my/**`, and `**`.
 - `app.routes.server.static.ts` — **Prerendered (SSG)**: prerenders static EN/MY routes plus `/404` and `/my/404` at build time (`outputMode: "static"`), falls back `**` to `RenderMode.Client`, and `postbuild:static` copies `/404/index.html` to `/404.html` via `npm run sync:static-404`.
 - `app.routes.server.spa.ts` — **Pure SPA (CSR)**: renders `**` with `RenderMode.Client` (`outputMode: "static"`), emitting a client-only bundle.

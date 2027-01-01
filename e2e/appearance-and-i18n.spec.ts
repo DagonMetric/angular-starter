@@ -57,7 +57,7 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   });
 
-  test('persists cookie consent decision across reloads and reflects it on /privacy', async ({ page }) => {
+  test('persists cookie consent decision across reloads and reflects it in Settings dialog', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const banner = page.getByRole('region', { name: 'Cookie preferences' });
@@ -70,9 +70,11 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     await page.reload({ waitUntil: 'networkidle' });
     await expect(banner).toBeHidden();
 
-    // Navigate to /privacy and verify accepted status is displayed
-    await page.goto('/privacy', { waitUntil: 'networkidle' });
-    await expect(page.getByText('Current preference: Analytics cookies accepted.')).toBeVisible();
+    // Open Settings dialog at cookies section and verify analytics toggle is checked
+    await page.locator('footer.site-footer').getByRole('link', { name: 'Cookie Preferences' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('switch', { name: 'Analytics cookies' })).toBeChecked();
   });
 
   test('transfers keyboard focus to main content via skip link', async ({ page }) => {

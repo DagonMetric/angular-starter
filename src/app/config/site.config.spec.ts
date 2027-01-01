@@ -25,5 +25,12 @@ describe('SITE_CONFIG_VALUE', () => {
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
     expect(parsed.allowSearchIndexing).toBe(environment.allowSearchIndexing);
     expect(parsed.pwa).toBe(false);
+    expect(parsed.layout?.footer?.links).toEqual([
+      { labelKey: 'nav.footerAbout', path: 'https://www.dagonmetric.com/about', external: true },
+      { labelKey: 'nav.footerPrivacy', path: 'https://legal.dagonmetric.com/privacy', external: true },
+      { labelKey: 'nav.footerTerms', path: 'https://legal.dagonmetric.com/terms', external: true },
+      { labelKey: 'nav.footerCookiePreferences', path: '?open-dialog=settings&dialog-section=cookies' }
+    ]);
+    expect(parsed.cookieConsent?.learnMorePath).toBe('https://legal.dagonmetric.com/privacy');
   });
 });

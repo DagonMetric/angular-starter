@@ -25,7 +25,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
   test.use({ reducedMotion: 'reduce' });
 
   for (const mode of ['light', 'dark'] as const) {
-    for (const path of ['/', '/about', '/privacy', '/terms', '/my']) {
+    for (const path of ['/', '/about', '/my']) {
       test(`${path} passes WCAG 2.2 AA + best-practice (including color contrast) in ${mode} mode`, async ({
         page
       }) => {
@@ -102,7 +102,7 @@ test.describe('Real-Browser Accessibility (Axe WCAG 2.2 AA + Best Practices)', (
     page
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ['/my', '/about', '/privacy', '/terms', '/404', '/my/404']) {
+    for (const path of ['/my', '/about', '/404', '/my/404']) {
       await page.goto(`${path}?text-size=large&color-mode=light`, { waitUntil: 'networkidle' });
       const routeOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(routeOverflow, `Horizontal overflow at 320px large text on ${path}`).toBeLessThanOrEqual(1);

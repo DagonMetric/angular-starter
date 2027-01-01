@@ -6,3 +6,32 @@
 .about-article__header {
   margin-bottom: var(--app-space-5);
 }
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--app-radius-md);
+  background-color: var(--mat-sys-surface);
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .mat-column-property {
+    width: clamp(160px, 42%, 280px);
+  }
+
+  .mat-column-value {
+    overflow-wrap: anywhere;
+  }
+}
+
+.info-cell__label {
+  font-weight: 500;
+  text-align: start;
+}
+
+.info-cell__value {
+  overflow-wrap: anywhere;
+}

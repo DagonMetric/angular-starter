@@ -39,12 +39,8 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
   for (const route of [
     { path: '/', lang: 'en', titlePart: 'Home' },
     { path: '/about', lang: 'en', titlePart: 'About' },
-    { path: '/privacy', lang: 'en', titlePart: 'Privacy & Cookie Policy' },
-    { path: '/terms', lang: 'en', titlePart: 'Terms of Service' },
     { path: '/my', lang: 'my', titlePart: 'ပင်မစာမျက်နှာ' },
-    { path: '/my/about', lang: 'my', titlePart: 'အကြောင်းအရာ' },
-    { path: '/my/privacy', lang: 'my', titlePart: 'ကိုယ်ရေးအချက်အလက်နှင့် ကွတ်ကီးမူဝါဒ' },
-    { path: '/my/terms', lang: 'my', titlePart: 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ' }
+    { path: '/my/about', lang: 'my', titlePart: 'အကြောင်းအရာ' }
   ]) {
     test(`renders ${route.path} with HTTP 200, SEO metadata, strict CSP nonce, and zero console/CSP errors`, async ({
       page
@@ -125,14 +121,14 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
   test('compresses SSR HTML responses with Brotli when client advertises br and handles HEAD cleanly', async ({
     request
   }) => {
-    const response = await request.get('/privacy', {
+    const response = await request.get('/about', {
       headers: { 'Accept-Encoding': 'gzip, br' }
     });
     expect(response.status()).toBe(200);
     expect(response.headers()['content-encoding']).toBe('br');
     expect(response.headers()['vary']?.toLowerCase()).toContain('accept-encoding');
 
-    const headResponse = await request.head('/privacy');
+    const headResponse = await request.head('/about');
     expect(headResponse.status()).toBe(200);
     expect(headResponse.headers()['content-security-policy']).toContain('nonce-');
   });
@@ -141,7 +137,7 @@ test.describe('SSR, Security Headers & Localized Routing', () => {
     page,
     request
   }) => {
-    const myHtml = await (await request.get('/my/privacy')).text();
+    const myHtml = await (await request.get('/my/about')).text();
     const preloadIdx = myHtml.indexOf('rel="preload"');
     const ogIdx = myHtml.indexOf('property="og:title"');
     const styleIdx = myHtml.indexOf('<style ');

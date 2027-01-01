@@ -20,8 +20,6 @@ import { environment } from '../../environments/environment';
 import { AboutPage } from './about/about.page';
 import { HomePage } from './home/home.page';
 import { NotFoundPage } from './not-found/not-found.page';
-import { PrivacyPage } from './privacy/privacy.page';
-import { TermsPage } from './terms/terms.page';
 
 @Component({ selector: 'app-pages-dummy-route', template: '' })
 class PagesDummyRouteComponent {}
@@ -63,6 +61,14 @@ describe('Routed Page Components', () => {
     expect(title.getTitle()).toContain('Home');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_CONFIG_VALUE.siteUrl}/`);
 
+    const githubLink = el.querySelector<HTMLAnchorElement>('.hero__actions a');
+    expect(githubLink).not.toBeNull();
+    expect(githubLink?.getAttribute('href')).toBe('https://github.com/DagonMetric/angular-starter');
+    expect(githubLink?.getAttribute('target')).toBe('_blank');
+    expect(githubLink?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(githubLink?.textContent).toContain('View on GitHub');
+    expect(githubLink?.textContent).toContain('(opens in a new tab)');
+
     const tocNav = el.querySelector('nav.home-toc');
     expect(tocNav).not.toBeNull();
     expect(tocNav?.querySelector('#home-toc-heading')?.textContent.trim()).toBe('On this page');
@@ -73,15 +79,8 @@ describe('Routed Page Components', () => {
       '/#playground-heading',
       '/#preferences-heading',
       '/#site-term-heading',
-      '/#layout-adjustments-heading',
-      '/#app-state-heading',
-      '/#app-info-heading'
+      '/#layout-adjustments-heading'
     ]);
-
-    const headerCells = Array.from(el.querySelectorAll('section.state-section th[mat-header-cell]')).map((cell) =>
-      cell.textContent.trim()
-    );
-    expect(headerCells).toEqual(['State Property', 'Current Value']);
 
     const playgroundSection = el.querySelector('section.playground-section');
     expect(playgroundSection).not.toBeNull();
@@ -89,31 +88,8 @@ describe('Routed Page Components', () => {
     expect(playgroundSection?.querySelector('section.preferences-section')).not.toBeNull();
     expect(playgroundSection?.querySelector('section.site-term-section')).not.toBeNull();
     expect(playgroundSection?.querySelector('section.layout-adjustments-section')).not.toBeNull();
-
-    const sections = Array.from(el.querySelectorAll('section'));
-    const playgroundIndex = sections.findIndex((s) => s.classList.contains('playground-section'));
-    const stateIndex = sections.findIndex((s) => s.classList.contains('state-section'));
-    const infoIndex = sections.findIndex((s) => s.classList.contains('info-section'));
-    expect(playgroundIndex).toBeGreaterThan(-1);
-    expect(stateIndex).toBeGreaterThan(playgroundIndex);
-    expect(infoIndex).toBeGreaterThan(stateIndex);
-
-    const infoSection = el.querySelector('section.info-section');
-    expect(infoSection?.querySelector('#app-info-heading')?.textContent.trim()).toBe('Application Information');
-    const infoRowHeaders = Array.from(infoSection?.querySelectorAll('th[scope="row"][mat-cell]') ?? []).map((cell) =>
-      cell.textContent.trim()
-    );
-    const infoValues = Array.from(infoSection?.querySelectorAll('td[mat-cell]') ?? []).map((cell) =>
-      cell.textContent.trim()
-    );
-    expect(infoRowHeaders).toEqual(['Title', 'App ID', 'Version', 'Release date', 'Build']);
-    expect(infoValues.slice(0, 3)).toEqual([
-      'Angular Starter',
-      'angular-starter.dagonmetric.dev',
-      `v${environment.appVersion}`
-    ]);
-    expect(infoValues[3]).toContain('UTC');
-    expect(infoValues[4]).toBe(environment.production ? 'Production' : 'Development');
+    expect(el.querySelector('section.state-section')).toBeNull();
+    expect(el.querySelector('section.info-section')).toBeNull();
 
     expect(el.querySelectorAll('section.preferences-section').length).toBe(1);
     expect(el.querySelector('.section-description')).toBeNull();
@@ -232,7 +208,7 @@ describe('Routed Page Components', () => {
     expect(layoutConfig.effective().useContentContainer).toBe(true);
   });
 
-  it('renders AboutPage with a single h1 and sets /about canonical metadata', () => {
+  it('renders AboutPage with a single h1, application info table without section title, and /about canonical metadata', () => {
     const fixture = TestBed.createComponent(AboutPage);
     fixture.detectChanges();
 
@@ -242,11 +218,28 @@ describe('Routed Page Components', () => {
 
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(el.querySelector('h1')?.textContent.trim()).toBe('About');
+    expect(el.querySelector('h2')).toBeNull();
     expect(title.getTitle()).toContain('About');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${SITE_CONFIG_VALUE.siteUrl}/about`
     );
-    expect(el.querySelector('table')).toBeNull();
+
+    const infoSection = el.querySelector('section.info-section');
+    expect(infoSection).not.toBeNull();
+    const infoRowHeaders = Array.from(infoSection?.querySelectorAll('th[scope="row"][mat-cell]') ?? []).map((cell) =>
+      cell.textContent.trim()
+    );
+    const infoValues = Array.from(infoSection?.querySelectorAll('td[mat-cell]') ?? []).map((cell) =>
+      cell.textContent.trim()
+    );
+    expect(infoRowHeaders).toEqual(['Title', 'App ID', 'Version', 'Release date', 'Build']);
+    expect(infoValues.slice(0, 3)).toEqual([
+      'Angular Starter',
+      'angular-starter.dagonmetric.dev',
+      `v${environment.appVersion}`
+    ]);
+    expect(infoValues[3]).toContain('UTC');
+    expect(infoValues[4]).toBe(environment.production ? 'Production' : 'Development');
     expect(el.querySelector('a')).toBeNull();
   });
 
@@ -263,45 +256,8 @@ describe('Routed Page Components', () => {
     expect(doc.head.querySelectorAll('link[rel="alternate"][data-app-hreflang="true"]').length).toBe(0);
   });
 
-  it('renders PrivacyPage with a single h1, /privacy canonical metadata, and cookie consent controls', () => {
-    const fixture = TestBed.createComponent(PrivacyPage);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    const title = TestBed.inject(Title);
-    const doc = TestBed.inject(DOCUMENT);
-
-    expect(el.querySelectorAll('h1').length).toBe(1);
-    expect(title.getTitle()).toContain('Privacy');
-    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      `${SITE_CONFIG_VALUE.siteUrl}/privacy`
-    );
-    const statusEl = el.querySelector('.privacy-article__status');
-    expect(statusEl?.getAttribute('role')).toBe('status');
-    expect(statusEl?.getAttribute('aria-live')).toBe('polite');
-  });
-
-  it('renders TermsPage with a single h1, /terms canonical metadata, and resolved siteTerm copy', () => {
-    const fixture = TestBed.createComponent(TermsPage);
-    fixture.detectChanges();
-
-    const el = fixture.nativeElement as HTMLElement;
-    const title = TestBed.inject(Title);
-    const meta = TestBed.inject(Meta);
-    const doc = TestBed.inject(DOCUMENT);
-
-    expect(el.querySelectorAll('h1').length).toBe(1);
-    expect(title.getTitle()).toContain('Terms');
-    expect(meta.getTag('name="description"')?.content).toContain('this website');
-    expect(el.textContent).toContain('this website');
-    expect(el.textContent).not.toContain('{{siteTerm}}');
-    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      `${SITE_CONFIG_VALUE.siteUrl}/terms`
-    );
-  });
-
-  it('passes Axe WCAG AA checks on HomePage, AboutPage, PrivacyPage, TermsPage, and NotFoundPage', async () => {
-    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, PrivacyPage, TermsPage, NotFoundPage];
+  it('passes Axe WCAG AA checks on HomePage, AboutPage, and NotFoundPage', async () => {
+    const pages: readonly Type<unknown>[] = [HomePage, AboutPage, NotFoundPage];
     for (const PageComponent of pages) {
       const fixture = TestBed.createComponent(PageComponent);
       fixture.detectChanges();

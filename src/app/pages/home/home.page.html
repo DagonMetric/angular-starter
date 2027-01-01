@@ -3,6 +3,18 @@
     <section class="hero">
       <h1>{{ languageService.translate('pages.home.heading') }}</h1>
       <p class="hero__lead">{{ languageService.translate('pages.home.lead') }}</p>
+      <div class="hero__actions no-print">
+        <a
+          mat-stroked-button
+          href="https://github.com/DagonMetric/angular-starter"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <mat-icon iconPositionEnd aria-hidden="true">open_in_new</mat-icon>
+          <span>{{ languageService.translate('pages.home.githubRepo') }}</span>
+          <span class="visually-hidden">&#32;({{ languageService.translate('common.opensInNewTab') }})</span>
+        </a>
+      </div>
     </section>
 
     @defer (on idle; hydrate on viewport) {
@@ -10,58 +22,6 @@
     } @placeholder {
       <div class="playground-placeholder no-print" aria-hidden="true"></div>
     }
-
-    <section class="state-section" aria-labelledby="app-state-heading">
-      <h2 id="app-state-heading" class="section-heading">
-        {{ languageService.translate('pages.home.stateSection.heading') }}
-      </h2>
-
-      <div class="table-container">
-        <table mat-table [dataSource]="stateRows()" aria-labelledby="app-state-heading">
-          <ng-container matColumnDef="property">
-            <th mat-header-cell *matHeaderCellDef>
-              {{ languageService.translate('pages.home.stateSection.columns.property') }}
-            </th>
-            <td mat-cell *matCellDef="let row">
-              <span class="state-cell__label">
-                <mat-icon aria-hidden="true">{{ row.icon }}</mat-icon>
-                <span>{{ row.property }}</span>
-              </span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="value">
-            <th mat-header-cell *matHeaderCellDef>
-              {{ languageService.translate('pages.home.stateSection.columns.value') }}
-            </th>
-            <td mat-cell *matCellDef="let row">{{ row.value }}</td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
-      </div>
-    </section>
-
-    <section class="info-section" aria-labelledby="app-info-heading">
-      <h2 id="app-info-heading" class="section-heading">
-        {{ languageService.translate('pages.home.infoSection.heading') }}
-      </h2>
-
-      <div class="table-container">
-        <table mat-table [dataSource]="infoRows()" aria-labelledby="app-info-heading">
-          <ng-container matColumnDef="property">
-            <th scope="row" mat-cell *matCellDef="let row" class="info-cell__label">{{ row.property }}</th>
-          </ng-container>
-
-          <ng-container matColumnDef="value">
-            <td mat-cell *matCellDef="let row" class="info-cell__value">{{ row.value }}</td>
-          </ng-container>
-
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
-      </div>
-    </section>
   </div>
 
   <div class="home-layout__toc no-print">

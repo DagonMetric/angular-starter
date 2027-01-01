@@ -60,7 +60,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     topToolbar: {
       brandPosition: 'cross-content-container',
       navPosition: 'content-container-left',
-      sticky: true,
+      sticky: 'scroll-up',
       stickyOnMobile: 'scroll-up',
       useWordMarkLogo: true,
       useCompactLogoOnMobile: 'none',
@@ -87,15 +87,18 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       links: [
         {
           labelKey: 'nav.footerAbout',
-          path: '/about'
+          path: 'https://www.dagonmetric.com/about',
+          external: true
         },
         {
           labelKey: 'nav.footerPrivacy',
-          path: '/privacy'
+          path: 'https://legal.dagonmetric.com/privacy',
+          external: true
         },
         {
           labelKey: 'nav.footerTerms',
-          path: '/terms'
+          path: 'https://legal.dagonmetric.com/terms',
+          external: true
         },
         {
           labelKey: 'nav.footerCookiePreferences',
@@ -106,8 +109,8 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
   },
   cookieConsent: {
     enabled: true,
-    showDecline: true,
-    learnMorePath: '/privacy',
+    showDecline: false,
+    learnMorePath: 'https://legal.dagonmetric.com/privacy',
     position: 'right',
     useInverseColorMode: true
   },
