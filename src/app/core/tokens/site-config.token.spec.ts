@@ -484,16 +484,20 @@ describe('site-config.token', () => {
         useContentContainer: true,
         topToolbar: {
           ...baseTopToolbar,
-          sticky: 'scroll-up'
+          sticky: true,
+          stickyOnMobile: 'scroll-up'
         },
         secondaryToolbar: {
           ...baseSecondaryToolbar,
-          sticky: 'scroll-up'
+          sticky: 'scroll-up',
+          stickyOnMobile: false
         }
       }
     });
-    expect(scrollUpSticky.layout?.topToolbar?.sticky).toBe('scroll-up');
+    expect(scrollUpSticky.layout?.topToolbar?.sticky).toBe(true);
+    expect(scrollUpSticky.layout?.topToolbar?.stickyOnMobile).toBe('scroll-up');
     expect(scrollUpSticky.layout?.secondaryToolbar?.sticky).toBe('scroll-up');
+    expect(scrollUpSticky.layout?.secondaryToolbar?.stickyOnMobile).toBe(false);
 
     expect(() =>
       validateSiteConfig({
@@ -504,6 +508,20 @@ describe('site-config.token', () => {
           topToolbar: {
             ...baseTopToolbar,
             sticky: 'always' as 'scroll-up'
+          }
+        }
+      })
+    ).toThrow();
+
+    expect(() =>
+      validateSiteConfig({
+        ...validBase,
+        layout: {
+          ...validBase.layout,
+          useContentContainer: true,
+          secondaryToolbar: {
+            ...baseSecondaryToolbar,
+            stickyOnMobile: 'always' as 'scroll-up'
           }
         }
       })

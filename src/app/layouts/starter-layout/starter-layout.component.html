@@ -15,16 +15,34 @@
 <div
   class="layout-shell"
   [class.layout-shell--fluid]="!effectiveUseContentContainer()"
+  [class.layout-shell--mobile-bp-tablet]="effectiveMobileNavBreakpoint() === 'tablet'"
+  [class.layout-shell--mobile-bp-desktop]="effectiveMobileNavBreakpoint() === 'desktop'"
   [class.layout-shell--no-sticky-header]="!isTopToolbarSticky() && !hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-secondary-only]="!isTopToolbarSticky() && hasStickySecondaryToolbar()"
   [class.layout-shell--sticky-both]="isTopToolbarSticky() && hasStickySecondaryToolbar()"
-  [class.layout-shell--mobile-secondary-sticky-both]="hasStickyMobileSecondaryToolbar() && isTopToolbarSticky()"
-  [class.layout-shell--mobile-secondary-sticky-solo]="hasStickyMobileSecondaryToolbar() && !isTopToolbarSticky()"
+  [class.layout-shell--mobile-secondary-sticky-both]="
+    !hasCustomMobileSticky() && hasStickyMobileSecondaryToolbar() && isTopToolbarSticky()
+  "
+  [class.layout-shell--mobile-secondary-sticky-solo]="
+    !hasCustomMobileSticky() && hasStickyMobileSecondaryToolbar() && !isTopToolbarSticky()
+  "
   [class.layout-shell--mobile-nav-bp-tablet]="
     hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'
   "
   [class.layout-shell--mobile-nav-bp-desktop]="
     hasStickyMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
+  "
+  [class.layout-shell--mobile-no-sticky-header]="
+    hasCustomMobileSticky() && !isTopToolbarStickyMobile() && !hasStickyRenderedSecondaryMobile()
+  "
+  [class.layout-shell--mobile-sticky-top-only]="
+    hasCustomMobileSticky() && isTopToolbarStickyMobile() && !hasStickyRenderedSecondaryMobile()
+  "
+  [class.layout-shell--mobile-sticky-secondary-only]="
+    hasCustomMobileSticky() && !isTopToolbarStickyMobile() && hasStickyRenderedSecondaryMobile()
+  "
+  [class.layout-shell--mobile-sticky-both]="
+    hasCustomMobileSticky() && isTopToolbarStickyMobile() && hasStickyRenderedSecondaryMobile()
   "
 >
   <header
@@ -34,12 +52,26 @@
     [class.layout-header--scroll-up]="isTopToolbarScrollUp()"
     [class.layout-header--scroll-up-hidden]="isHeaderScrollUpHidden() && !isHeaderScrollUpTopbarOnly()"
     [class.layout-header--scroll-up-topbar-only]="isHeaderScrollUpHidden() && isHeaderScrollUpTopbarOnly()"
+    [class.layout-header--mobile-sticky]="hasCustomMobileSticky() && isTopToolbarStickyMobile()"
+    [class.layout-header--mobile-non-sticky]="hasCustomMobileSticky() && !isTopToolbarStickyMobile()"
+    [class.layout-header--mobile-scroll-up]="hasCustomMobileSticky() && isTopToolbarScrollUpMobile()"
+    [class.layout-header--mobile-scroll-up-visible]="
+      hasCustomMobileSticky() && isTopToolbarStickyMobile() && !isHeaderScrollUpHiddenMobile()
+    "
+    [class.layout-header--mobile-scroll-up-hidden]="
+      hasCustomMobileSticky() && isHeaderScrollUpHiddenMobile() && !isHeaderScrollUpTopbarOnlyMobile()
+    "
+    [class.layout-header--mobile-scroll-up-topbar-only]="
+      hasCustomMobileSticky() && isHeaderScrollUpHiddenMobile() && isHeaderScrollUpTopbarOnlyMobile()
+    "
     [class.layout-header--mobile-secondary]="hasMobileSecondaryToolbar()"
     [class.layout-header--defer-shadow]="isHeaderDeferringShadow()"
     [class.layout-header--defer-shadow-mobile]="isHeaderDeferringMobileShadow()"
-    [class.layout-header--mobile-bp-tablet]="hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'"
+    [class.layout-header--mobile-bp-tablet]="
+      hasRenderedSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'tablet'
+    "
     [class.layout-header--mobile-bp-desktop]="
-      hasMobileSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
+      hasRenderedSecondaryToolbar() && effectiveMobileNavBreakpoint() === 'desktop'
     "
   >
     <mat-toolbar
@@ -61,8 +93,21 @@
       [class.topbar--mobile-nav-secondary]="hasMobileSecondaryToolbar()"
       [class.topbar--mobile-nav-secondary-non-sticky]="
         hasMobileSecondaryToolbar() &&
-        isTopToolbarSticky() &&
-        (!isSecondaryToolbarSticky() || isSecondaryToolbarScrollUpHidden())
+        isTopToolbarStickyMobile() &&
+        (!isSecondaryToolbarStickyMobile() || isSecondaryToolbarScrollUpHiddenMobile())
+      "
+      [class.topbar--mobile-non-sticky-secondary]="
+        hasCustomMobileSticky() &&
+        isTopToolbarStickyMobile() &&
+        hasRenderedSecondaryToolbar() &&
+        (!isSecondaryToolbarStickyMobile() || isSecondaryToolbarScrollUpHiddenMobile())
+      "
+      [class.topbar--mobile-sticky-secondary]="
+        hasCustomMobileSticky() &&
+        isTopToolbarStickyMobile() &&
+        hasRenderedSecondaryToolbar() &&
+        isSecondaryToolbarStickyMobile() &&
+        !isSecondaryToolbarScrollUpHiddenMobile()
       "
       [class.topbar--mobile-nav-bp-tablet]="
         (hasMobileNavMenu() || hasMobileSecondaryToolbar()) && effectiveMobileNavBreakpoint() === 'tablet'
@@ -372,6 +417,33 @@
       [class.secondary-toolbar--sticky-below-topbar]="isSecondaryToolbarStickyBelowTopbar()"
       [class.secondary-toolbar--scroll-up]="isSecondaryToolbarScrollUp() && !isSecondaryToolbarInsideHeader()"
       [class.secondary-toolbar--scroll-up-hidden]="isSecondaryToolbarScrollUpHidden()"
+      [class.secondary-toolbar--mobile-non-sticky]="
+        hasCustomMobileSticky() && !isSecondaryToolbarInsideHeader() && !isSecondaryToolbarStickyMobile()
+      "
+      [class.secondary-toolbar--mobile-sticky-solo]="
+        hasCustomMobileSticky() && !isSecondaryToolbarInsideHeader() && isSecondaryToolbarStickySoloMobile()
+      "
+      [class.secondary-toolbar--mobile-sticky-below-topbar]="
+        hasCustomMobileSticky() && !isSecondaryToolbarInsideHeader() && isSecondaryToolbarStickyBelowTopbarMobile()
+      "
+      [class.secondary-toolbar--mobile-scroll-up]="
+        hasCustomMobileSticky() &&
+        !isSecondaryToolbarInsideHeader() &&
+        (isSecondaryToolbarScrollUpMobile() || isSecondaryToolbarShiftedUpMobile())
+      "
+      [class.secondary-toolbar--mobile-scroll-up-visible]="
+        hasCustomMobileSticky() &&
+        !isSecondaryToolbarInsideHeader() &&
+        isSecondaryToolbarStickyMobile() &&
+        !isSecondaryToolbarScrollUpHiddenMobile() &&
+        !isSecondaryToolbarShiftedUpMobile()
+      "
+      [class.secondary-toolbar--mobile-scroll-up-hidden]="
+        hasCustomMobileSticky() && !isSecondaryToolbarInsideHeader() && isSecondaryToolbarScrollUpHiddenMobile()
+      "
+      [class.secondary-toolbar--mobile-shift-to-top]="
+        hasCustomMobileSticky() && !isSecondaryToolbarInsideHeader() && isSecondaryToolbarShiftedUpMobile()
+      "
       [class.secondary-toolbar--text-muted]="effectiveTextColorMode() === 'muted'"
       [class.secondary-toolbar--mobile-fallback]="hasMobileSecondaryToolbar()"
       [class.secondary-toolbar--mobile-bp-tablet]="

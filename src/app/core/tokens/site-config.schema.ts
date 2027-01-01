@@ -156,6 +156,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     brandPosition: topToolbarBrandPositionSchema.default('cross-content-container'),
     navPosition: topToolbarNavPositionSchema.default('content-container-left'),
     sticky: toolbarStickyModeSchema.default(true),
+    stickyOnMobile: toolbarStickyModeSchema.optional(),
     useWordMarkLogo: boolean().default(true),
     useCompactLogoOnMobile: topToolbarCompactLogoBreakpointSchema.default('none'),
     logoColorMode: logoColorModeSchema.default('original'),
@@ -172,7 +173,8 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
 
   const secondaryToolbarConfigSchema = object({
     navPosition: secondaryToolbarNavPositionSchema.default('content-container-left'),
-    sticky: toolbarStickyModeSchema.default(true)
+    sticky: toolbarStickyModeSchema.default(true),
+    stickyOnMobile: toolbarStickyModeSchema.optional()
   });
 
   const siteFooterDividerSchema = object({

@@ -32,6 +32,7 @@ export interface StarterLayoutOverrides {
   readonly brandPosition?: TopToolbarBrandPosition;
   readonly topToolbarNavPosition?: TopToolbarNavPosition;
   readonly topToolbarSticky?: ToolbarStickyMode;
+  readonly topToolbarStickyOnMobile?: ToolbarStickyMode | null;
   readonly useWordMarkLogo?: boolean;
   readonly useCompactLogoOnMobile?: TopToolbarCompactLogoBreakpoint;
   readonly logoColorMode?: LogoColorMode;
@@ -46,6 +47,7 @@ export interface StarterLayoutOverrides {
   readonly showMoreMenu?: boolean;
   readonly secondaryToolbarNavPosition?: SecondaryToolbarNavPosition;
   readonly secondaryToolbarSticky?: ToolbarStickyMode;
+  readonly secondaryToolbarStickyOnMobile?: ToolbarStickyMode | null;
   readonly showFooter?: boolean;
   readonly showFooterDivider?: boolean;
   readonly showFooterLogo?: boolean;
@@ -77,6 +79,7 @@ export class StarterLayoutConfigService {
     brandPosition: this.siteConfig.layout?.topToolbar?.brandPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.brandPosition,
     topToolbarNavPosition: this.siteConfig.layout?.topToolbar?.navPosition ?? DEFAULT_TOP_TOOLBAR_CONFIG.navPosition,
     topToolbarSticky: this.siteConfig.layout?.topToolbar?.sticky ?? DEFAULT_TOP_TOOLBAR_CONFIG.sticky,
+    topToolbarStickyOnMobile: this.siteConfig.layout?.topToolbar?.stickyOnMobile ?? null,
     useWordMarkLogo: this.siteConfig.layout?.topToolbar?.useWordMarkLogo ?? DEFAULT_TOP_TOOLBAR_CONFIG.useWordMarkLogo,
     useCompactLogoOnMobile:
       this.siteConfig.layout?.topToolbar?.useCompactLogoOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.useCompactLogoOnMobile,
@@ -100,6 +103,7 @@ export class StarterLayoutConfigService {
     secondaryToolbarNavPosition:
       this.siteConfig.layout?.secondaryToolbar?.navPosition ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.navPosition,
     secondaryToolbarSticky: this.siteConfig.layout?.secondaryToolbar?.sticky ?? DEFAULT_SECONDARY_TOOLBAR_CONFIG.sticky,
+    secondaryToolbarStickyOnMobile: this.siteConfig.layout?.secondaryToolbar?.stickyOnMobile ?? null,
     showFooter: this.siteConfig.layout?.footer?.showFooter ?? DEFAULT_FOOTER_CONFIG.showFooter,
     showFooterDivider: this.siteConfig.layout?.footer?.showDivider ?? DEFAULT_FOOTER_CONFIG.showDivider,
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,

@@ -448,6 +448,20 @@
 
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.topToolbar.stickyOnMobile')
+            }}</mat-label>
+            <mat-select
+              [value]="layoutConfig.effective().topToolbarStickyOnMobile"
+              (selectionChange)="updateLayout({ topToolbarStickyOnMobile: $event.value })"
+            >
+              @for (mode of toolbarMobileStickyModes; track mode) {
+                <mat-option [value]="mode">{{ mode === null ? 'inherit' : mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
               languageService.translate('pages.home.layoutAdjustments.topToolbar.logoSheenOnLoad')
             }}</mat-label>
             <mat-select
@@ -568,6 +582,27 @@
             >
               @for (mode of toolbarStickyModes; track mode) {
                 <mat-option [value]="mode">{{ mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{
+              languageService.translate('pages.home.layoutAdjustments.secondaryToolbar.stickyOnMobile')
+            }}</mat-label>
+            <mat-select
+              [disabled]="
+                layoutConfig.effective().showNavIn !== 'secondaryToolbar' &&
+                !(
+                  layoutConfig.effective().showNavIn === 'topToolbar' &&
+                  layoutConfig.effective().mobileNavMode === 'secondaryToolbar'
+                )
+              "
+              [value]="layoutConfig.effective().secondaryToolbarStickyOnMobile"
+              (selectionChange)="updateLayout({ secondaryToolbarStickyOnMobile: $event.value })"
+            >
+              @for (mode of toolbarMobileStickyModes; track mode) {
+                <mat-option [value]="mode">{{ mode === null ? 'inherit' : mode }}</mat-option>
               }
             </mat-select>
           </mat-form-field>

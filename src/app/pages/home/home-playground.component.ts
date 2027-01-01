@@ -108,6 +108,7 @@ export class HomePlaygroundComponent {
     'content-container-left'
   ];
   protected readonly toolbarStickyModes: readonly ToolbarStickyMode[] = [true, 'scroll-up', false];
+  protected readonly toolbarMobileStickyModes: readonly (ToolbarStickyMode | null)[] = [null, true, 'scroll-up', false];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
   protected readonly hasBrandLogo = Boolean(this.siteConfig.layout?.logo || this.siteConfig.layout?.wordMarkLogo);
 

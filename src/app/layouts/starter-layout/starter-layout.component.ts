@@ -215,7 +215,7 @@ export class StarterLayoutComponent {
     ...DEFAULT_TOP_NAVIGATION_CONFIG,
     ...this.siteConfig.layout?.topNavigation
   };
-  private readonly topToolbarConfig: Required<TopToolbarConfig> = {
+  private readonly topToolbarConfig: TopToolbarConfig = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
     ...this.siteConfig.layout?.topToolbar
   };
@@ -276,6 +276,12 @@ export class StarterLayoutComponent {
   readonly topToolbarSticky = input<ToolbarStickyMode, ToolbarStickyMode | undefined>(this.topToolbarConfig.sticky, {
     transform: (v) => v ?? this.topToolbarConfig.sticky
   });
+  readonly topToolbarStickyOnMobile = input<ToolbarStickyMode | undefined, ToolbarStickyMode | undefined>(
+    this.topToolbarConfig.stickyOnMobile,
+    {
+      transform: (v) => v ?? this.topToolbarConfig.stickyOnMobile
+    }
+  );
   readonly useWordMarkLogo = input<boolean, boolean | undefined>(this.topToolbarConfig.useWordMarkLogo, {
     transform: (v) => v ?? this.topToolbarConfig.useWordMarkLogo
   });
@@ -287,12 +293,15 @@ export class StarterLayoutComponent {
     transform: (v) => v ?? this.topToolbarConfig.logoColorMode
   });
   readonly logoSheenOnLoad = input<TopToolbarLogoSheenCount, TopToolbarLogoSheenCount | undefined>(
-    this.topToolbarConfig.logoSheenOnLoad,
-    { transform: (v) => v ?? this.topToolbarConfig.logoSheenOnLoad }
+    this.topToolbarConfig.logoSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoSheenOnLoad,
+    { transform: (v) => v ?? this.topToolbarConfig.logoSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.logoSheenOnLoad }
   );
-  readonly navLinksSheenOnLoad = input<boolean, boolean | undefined>(this.topToolbarConfig.navLinksSheenOnLoad, {
-    transform: (v) => v ?? this.topToolbarConfig.navLinksSheenOnLoad
-  });
+  readonly navLinksSheenOnLoad = input<boolean, boolean | undefined>(
+    this.topToolbarConfig.navLinksSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.navLinksSheenOnLoad,
+    {
+      transform: (v) => v ?? this.topToolbarConfig.navLinksSheenOnLoad ?? DEFAULT_TOP_TOOLBAR_CONFIG.navLinksSheenOnLoad
+    }
+  );
   readonly showTitle = input<boolean, boolean | undefined>(this.topToolbarConfig.showTitle, {
     transform: (v) => v ?? this.topToolbarConfig.showTitle
   });
@@ -304,15 +313,25 @@ export class StarterLayoutComponent {
     transform: (v) => v ?? this.topToolbarConfig.showLanguagePicker
   });
   readonly collapseLanguagePickerOnMobile = input<boolean, boolean | undefined>(
-    this.topToolbarConfig.collapseLanguagePickerOnMobile,
-    { transform: (v) => v ?? this.topToolbarConfig.collapseLanguagePickerOnMobile }
+    this.topToolbarConfig.collapseLanguagePickerOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.collapseLanguagePickerOnMobile,
+    {
+      transform: (v) =>
+        v ??
+        this.topToolbarConfig.collapseLanguagePickerOnMobile ??
+        DEFAULT_TOP_TOOLBAR_CONFIG.collapseLanguagePickerOnMobile
+    }
   );
   readonly showColorModePicker = input<boolean, boolean | undefined>(this.topToolbarConfig.showColorModePicker, {
     transform: (v) => v ?? this.topToolbarConfig.showColorModePicker
   });
   readonly collapseColorModePickerOnMobile = input<boolean, boolean | undefined>(
-    this.topToolbarConfig.collapseColorModePickerOnMobile,
-    { transform: (v) => v ?? this.topToolbarConfig.collapseColorModePickerOnMobile }
+    this.topToolbarConfig.collapseColorModePickerOnMobile ?? DEFAULT_TOP_TOOLBAR_CONFIG.collapseColorModePickerOnMobile,
+    {
+      transform: (v) =>
+        v ??
+        this.topToolbarConfig.collapseColorModePickerOnMobile ??
+        DEFAULT_TOP_TOOLBAR_CONFIG.collapseColorModePickerOnMobile
+    }
   );
   readonly showMoreMenu = input<boolean, boolean | undefined>(this.topToolbarConfig.showMoreMenu, {
     transform: (v) => v ?? this.topToolbarConfig.showMoreMenu
@@ -325,6 +344,12 @@ export class StarterLayoutComponent {
     this.secondaryToolbarConfig.sticky,
     {
       transform: (v) => v ?? this.secondaryToolbarConfig.sticky
+    }
+  );
+  readonly secondaryToolbarStickyOnMobile = input<ToolbarStickyMode | undefined, ToolbarStickyMode | undefined>(
+    this.secondaryToolbarConfig.stickyOnMobile,
+    {
+      transform: (v) => v ?? this.secondaryToolbarConfig.stickyOnMobile
     }
   );
   readonly showFooter = input<boolean, boolean | undefined>(this.footerConfig.showFooter, {
@@ -459,8 +484,19 @@ export class StarterLayoutComponent {
   protected readonly effectiveTopToolbarSticky = computed<ToolbarStickyMode>(
     () => this.layoutConfigService.overrides().topToolbarSticky ?? this.topToolbarSticky()
   );
+  protected readonly effectiveTopToolbarStickyMobile = computed<ToolbarStickyMode>(() => {
+    const override = this.layoutConfigService.overrides().topToolbarStickyOnMobile;
+    if (override === null) {
+      return this.effectiveTopToolbarSticky();
+    }
+    return override ?? this.topToolbarStickyOnMobile() ?? this.effectiveTopToolbarSticky();
+  });
   protected readonly isTopToolbarSticky = computed(() => this.effectiveTopToolbarSticky() !== false);
   protected readonly isTopToolbarScrollUp = computed(() => this.effectiveTopToolbarSticky() === 'scroll-up');
+  protected readonly isTopToolbarStickyMobile = computed(() => this.effectiveTopToolbarStickyMobile() !== false);
+  protected readonly isTopToolbarScrollUpMobile = computed(
+    () => this.effectiveTopToolbarStickyMobile() === 'scroll-up'
+  );
   protected readonly effectiveShowNavIcons = computed(
     () => this.layoutConfigService.overrides().showNavIcons ?? this.showNavIcons()
   );
@@ -487,9 +523,27 @@ export class StarterLayoutComponent {
   protected readonly effectiveSecondaryToolbarSticky = computed<ToolbarStickyMode>(
     () => this.layoutConfigService.overrides().secondaryToolbarSticky ?? this.secondaryToolbarSticky()
   );
+  protected readonly effectiveSecondaryToolbarStickyMobile = computed<ToolbarStickyMode>(() => {
+    const override = this.layoutConfigService.overrides().secondaryToolbarStickyOnMobile;
+    if (override === null) {
+      return this.effectiveSecondaryToolbarSticky();
+    }
+    return override ?? this.secondaryToolbarStickyOnMobile() ?? this.effectiveSecondaryToolbarSticky();
+  });
   protected readonly isSecondaryToolbarSticky = computed(() => this.effectiveSecondaryToolbarSticky() !== false);
   protected readonly isSecondaryToolbarScrollUp = computed(
     () => this.effectiveSecondaryToolbarSticky() === 'scroll-up'
+  );
+  protected readonly isSecondaryToolbarStickyMobile = computed(
+    () => this.effectiveSecondaryToolbarStickyMobile() !== false
+  );
+  protected readonly isSecondaryToolbarScrollUpMobile = computed(
+    () => this.effectiveSecondaryToolbarStickyMobile() === 'scroll-up'
+  );
+  protected readonly hasCustomMobileSticky = computed(
+    () =>
+      this.effectiveTopToolbarStickyMobile() !== this.effectiveTopToolbarSticky() ||
+      this.effectiveSecondaryToolbarStickyMobile() !== this.effectiveSecondaryToolbarSticky()
   );
   protected readonly effectiveSecondaryNavPosition = computed<SecondaryToolbarNavPosition>(() => {
     if (!this.effectiveUseContentContainer()) {
@@ -516,20 +570,40 @@ export class StarterLayoutComponent {
     () => this.hasSecondaryToolbar() && this.isSecondaryToolbarSticky()
   );
   protected readonly hasStickyMobileSecondaryToolbar = computed(
-    () => this.hasMobileSecondaryToolbar() && this.isSecondaryToolbarSticky()
+    () => this.hasMobileSecondaryToolbar() && this.isSecondaryToolbarStickyMobile()
   );
-  protected readonly isSecondaryToolbarInsideHeader = computed(
-    () =>
-      this.hasRenderedSecondaryToolbar() &&
-      this.isTopToolbarSticky() &&
-      this.isSecondaryToolbarSticky() &&
-      !(this.effectiveTopToolbarSticky() === true && this.isSecondaryToolbarScrollUp())
+  protected readonly hasStickyRenderedSecondaryMobile = computed(
+    () => this.hasRenderedSecondaryToolbar() && this.isSecondaryToolbarStickyMobile()
   );
+  protected readonly isSecondaryToolbarInsideHeader = computed(() => {
+    if (!this.hasRenderedSecondaryToolbar()) {
+      return false;
+    }
+    const mobileUnified = this.isUnifiedStickyPair(
+      this.effectiveTopToolbarStickyMobile(),
+      this.effectiveSecondaryToolbarStickyMobile()
+    );
+    if (this.hasMobileSecondaryToolbar()) {
+      return mobileUnified;
+    }
+    const desktopUnified = this.isUnifiedStickyPair(
+      this.effectiveTopToolbarSticky(),
+      this.effectiveSecondaryToolbarSticky()
+    );
+    return desktopUnified && mobileUnified;
+  });
   protected readonly isSecondaryToolbarStickySolo = computed(
     () => !this.isTopToolbarSticky() && this.isSecondaryToolbarSticky()
   );
   protected readonly isSecondaryToolbarStickyBelowTopbar = computed(
-    () => this.effectiveTopToolbarSticky() === true && this.isSecondaryToolbarScrollUp()
+    () => this.isTopToolbarSticky() && this.isSecondaryToolbarSticky() && !this.isSecondaryToolbarInsideHeader()
+  );
+  protected readonly isSecondaryToolbarStickySoloMobile = computed(
+    () => !this.isTopToolbarStickyMobile() && this.isSecondaryToolbarStickyMobile()
+  );
+  protected readonly isSecondaryToolbarStickyBelowTopbarMobile = computed(
+    () =>
+      this.isTopToolbarStickyMobile() && this.isSecondaryToolbarStickyMobile() && !this.isSecondaryToolbarInsideHeader()
   );
   protected readonly isHeaderScrollUpTopbarOnly = computed(
     () =>
@@ -537,47 +611,53 @@ export class StarterLayoutComponent {
       this.hasRenderedSecondaryToolbar() &&
       this.effectiveSecondaryToolbarSticky() === true
   );
-  protected readonly isHeaderScrollUpHidden = computed(() => {
-    if (!this.isTopToolbarScrollUp() || this.scrollSpyService.direction() !== 'down') {
-      return false;
-    }
-    const scrollY = this.scrollSpyService.scrollY();
-    if (this.isSecondaryToolbarInsideHeader() && this.isSecondaryToolbarScrollUp()) {
-      const headerEl = this.headerRef()?.nativeElement;
-      const fallbackHeight = this.hasSecondaryToolbar()
-        ? DEFAULT_TOPBAR_HEIGHT_PX + DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX
-        : DEFAULT_TOPBAR_HEIGHT_PX;
-      return scrollY > (headerEl?.offsetHeight || fallbackHeight);
-    }
-    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
-    return scrollY > (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX);
-  });
-  protected readonly isSecondaryToolbarScrollUpHidden = computed(() => {
-    if (
-      !this.isSecondaryToolbarScrollUp() ||
-      this.isSecondaryToolbarInsideHeader() ||
-      this.scrollSpyService.direction() !== 'down'
-    ) {
-      return false;
-    }
-    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
-    const secondaryEl = this.secondaryToolbarRef()?.nativeElement as HTMLElement | undefined;
-    const hideThreshold =
-      (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX) +
-      (secondaryEl?.offsetHeight || DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX);
-    return this.scrollSpyService.scrollY() > hideThreshold;
-  });
+  protected readonly isHeaderScrollUpTopbarOnlyMobile = computed(
+    () =>
+      this.isTopToolbarScrollUpMobile() &&
+      this.hasRenderedSecondaryToolbar() &&
+      this.isSecondaryToolbarInsideHeader() &&
+      this.effectiveSecondaryToolbarStickyMobile() === true
+  );
+  protected readonly isHeaderScrollUpHidden = computed(() =>
+    this.computeHeaderScrollUpHidden(
+      this.effectiveTopToolbarSticky(),
+      this.effectiveSecondaryToolbarSticky(),
+      this.hasSecondaryToolbar()
+    )
+  );
+  protected readonly isHeaderScrollUpHiddenMobile = computed(() =>
+    this.computeHeaderScrollUpHidden(
+      this.effectiveTopToolbarStickyMobile(),
+      this.effectiveSecondaryToolbarStickyMobile(),
+      this.hasRenderedSecondaryToolbar()
+    )
+  );
+  protected readonly isSecondaryToolbarScrollUpHidden = computed(() =>
+    this.computeSecondaryScrollUpHidden(this.effectiveSecondaryToolbarSticky())
+  );
+  protected readonly isSecondaryToolbarScrollUpHiddenMobile = computed(() =>
+    this.computeSecondaryScrollUpHidden(this.effectiveSecondaryToolbarStickyMobile())
+  );
+  protected readonly isSecondaryToolbarShiftedUpMobile = computed(
+    () =>
+      this.isSecondaryToolbarStickyBelowTopbarMobile() &&
+      this.isHeaderScrollUpHiddenMobile() &&
+      !this.isSecondaryToolbarScrollUpHiddenMobile() &&
+      this.effectiveSecondaryToolbarStickyMobile() === true
+  );
   protected readonly isHeaderDeferringShadow = computed(
     () =>
       this.hasSecondaryToolbar() &&
       this.isSecondaryToolbarStickyBelowTopbar() &&
-      !this.isSecondaryToolbarScrollUpHidden()
+      !this.isSecondaryToolbarScrollUpHidden() &&
+      !this.isHeaderScrollUpHidden()
   );
   protected readonly isHeaderDeferringMobileShadow = computed(
     () =>
-      this.hasMobileSecondaryToolbar() &&
-      this.isSecondaryToolbarStickyBelowTopbar() &&
-      !this.isSecondaryToolbarScrollUpHidden()
+      this.hasRenderedSecondaryToolbar() &&
+      this.isSecondaryToolbarStickyBelowTopbarMobile() &&
+      !this.isSecondaryToolbarScrollUpHiddenMobile() &&
+      !this.isHeaderScrollUpHiddenMobile()
   );
   protected readonly secondaryToolbarUseContainer = computed(
     () => this.effectiveUseContentContainer() && this.effectiveSecondaryNavPosition() === 'content-container-left'
@@ -871,6 +951,46 @@ export class StarterLayoutComponent {
       };
     });
   });
+
+  private isUnifiedStickyPair(top: ToolbarStickyMode, sec: ToolbarStickyMode): boolean {
+    return top !== false && sec !== false && !(top === true && sec === 'scroll-up');
+  }
+
+  private computeHeaderScrollUpHidden(
+    topMode: ToolbarStickyMode,
+    secMode: ToolbarStickyMode,
+    hasVisibleSecondary: boolean
+  ): boolean {
+    if (topMode !== 'scroll-up' || this.scrollSpyService.direction() !== 'down') {
+      return false;
+    }
+    const scrollY = this.scrollSpyService.scrollY();
+    if (this.isSecondaryToolbarInsideHeader() && secMode === 'scroll-up') {
+      const headerEl = this.headerRef()?.nativeElement;
+      const fallbackHeight = hasVisibleSecondary
+        ? DEFAULT_TOPBAR_HEIGHT_PX + DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX
+        : DEFAULT_TOPBAR_HEIGHT_PX;
+      return scrollY > (headerEl?.offsetHeight || fallbackHeight);
+    }
+    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
+    return scrollY > (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX);
+  }
+
+  private computeSecondaryScrollUpHidden(secMode: ToolbarStickyMode): boolean {
+    if (
+      secMode !== 'scroll-up' ||
+      this.isSecondaryToolbarInsideHeader() ||
+      this.scrollSpyService.direction() !== 'down'
+    ) {
+      return false;
+    }
+    const topbarEl = this.topbarRef()?.nativeElement as HTMLElement | undefined;
+    const secondaryEl = this.secondaryToolbarRef()?.nativeElement as HTMLElement | undefined;
+    const hideThreshold =
+      (topbarEl?.offsetHeight || DEFAULT_TOPBAR_HEIGHT_PX) +
+      (secondaryEl?.offsetHeight || DEFAULT_SECONDARY_TOOLBAR_HEIGHT_PX);
+    return this.scrollSpyService.scrollY() > hideThreshold;
+  }
 
   private isFooterLinkVisible(item: SiteFooterLink): boolean {
     const queryParams = this.extractQueryParams(item.path);

@@ -111,6 +111,7 @@ export interface TopToolbarConfig {
   brandPosition: TopToolbarBrandPosition;
   navPosition: TopToolbarNavPosition;
   sticky: ToolbarStickyMode;
+  stickyOnMobile?: ToolbarStickyMode;
   useWordMarkLogo: boolean;
   useCompactLogoOnMobile: TopToolbarCompactLogoBreakpoint;
   logoColorMode: LogoColorMode;
@@ -128,6 +129,7 @@ export interface TopToolbarConfig {
 export interface SecondaryToolbarConfig {
   navPosition: SecondaryToolbarNavPosition;
   sticky: ToolbarStickyMode;
+  stickyOnMobile?: ToolbarStickyMode;
 }
 
 export interface SiteFooterDivider {
@@ -224,7 +226,9 @@ export const DEFAULT_TOP_NAVIGATION_CONFIG: Required<TopNavigationConfig> = {
   navLinks: []
 };
 
-export const DEFAULT_TOP_TOOLBAR_CONFIG: Required<TopToolbarConfig> = {
+export const DEFAULT_TOP_TOOLBAR_CONFIG: Omit<Required<TopToolbarConfig>, 'stickyOnMobile'> & {
+  stickyOnMobile?: ToolbarStickyMode;
+} = {
   brandPosition: 'cross-content-container',
   navPosition: 'content-container-left',
   sticky: true,

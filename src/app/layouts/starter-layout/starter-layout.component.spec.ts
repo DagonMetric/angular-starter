@@ -1907,4 +1907,117 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(soloSecondary?.classList.contains('secondary-toolbar--scroll-up-hidden')).toBe(false);
   });
+
+  it('supports independent stickyOnMobile overrides via pure CSS breakpoint classes', () => {
+    const scrollY = signal(0);
+    const direction = signal<ScrollDirection>('none');
+    const mockScrollSpy = {
+      scrollY: scrollY.asReadonly(),
+      direction: direction.asReadonly(),
+      isScrolled: signal(false).asReadonly(),
+      isAtBottom: signal(false).asReadonly(),
+      enabled: signal(true).asReadonly()
+    };
+
+    const baseConfig = createTestSiteConfig();
+    const baseTopToolbar = baseConfig.layout?.topToolbar;
+    if (!baseTopToolbar) {
+      throw new Error('Expected default topToolbar in test fixture');
+    }
+    TestBed.configureTestingModule({
+      imports: [StarterLayoutComponent],
+      providers: [
+        provideRouter([]),
+        provideSiteConfig({
+          ...baseConfig,
+          layout: {
+            ...baseConfig.layout,
+            useContentContainer: true,
+            topNavigation: {
+              showNavIn: 'topToolbar',
+              showNavIcons: false,
+              textColorMode: 'default',
+              mobileNavMode: 'secondaryToolbar',
+              mobileNavBreakpoint: 'desktop',
+              navLinks: [
+                { id: 'home', labelKey: 'nav.home', path: '/', exact: true },
+                { id: 'about', labelKey: 'nav.about', path: '/about' }
+              ]
+            },
+            topToolbar: {
+              ...baseTopToolbar,
+              sticky: true,
+              stickyOnMobile: 'scroll-up'
+            },
+            secondaryToolbar: {
+              navPosition: 'content-container-left',
+              sticky: true
+            }
+          }
+        }),
+        provideTranslations({
+          en: {
+            'site.title': 'Starter App',
+            'site.logoAlt': 'Logo',
+            'site.organizationName': 'Example Org',
+            'common.skipToContent': 'Skip to content',
+            'common.moreOptions': 'More options',
+            'common.opensInNewTab': 'opens in a new tab',
+            'settings.title': 'Settings',
+            'nav.primary': 'Primary nav',
+            'nav.home': 'Home',
+            'nav.about': 'About'
+          }
+        }),
+        { provide: ScrollSpyService, useValue: mockScrollSpy },
+        { provide: LOCAL_STORAGE, useValue: null }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(StarterLayoutComponent);
+    const layoutConfig = TestBed.inject(StarterLayoutConfigService);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const shell = el.querySelector<HTMLElement>('.layout-shell');
+    const header = el.querySelector<HTMLElement>('header.layout-header');
+
+    // Desktop stays always sticky while mobile gets scroll-up classes scoped under layout-shell--mobile-bp-desktop
+    expect(shell?.classList.contains('layout-shell--mobile-bp-desktop')).toBe(true);
+    expect(shell?.classList.contains('layout-shell--mobile-sticky-both')).toBe(true);
+    expect(header?.classList.contains('layout-header--sticky')).toBe(true);
+    expect(header?.classList.contains('layout-header--scroll-up')).toBe(false);
+    expect(header?.classList.contains('layout-header--mobile-scroll-up')).toBe(true);
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+
+    // Scroll down past threshold -> desktop stays visible, mobile shifts topbar only while keeping secondary pinned
+    scrollY.set(140);
+    direction.set('down');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--scroll-up-hidden')).toBe(false);
+    expect(header?.classList.contains('layout-header--scroll-up-topbar-only')).toBe(false);
+    expect(header?.classList.contains('layout-header--mobile-scroll-up-topbar-only')).toBe(true);
+
+    // Scroll up -> mobile reveals immediately
+    direction.set('up');
+    fixture.detectChanges();
+    expect(header?.classList.contains('layout-header--mobile-scroll-up-topbar-only')).toBe(false);
+    expect(header?.classList.contains('layout-header--mobile-scroll-up-visible')).toBe(true);
+
+    // Switching mobile to non-sticky (false) while desktop stays sticky moves secondary outside header for solo mobile sticky
+    layoutConfig.patch({ topToolbarStickyOnMobile: false });
+    fixture.detectChanges();
+    const soloOnMobile = el.querySelector<HTMLElement>('mat-toolbar.secondary-toolbar');
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).toBeNull();
+    expect(header?.classList.contains('layout-header--mobile-non-sticky')).toBe(true);
+    expect(soloOnMobile?.classList.contains('secondary-toolbar--mobile-sticky-solo')).toBe(true);
+    expect(shell?.classList.contains('layout-shell--mobile-sticky-secondary-only')).toBe(true);
+
+    // Clearing mobile override to null inherits desktop sticky (true) again
+    layoutConfig.patch({ topToolbarStickyOnMobile: null });
+    fixture.detectChanges();
+    expect(header?.querySelector('mat-toolbar.secondary-toolbar')).not.toBeNull();
+    expect(header?.classList.contains('layout-header--mobile-non-sticky')).toBe(false);
+    expect(header?.classList.contains('layout-header--mobile-scroll-up')).toBe(false);
+  });
 });
