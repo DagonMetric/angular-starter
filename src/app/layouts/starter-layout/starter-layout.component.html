@@ -512,7 +512,11 @@
   </main>
 
   @if (effectiveShowFooter() && hasFooterContent()) {
-    <footer class="site-footer" [class.site-footer--with-divider]="effectiveShowFooterDivider()">
+    <footer
+      class="site-footer"
+      [class.site-footer--with-divider]="effectiveShowFooterDivider()"
+      [class.site-footer--text-muted]="effectiveFooterTextColorMode() === 'muted'"
+    >
       @if (effectiveShowFooterDivider()) {
         @if (activeFooterDivider(); as customDivider) {
           <div

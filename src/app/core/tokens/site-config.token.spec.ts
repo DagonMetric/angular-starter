@@ -430,6 +430,7 @@ describe('site-config.token', () => {
           showLogo: true,
           useWordMarkLogo: true,
           logoColorMode: 'monochrome',
+          textColorMode: 'muted',
           showCopyright: true,
           showLanguagePicker: true,
           links: [{ labelKey: 'nav.home', path: '/' }]
@@ -469,6 +470,7 @@ describe('site-config.token', () => {
       layout: 'center-ornament',
       colorMode: 'original'
     });
+    expect(parsed.layout?.footer?.textColorMode).toBe('muted');
 
     const validBase = createValidSiteConfig();
     const baseTopToolbar = validBase.layout?.topToolbar;

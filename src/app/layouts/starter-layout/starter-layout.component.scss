@@ -648,6 +648,24 @@
   &--with-divider {
     padding-top: 0;
   }
+
+  &--text-muted {
+    --app-language-switcher-select-text-color: var(--_muted);
+    --app-language-switcher-select-icon-color: var(--_muted);
+
+    .site-footer__copyright,
+    .site-footer__group-title {
+      color: var(--_muted);
+    }
+
+    .site-footer__link:not(.site-footer__link--active) {
+      color: var(--_muted);
+
+      &:hover {
+        color: var(--mat-sys-primary);
+      }
+    }
+  }
 }
 
 .site-footer__divider {

@@ -44,6 +44,7 @@ import {
   type FooterDividerLayout,
   type FooterLinksLayout,
   type FooterLogoColorMode,
+  type FooterTextColorMode,
   type LogoColorMode,
   SITE_CONFIG,
   type SecondaryToolbarConfig,
@@ -373,6 +374,10 @@ export class StarterLayoutComponent {
     this.footerConfig.logoColorMode,
     { transform: (v) => v ?? this.footerConfig.logoColorMode }
   );
+  readonly footerTextColorMode = input<FooterTextColorMode, FooterTextColorMode | undefined>(
+    this.footerConfig.textColorMode ?? 'default',
+    { transform: (v) => v ?? this.footerConfig.textColorMode ?? 'default' }
+  );
   readonly showCopyright = input<boolean, boolean | undefined>(this.footerConfig.showCopyright, {
     transform: (v) => v ?? this.footerConfig.showCopyright
   });
@@ -680,6 +685,9 @@ export class StarterLayoutComponent {
   );
   protected readonly effectiveFooterLogoColorMode = computed(
     () => this.layoutConfigService.overrides().footerLogoColorMode ?? this.footerLogoColorMode()
+  );
+  protected readonly effectiveFooterTextColorMode = computed<FooterTextColorMode>(
+    () => this.layoutConfigService.overrides().footerTextColorMode ?? this.footerTextColorMode()
   );
   protected readonly effectiveShowCopyright = computed(
     () => this.layoutConfigService.overrides().showCopyright ?? this.showCopyright()

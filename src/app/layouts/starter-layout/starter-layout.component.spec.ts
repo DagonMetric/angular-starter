@@ -502,8 +502,10 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('logoColorMode', 'monochrome');
     fixture.componentRef.setInput('textColorMode', 'muted');
     fixture.componentRef.setInput('footerUseWordMarkLogo', true);
+    fixture.componentRef.setInput('footerTextColorMode', 'muted');
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(true);
+    expect(el.querySelector('footer.site-footer')?.classList.contains('site-footer--text-muted')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(true);
@@ -524,8 +526,10 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('textColorMode', 'default');
     fixture.componentRef.setInput('footerUseWordMarkLogo', false);
     fixture.componentRef.setInput('footerLogoColorMode', 'original');
+    fixture.componentRef.setInput('footerTextColorMode', 'default');
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(false);
+    expect(el.querySelector('footer.site-footer')?.classList.contains('site-footer--text-muted')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(false);
@@ -577,9 +581,10 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('footer.site-footer')).toBeNull();
 
     const layoutConfig = TestBed.inject(StarterLayoutConfigService);
-    layoutConfig.patch({ showFooter: true });
+    layoutConfig.patch({ showFooter: true, footerTextColorMode: 'muted' });
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).not.toBeNull();
+    expect(el.querySelector('footer.site-footer')?.classList.contains('site-footer--text-muted')).toBe(true);
     layoutConfig.reset();
     fixture.detectChanges();
     expect(el.querySelector('footer.site-footer')).toBeNull();

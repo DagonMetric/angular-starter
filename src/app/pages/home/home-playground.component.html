@@ -628,6 +628,18 @@
               }
             </mat-select>
           </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ languageService.translate('pages.home.layoutAdjustments.footer.textColorMode') }}</mat-label>
+            <mat-select
+              [disabled]="!layoutConfig.effective().showFooter"
+              [value]="layoutConfig.effective().footerTextColorMode"
+              (selectionChange)="updateLayout({ footerTextColorMode: $event.value })"
+            >
+              @for (mode of textColorModes; track mode) {
+                <mat-option [value]="mode">{{ mode }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
 
         <div class="layout-toggles">

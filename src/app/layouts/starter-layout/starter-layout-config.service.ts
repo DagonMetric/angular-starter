@@ -7,6 +7,7 @@ import {
   DEFAULT_TOP_TOOLBAR_CONFIG,
   type FooterLinksLayout,
   type FooterLogoColorMode,
+  type FooterTextColorMode,
   type LogoColorMode,
   SITE_CONFIG,
   type SecondaryToolbarNavPosition,
@@ -53,6 +54,7 @@ export interface StarterLayoutOverrides {
   readonly showFooterLogo?: boolean;
   readonly footerUseWordMarkLogo?: boolean;
   readonly footerLogoColorMode?: FooterLogoColorMode;
+  readonly footerTextColorMode?: FooterTextColorMode;
   readonly showCopyright?: boolean;
   readonly showFooterLanguagePicker?: boolean;
   readonly footerLinksLayout?: FooterLinksLayout;
@@ -109,6 +111,8 @@ export class StarterLayoutConfigService {
     showFooterLogo: this.siteConfig.layout?.footer?.showLogo ?? DEFAULT_FOOTER_CONFIG.showLogo,
     footerUseWordMarkLogo: this.siteConfig.layout?.footer?.useWordMarkLogo ?? DEFAULT_FOOTER_CONFIG.useWordMarkLogo,
     footerLogoColorMode: this.siteConfig.layout?.footer?.logoColorMode ?? DEFAULT_FOOTER_CONFIG.logoColorMode,
+    footerTextColorMode:
+      this.siteConfig.layout?.footer?.textColorMode ?? DEFAULT_FOOTER_CONFIG.textColorMode ?? 'default',
     showCopyright: this.siteConfig.layout?.footer?.showCopyright ?? DEFAULT_FOOTER_CONFIG.showCopyright,
     showFooterLanguagePicker:
       this.siteConfig.layout?.footer?.showLanguagePicker ?? DEFAULT_FOOTER_CONFIG.showLanguagePicker,

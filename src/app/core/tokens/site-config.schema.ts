@@ -48,7 +48,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     'cross-content-container'
   ]);
   const topToolbarTitleMobileModeSchema = zEnum(['marquee', 'ellipsis']);
-  const topNavigationTextColorModeSchema = zEnum(['default', 'muted']);
+  const textColorModeSchema = zEnum(['default', 'muted']);
   const cookieConsentPositionSchema = zEnum(['left', 'center', 'right']);
   const logoColorModeSchema = zEnum(['original', 'monochrome']);
   const footerDividerLayoutSchema = zEnum(['center-ornament', 'repeat', 'full-width']);
@@ -146,7 +146,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
   const topNavigationConfigSchema = object({
     showNavIn: topNavLocationSchema.default('topToolbar'),
     showNavIcons: boolean().default(false),
-    textColorMode: topNavigationTextColorModeSchema.default('default'),
+    textColorMode: textColorModeSchema.default('default'),
     mobileNavMode: topNavMobileModeSchema.default('scroll'),
     mobileNavBreakpoint: topNavMobileBreakpointSchema.default('desktop'),
     navLinks: array(siteNavItemSchema).default([])
@@ -192,6 +192,7 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     showLogo: boolean().default(false),
     useWordMarkLogo: boolean().default(true),
     logoColorMode: logoColorModeSchema.default('original'),
+    textColorMode: textColorModeSchema.default('default'),
     showCopyright: boolean().default(true),
     showLanguagePicker: boolean().default(true),
     linksLayout: footerLinksLayoutSchema.default('inline'),

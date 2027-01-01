@@ -101,9 +101,12 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
       --mat-button-outlined-icon-offset: -2px;
       --mat-button-outlined-label-text-size: 14px;
       --mat-button-outlined-label-text-weight: 400;
-      --mat-button-outlined-label-text-color: var(--mat-sys-on-surface);
+      --mat-button-outlined-label-text-color: var(--app-language-switcher-select-text-color, var(--mat-sys-on-surface));
       --mat-button-outlined-outline-color: var(--mat-sys-outline);
-      --mat-button-outlined-state-layer-color: var(--mat-sys-on-surface);
+      --mat-button-outlined-state-layer-color: var(
+        --app-language-switcher-select-text-color,
+        var(--mat-sys-on-surface)
+      );
     }
 
     .language-switcher__select--full-width {
@@ -128,7 +131,7 @@ export type LanguageSwitcherVariant = 'icon' | 'select';
       width: 18px;
       height: 18px;
       font-size: 18px;
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--app-language-switcher-select-icon-color, var(--mat-sys-on-surface-variant));
     }
 
     .language-switcher__chevron {

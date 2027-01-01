@@ -60,7 +60,8 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
     topToolbar: {
       brandPosition: 'cross-content-container',
       navPosition: 'content-container-left',
-      sticky: false,
+      sticky: true,
+      stickyOnMobile: 'scroll-up',
       useWordMarkLogo: true,
       useCompactLogoOnMobile: 'none',
       logoColorMode: 'original',
@@ -80,6 +81,7 @@ export const SITE_CONFIG_VALUE: SiteConfig = {
       showLogo: true,
       useWordMarkLogo: true,
       logoColorMode: 'monochrome',
+      textColorMode: 'muted',
       showCopyright: false,
       showLanguagePicker: true,
       links: [

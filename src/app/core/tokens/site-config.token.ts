@@ -24,7 +24,9 @@ export type ToolbarStickyMode = boolean | 'scroll-up';
 export type TopToolbarBrandPosition =
   'toolbar-left' | 'beside-content-container' | 'content-container-left' | 'cross-content-container';
 export type TopToolbarTitleMobileMode = 'marquee' | 'ellipsis';
-export type TopNavigationTextColorMode = 'default' | 'muted';
+export type TextColorMode = 'default' | 'muted';
+export type TopNavigationTextColorMode = TextColorMode;
+export type FooterTextColorMode = TextColorMode;
 export type CookieConsentPosition = 'left' | 'center' | 'right';
 export type LogoColorMode = 'original' | 'monochrome';
 export type FooterLogoColorMode = LogoColorMode;
@@ -147,6 +149,7 @@ export interface SiteFooterConfig {
   showLogo: boolean;
   useWordMarkLogo: boolean;
   logoColorMode: FooterLogoColorMode;
+  textColorMode?: FooterTextColorMode;
   showCopyright: boolean;
   showLanguagePicker: boolean;
   linksLayout?: FooterLinksLayout;
@@ -257,6 +260,7 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   showLogo: false,
   useWordMarkLogo: true,
   logoColorMode: 'original',
+  textColorMode: 'default',
   showCopyright: true,
   showLanguagePicker: true,
   linksLayout: 'inline',
