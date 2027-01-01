@@ -55,7 +55,7 @@ jobs:
         env:
           BUILD_MODE: ${{ inputs.build_mode || 'static' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || secrets.FIREBASE_PROJECT_ID }}
         run: |
           case "$BUILD_MODE" in
             static|spa) ;;
@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
           if [ -z "$FIREBASE_PROJECT_ID" ]; then
-            echo "::error::Missing required secret FIREBASE_PROJECT_ID."
+            echo "::error::Missing required variable or secret FIREBASE_PROJECT_ID."
             exit 1
           fi
           node -e '
@@ -99,8 +99,8 @@ jobs:
       - name: Build static output
         env:
           BUILD_MODE: ${{ inputs.build_mode || 'static' }}
-          ALLOW_SEARCH_INDEXING: ${{ vars.ALLOW_SEARCH_INDEXING }}
-          SITE_URL: ${{ vars.SITE_URL }}
+          ALLOW_SEARCH_INDEXING: ${{ vars.FIREBASE_HOSTING_ALLOW_SEARCH_INDEXING || vars.ALLOW_SEARCH_INDEXING }}
+          SITE_URL: ${{ vars.FIREBASE_HOSTING_SITE_URL || vars.SITE_URL }}
         run: npm run "build:${BUILD_MODE}"
 
       - name: Deploy to Firebase Hosting
@@ -108,5 +108,5 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || secrets.FIREBASE_PROJECT_ID }}
           channelId: live
