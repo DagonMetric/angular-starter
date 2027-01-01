@@ -1,5 +1,8 @@
 # Angular Starter
 
+[![Build and Test](https://github.com/DagonMetric/angular-starter/actions/workflows/build.yml/badge.svg)](https://github.com/DagonMetric/angular-starter/actions/workflows/build.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
+
 A modern, white-label **Angular + TypeScript + SCSS + Angular SSR** starter and template project designed for building scalable, SEO-friendly, accessible front-end web applications.
 
 ## About This Project
@@ -144,3 +147,7 @@ npm install
 | `npm run release`              | Bump semver, sync `appVersion`, `releaseDate` & status doc, verify, commit, tag `v<version>`, and push release                     |
 | `npm run release:notes`        | Preview or generate structured GitHub Release notes from Conventional Commits (`scripts/generate-release-notes.mjs`)               |
 | `npm run verify:docs-sync`     | Verify bidirectional synchronization between `docs/**`, `README.md`, `AGENTS.md`, and `src/**`                                     |
+
+## License
+
+Licensed under the [Apache License 2.0](./LICENSE).
