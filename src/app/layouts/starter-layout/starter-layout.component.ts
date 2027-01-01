@@ -187,8 +187,9 @@ interface ResolvedFooterLinkGroup {
     '[style.--_divider-img]': 'footerDividerCssUrl()',
     '[style.--_divider-w.px]': 'activeFooterDivider()?.width ?? null',
     '[style.--_divider-h.px]': 'activeFooterDivider()?.height ?? null',
-    '[style.--_logo-sheen-mask]': 'logoSheenMaskCssUrl()',
-    '[style.--_logo-sheen-compact-mask]': 'logoSheenCompactMaskCssUrl()',
+    '[style.--_logo-mask]': 'logoMaskCssUrl()',
+    '[style.--_logo-compact-mask]': 'logoCompactMaskCssUrl()',
+    '[style.--_footer-logo-mask]': 'footerLogoMaskCssUrl()',
     '[style.--_logo-sheen-count]': 'logoSheenCountCss()',
     '[style.--_nav-sheen-delay]': 'navLinksSheenDelayCss()'
   }
@@ -716,6 +717,16 @@ export class StarterLayoutComponent {
   protected readonly footerDividerCssUrl = computed<string | null>(() =>
     this.toSafeCssUrl(this.activeFooterDivider()?.path)
   );
+  protected readonly isTopToolbarLogoMonochrome = computed(
+    () => this.effectiveLogoColorMode() === 'monochrome' && this.hasVisibleLogo()
+  );
+  protected readonly isFooterLogoMonochrome = computed(
+    () =>
+      this.effectiveShowFooter() &&
+      this.effectiveShowFooterLogo() &&
+      this.effectiveFooterLogoColorMode() === 'monochrome' &&
+      Boolean(this.activeFooterLogo())
+  );
   protected readonly isLogoSheenActive = computed(
     () => this.effectiveLogoSheenOnLoad() > 0 && this.isPageLoadReady() && this.hasVisibleLogo()
   );
@@ -726,11 +737,17 @@ export class StarterLayoutComponent {
       !this.navLinksSheenCompleted() &&
       this.hasTopToolbarNav()
   );
-  protected readonly logoSheenMaskCssUrl = computed<string | null>(() =>
-    this.effectiveLogoSheenOnLoad() > 0 ? this.toSafeCssUrl(this.activeTopToolbarLogo()?.path) : null
+  protected readonly needsTopToolbarLogoMask = computed(
+    () => this.isTopToolbarLogoMonochrome() || this.effectiveLogoSheenOnLoad() > 0
   );
-  protected readonly logoSheenCompactMaskCssUrl = computed<string | null>(() =>
-    this.effectiveLogoSheenOnLoad() > 0 && this.showCompactMobileLogo() ? this.toSafeCssUrl(this.logo()?.path) : null
+  protected readonly logoMaskCssUrl = computed<string | null>(() =>
+    this.needsTopToolbarLogoMask() ? this.toSafeCssUrl(this.activeTopToolbarLogo()?.path) : null
+  );
+  protected readonly logoCompactMaskCssUrl = computed<string | null>(() =>
+    this.needsTopToolbarLogoMask() && this.showCompactMobileLogo() ? this.toSafeCssUrl(this.logo()?.path) : null
+  );
+  protected readonly footerLogoMaskCssUrl = computed<string | null>(() =>
+    this.isFooterLogoMonochrome() ? this.toSafeCssUrl(this.activeFooterLogo()?.path) : null
   );
   protected readonly logoSheenCountCss = computed<string | null>(() => {
     const count = this.effectiveLogoSheenOnLoad();

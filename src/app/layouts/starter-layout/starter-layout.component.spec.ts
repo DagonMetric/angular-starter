@@ -482,12 +482,18 @@ describe('StarterLayoutComponent', () => {
     fixture.componentRef.setInput('showFooterLogo', true);
     fixture.detectChanges();
     expect(el.querySelector('img.site-footer__logo')).not.toBeNull();
+    expect(el.querySelector('.site-footer__logo-mask')).toBeNull();
+    expect(el.style.getPropertyValue('--_footer-logo-mask')).toBe('');
 
     fixture.componentRef.setInput('footerLogoColorMode', 'monochrome');
     fixture.detectChanges();
     const monoLogo = el.querySelector('img.site-footer__logo');
+    const footerMask = el.querySelector<HTMLElement>('.site-footer__logo-mask');
     expect(monoLogo).not.toBeNull();
     expect(monoLogo?.classList.contains('site-footer__logo--monochrome')).toBe(true);
+    expect(footerMask).not.toBeNull();
+    expect(footerMask?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.style.getPropertyValue('--_footer-logo-mask')).toContain('/icons/favicon.svg');
     expect(el.querySelector('a.site-footer__logo-link')?.getAttribute('aria-label')).toBeNull();
     expect(monoLogo?.getAttribute('alt')).toBe('Logo');
     expect(el.querySelector('small.site-footer__copyright')).not.toBeNull();
@@ -501,26 +507,37 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+    expect(el.querySelector('.brand-link__logo-mask')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.style.getPropertyValue('--_logo-mask')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('.brand-link__name-wrap')?.classList.contains('brand-link__name-wrap--with-wordmark')).toBe(
       true
     );
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('wordmark-logo-22h.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(true);
+    expect(el.querySelector('.site-footer__logo-wrap')?.classList.contains('site-footer__logo-wrap--wordmark')).toBe(
+      true
+    );
+    expect(el.style.getPropertyValue('--_footer-logo-mask')).toContain('wordmark-logo-22h.svg');
 
     fixture.componentRef.setInput('useWordMarkLogo', false);
     fixture.componentRef.setInput('logoColorMode', 'original');
     fixture.componentRef.setInput('textColorMode', 'default');
     fixture.componentRef.setInput('footerUseWordMarkLogo', false);
+    fixture.componentRef.setInput('footerLogoColorMode', 'original');
     fixture.detectChanges();
     expect(el.querySelector('mat-toolbar.topbar')?.classList.contains('topbar--text-muted')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--wordmark')).toBe(false);
     expect(el.querySelector('img.brand-link__logo')?.classList.contains('brand-link__logo--monochrome')).toBe(false);
+    expect(el.querySelector('.brand-link__logo-mask')).toBeNull();
+    expect(el.style.getPropertyValue('--_logo-mask')).toBe('');
     expect(el.querySelector('.brand-link__name-wrap')?.classList.contains('brand-link__name-wrap--with-wordmark')).toBe(
       false
     );
     expect(el.querySelector('img.site-footer__logo')?.getAttribute('src')).toContain('favicon.svg');
     expect(el.querySelector('img.site-footer__logo')?.classList.contains('site-footer__logo--wordmark')).toBe(false);
+    expect(el.querySelector('.site-footer__logo-mask')).toBeNull();
+    expect(el.style.getPropertyValue('--_footer-logo-mask')).toBe('');
 
     // Footer divider toggles via input and StarterLayoutConfigService
     expect(el.querySelector('.site-footer__divider')).not.toBeNull();
@@ -847,15 +864,20 @@ describe('StarterLayoutComponent', () => {
     expect(pictureImg?.getAttribute('decoding')).toBe('sync');
     expect(pictureImg?.classList.contains('brand-link__logo--wordmark')).toBe(true);
     expect(pictureImg?.classList.contains('brand-link__logo--monochrome')).toBe(true);
+    expect(el.querySelector('.brand-link__logo-mask')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.style.getPropertyValue('--_logo-mask')).toContain('wordmark-logo-22h.svg');
+    expect(el.style.getPropertyValue('--_logo-compact-mask')).toContain('/icons/favicon.svg');
 
     fixture.componentRef.setInput('useCompactLogoOnMobile', 'desktop');
     fixture.detectChanges();
     expect(pictureEl?.classList.contains('brand-link__picture--bp-desktop')).toBe(true);
     expect(sourceEl?.getAttribute('media')).toBe('(max-width: 959.98px)');
+    expect(el.style.getPropertyValue('--_logo-compact-mask')).toContain('/icons/favicon.svg');
 
     fixture.componentRef.setInput('useCompactLogoOnMobile', 'none');
     fixture.detectChanges();
     expect(el.querySelector('picture.brand-link__picture')).toBeNull();
+    expect(el.style.getPropertyValue('--_logo-compact-mask')).toBe('');
   });
 
   it('detaches ResizeObserver when neither beside-brand nor marquee layout measurement is needed', () => {
@@ -1625,10 +1647,19 @@ describe('StarterLayoutComponent', () => {
     const sheenEl = el.querySelector<HTMLElement>('.brand-link__logo-sheen');
     expect(sheenEl).not.toBeNull();
     expect(sheenEl?.getAttribute('aria-hidden')).toBe('true');
-    expect(el.style.getPropertyValue('--_logo-sheen-mask')).toContain('/icons/favicon.svg');
+    expect(el.style.getPropertyValue('--_logo-mask')).toContain('/icons/favicon.svg');
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('2');
     expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('2140ms');
     expect(el.querySelector('.topbar__nav--sheen-active')).not.toBeNull();
+
+    // Combining monochrome logo with sheen keeps the sheen layer after the monochrome mask in DOM order
+    fixture.componentRef.setInput('logoColorMode', 'monochrome');
+    fixture.detectChanges();
+    const logoWrapChildren = Array.from(el.querySelector('.brand-link__logo-wrap')?.children ?? []);
+    const maskIndex = logoWrapChildren.findIndex((child) => child.classList.contains('brand-link__logo-mask'));
+    const sheenIndex = logoWrapChildren.findIndex((child) => child.classList.contains('brand-link__logo-sheen'));
+    expect(maskIndex).toBeGreaterThan(-1);
+    expect(sheenIndex).toBeGreaterThan(maskIndex);
 
     // Updating to 3 sweeps updates iteration count and chains nav delay further
     fixture.componentRef.setInput('logoSheenOnLoad', 3);
@@ -1643,13 +1674,19 @@ describe('StarterLayoutComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.topbar__nav--sheen-active')).toBeNull();
 
-    // Disabling logoSheenOnLoad removes the overlay and CSS mask/count variables (while navLinksSheenOnLoad starts at 350ms)
+    // Disabling logoSheenOnLoad while monochrome stays active removes sheen/count but retains --_logo-mask
     fixture.componentRef.setInput('logoSheenOnLoad', 0);
     fixture.detectChanges();
     expect(el.querySelector('.brand-link__logo-sheen')).toBeNull();
-    expect(el.style.getPropertyValue('--_logo-sheen-mask')).toBe('');
+    expect(el.style.getPropertyValue('--_logo-mask')).toContain('/icons/favicon.svg');
     expect(el.style.getPropertyValue('--_logo-sheen-count')).toBe('');
     expect(el.style.getPropertyValue('--_nav-sheen-delay')).toBe('350ms');
+
+    // Switching monochrome back to original clears --_logo-mask too
+    fixture.componentRef.setInput('logoColorMode', 'original');
+    fixture.detectChanges();
+    expect(el.querySelector('.brand-link__logo-mask')).toBeNull();
+    expect(el.style.getPropertyValue('--_logo-mask')).toBe('');
   });
 
   it('renders grouped footer links in inline and columns layouts, omits empty filtered groups, and wires group headings', () => {

@@ -361,6 +361,9 @@
             decoding="sync"
           />
         }
+        @if (effectiveLogoColorMode() === 'monochrome') {
+          <span class="brand-link__logo-mask" aria-hidden="true"></span>
+        }
         @if (isLogoSheenActive()) {
           @for (sheenCount of [effectiveLogoSheenOnLoad()]; track sheenCount) {
             <span class="brand-link__logo-sheen" aria-hidden="true"></span>
@@ -589,25 +592,33 @@
             @if (effectiveShowFooterLogo()) {
               @if (activeFooterLogo(); as brandLogo) {
                 <a class="site-footer__logo-link" [routerLink]="homeRoute()">
-                  @if (effectiveFooterUseWordMarkLogo()) {
-                    <img
-                      class="site-footer__logo site-footer__logo--wordmark"
-                      [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
-                      [ngSrc]="brandLogo.path"
-                      [width]="brandLogo.width"
-                      [height]="brandLogo.height"
-                      [alt]="footerLogoAlt()"
-                    />
-                  } @else {
-                    <img
-                      class="site-footer__logo"
-                      [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
-                      [ngSrc]="brandLogo.path"
-                      [width]="brandLogo.width"
-                      [height]="brandLogo.height"
-                      [alt]="footerLogoAlt()"
-                    />
-                  }
+                  <span
+                    class="site-footer__logo-wrap"
+                    [class.site-footer__logo-wrap--wordmark]="effectiveFooterUseWordMarkLogo()"
+                  >
+                    @if (effectiveFooterUseWordMarkLogo()) {
+                      <img
+                        class="site-footer__logo site-footer__logo--wordmark"
+                        [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
+                        [ngSrc]="brandLogo.path"
+                        [width]="brandLogo.width"
+                        [height]="brandLogo.height"
+                        [alt]="footerLogoAlt()"
+                      />
+                    } @else {
+                      <img
+                        class="site-footer__logo"
+                        [class.site-footer__logo--monochrome]="effectiveFooterLogoColorMode() === 'monochrome'"
+                        [ngSrc]="brandLogo.path"
+                        [width]="brandLogo.width"
+                        [height]="brandLogo.height"
+                        [alt]="footerLogoAlt()"
+                      />
+                    }
+                    @if (effectiveFooterLogoColorMode() === 'monochrome') {
+                      <span class="site-footer__logo-mask" aria-hidden="true"></span>
+                    }
+                  </span>
                 </a>
               }
             }

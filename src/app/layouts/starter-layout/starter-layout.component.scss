@@ -11,7 +11,6 @@
     var(--mat-sys-on-surface-variant),
     color-mix(in srgb, var(--mat-sys-on-surface-variant) 74%, var(--mat-sys-surface))
   );
-  --_inv: 0;
   --_logo-op: 0.87;
   --_ft-op: 0.72;
   --_logo-sheen-lead: color-mix(in srgb, var(--mat-sys-primary) 92%, #0066ff);
@@ -28,7 +27,6 @@
 }
 
 :host-context([data-color-mode='dark']) {
-  --_inv: 1;
   --_logo-op: 0.92;
   --_ft-op: 0.76;
   --_logo-sheen-lead: color-mix(in srgb, var(--mat-sys-primary) 55%, rgb(255 255 255 / 55%));
@@ -40,7 +38,6 @@
 
 @media (prefers-color-scheme: dark) {
   :host-context(html:not([data-color-mode='light'])) {
-    --_inv: 1;
     --_logo-op: 0.92;
     --_ft-op: 0.76;
     --_logo-sheen-lead: color-mix(in srgb, var(--mat-sys-primary) 55%, rgb(255 255 255 / 55%));
@@ -230,12 +227,24 @@
   flex-shrink: 0;
 }
 
+.brand-link__logo-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--mat-sys-on-surface);
+  opacity: var(--_logo-op);
+  mask-image: var(--_logo-mask);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: 100% 100%;
+}
+
 .brand-link__logo-sheen {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  mask-image: var(--_logo-sheen-mask);
+  mask-image: var(--_logo-mask);
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: 100% 100%;
@@ -260,8 +269,11 @@
   }
 }
 
-.brand-link__logo-wrap--wordmark .brand-link__logo-sheen {
-  transform: translateY(var(--app-topbar-wordmark-offset-y, 2px));
+.brand-link__logo-wrap--wordmark {
+  .brand-link__logo-mask,
+  .brand-link__logo-sheen {
+    transform: translateY(var(--app-topbar-wordmark-offset-y, 2px));
+  }
 }
 
 :host-context([dir='rtl']) .brand-link__logo-sheen::before {
@@ -307,7 +319,7 @@
   }
 
   &--monochrome {
-    filter: brightness(0) invert(var(--_inv)) opacity(var(--_logo-op));
+    opacity: 0;
   }
 }
 
@@ -768,6 +780,29 @@
   flex-shrink: 0;
 }
 
+.site-footer__logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.site-footer__logo-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--mat-sys-on-surface);
+  opacity: var(--_ft-op);
+  mask-image: var(--_footer-logo-mask);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.site-footer__logo-wrap--wordmark .site-footer__logo-mask {
+  transform: translateY(2px);
+}
+
 .site-footer__logo {
   display: block;
   width: auto;
@@ -782,7 +817,7 @@
   }
 
   &--monochrome {
-    filter: brightness(0) invert(var(--_inv)) opacity(var(--_ft-op));
+    opacity: 0;
   }
 }
 
@@ -903,9 +938,12 @@
     transform: none;
   }
 
-  .brand-link__logo-wrap--bp-tablet .brand-link__logo-sheen {
-    mask-image: var(--_logo-sheen-compact-mask, var(--_logo-sheen-mask));
-    transform: none;
+  .brand-link__logo-wrap--bp-tablet {
+    .brand-link__logo-mask,
+    .brand-link__logo-sheen {
+      mask-image: var(--_logo-compact-mask, var(--_logo-mask));
+      transform: none;
+    }
   }
 
   .topbar--collapse-language-picker-mobile .topbar__picker--language,
@@ -1114,9 +1152,12 @@
     transform: none;
   }
 
-  .brand-link__logo-wrap--bp-desktop .brand-link__logo-sheen {
-    mask-image: var(--_logo-sheen-compact-mask, var(--_logo-sheen-mask));
-    transform: none;
+  .brand-link__logo-wrap--bp-desktop {
+    .brand-link__logo-mask,
+    .brand-link__logo-sheen {
+      mask-image: var(--_logo-compact-mask, var(--_logo-mask));
+      transform: none;
+    }
   }
 
   @include mobile-nav-responsive-rules(desktop);
@@ -1333,9 +1374,11 @@
     -webkit-text-fill-color: unset;
   }
 
-  .brand-link__logo--monochrome,
-  .site-footer__logo--monochrome {
-    filter: none;
+  .brand-link__logo-mask,
+  .site-footer__logo-mask {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    opacity: 1;
   }
 
   .site-footer__divider {
@@ -1379,5 +1422,18 @@
 
   .site-footer__link--active {
     text-decoration: underline;
+  }
+}
+
+@media print {
+  .brand-link__logo--monochrome,
+  .site-footer__logo--monochrome {
+    opacity: 1;
+  }
+
+  .brand-link__logo-mask,
+  .site-footer__logo-mask,
+  .brand-link__logo-sheen {
+    display: none;
   }
 }
