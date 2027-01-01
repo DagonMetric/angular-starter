@@ -108,3 +108,16 @@ jobs:
     with:
       skip_checks: true
     secrets: inherit
+
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    needs: release
+    if: ${{ vars.DEPLOY_GITHUB_PAGES == 'true' || vars.DEPLOY_GITHUB_PAGES == '1' }}
+    uses: ./.github/workflows/deploy-github-pages.yml
+    with:
+      build_mode: ${{ vars.GITHUB_PAGES_BUILD_MODE || 'static' }}
+      skip_checks: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -35,18 +35,20 @@ Applied at runtime when serving `dist/app/server/server.mjs` (Firebase App Hosti
 
 ## 3. GitHub Actions CI/CD Variables & Secrets
 
-Configure these under **Repository Settings → Secrets and variables → Actions** (`.github/workflows/release.yml`, `deploy-firebase-hosting.yml`, `deploy-firebase-apphosting.yml`).
+Configure these under **Repository Settings → Secrets and variables → Actions** (`.github/workflows/release.yml`, `deploy-firebase-hosting.yml`, `deploy-firebase-apphosting.yml`, `deploy-github-pages.yml`).
 
 ### Repository Variables (`vars.*`)
 
-| Name                             | Values / Format                             | Default  | Workflow(s)                      | Purpose                                                                                   |
-| -------------------------------- | ------------------------------------------- | -------- | -------------------------------- | ----------------------------------------------------------------------------------------- |
-| `DEPLOY_FIREBASE_HOSTING`        | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                    | Opt-in toggle to run `deploy-firebase-hosting.yml` on `v*` tag releases                   |
-| `FIREBASE_HOSTING_BUILD_MODE`    | `static` or `spa`                           | `static` | `release.yml`                    | Build mode passed to `deploy-firebase-hosting.yml` during tag releases                    |
-| `DEPLOY_FIREBASE_APP_HOSTING`    | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                    | Opt-in toggle to run `deploy-firebase-apphosting.yml` on `v*` tag releases                |
-| `FIREBASE_APPHOSTING_BACKEND_ID` | App Hosting backend ID (e.g., `my-backend`) | _(none)_ | `deploy-firebase-apphosting.yml` | Target Firebase App Hosting backend ID (can also be stored as a Secret or workflow input) |
-| `SITE_URL`                       | Valid `https://` origin                     | _(none)_ | `deploy-firebase-hosting.yml`    | Build-time `SITE_URL` override for Classic Firebase Hosting static/SPA deploys            |
-| `ALLOW_SEARCH_INDEXING`          | `true` / `false` / `1` / `0`                | _(none)_ | `deploy-firebase-hosting.yml`    | Build-time `ALLOW_SEARCH_INDEXING` override for Classic Firebase Hosting deploys          |
+| Name                             | Values / Format                             | Default  | Workflow(s)                                              | Purpose                                                                                                       |
+| -------------------------------- | ------------------------------------------- | -------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `DEPLOY_FIREBASE_HOSTING`        | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                                            | Opt-in toggle to run `deploy-firebase-hosting.yml` on `v*` tag releases                                       |
+| `FIREBASE_HOSTING_BUILD_MODE`    | `static` or `spa`                           | `static` | `release.yml`                                            | Build mode passed to `deploy-firebase-hosting.yml` during tag releases                                        |
+| `DEPLOY_FIREBASE_APP_HOSTING`    | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                                            | Opt-in toggle to run `deploy-firebase-apphosting.yml` on `v*` tag releases                                    |
+| `DEPLOY_GITHUB_PAGES`            | `true` or `1` (case-insensitive)            | _(off)_  | `release.yml`                                            | Opt-in toggle to run `deploy-github-pages.yml` on `v*` tag releases                                           |
+| `GITHUB_PAGES_BUILD_MODE`        | `static` or `spa`                           | `static` | `release.yml`                                            | Build mode passed to `deploy-github-pages.yml` during tag releases                                            |
+| `FIREBASE_APPHOSTING_BACKEND_ID` | App Hosting backend ID (e.g., `my-backend`) | _(none)_ | `deploy-firebase-apphosting.yml`                         | Target Firebase App Hosting backend ID (can also be stored as a Secret or workflow input)                     |
+| `SITE_URL`                       | Valid `https://` origin                     | _(none)_ | `deploy-firebase-hosting.yml`, `deploy-github-pages.yml` | Build-time `SITE_URL` override for static/SPA deploys (GitHub Pages defaults to `steps.pages.outputs.origin`) |
+| `ALLOW_SEARCH_INDEXING`          | `true` / `false` / `1` / `0`                | _(none)_ | `deploy-firebase-hosting.yml`, `deploy-github-pages.yml` | Build-time `ALLOW_SEARCH_INDEXING` override for static/SPA deploys                                            |
 
 ### Repository Secrets (`secrets.*`)
 

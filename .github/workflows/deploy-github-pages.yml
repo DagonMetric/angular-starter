@@ -1,0 +1,110 @@
+name: Deploy to GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: false
+        default: 'static'
+        type: string
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests (e.g., when already verified by caller workflow)'
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: true
+        default: 'static'
+        type: choice
+        options:
+          - static
+          - spa
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Validate inputs
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || 'static' }}
+        run: |
+          case "$BUILD_MODE" in
+            static|spa) ;;
+            *)
+              echo "::error::Invalid build_mode \"$BUILD_MODE\". Expected \"static\" or \"spa\"."
+              exit 1
+              ;;
+          esac
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint, docs-sync, and tests
+        if: ${{ !inputs.skip_checks }}
+        run: |
+          npm run verify:docs-sync
+          npm run lint
+          npm run prettier:check
+          npm run test:scripts
+          npm test
+
+      - name: Build static output
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || 'static' }}
+          ALLOW_SEARCH_INDEXING: ${{ vars.ALLOW_SEARCH_INDEXING }}
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin }}
+        run: npm run "build:${BUILD_MODE}"
+
+      - name: Prepare GitHub Pages static files
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || 'static' }}
+        run: |
+          touch dist/app/browser/.nojekyll
+          if [ "$BUILD_MODE" = "spa" ] && [ ! -f dist/app/browser/404.html ] && [ -f dist/app/browser/index.html ]; then
+            cp dist/app/browser/index.html dist/app/browser/404.html
+          fi
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/app/browser
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
