@@ -30,7 +30,7 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
 
     // Switch text size to Large
-    await dialog.getByRole('button', { name: 'Large' }).click();
+    await dialog.getByRole('radio', { name: 'Large' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
 
     // Switch language to Myanmar

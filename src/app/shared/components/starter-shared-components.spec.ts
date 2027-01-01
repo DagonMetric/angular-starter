@@ -184,7 +184,7 @@ describe('Shared UI Components', () => {
     }
   });
 
-  it('renders SettingsDialogComponent with unified Appearance & language section, visual color mode radio cards, and text size slider', () => {
+  it('renders SettingsDialogComponent with unified Appearance & language section and visual radio cards for color mode and text size', () => {
     const fixture = TestBed.createComponent(SettingsDialogComponent);
     fixture.detectChanges();
 
@@ -203,20 +203,16 @@ describe('Shared UI Components', () => {
     expect(el.textContent).toContain('Choose your theme.');
     expect(el.textContent).toContain('Adjust text scale.');
     expect(el.textContent).toContain('Select your preferred display language.');
-    expect(el.querySelector('mat-slider')).not.toBeNull();
-    expect(el.querySelectorAll('.settings-dialog__slider-stop').length).toBe(3);
+    expect(el.querySelector('mat-slider')).toBeNull();
     const textSizeGroup = el.querySelector('[data-settings-section="text-size"]');
     expect(textSizeGroup?.getAttribute('role')).toBe('group');
     expect(textSizeGroup?.getAttribute('aria-labelledby')).toBeTruthy();
     expect(textSizeGroup?.getAttribute('aria-describedby')).toBeTruthy();
-    expect(el.querySelector('.settings-dialog__slider-icons')?.getAttribute('role')).toBeNull();
+    expect(el.querySelector('.settings-dialog__text-size-grid')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('.settings-dialog__theme-grid')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('.settings-dialog__button-group')?.getAttribute('role')).toBeNull();
     expect(el.querySelector('app-language-switcher')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
-
-    const sliderInput = el.querySelector<HTMLInputElement>('input[matSliderThumb]');
-    expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Default');
 
     const colorModeCards = Array.from(el.querySelectorAll<HTMLLabelElement>('.settings-dialog__theme-card'));
     expect(colorModeCards.length).toBe(3);
@@ -230,13 +226,20 @@ describe('Shared UI Components', () => {
     expect(darkCard?.classList.contains('settings-dialog__theme-card--selected')).toBe(true);
     expect(darkCard?.querySelector('.settings-dialog__theme-check')?.textContent.trim()).toBe('check');
 
-    const smallStop = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__slider-stop')).find((btn) =>
-      btn.textContent.includes('Small')
-    );
-    smallStop?.click();
+    const textSizeCards = Array.from(el.querySelectorAll<HTMLLabelElement>('.settings-dialog__text-size-card'));
+    expect(textSizeCards.length).toBe(3);
+    const defaultTextCard = textSizeCards.find((card) => card.textContent.includes('Default'));
+    expect(defaultTextCard?.classList.contains('settings-dialog__text-size-card--selected')).toBe(true);
+    const smallCard = textSizeCards.find((card) => card.textContent.includes('Small'));
+    const smallRadio = smallCard?.querySelector<HTMLInputElement>('input[type="radio"]');
+    expect(smallRadio?.value).toBe('small');
+    expect(smallCard?.querySelector('.settings-dialog__text-size-sample')?.textContent.trim()).toBe('Aa');
+    smallRadio?.click();
     fixture.detectChanges();
     expect(TestBed.inject(TextSizeService).textSize()).toBe('small');
-    expect(sliderInput?.getAttribute('aria-valuetext')).toBe('Small');
+    expect(smallRadio?.checked).toBe(true);
+    expect(smallCard?.classList.contains('settings-dialog__text-size-card--selected')).toBe(true);
+    expect(smallCard?.querySelector('.settings-dialog__theme-check')?.textContent.trim()).toBe('check');
 
     const toggleButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.settings-dialog__toggle-btn'));
     const myBtn = toggleButtons.find((btn) => btn.textContent.includes('မြန်မာ'));

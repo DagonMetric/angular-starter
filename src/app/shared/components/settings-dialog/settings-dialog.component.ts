@@ -10,7 +10,6 @@ import {
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { RouterLink } from '@angular/router';
 
 import { COLOR_MODES, type ColorMode } from '@core/services/color-mode/color-mode.models';
@@ -46,12 +45,6 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   system: 'contrast'
 };
 
-const TEXT_SIZE_ICONS: Record<TextSize, string> = {
-  small: 'text_decrease',
-  default: 'text_fields',
-  large: 'text_increase'
-};
-
 let nextSettingsDialogInstanceId = 0;
 
 @Component({
@@ -64,8 +57,6 @@ let nextSettingsDialogInstanceId = 0;
     MatDivider,
     MatIcon,
     MatSlideToggle,
-    MatSlider,
-    MatSliderThumb,
     RouterLink,
     LocalizedRoutePipe,
     LanguageSwitcherComponent
@@ -157,39 +148,38 @@ let nextSettingsDialogInstanceId = 0;
               {{ labels().textSizeDescription }}
             </p>
 
-            <div class="settings-dialog__slider-block">
-              <mat-slider
-                class="settings-dialog__slider"
-                [min]="0"
-                [max]="textSizes.length - 1"
-                [step]="1"
-                [displayWith]="formatTextSizeThumb"
-                showTickMarks
-              >
-                <input
-                  matSliderThumb
-                  [value]="textSizeIndex()"
-                  [attr.aria-label]="labels().textSizeLabel"
-                  [attr.aria-valuetext]="currentTextSizeLabel()"
-                  [attr.aria-describedby]="ids.textSizeDesc"
-                  (valueChange)="onTextSizeSliderChange($event)"
-                />
-              </mat-slider>
-
-              <div class="settings-dialog__slider-icons">
-                @for (option of textSizeOptions(); track option.value) {
-                  <button
-                    type="button"
-                    class="settings-dialog__slider-stop"
-                    [class.settings-dialog__slider-stop--active]="textSizeService.textSize() === option.value"
-                    [attr.aria-pressed]="textSizeService.textSize() === option.value"
-                    (click)="selectTextSize(option.value)"
-                  >
-                    <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-                    <span>{{ option.label }}</span>
-                  </button>
-                }
-              </div>
+            <div class="settings-dialog__text-size-grid">
+              @for (option of textSizeOptions(); track option.value) {
+                <label
+                  class="settings-dialog__text-size-card"
+                  [class.settings-dialog__text-size-card--selected]="textSizeService.textSize() === option.value"
+                >
+                  <input
+                    type="radio"
+                    class="settings-dialog__text-size-input"
+                    [name]="ids.textSizeRadioGroup"
+                    [value]="option.value"
+                    [checked]="textSizeService.textSize() === option.value"
+                    (change)="selectTextSize(option.value)"
+                  />
+                  <span class="settings-dialog__text-size-preview" aria-hidden="true">
+                    <span
+                      class="settings-dialog__text-size-sample"
+                      [class.settings-dialog__text-size-sample--small]="option.value === 'small'"
+                      [class.settings-dialog__text-size-sample--default]="option.value === 'default'"
+                      [class.settings-dialog__text-size-sample--large]="option.value === 'large'"
+                    >
+                      Aa
+                    </span>
+                    @if (textSizeService.textSize() === option.value) {
+                      <span class="settings-dialog__theme-badge">
+                        <mat-icon class="settings-dialog__theme-check">check</mat-icon>
+                      </span>
+                    }
+                  </span>
+                  <span class="settings-dialog__text-size-label">{{ option.label }}</span>
+                </label>
+              }
             </div>
           </div>
 
@@ -425,14 +415,16 @@ let nextSettingsDialogInstanceId = 0;
       line-height: 0.875rem;
     }
 
-    .settings-dialog__theme-grid {
+    .settings-dialog__theme-grid,
+    .settings-dialog__text-size-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--app-space-2);
       padding-top: var(--app-space-1);
     }
 
-    .settings-dialog__theme-card {
+    .settings-dialog__theme-card,
+    .settings-dialog__text-size-card {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -456,28 +448,32 @@ let nextSettingsDialogInstanceId = 0;
         background-color: var(--mat-sys-surface-container-high);
       }
 
-      &:has(.settings-dialog__theme-input:focus-visible) {
+      &:has(.settings-dialog__theme-input:focus-visible),
+      &:has(.settings-dialog__text-size-input:focus-visible) {
         outline: 2px solid var(--mat-sys-primary);
         outline-offset: 2px;
       }
+    }
 
-      &--selected {
-        border-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
+    .settings-dialog__theme-card--selected,
+    .settings-dialog__text-size-card--selected {
+      border-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
+      background-color: var(--mat-sys-secondary-container);
+      color: var(--mat-sys-on-secondary-container);
+
+      &:hover {
+        border-color: color-mix(in srgb, var(--mat-sys-primary) 50%, transparent);
         background-color: var(--mat-sys-secondary-container);
-        color: var(--mat-sys-on-secondary-container);
+      }
 
-        &:hover {
-          border-color: color-mix(in srgb, var(--mat-sys-primary) 50%, transparent);
-          background-color: var(--mat-sys-secondary-container);
-        }
-
-        .settings-dialog__theme-label {
-          font-weight: 600;
-        }
+      .settings-dialog__theme-label,
+      .settings-dialog__text-size-label {
+        font-weight: 600;
       }
     }
 
-    .settings-dialog__theme-input {
+    .settings-dialog__theme-input,
+    .settings-dialog__text-size-input {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -487,7 +483,8 @@ let nextSettingsDialogInstanceId = 0;
       cursor: pointer;
     }
 
-    .settings-dialog__theme-swatch {
+    .settings-dialog__theme-swatch,
+    .settings-dialog__text-size-preview {
       position: relative;
       display: flex;
       align-items: center;
@@ -498,7 +495,9 @@ let nextSettingsDialogInstanceId = 0;
       border-radius: var(--app-radius-sm);
       overflow: hidden;
       pointer-events: none;
+    }
 
+    .settings-dialog__theme-swatch {
       &--light {
         background: linear-gradient(180deg, #e8edf4 0 28%, #ffffff 28% 100%);
         color: #1f2937;
@@ -519,6 +518,36 @@ let nextSettingsDialogInstanceId = 0;
           background-color: var(--mat-sys-surface-container-highest);
           color: var(--mat-sys-on-surface);
         }
+      }
+    }
+
+    .settings-dialog__text-size-preview {
+      background-color: var(--mat-sys-surface-container-lowest);
+      color: var(--mat-sys-on-surface);
+
+      .settings-dialog__text-size-card--selected & {
+        border-color: color-mix(in srgb, var(--mat-sys-primary) 28%, transparent);
+        background-color: var(--mat-sys-surface);
+        color: var(--mat-sys-primary);
+      }
+    }
+
+    .settings-dialog__text-size-sample {
+      font-family: var(--app-font-latin);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.01em;
+
+      &--small {
+        font-size: 13px;
+      }
+
+      &--default {
+        font-size: 17px;
+      }
+
+      &--large {
+        font-size: 22px;
       }
     }
 
@@ -550,7 +579,8 @@ let nextSettingsDialogInstanceId = 0;
       line-height: 0.75rem;
     }
 
-    .settings-dialog__theme-label {
+    .settings-dialog__theme-label,
+    .settings-dialog__text-size-label {
       font-size: 0.8125rem;
       font-weight: 500;
       line-height: 1.35;
@@ -621,58 +651,6 @@ let nextSettingsDialogInstanceId = 0;
       padding-top: var(--app-space-1);
     }
 
-    .settings-dialog__slider-block {
-      display: flex;
-      flex-direction: column;
-      gap: var(--app-space-1);
-      padding-top: var(--app-space-1);
-      min-width: 0;
-    }
-
-    .settings-dialog__slider {
-      width: calc(100% - 16px);
-      margin-inline: auto;
-      min-width: 0;
-    }
-
-    .settings-dialog__slider-icons {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--app-space-2);
-    }
-
-    .settings-dialog__slider-stop {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--app-space-1);
-      min-width: 2.75rem;
-      min-height: 2.5rem;
-      padding: var(--app-space-1) var(--app-space-2);
-      border: none;
-      border-radius: var(--app-radius-sm);
-      background: transparent;
-      color: var(--mat-sys-on-surface-variant);
-      font: inherit;
-      font-size: 0.75rem;
-      text-align: center;
-      cursor: pointer;
-      transition:
-        color var(--app-transition-fast),
-        background-color var(--app-transition-fast);
-
-      &:hover {
-        background-color: var(--mat-sys-surface-container-highest);
-        color: var(--mat-sys-on-surface);
-      }
-
-      &--active {
-        color: var(--mat-sys-primary);
-        font-weight: 600;
-      }
-    }
-
     @media (max-width: 599.98px) {
       .settings-dialog__header {
         padding: var(--app-space-3) var(--app-space-4);
@@ -685,13 +663,15 @@ let nextSettingsDialogInstanceId = 0;
 
     @media (prefers-reduced-motion: reduce) {
       .settings-dialog__group,
-      .settings-dialog__theme-card {
+      .settings-dialog__theme-card,
+      .settings-dialog__text-size-card {
         transition: none;
       }
     }
 
     @media (forced-colors: active) {
       .settings-dialog__theme-card--selected,
+      .settings-dialog__text-size-card--selected,
       .settings-dialog__toggle-btn--selected {
         border: 2px solid Highlight;
         forced-color-adjust: none;
@@ -707,10 +687,6 @@ let nextSettingsDialogInstanceId = 0;
 
       .settings-dialog__group--highlighted {
         border-color: Highlight;
-      }
-
-      .settings-dialog__slider-stop--active {
-        outline: 1px solid Highlight;
       }
     }
   `
@@ -736,6 +712,7 @@ export class SettingsDialogComponent {
     colorModeRadioGroup: `${this.idPrefix}-color-mode-radio-group`,
     textSizeHeading: `${this.idPrefix}-text-size-heading`,
     textSizeDesc: `${this.idPrefix}-text-size-desc`,
+    textSizeRadioGroup: `${this.idPrefix}-text-size-radio-group`,
     languageHeading: `${this.idPrefix}-language-heading`,
     languageDesc: `${this.idPrefix}-language-desc`,
     cookiesSectionHeading: `${this.idPrefix}-cookies-section-heading`,
@@ -743,7 +720,6 @@ export class SettingsDialogComponent {
     cookieConsentDesc: `${this.idPrefix}-cookie-consent-desc`
   } as const;
 
-  protected readonly textSizes = TEXT_SIZES;
   protected readonly useLanguageSelect = this.languageService.supportedLanguages.length > 2;
   protected readonly highlightedSection = signal<SettingsDialogSection | null>(null);
 
@@ -782,7 +758,6 @@ export class SettingsDialogComponent {
   protected readonly textSizeOptions = computed(() =>
     TEXT_SIZES.map((size) => ({
       value: size,
-      icon: TEXT_SIZE_ICONS[size],
       label: this.languageService.translate(`appearance.textSize.${size}`)
     }))
   );
@@ -825,20 +800,6 @@ export class SettingsDialogComponent {
     const fragment = raw.slice(hashIndex + 1).trim();
     return fragment || undefined;
   })();
-
-  protected readonly textSizeIndex = computed(() => {
-    const index = TEXT_SIZES.indexOf(this.textSizeService.textSize());
-    return index >= 0 ? index : 1;
-  });
-
-  protected readonly currentTextSizeLabel = computed(() =>
-    this.languageService.translate(`appearance.textSize.${this.textSizeService.textSize()}`)
-  );
-
-  protected readonly formatTextSizeThumb = (value: number): string => {
-    const size = TEXT_SIZES.at(value) ?? this.textSizeService.textSize();
-    return this.languageService.translate(`appearance.textSize.${size}`);
-  };
 
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
   private afterOpenedSub: { unsubscribe: () => void } | null = null;
@@ -944,13 +905,6 @@ export class SettingsDialogComponent {
 
   protected selectTextSize(size: TextSize): void {
     this.textSizeService.setTextSize(size);
-  }
-
-  protected onTextSizeSliderChange(value: number): void {
-    const size = TEXT_SIZES.at(value);
-    if (size) {
-      this.textSizeService.setTextSize(size);
-    }
   }
 
   protected selectLanguage(code: string): void {

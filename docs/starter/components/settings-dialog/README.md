@@ -6,7 +6,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
 
 1. **Unified Appearance & Language Controls**:
    - **Color Mode (`color-mode`)**: 3-column CSS-only visual theme radio cards (`.settings-dialog__theme-grid` / `.settings-dialog__theme-card`) backed by native `<input type="radio">` elements for `COLOR_MODES` (`light`, `dark`, `system`), each pairing a light/dark/split mini preview swatch, mode icon, active `check` badge, and localized label underneath via `ColorModeService` (0 KB extra JS, native arrow-key navigation, single-row mobile fit at `320px`).
-   - **Text Size (`text-size`)**: Discrete Material 3 `<mat-slider>` (`showTickMarks` + `[displayWith]="formatTextSizeThumb"` so localized `aria-valuetext` stays synchronized with slider movement and live language switches) paired with clickable icon stops (`small`, `default`, `large`) inside the single `role="group"` section container (`aria-labelledby` + `aria-describedby`, avoiding nested duplicate group announcements) via `TextSizeService`.
+   - **Text Size (`text-size`)**: 3-column CSS-only visual text-size radio cards (`.settings-dialog__text-size-grid` / `.settings-dialog__text-size-card`) backed by native `<input type="radio">` elements for `TEXT_SIZES` (`small`, `default`, `large`), each pairing a fixed-`px` scaled `Aa` typography preview swatch (`13px` / `17px` / `22px` so relative sizes stay legible regardless of active root scale), active `check` badge, and localized label underneath inside the single `role="group"` section container (`aria-labelledby` + `aria-describedby`, avoiding nested duplicate group announcements) via `TextSizeService` — avoiding accidental slider drags while scrolling on mobile/tablet and keeping `@angular/material/slider` out of the dialog chunk.
    - **Language (`language`)**: Hidden automatically when `LanguageService.isMultiLanguage` is `false`. Renders horizontal pill toggle buttons (with WCAG 3.1.2 `[attr.lang]="lang.code"` on each native label) when `supportedLanguages.length <= 2`, and reuses the lightweight `<app-language-switcher variant="select" [fullWidth]="true" [ariaDescribedBy]="ids.languageDesc" />` when `supportedLanguages.length > 2` (keeping `@angular/material/select` and `@angular/material/form-field` out of the settings dialog chunk). Exposes `[attr.aria-busy]` while `LanguageService.isLoading()` is active.
 2. **Analytics Cookie Consent Toggle (`cookies`)**:
    - Shown only when `CookieConsentService.enabled` is `true` (separated by `<mat-divider />`).
@@ -22,7 +22,7 @@ Reusable, brand-agnostic Angular v22+ Material Design 3 dialog (`app-settings-di
    - Clears any pending highlight timer and subscriptions on `DestroyRef.onDestroy`.
 5. **White-Label, Performance, SSR & Accessibility (WCAG 2.2 AA)**:
    - Zero hardcoded brand names or `@config/*` imports; memoizes template labels and option arrays via `computed()` so control interactions avoid redundant `translate()` calls; generates deterministic, SSR-safe per-instance ARIA IDs (`dialogRef?.id` or incrementing counter).
-   - Styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties with mobile (`< 600px`) compact padding, wrap-safe toggle buttons/rows for `320px` + `text-size=large` reflow (WCAG 1.4.10), symmetric LTR/RTL slider alignment (`margin-inline: auto`), WCAG 2.2 touch target minimums on slider stops, and `@media (forced-colors: active)` fallbacks.
+   - Styled exclusively via `--mat-sys-*` and `--app-*` CSS custom properties with mobile (`< 600px`) compact padding, wrap-safe toggle buttons/rows for `320px` + `text-size=large` reflow (WCAG 1.4.10), and `@media (forced-colors: active)` fallbacks.
    - Guards `window.matchMedia` via `WINDOW` token and runs DOM scroll/focus only inside `afterNextRender`.
    - Passes Axe WCAG 2.2 AA + best-practice checks (`src/app/accessibility.spec.ts` and `e2e/accessibility.spec.ts`).
 
@@ -84,9 +84,9 @@ Tests live in:
 | `appearance.colorMode.label`                | Color mode group heading                                                            |
 | `appearance.colorMode.description`          | Color mode helper description                                                       |
 | `appearance.colorMode.{light,dark,system}`  | Color mode radio card labels                                                        |
-| `appearance.textSize.label`                 | Text size group heading & slider `aria-label`                                       |
+| `appearance.textSize.label`                 | Text size group heading                                                             |
 | `appearance.textSize.description`           | Text size helper description                                                        |
-| `appearance.textSize.{small,default,large}` | Text size slider stop labels & `aria-valuetext`                                     |
+| `appearance.textSize.{small,default,large}` | Text size radio card labels                                                         |
 | `appearance.language`                       | Language group heading                                                              |
 | `appearance.language.description`           | Language helper description                                                         |
 | `cookieConsent.title`                       | Cookie preferences section heading                                                  |
