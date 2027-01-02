@@ -1,12 +1,12 @@
-import { validateSiteConfig } from '@core/tokens/site-config.token';
+import { validateAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { environment } from '../../environments/environment';
 
-import { SITE_CONFIG_VALUE } from './site.config';
+import { APP_CORE_CONFIG_VALUE } from './app-core.config';
 
-describe('SITE_CONFIG_VALUE', () => {
+describe('APP_CORE_CONFIG_VALUE', () => {
   it('passes Zod schema validation', () => {
-    const parsed = validateSiteConfig(SITE_CONFIG_VALUE);
+    const parsed = validateAppCoreConfig(APP_CORE_CONFIG_VALUE);
 
     expect(parsed.appId).toBe('angular-starter.dagonmetric.dev');
     expect(parsed.siteUrl).toBe(environment.siteUrl);

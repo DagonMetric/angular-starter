@@ -6,7 +6,7 @@ import { filter } from 'rxjs';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG } from '@core/tokens/app-core-config.token';
 import {
   readQueryParamFromLocation,
   readQueryParamFromUrl,
@@ -29,13 +29,13 @@ export class TextSizeService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly storage = inject(PREFERENCE_STORAGE);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly logger = inject(LoggerService);
   private readonly config = inject(TEXT_SIZE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
 
-  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}text-size`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.appCoreConfig.storagePrefix}text-size`;
   readonly queryParam = this.config?.queryParam?.trim() || TEXT_SIZE_QUERY_PARAM;
   readonly eventName = this.config?.eventName?.trim() || TEXT_SIZE_EVENT_NAME;
   private readonly trackEvent = this.config?.trackEvent === true;
@@ -94,7 +94,7 @@ export class TextSizeService {
       // Ignore storage access errors
     }
 
-    return this.siteConfig.defaultTextSize;
+    return this.appCoreConfig.defaultTextSize;
   }
 
   private readQueryParamTextSize(): TextSize | null {

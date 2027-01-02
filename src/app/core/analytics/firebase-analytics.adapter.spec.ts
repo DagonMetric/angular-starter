@@ -7,7 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { LOG_SINK } from '@core/services/logger/logger.models';
 import { FIREBASE_ANALYTICS_LOG_SINK_NAME } from '@core/services/logger/providers/firebase-analytics-logger.sink';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import {
   type FirebaseAnalyticsSdk,
@@ -231,7 +231,7 @@ describe('firebase-analytics.adapter', () => {
   });
 
   it('registers Firebase Analytics LOG_SINK via provideFirebaseAnalytics only when configured and enabled', () => {
-    const siteConfig: SiteConfig = {
+    const appCoreConfig: AppCoreConfig = {
       siteUrl: 'https://example.test',
       storagePrefix: 'test:',
       titleKey: 'site.title',
@@ -246,7 +246,7 @@ describe('firebase-analytics.adapter', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(siteConfig),
+        provideAppCoreConfig(appCoreConfig),
         { provide: LOCAL_STORAGE, useValue: null },
         provideFirebaseAnalytics(null)
       ]
@@ -256,7 +256,7 @@ describe('firebase-analytics.adapter', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(siteConfig),
+        provideAppCoreConfig(appCoreConfig),
         { provide: LOCAL_STORAGE, useValue: null },
         provideFirebaseAnalytics(VALID_CONFIG)
       ]

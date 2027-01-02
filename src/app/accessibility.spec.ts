@@ -5,10 +5,10 @@ import axe from 'axe-core';
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
-import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { APP_CORE_CONFIG_VALUE } from '@config/app-core.config';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 import { StarterLayoutComponent } from '@layouts/starter-layout/starter-layout.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { RouteLoadingBarComponent } from '@shared/components/route-loading-bar/route-loading-bar.component';
@@ -36,7 +36,7 @@ describe('Accessibility (Axe WCAG AA)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: A11yDummyRouteComponent }]),
-        provideSiteConfig(SITE_CONFIG_VALUE),
+        provideAppCoreConfig(APP_CORE_CONFIG_VALUE),
         provideTranslations(APP_TRANSLATIONS),
         ...provideAppStateSlices(),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -46,15 +46,15 @@ describe('Accessibility (Axe WCAG AA)', () => {
 
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
-    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
-    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}cookie-consent`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${APP_CORE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${APP_CORE_CONFIG_VALUE.storagePrefix}cookie-consent`)}=; Path=/; Max-Age=0; SameSite=Lax`;
     TestBed.resetTestingModule();
   });
 
   it('passes Axe checks on StarterLayoutComponent', async () => {
     const fixture = TestBed.createComponent(StarterLayoutComponent);
     fixture.componentRef.setInput('footerLinks', [
-      ...(SITE_CONFIG_VALUE.layout?.footer?.links ?? []),
+      ...(APP_CORE_CONFIG_VALUE.layout?.footer?.links ?? []),
       { labelKey: 'nav.about', path: 'https://example.test/docs', external: true }
     ]);
     fixture.detectChanges();

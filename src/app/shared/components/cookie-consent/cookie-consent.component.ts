@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { CookieConsentService } from '@core/services/cookie-consent/cookie-consent.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { LocalizedRoutePipe } from '@core/services/language/localized-route.pipe';
-import type { CookieConsentPosition } from '@core/tokens/site-config.token';
+import type { CookieConsentPosition } from '@core/tokens/app-core-config.token';
 
 export type { CookieConsentDecision } from '@core/services/cookie-consent/cookie-consent.models';
 

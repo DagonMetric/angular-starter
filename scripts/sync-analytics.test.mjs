@@ -11,9 +11,9 @@ import {
   transformAppConfigAnalytics
 } from './sync-analytics.mjs';
 
-const SAMPLE_APP_CONFIG_GTAG = `import { provideAppStateSlices } from '@config/app-state.config';
+const SAMPLE_APP_CONFIG_GTAG = `import { APP_CORE_CONFIG_VALUE } from '@config/app-core.config';
+import { provideAppStateSlices } from '@config/app-state.config';
 import { EN_TRANSLATIONS } from '@config/i18n/en';
-import { SITE_CONFIG_VALUE } from '@config/site.config';
 // import { provideFirebaseAnalytics } from '@core/analytics/firebase-analytics.adapter';
 import { provideGtagAnalytics } from '@core/analytics/gtag.adapter';
 import { createConsoleLogSink } from '@core/services/logger/providers/console-logger.sink';
@@ -41,7 +41,7 @@ export const appConfig = {
     },
     provideGtagAnalytics(environment.gtagMeasurementId),
     // provideFirebaseAnalytics(environment.firebaseConfig),
-    provideSiteConfig(SITE_CONFIG_VALUE)
+    provideAppCoreConfig(APP_CORE_CONFIG_VALUE)
   ]
 };
 `;

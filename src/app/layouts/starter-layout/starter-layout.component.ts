@@ -36,6 +36,7 @@ import { LanguageService } from '@core/services/language/language.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import {
+  APP_CORE_CONFIG,
   DEFAULT_FOOTER_CONFIG,
   DEFAULT_SECONDARY_TOOLBAR_CONFIG,
   DEFAULT_TOP_NAVIGATION_CONFIG,
@@ -46,7 +47,6 @@ import {
   type FooterLogoColorMode,
   type FooterTextColorMode,
   type LogoColorMode,
-  SITE_CONFIG,
   type SecondaryToolbarConfig,
   type SecondaryToolbarNavPosition,
   type SiteFooterConfig,
@@ -67,7 +67,7 @@ import {
   type TopToolbarLogoSheenCount,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
-} from '@core/tokens/site-config.token';
+} from '@core/tokens/app-core-config.token';
 import { ColorModeSwitcherComponent } from '@shared/components/color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from '@shared/components/cookie-consent/cookie-consent.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -204,30 +204,30 @@ export class StarterLayoutComponent {
   private readonly activatedRoute = inject(ActivatedRoute, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly siteConfig = inject(SITE_CONFIG);
+  protected readonly appCoreConfig = inject(APP_CORE_CONFIG);
   protected readonly languageService = inject(LanguageService);
   protected readonly cookieConsentService = inject(CookieConsentService);
   private readonly scrollSpyService = inject(ScrollSpyService);
   private readonly layoutConfigService = inject(StarterLayoutConfigService);
 
-  private readonly defaultUseContentContainer = this.siteConfig.layout?.useContentContainer ?? true;
-  private readonly defaultLogo = this.siteConfig.layout?.logo;
-  private readonly defaultWordMarkLogo = this.siteConfig.layout?.wordMarkLogo;
+  private readonly defaultUseContentContainer = this.appCoreConfig.layout?.useContentContainer ?? true;
+  private readonly defaultLogo = this.appCoreConfig.layout?.logo;
+  private readonly defaultWordMarkLogo = this.appCoreConfig.layout?.wordMarkLogo;
   private readonly topNavigationConfig: Required<TopNavigationConfig> = {
     ...DEFAULT_TOP_NAVIGATION_CONFIG,
-    ...this.siteConfig.layout?.topNavigation
+    ...this.appCoreConfig.layout?.topNavigation
   };
   private readonly topToolbarConfig: TopToolbarConfig = {
     ...DEFAULT_TOP_TOOLBAR_CONFIG,
-    ...this.siteConfig.layout?.topToolbar
+    ...this.appCoreConfig.layout?.topToolbar
   };
   private readonly secondaryToolbarConfig: SecondaryToolbarConfig = {
     ...DEFAULT_SECONDARY_TOOLBAR_CONFIG,
-    ...this.siteConfig.layout?.secondaryToolbar
+    ...this.appCoreConfig.layout?.secondaryToolbar
   };
   private readonly footerConfig: SiteFooterConfig = {
     ...DEFAULT_FOOTER_CONFIG,
-    ...this.siteConfig.layout?.footer
+    ...this.appCoreConfig.layout?.footer
   };
 
   protected readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -890,7 +890,7 @@ export class StarterLayoutComponent {
   });
 
   protected readonly homeRoute = computed(() => this.languageService.localizePath('/'));
-  protected readonly siteTitle = computed(() => this.languageService.translate(this.siteConfig.titleKey));
+  protected readonly siteTitle = computed(() => this.languageService.translate(this.appCoreConfig.titleKey));
   protected readonly skipToContentLabel = computed(() => this.languageService.translate('common.skipToContent'));
   protected readonly moreOptionsLabel = computed(() => this.languageService.translate('common.moreOptions'));
   protected readonly opensInNewTabLabel = computed(() => this.languageService.translate('common.opensInNewTab'));
@@ -931,7 +931,7 @@ export class StarterLayoutComponent {
     this.languageService.formatNumber(this.currentYear, { useGrouping: false })
   );
   protected readonly footerTranslationParams = computed(() => ({
-    organization: this.languageService.translate(this.siteConfig.organizationNameKey)
+    organization: this.languageService.translate(this.appCoreConfig.organizationNameKey)
   }));
   protected readonly copyrightText = computed(() =>
     this.languageService.translate('common.copyright', {

@@ -6,13 +6,13 @@ import axe from 'axe-core';
 
 import { provideAppStateSlices } from '@config/app-state.config';
 import { APP_TRANSLATIONS } from '@config/i18n';
-import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { APP_CORE_CONFIG_VALUE } from '@config/app-core.config';
 import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { provideSiteConfig } from '@core/tokens/site-config.token';
+import { provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 import { StarterLayoutConfigService } from '@layouts/starter-layout/starter-layout-config.service';
 
 import { environment } from '../../environments/environment';
@@ -29,7 +29,7 @@ describe('Routed Page Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: PagesDummyRouteComponent }]),
-        provideSiteConfig(SITE_CONFIG_VALUE),
+        provideAppCoreConfig(APP_CORE_CONFIG_VALUE),
         provideTranslations(APP_TRANSLATIONS),
         ...provideAppStateSlices(),
         { provide: LOCAL_STORAGE, useValue: null }
@@ -39,9 +39,9 @@ describe('Routed Page Components', () => {
 
   afterEach(() => {
     const doc = TestBed.inject(DOCUMENT);
-    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
-    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}color-mode`)}=; Path=/; Max-Age=0; SameSite=Lax`;
-    doc.cookie = `${encodeURIComponent(`${SITE_CONFIG_VALUE.storagePrefix}text-size`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${APP_CORE_CONFIG_VALUE.storagePrefix}language`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${APP_CORE_CONFIG_VALUE.storagePrefix}color-mode`)}=; Path=/; Max-Age=0; SameSite=Lax`;
+    doc.cookie = `${encodeURIComponent(`${APP_CORE_CONFIG_VALUE.storagePrefix}text-size`)}=; Path=/; Max-Age=0; SameSite=Lax`;
     TestBed.resetTestingModule();
   });
 
@@ -59,7 +59,9 @@ describe('Routed Page Components', () => {
 
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(title.getTitle()).toContain('Home');
-    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_CONFIG_VALUE.siteUrl}/`);
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${APP_CORE_CONFIG_VALUE.siteUrl ?? ''}/`
+    );
 
     const githubLink = el.querySelector<HTMLAnchorElement>('.hero__actions a');
     expect(githubLink).not.toBeNull();
@@ -221,7 +223,7 @@ describe('Routed Page Components', () => {
     expect(el.querySelector('h2')).toBeNull();
     expect(title.getTitle()).toContain('About');
     expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      `${SITE_CONFIG_VALUE.siteUrl}/about`
+      `${APP_CORE_CONFIG_VALUE.siteUrl ?? ''}/about`
     );
 
     const infoSection = el.querySelector('section.info-section');

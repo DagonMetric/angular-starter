@@ -9,7 +9,7 @@ import { provideTranslations } from '@core/services/language/language.models';
 import type { ScrollDirection } from '@core/services/scroll-spy/scroll-spy.models';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 import { SettingsDialogComponent } from '@shared/components/settings-dialog/settings-dialog.component';
 
 import { StarterLayoutConfigService } from './starter-layout-config.service';
@@ -18,7 +18,7 @@ import { StarterLayoutComponent } from './starter-layout.component';
 @Component({ selector: 'app-test-dummy-child', template: '<p>Child</p>' })
 class DummyChildComponent {}
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestAppCoreConfig = (): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -101,8 +101,8 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           layout: {
             useContentContainer: true,
             logo: {
@@ -350,11 +350,11 @@ describe('StarterLayoutComponent', () => {
     expect(el.querySelector('.topbar__nav--content-container-left')).not.toBeNull();
   });
 
-  it('preserves SITE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
+  it('preserves APP_CORE_CONFIG.layout.topToolbar defaults when routed with withComponentInputBinding()', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '', component: StarterLayoutComponent }], withComponentInputBinding()),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -389,7 +389,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -472,7 +472,7 @@ describe('StarterLayoutComponent', () => {
       'https://example.test/about/?lang=my'
     );
     languageService.setLanguage('en', { navigate: false });
-    fixture.componentRef.setInput('footerLinks', createTestSiteConfig().layout?.footer?.links);
+    fixture.componentRef.setInput('footerLinks', createTestAppCoreConfig().layout?.footer?.links);
     fixture.detectChanges();
     const footerLangTrigger = el.querySelector('.site-footer__language app-language-switcher button');
     expect(footerLangTrigger).not.toBeNull();
@@ -595,10 +595,10 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           layout: {
-            ...createTestSiteConfig().layout,
+            ...createTestAppCoreConfig().layout,
             useContentContainer: true,
             topNavigation: {
               showNavIn: 'secondaryToolbar',
@@ -738,7 +738,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -908,10 +908,10 @@ describe('StarterLayoutComponent', () => {
         imports: [StarterLayoutComponent],
         providers: [
           provideRouter([]),
-          provideSiteConfig({
-            ...createTestSiteConfig(),
+          provideAppCoreConfig({
+            ...createTestAppCoreConfig(),
             layout: {
-              ...createTestSiteConfig().layout,
+              ...createTestAppCoreConfig().layout,
               useContentContainer: true,
               topToolbar: {
                 brandPosition: 'content-container-left',
@@ -991,8 +991,8 @@ describe('StarterLayoutComponent', () => {
             children: [{ path: 'about', component: DummyChildComponent }]
           }
         ]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -1001,7 +1001,7 @@ describe('StarterLayoutComponent', () => {
             useInverseColorMode: true
           },
           layout: {
-            ...createTestSiteConfig().layout,
+            ...createTestAppCoreConfig().layout,
             useContentContainer: true,
             footer: {
               showFooter: true,
@@ -1090,7 +1090,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([{ path: '', component: StarterLayoutComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1143,7 +1143,7 @@ describe('StarterLayoutComponent', () => {
           ],
           withComponentInputBinding()
         ),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1189,8 +1189,8 @@ describe('StarterLayoutComponent', () => {
   });
 
   it('supports route data showNavIn and hideSecondaryToolbar overrides cleanly across navigations', async () => {
-    const baseConfig = createTestSiteConfig();
-    const secondaryNavConfig: SiteConfig = {
+    const baseConfig = createTestAppCoreConfig();
+    const secondaryNavConfig: AppCoreConfig = {
       ...baseConfig,
       layout: {
         ...baseConfig.layout,
@@ -1220,7 +1220,7 @@ describe('StarterLayoutComponent', () => {
           ],
           withComponentInputBinding()
         ),
-        provideSiteConfig(secondaryNavConfig),
+        provideAppCoreConfig(secondaryNavConfig),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1259,7 +1259,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1364,14 +1364,14 @@ describe('StarterLayoutComponent', () => {
 
     // When no logo is configured at all, showTitle: false safely falls back to rendering the site title
     TestBed.resetTestingModule();
-    const configWithoutLogos = createTestSiteConfig();
+    const configWithoutLogos = createTestAppCoreConfig();
     const baseLayout = configWithoutLogos.layout;
     const baseTopToolbar = baseLayout?.topToolbar;
     TestBed.configureTestingModule({
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
+        provideAppCoreConfig({
           ...configWithoutLogos,
           layout: {
             ...baseLayout,
@@ -1408,7 +1408,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1526,7 +1526,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1618,7 +1618,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -1699,8 +1699,8 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([{ path: '**', component: DummyChildComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: false,
             showDecline: true,
@@ -1708,7 +1708,7 @@ describe('StarterLayoutComponent', () => {
             useInverseColorMode: true
           },
           layout: {
-            ...createTestSiteConfig().layout,
+            ...createTestAppCoreConfig().layout,
             useContentContainer: true,
             footer: {
               showFooter: true,
@@ -1806,7 +1806,7 @@ describe('StarterLayoutComponent', () => {
       enabled: signal(true).asReadonly()
     };
 
-    const baseConfig = createTestSiteConfig();
+    const baseConfig = createTestAppCoreConfig();
     const baseTopToolbar = baseConfig.layout?.topToolbar;
     if (!baseTopToolbar) {
       throw new Error('Expected default topToolbar in test fixture');
@@ -1815,7 +1815,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
+        provideAppCoreConfig({
           ...baseConfig,
           layout: {
             ...baseConfig.layout,
@@ -1961,7 +1961,7 @@ describe('StarterLayoutComponent', () => {
       enabled: signal(true).asReadonly()
     };
 
-    const baseConfig = createTestSiteConfig();
+    const baseConfig = createTestAppCoreConfig();
     const baseTopToolbar = baseConfig.layout?.topToolbar;
     if (!baseTopToolbar) {
       throw new Error('Expected default topToolbar in test fixture');
@@ -1970,7 +1970,7 @@ describe('StarterLayoutComponent', () => {
       imports: [StarterLayoutComponent],
       providers: [
         provideRouter([]),
-        provideSiteConfig({
+        provideAppCoreConfig({
           ...baseConfig,
           layout: {
             ...baseConfig.layout,

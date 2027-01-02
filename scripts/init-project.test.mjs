@@ -83,9 +83,9 @@ function createTempProjectCopy() {
   );
   writeFixture(
     tempDir,
-    'src/app/config/site.config.ts',
+    'src/app/config/app-core.config.ts',
     [
-      'export const SITE_CONFIG_VALUE = {',
+      'export const APP_CORE_CONFIG_VALUE = {',
       "  appId: 'angular-starter.dagonmetric.dev',",
       "  siteTerm: 'website',",
       "  storagePrefix: 'app:',",
@@ -256,9 +256,9 @@ describe('init-project CLI helpers', () => {
       assert.equal(pkg.version, '0.1.0');
       assert.equal(pkg.author, 'Acme Corp');
 
-      const siteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
-      assert.match(siteConfig, /appId: 'portal\.acme\.dev'/);
-      assert.match(siteConfig, /storagePrefix: 'acme:'/);
+      const appCoreConfig = readFileSync(join(tempDir, 'src/app/config/app-core.config.ts'), 'utf8');
+      assert.match(appCoreConfig, /appId: 'portal\.acme\.dev'/);
+      assert.match(appCoreConfig, /storagePrefix: 'acme:'/);
 
       const prodEnv = readFileSync(join(tempDir, 'src/environments/environment.production.ts'), 'utf8');
       assert.match(prodEnv, /siteUrl: resolveSiteUrl\('https:\/\/portal\.acme\.dev'\)/);
@@ -350,9 +350,9 @@ describe('init-project CLI helpers', () => {
         clearFirebase: true,
         dryRun: false
       });
-      const overriddenSiteConfig = readFileSync(join(tempDir, 'src/app/config/site.config.ts'), 'utf8');
-      assert.match(overriddenSiteConfig, /appId: 'com\.acme\.portal'/);
-      assert.match(overriddenSiteConfig, /siteTerm: 'app'/);
+      const overriddenAppCoreConfig = readFileSync(join(tempDir, 'src/app/config/app-core.config.ts'), 'utf8');
+      assert.match(overriddenAppCoreConfig, /appId: 'com\.acme\.portal'/);
+      assert.match(overriddenAppCoreConfig, /siteTerm: 'app'/);
       assert.equal(
         validateOptions({
           name: 'acme-portal',

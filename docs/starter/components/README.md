@@ -26,13 +26,13 @@ This directory contains the **single source of truth** documentation for all 6 s
 - **Services Used**: `ColorModeService`, `LanguageService`
 - **Inputs / Outputs**: None (reads reactive state directly from `ColorModeService.mode()`).
 - **Accessibility**: `mat-icon-button` with tooltip + `aria-label`, `<mat-menu [aria-label]>`, `role="menuitemradio"` + `[attr.aria-checked]`.
-- **Usage**: `<app-color-mode-switcher />` (already integrated optionally into `StarterLayoutComponent` via `SITE_CONFIG.layout.topToolbar.showColorModePicker`).
+- **Usage**: `<app-color-mode-switcher />` (already integrated optionally into `StarterLayoutComponent` via `APP_CORE_CONFIG.layout.topToolbar.showColorModePicker`).
 
 ### 2. `CookieConsentComponent` (`app-cookie-consent`)
 
 - **Import**: `@shared/components/cookie-consent/cookie-consent.component` (also re-exports `CookieConsentDecision`)
 - **Services Used**: `CookieConsentService`, `LanguageService`, `LocalizedRoutePipe`
-- **Inputs** (all optional — default to `SITE_CONFIG.cookieConsent` via `CookieConsentService`):
+- **Inputs** (all optional — default to `APP_CORE_CONFIG.cookieConsent` via `CookieConsentService`):
   - `messageKey`: `string` (default `'cookieConsent.message'`)
   - `learnMorePath`: `string | null | undefined` (internal route like `'/privacy'` or `'/privacy#cookies'`, or external `http(s)://.../{lang}/...` URL)
   - `showDecline`: `boolean | undefined` (`false` omits Decline and renders `cookieConsent.ok` on first visit; when a previously declined decision expires via `repromptDeclinedAfterDays`, both `Decline` and `Accept` buttons are shown)

@@ -8,7 +8,7 @@ import { filter } from 'rxjs';
 import type { LogEventParams, PageViewEventParams } from '@core/services/logger/logger.models';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG } from '@core/tokens/app-core-config.token';
 
 import { SCREEN_TRACKING_CONFIG } from './screen-tracking.models';
 
@@ -19,7 +19,7 @@ export class ScreenTrackingService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly title = inject(Title);
   private readonly windowRef = inject(WINDOW);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly logger = inject(LoggerService);
   private readonly config = inject(SCREEN_TRACKING_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
@@ -78,11 +78,16 @@ export class ScreenTrackingService {
         ? dataScreenName.trim()
         : pagePath.split(/[?#]/)[0] || '/';
 
-    const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
-    const pageLocation =
-      this.windowRef?.location.href || `${origin}${pagePath.startsWith('/') ? pagePath : `/${pagePath}`}`;
+    const normalizedPath = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
+    const configuredOrigin = this.appCoreConfig.siteUrl?.trim().replace(/\/+$/, '');
+    const windowOrigin =
+      this.windowRef?.location.origin && this.windowRef.location.origin !== 'null'
+        ? this.windowRef.location.origin.replace(/\/+$/, '')
+        : '';
+    const origin = configuredOrigin || windowOrigin;
+    const pageLocation = this.windowRef?.location.href || (origin ? `${origin}${normalizedPath}` : normalizedPath);
     const pageTitle = this.title.getTitle() || this.document.title;
-    const language = this.document.documentElement.lang || this.siteConfig.defaultLanguage;
+    const language = this.document.documentElement.lang || this.appCoreConfig.defaultLanguage;
 
     const params: PageViewEventParams = {
       page_path: pagePath,

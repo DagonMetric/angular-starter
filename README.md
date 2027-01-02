@@ -22,7 +22,7 @@ The primary goal of this repository is to serve as a **reusable foundation (star
 
 - **Flexible Rendering & PWA Modes**: Built-in build configurations for **Hybrid SSR** (default), **Full SSR**, **Prerendered (SSG)**, and **Pure SPA (CSR)**, plus a white-label **PWA** web manifest ([ssr-and-deployment.md](./docs/starter/specs/ssr-and-deployment.md)).
 - **UI/UX Design System & Appearance Controls**: **Angular Material (M3)** + token-driven SCSS theming with **Color Mode** (`Light` / `Dark` / `System`) and **Text Size** (`Small` / `Default` / `Large`) ([ui-ux-design-system.md](./docs/starter/specs/ui-ux-design-system.md)).
-- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `SITE_CONFIG.layout` ([layouts/](./docs/starter/layouts/README.md)).
+- **Configurable Master Layout**: Clean, brand-agnostic route-level shell (`StarterLayoutComponent`) driven by `APP_CORE_CONFIG.layout` ([layouts/](./docs/starter/layouts/README.md)).
 - **Multi-Language Support (i18n)**: Built-in **English (`en`)** and **Myanmar (`my`)** localization with URL prefix routing ([i18n.md](./docs/starter/specs/i18n.md)).
 - **Core Services**: 13 reusable, SSR-safe core services with co-located models, unit tests, and specs ([services/](./docs/starter/services/README.md)).
 - **Example Pages**: Reference **Home**, **About**, **Privacy**, **Terms**, and **404 Not Found** pages.
@@ -81,7 +81,7 @@ The project is structured so that cloning the template for a new application pri
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | **Configuration (`src/app/config/`)**      | Brand identity, domain, SEO defaults, navigation, storage key prefix                                      | Single source of truth injected via `InjectionToken` and validated with Zod                             |
 | **Core (`src/app/core/`)**                 | SSR-safe browser tokens, `LanguageService`, `ColorModeService`, `TextSizeService`, SEO, HTTP interceptors | Zero brand references; models co-located with each service                                              |
-| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`StarterLayoutComponent`) with topbar, settings dialog, and footer     | Route-level wrapper configured via `SITE_CONFIG.layout` and signal `input()` overrides                  |
+| **Layouts (`src/app/layouts/`)**           | Configurable single master layout (`StarterLayoutComponent`) with topbar, settings dialog, and footer     | Route-level wrapper configured via `APP_CORE_CONFIG.layout` and signal `input()` overrides              |
 | **Shared UI (`src/app/shared/`)**          | Reusable Material M3 UI components, directives, pipes                                                     | Pure `input()` / `model()` APIs styled exclusively via CSS custom properties                            |
 | **SCSS System (`src/app/styles/`)**        | Design tokens, Light/Dark/System Material M3 theme bridge, text size scales, mixins, a11y & print styles  | Swap brand palette and typography tokens in one place per project                                       |
 | **SSR Server (`src/server/`)**             | Express server entry and HTTP middleware                                                                  | Modular middleware for security headers, caching, compression, error handling, redirects, and SEO files |
@@ -138,7 +138,7 @@ npm install
 | `npm run sync:appearance-init` | Sync inline anti-FOUC `<script nonce="__CSP_NONCE__">` and theme-color meta tags in `src/index.html`                               |
 | `npm run sync:firebase-csp`    | Sync SHA-256 hashes of all prerendered inline scripts & analytics origins into `firebase.json` CSP                                 |
 | `npm run sync:icons-font`      | Subset self-hosted Material Symbols Outlined woff2 font to only used icon ligatures                                                |
-| `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `SITE_CONFIG.pwa`                                 |
+| `npm run sync:pwa`             | Sync `public/manifest.webmanifest` and managed PWA tags in `src/index.html` with `APP_CORE_CONFIG.pwa`                             |
 | `npm run sync:seo-files`       | Sync `public/robots.txt`, `public/sitemap.xml` (`siteUrl` + `<lastmod>`), and verify indexable server routes                       |
 | `npm run sync:static-404`      | Copy prerendered `/404/index.html` to `/404.html` on `postbuild:static` for genuine HTTP `404` responses on Firebase Hosting       |
 | `npm run sync:starter`         | Config-driven mirror sync (`starter-sync.config.json`), `--diff-hybrid` preview, & offline drift/anti-workaround check (`--check`) |

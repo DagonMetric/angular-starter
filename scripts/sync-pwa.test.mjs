@@ -36,9 +36,9 @@ function createTempProject() {
   );
   writeFixture(
     tempDir,
-    'src/app/config/site.config.ts',
+    'src/app/config/app-core.config.ts',
     [
-      'export const SITE_CONFIG_VALUE = {',
+      'export const APP_CORE_CONFIG_VALUE = {',
       "  titleKey: 'site.title',",
       "  descriptionKey: 'site.description',",
       "  defaultLanguage: 'en',",
@@ -97,13 +97,17 @@ describe('sync-pwa script', () => {
   it('syncs name, short_name, description, theme_color, background_color, and index.html tags when pwa is true', () => {
     const tempDir = createTempProject();
     try {
-      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const appCoreConfigPath = join(tempDir, 'src', 'app', 'config', 'app-core.config.ts');
       const themeScssPath = join(tempDir, 'src', 'app', 'styles', '_theme.scss');
       const enPath = join(tempDir, 'src', 'app', 'config', 'i18n', 'en.ts');
       const manifestPath = join(tempDir, 'public', 'manifest.webmanifest');
 
       // Enable PWA and create initial manifest
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
+      writeFileSync(
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace('pwa: false', 'pwa: true'),
+        'utf8'
+      );
       syncPwaFiles(tempDir);
 
       // Add a custom manifest field to verify preservation
@@ -112,8 +116,8 @@ describe('sync-pwa script', () => {
       writeFileSync(manifestPath, `${JSON.stringify(originalManifest, null, 2)}\n`, 'utf8');
 
       writeFileSync(
-        siteConfigPath,
-        readFileSync(siteConfigPath, 'utf8').replace(
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace(
           "titleKey: 'site.title',",
           "titleKey: 'site.title',\n  shortTitleKey: 'site.shortTitle',"
         ),
@@ -169,17 +173,25 @@ describe('sync-pwa script', () => {
   it('removes public/manifest.webmanifest and PWA tags from src/index.html when pwa is false, and restores them when re-enabled', () => {
     const tempDir = createTempProject();
     try {
-      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      const appCoreConfigPath = join(tempDir, 'src', 'app', 'config', 'app-core.config.ts');
       const manifestPath = join(tempDir, 'public', 'manifest.webmanifest');
       const indexHtmlPath = join(tempDir, 'src', 'index.html');
 
       // Enable PWA first so manifest.webmanifest and HTML tags exist
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
+      writeFileSync(
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace('pwa: false', 'pwa: true'),
+        'utf8'
+      );
       syncPwaFiles(tempDir);
       assert.equal(existsSync(manifestPath), true);
 
       // Disable PWA
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: true', 'pwa: false'), 'utf8');
+      writeFileSync(
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace('pwa: true', 'pwa: false'),
+        'utf8'
+      );
 
       const checkDisabled = syncPwaFiles(tempDir, { check: true });
       assert.equal(checkDisabled.inSync, false);
@@ -205,7 +217,11 @@ describe('sync-pwa script', () => {
       assert.equal(checkDisabledAfter.inSync, true);
 
       // Re-enable PWA -> regenerates manifest.webmanifest and restores HTML tags
-      writeFileSync(siteConfigPath, readFileSync(siteConfigPath, 'utf8').replace('pwa: false', 'pwa: true'), 'utf8');
+      writeFileSync(
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace('pwa: false', 'pwa: true'),
+        'utf8'
+      );
 
       const reenabledResult = syncPwaFiles(tempDir);
       assert.equal(reenabledResult.updatedManifest, true);

@@ -6,17 +6,17 @@ Operational guide for disabling or re-enabling search engine indexing site-wide 
 
 ## 1. How It Works
 
-Search indexing is controlled by a single boolean flag (`allowSearchIndexing`) that flows from environment configuration into `SITE_CONFIG`, `SeoService`, and Express SSR middleware:
+Search indexing is controlled by a single boolean flag (`allowSearchIndexing`) that flows from environment configuration into `APP_CORE_CONFIG`, `SeoService`, and Express SSR middleware:
 
 1. **Environment Defaults**:
    - `src/environments/environment.base.ts` (used by local dev / `environment.development.ts`): defaults to `false` so non-production builds are safe by default.
    - `src/environments/environment.production.ts`: defaults to `true`.
-   - `src/app/config/site.config.ts`: sets `SITE_CONFIG_VALUE.allowSearchIndexing = environment.allowSearchIndexing`.
+   - `src/app/config/app-core.config.ts`: sets `APP_CORE_CONFIG_VALUE.allowSearchIndexing = environment.allowSearchIndexing`.
 2. **Build-Time Override (`ALLOW_SEARCH_INDEXING`)**:
    - `scripts/build-app.mjs` (invoked by `npm run build`, `build:ssr`, `build:static`, and `build:spa`) reads `process.env.ALLOW_SEARCH_INDEXING` (`true`/`false`/`1`/`0`/`yes`/`no`) and forwards `--define APP_ALLOW_SEARCH_INDEXING=<bool>` to Angular CLI without modifying tracked Git files.
    - Works identically across **Hybrid SSR**, **Full SSR**, **Prerendered SSG**, and **Pure SPA** builds.
 3. **SSR Runtime Override (`ALLOW_SEARCH_INDEXING`)**:
-   - `src/server/create-starter-server.ts` (invoked by `src/server.ts`) reads `process.env['ALLOW_SEARCH_INDEXING']` via `resolveRuntimeAllowSearchIndexing()` and forwards it both to `security-headers.middleware.ts` (`X-Robots-Tag: noindex, nofollow`) and via `REQUEST_CONTEXT` into `provideServerSiteConfig()` (`app.config.server.ts`), so dynamic SSR HTML `<meta name="robots">` and `X-Robots-Tag` headers stay in sync immediately without rebuilding.
+   - `src/server/create-starter-server.ts` (invoked by `src/server.ts`) reads `process.env['ALLOW_SEARCH_INDEXING']` via `resolveRuntimeAllowSearchIndexing()` and forwards it both to `security-headers.middleware.ts` (`X-Robots-Tag: noindex, nofollow`) and via `REQUEST_CONTEXT` into `provideServerAppCoreConfig()` (`app.config.server.ts`), so dynamic SSR HTML `<meta name="robots">` and `X-Robots-Tag` headers stay in sync immediately without rebuilding.
 
 ### What Changes When Indexing Is Disabled (`false`)
 
@@ -26,11 +26,11 @@ Search indexing is controlled by a single boolean flag (`allowSearchIndexing`) t
 
 ### Precedence Order
 
-| Scope                       | Highest Priority                                                  | Fallback                                           |
-| --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| HTML `<meta name="robots">` | Runtime SSR `ALLOW_SEARCH_INDEXING` (or build-time for prerender) | `environment.{development,production}.ts` default  |
-| Express SSR `X-Robots-Tag`  | Runtime `ALLOW_SEARCH_INDEXING` env                               | Build-time `SITE_CONFIG_VALUE.allowSearchIndexing` |
-| Per-page `SeoPageOptions`   | `noIndex: true` (e.g., 404 NotFoundPage)                          | Site-wide `allowSearchIndexing`                    |
+| Scope                       | Highest Priority                                                  | Fallback                                               |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
+| HTML `<meta name="robots">` | Runtime SSR `ALLOW_SEARCH_INDEXING` (or build-time for prerender) | `environment.{development,production}.ts` default      |
+| Express SSR `X-Robots-Tag`  | Runtime `ALLOW_SEARCH_INDEXING` env                               | Build-time `APP_CORE_CONFIG_VALUE.allowSearchIndexing` |
+| Per-page `SeoPageOptions`   | `noIndex: true` (e.g., 404 NotFoundPage)                          | Site-wide `allowSearchIndexing`                        |
 
 ---
 

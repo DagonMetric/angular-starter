@@ -1,25 +1,25 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 
-import type { CookieConsentPosition } from '@core/tokens/site-config.token';
+import type { CookieConsentPosition } from '@core/tokens/app-core-config.token';
 
 export const COOKIE_CONSENT_DECISIONS = ['accepted', 'declined'] as const;
 
 export type CookieConsentDecision = (typeof COOKIE_CONSENT_DECISIONS)[number];
 
 export interface CookieConsentConfig {
-  /** Override the storage key used to persist cookie consent. Defaults to `${siteConfig.storagePrefix}cookie-consent`. */
+  /** Override the storage key used to persist cookie consent. Defaults to `${appCoreConfig.storagePrefix}cookie-consent`. */
   readonly storageKey?: string;
-  /** Override whether cookie consent is enabled. Defaults to `siteConfig.cookieConsent?.enabled ?? false`. */
+  /** Override whether cookie consent is enabled. Defaults to `appCoreConfig.cookieConsent?.enabled ?? false`. */
   readonly enabled?: boolean;
-  /** Override whether the Decline button is shown. Defaults to `siteConfig.cookieConsent?.showDecline ?? true`. */
+  /** Override whether the Decline button is shown. Defaults to `appCoreConfig.cookieConsent?.showDecline ?? true`. */
   readonly showDecline?: boolean;
-  /** Override how many days after a decline before re-prompting with Accept/Decline (`null` disables re-prompting). Defaults to `siteConfig.cookieConsent?.repromptDeclinedAfterDays ?? null`. */
+  /** Override how many days after a decline before re-prompting with Accept/Decline (`null` disables re-prompting). Defaults to `appCoreConfig.cookieConsent?.repromptDeclinedAfterDays ?? null`. */
   readonly repromptDeclinedAfterDays?: number | null;
-  /** Override the Privacy / Cookie Policy route path. Defaults to `siteConfig.cookieConsent?.learnMorePath ?? null`. */
+  /** Override the Privacy / Cookie Policy route path. Defaults to `appCoreConfig.cookieConsent?.learnMorePath ?? null`. */
   readonly learnMorePath?: string | null;
-  /** Override the horizontal position of the banner (`left` | `center` | `right`). Defaults to `siteConfig.cookieConsent?.position ?? 'right'`. */
+  /** Override the horizontal position of the banner (`left` | `center` | `right`). Defaults to `appCoreConfig.cookieConsent?.position ?? 'right'`. */
   readonly position?: CookieConsentPosition;
-  /** Override whether the banner uses inverse color mode tokens. Defaults to `siteConfig.cookieConsent?.useInverseColorMode ?? true`. */
+  /** Override whether the banner uses inverse color mode tokens. Defaults to `appCoreConfig.cookieConsent?.useInverseColorMode ?? true`. */
   readonly useInverseColorMode?: boolean;
 }
 

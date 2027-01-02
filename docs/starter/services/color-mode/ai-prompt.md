@@ -40,13 +40,13 @@ Export exactly:
    - `destroyRef = inject(DestroyRef)`
    - `windowRef = inject(WINDOW)` (from `@core/tokens/browser-tokens`)
    - `storage = inject(PREFERENCE_STORAGE)` (from `@core/tokens/preference-storage.token`)
-   - `siteConfig = inject(SITE_CONFIG)` (from `@core/tokens/site-config.token`)
+   - `appCoreConfig = inject(APP_CORE_CONFIG)` (from `@core/tokens/app-core-config.token`)
    - `logger = inject(LoggerService)` (from `@core/services/logger/logger.service`)
    - `config = inject(COLOR_MODE_CONFIG, { optional: true })`
    - `router = inject(Router, { optional: true })`
    - `platformLocation = inject(PlatformLocation, { optional: true })`
 4. Public readonly config fields:
-   - `readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;`
+   - `readonly storageKey = this.config?.storageKey?.trim() || `${this.appCoreConfig.storagePrefix}color-mode`;`
    - `readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;`
    - `readonly eventName = this.config?.eventName?.trim() || COLOR_MODE_EVENT_NAME;`
 5. Private fields:
@@ -76,7 +76,7 @@ Export exactly:
    - `readInitialMode(): ColorMode`:
      1. Return `readQueryParamMode()` if non-null.
      2. Try `this.storage.getItem(this.storageKey)` (works in browser via `localStorage` and on SSR via `REQUEST` cookies) and return if `isColorMode(stored)` (catch and ignore errors).
-     3. Return `this.siteConfig.defaultColorMode`.
+     3. Return `this.appCoreConfig.defaultColorMode`.
    - `readQueryParamMode(): ColorMode | null`:
      - Use `readQueryParamFromLocation(this.router?.url ?? '', this.platformLocation?.search ?? '', this.queryParam)` from `@core/utils/url-query-params`; return `this.parseColorMode(raw)`.
    - `parseColorMode(raw: string | null): ColorMode | null`:

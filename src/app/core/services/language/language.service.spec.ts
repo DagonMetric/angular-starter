@@ -15,7 +15,7 @@ import { of } from 'rxjs';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, NAVIGATOR } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import {
   type TranslationDictionary,
@@ -50,7 +50,7 @@ import { LocalizedRouteReuseStrategy } from './localized-route-reuse.strategy';
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
 
-const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
+const createTestAppCoreConfig = (overrides?: Partial<AppCoreConfig>): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -180,7 +180,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'nav.home': 'Home',
@@ -222,7 +222,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -247,7 +247,10 @@ describe('LanguageService', () => {
   it('restores persisted language in standalone mode (without Router) and routingStrategy: none without resetting on route changes', async () => {
     const standaloneStorage = createMemoryStorage({ 'test:language': 'my' });
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig()), { provide: LOCAL_STORAGE, useValue: standaloneStorage }]
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig()),
+        { provide: LOCAL_STORAGE, useValue: standaloneStorage }
+      ]
     });
 
     const standaloneService = TestBed.inject(LanguageService);
@@ -260,7 +263,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ routingStrategy: 'none' }),
         { provide: LOCAL_STORAGE, useValue: routedStorage }
       ]
@@ -281,7 +284,7 @@ describe('LanguageService', () => {
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -309,7 +312,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -332,7 +335,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -355,7 +358,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ storageKey: 'custom.lang', queryParam: 'locale', routingStrategy: 'none' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -382,7 +385,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ cleanupQueryParam: true }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -407,7 +410,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ routingStrategy: 'prefix-always', autoRedirect: 'root' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -433,7 +436,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ routingStrategy: 'query-param' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -461,7 +464,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ autoRedirect: 'root' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -481,7 +484,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ autoRedirect: 'root' }),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage({ 'test:language': 'my' }) }
       ]
@@ -499,7 +502,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -518,7 +521,7 @@ describe('LanguageService', () => {
   it('detects language from browser NAVIGATOR and SSR REQUEST Accept-Language when detectBrowserLanguage is enabled', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ routingStrategy: 'none', detectBrowserLanguage: true }),
         { provide: LOCAL_STORAGE, useValue: null },
         {
@@ -534,7 +537,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ routingStrategy: 'none', detectBrowserLanguage: true }),
         { provide: LOCAL_STORAGE, useValue: null },
         { provide: NAVIGATOR, useValue: null },
@@ -554,8 +557,8 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             supportedLanguages: [
               { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
               {
@@ -596,7 +599,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'jobs.count.zero': 'No open positions',
@@ -632,7 +635,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -667,7 +670,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({ en: { 'common.ok': 'OK' } }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -698,8 +701,8 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             supportedLanguages: [
               { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
               { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' },
@@ -764,7 +767,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -778,7 +781,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLanguageConfig({ trackEvent: true, eventName: 'locale_changed' }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -799,7 +802,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -859,7 +862,7 @@ describe('LanguageService', () => {
           })
         ),
         { provide: RouteReuseStrategy, useClass: LocalizedRouteReuseStrategy },
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -924,7 +927,7 @@ describe('LanguageService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
     });
@@ -942,8 +945,8 @@ describe('LanguageService', () => {
   it('formats numbers, dates, currencies, and relative times via localized formatting pipes', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           supportedLanguages: [
             { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
             { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM-u-nu-mymr' }
@@ -984,8 +987,8 @@ describe('LanguageService', () => {
   it('resolves siteTerm, siteTermLabel, and built-in {{siteTerm}} interpolation across translate and translatePlural', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           siteTerm: 'website',
           siteTermLabel: {
             websiteNameKey: 'site.term.website',
@@ -1033,8 +1036,8 @@ describe('LanguageService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           siteTerm: 'app',
           siteTermLabel: {
             websiteNameKey: 'custom.website',
@@ -1068,8 +1071,8 @@ describe('LanguageService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           siteTerm: 'app'
         }),
         provideTranslations({
@@ -1124,8 +1127,8 @@ describe('LanguageService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           supportedLanguages: [
             { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
             { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr', intlLocale: 'my-MM-u-nu-mymr' }

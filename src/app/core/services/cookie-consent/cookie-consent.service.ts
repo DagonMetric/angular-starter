@@ -4,7 +4,7 @@ import { DestroyRef, Injector, PLATFORM_ID, Service, computed, inject, signal } 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { type CookieConsentPosition, SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG, type CookieConsentPosition } from '@core/tokens/app-core-config.token';
 
 import { COOKIE_CONSENT_CONFIG, type CookieConsentDecision } from './cookie-consent.models';
 
@@ -58,23 +58,23 @@ export class CookieConsentService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly windowRef = inject(WINDOW);
   private readonly storage = inject(PREFERENCE_STORAGE);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly injector = inject(Injector);
   private readonly config = inject(COOKIE_CONSENT_CONFIG, { optional: true });
 
-  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}cookie-consent`;
-  readonly enabled = this.config?.enabled ?? this.siteConfig.cookieConsent?.enabled ?? false;
-  readonly showDecline = this.config?.showDecline ?? this.siteConfig.cookieConsent?.showDecline ?? true;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.appCoreConfig.storagePrefix}cookie-consent`;
+  readonly enabled = this.config?.enabled ?? this.appCoreConfig.cookieConsent?.enabled ?? false;
+  readonly showDecline = this.config?.showDecline ?? this.appCoreConfig.cookieConsent?.showDecline ?? true;
   readonly repromptDeclinedAfterDays = normalizeRepromptDays(
     this.config?.repromptDeclinedAfterDays !== undefined
       ? this.config.repromptDeclinedAfterDays
-      : this.siteConfig.cookieConsent?.repromptDeclinedAfterDays
+      : this.appCoreConfig.cookieConsent?.repromptDeclinedAfterDays
   );
-  readonly learnMorePath = this.config?.learnMorePath ?? this.siteConfig.cookieConsent?.learnMorePath ?? null;
+  readonly learnMorePath = this.config?.learnMorePath ?? this.appCoreConfig.cookieConsent?.learnMorePath ?? null;
   readonly position: CookieConsentPosition =
-    this.config?.position ?? this.siteConfig.cookieConsent?.position ?? 'right';
+    this.config?.position ?? this.appCoreConfig.cookieConsent?.position ?? 'right';
   readonly useInverseColorMode =
-    this.config?.useInverseColorMode ?? this.siteConfig.cookieConsent?.useInverseColorMode ?? true;
+    this.config?.useInverseColorMode ?? this.appCoreConfig.cookieConsent?.useInverseColorMode ?? true;
 
   private readonly initialState = this.readStoredState();
   private readonly decisionSignal = signal<CookieConsentDecision | null>(this.initialState.decision);

@@ -77,7 +77,7 @@ Configure clean path aliases in `tsconfig.json` so imports remain readable and e
 
 ## 4. Configuration & White-Label DI (`src/app/config/`)
 
-All project-specific settings are provided once at bootstrap in `app.config.ts` (with SSR runtime `SITE_URL` / `ALLOW_SEARCH_INDEXING` overrides via `provideServerSiteConfig()` in `app.config.server.ts`) and validated at startup by the canonical Zod schema in [src/app/core/tokens/site-config.token.ts](../../../src/app/core/tokens/site-config.token.ts) (configured with `config({ jitless: true })` and tree-shaken named imports for strict zero-`eval` CSP and lean browser bundles):
+All project-specific settings are provided once at bootstrap in `app.config.ts` (with SSR runtime `SITE_URL` / `ALLOW_SEARCH_INDEXING` overrides via `provideServerAppCoreConfig()` in `app.config.server.ts`) and validated at startup by the canonical Zod schema in [src/app/core/tokens/app-core-config.token.ts](../../../src/app/core/tokens/app-core-config.token.ts) (configured with `config({ jitless: true })` and tree-shaken named imports for strict zero-`eval` CSP and lean browser bundles):
 
 - **Identity, Environment & SEO**: `appId` (surfaced in `AboutPage` and wired with `environment.appVersion` into `LOGGER_CONFIG.defaultEventProperties`), `siteUrl` (from `environment.siteUrl`, overridable via `SITE_URL`; see [site-url-guide.md](../guides/site-url-guide.md)), `allowSearchIndexing` (from `environment.allowSearchIndexing`, overridable via `ALLOW_SEARCH_INDEXING`; see [search-indexing-guide.md](../guides/search-indexing-guide.md)), and localized identity/Open Graph/JSON-LD metadata (`titleKey`, `titleSeparator`, `descriptionKey`, `organizationNameKey`, `organizationType`, `ogImage*`, `twitterSite`, `contact*`, `address`, `searchUrlTemplate`; see [SeoService](../services/seo/README.md)).
 - **Storage**: `storagePrefix` (e.g., `app:` — namespaced across `ColorModeService`, `TextSizeService`, `LanguageService`, and `CookieConsentService` so keys never collide or hardcode a company name).
@@ -89,7 +89,7 @@ All project-specific settings are provided once at bootstrap in `app.config.ts` 
 
 Each reusable core service lives in its own self-contained folder under `src/app/core/services/<service-name>/` with co-located models, implementation, and specs (`<service-name>.models.ts`, `<service-name>.service.ts`, `<service-name>.service.spec.ts`) and a matching 1-to-1 specification folder under `docs/starter/services/<service-name>/`.
 
-- **Complete Starter Quick-Reference & `SITE_CONFIG` Catalog**: See [docs/starter/starter-catalog.md](../starter-catalog.md) (check here first before creating any new service, component, pipe, token, utility, or middleware).
+- **Complete Starter Quick-Reference & `APP_CORE_CONFIG` Catalog**: See [docs/starter/starter-catalog.md](../starter-catalog.md) (check here first before creating any new service, component, pipe, token, utility, or middleware).
 - **Canonical Service Catalog (13 services) & Shared Tokens**: See [docs/starter/services/README.md](../services/README.md).
 - **Canonical Starter Components (6 components)**: See [docs/starter/components/README.md](../components/README.md).
 - **Canonical Master Layouts**: See [docs/starter/layouts/README.md](../layouts/README.md).

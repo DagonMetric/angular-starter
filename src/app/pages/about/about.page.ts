@@ -3,7 +3,7 @@ import { MatCell, MatCellDef, MatColumnDef, MatRow, MatRowDef, MatTable } from '
 
 import { LanguageService } from '@core/services/language/language.service';
 import { SeoService } from '@core/services/seo/seo.service';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG } from '@core/tokens/app-core-config.token';
 
 import { environment } from '../../../environments/environment';
 import { ABOUT_TRANSLATIONS } from './about.i18n';
@@ -23,7 +23,7 @@ interface AppInfoTableRow {
 export class AboutPage {
   private readonly seoService = inject(SeoService);
 
-  protected readonly siteConfig = inject(SITE_CONFIG);
+  protected readonly appCoreConfig = inject(APP_CORE_CONFIG);
   protected readonly languageService = inject(LanguageService);
 
   protected readonly appVersion = environment.appVersion;
@@ -38,14 +38,14 @@ export class AboutPage {
       {
         id: 'title',
         property: this.languageService.translate('pages.about.info.rows.title'),
-        value: this.languageService.translate(this.siteConfig.titleKey)
+        value: this.languageService.translate(this.appCoreConfig.titleKey)
       },
-      ...(this.siteConfig.appId
+      ...(this.appCoreConfig.appId
         ? [
             {
               id: 'appId',
               property: this.languageService.translate('pages.about.info.rows.appId'),
-              value: this.siteConfig.appId
+              value: this.appCoreConfig.appId
             }
           ]
         : []),

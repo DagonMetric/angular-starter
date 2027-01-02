@@ -1,7 +1,7 @@
 import type { Route } from '@angular/router';
 import { RenderMode } from '@angular/ssr';
 
-import { SITE_CONFIG_VALUE } from '@config/site.config';
+import { APP_CORE_CONFIG_VALUE } from '@config/app-core.config';
 
 import { routes } from './app.routes';
 import { serverRoutes as hybridServerRoutes } from './app.routes.server';
@@ -62,8 +62,8 @@ describe('Application & Server Routing Integrity', () => {
   });
 
   it('keeps localized client routes and multi-mode server route presets aligned', () => {
-    const defaultLang = SITE_CONFIG_VALUE.defaultLanguage;
-    const nonDefaultCodes = SITE_CONFIG_VALUE.supportedLanguages
+    const defaultLang = APP_CORE_CONFIG_VALUE.defaultLanguage;
+    const nonDefaultCodes = APP_CORE_CONFIG_VALUE.supportedLanguages
       .map((lang) => lang.code)
       .filter((code) => code !== defaultLang);
 

@@ -7,7 +7,7 @@ import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { type TextSize, isTextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
-import { SITE_CONFIG, type SiteLanguageOption } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG, type SiteLanguageOption } from '@core/tokens/app-core-config.token';
 
 export interface LanguageSliceState {
   readonly code: string;
@@ -25,7 +25,7 @@ export function provideAppStateSlices(): Provider[] {
   return [
     provideAppStateSlice<LanguageSliceState, string>(() => {
       const languageService = inject(LanguageService);
-      const siteConfig = inject(SITE_CONFIG);
+      const appCoreConfig = inject(APP_CORE_CONFIG);
 
       return {
         key: 'language',
@@ -43,7 +43,7 @@ export function provideAppStateSlices(): Provider[] {
           });
         },
         reset: (options?: AppStateUpdateOptions): void => {
-          languageService.setLanguage(siteConfig.defaultLanguage, {
+          languageService.setLanguage(appCoreConfig.defaultLanguage, {
             persist: options?.persist,
             syncQueryParam: options?.syncQueryParam,
             navigate: options?.navigate
@@ -65,7 +65,7 @@ export function provideAppStateSlices(): Provider[] {
     }),
     provideAppStateSlice<ColorModeSliceState, ColorMode>(() => {
       const colorModeService = inject(ColorModeService);
-      const siteConfig = inject(SITE_CONFIG);
+      const appCoreConfig = inject(APP_CORE_CONFIG);
 
       return {
         key: 'colorMode',
@@ -82,7 +82,7 @@ export function provideAppStateSlices(): Provider[] {
           }
         },
         reset: (options?: AppStateUpdateOptions): void => {
-          colorModeService.setMode(siteConfig.defaultColorMode, {
+          colorModeService.setMode(appCoreConfig.defaultColorMode, {
             persist: options?.persist,
             syncQueryParam: options?.syncQueryParam
           });
@@ -102,7 +102,7 @@ export function provideAppStateSlices(): Provider[] {
     }),
     provideAppStateSlice<TextSize>(() => {
       const textSizeService = inject(TextSizeService);
-      const siteConfig = inject(SITE_CONFIG);
+      const appCoreConfig = inject(APP_CORE_CONFIG);
 
       return {
         key: 'textSize',
@@ -116,7 +116,7 @@ export function provideAppStateSlices(): Provider[] {
           }
         },
         reset: (options?: AppStateUpdateOptions): void => {
-          textSizeService.setTextSize(siteConfig.defaultTextSize, {
+          textSizeService.setTextSize(appCoreConfig.defaultTextSize, {
             persist: options?.persist,
             syncQueryParam: options?.syncQueryParam
           });

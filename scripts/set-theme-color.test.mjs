@@ -58,9 +58,9 @@ function createTempProject({ pwa = false } = {}) {
 
   writeFixture(
     tempDir,
-    'src/app/config/site.config.ts',
+    'src/app/config/app-core.config.ts',
     [
-      'export const SITE_CONFIG_VALUE = {',
+      'export const APP_CORE_CONFIG_VALUE = {',
       "  appId: 'test.example.com',",
       "  storagePrefix: 'app:',",
       "  titleKey: 'site.title',",

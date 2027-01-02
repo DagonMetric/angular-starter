@@ -21,9 +21,9 @@ import {
   withViewTransitions
 } from '@angular/router';
 
+import { APP_CORE_CONFIG_VALUE } from '@config/app-core.config';
 import { provideAppStateSlices } from '@config/app-state.config';
 import { EN_TRANSLATIONS } from '@config/i18n/en';
-import { SITE_CONFIG_VALUE } from '@config/site.config';
 // import { provideFirebaseAnalytics } from '@core/analytics/firebase-analytics.adapter';
 import { provideGtagAnalytics } from '@core/analytics/gtag.adapter';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
@@ -39,8 +39,8 @@ import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.
 import { RouteAnnouncerService } from '@core/services/route-announcer/route-announcer.service';
 import { ScreenTrackingService } from '@core/services/screen-tracking/screen-tracking.service';
 import { ScrollSpyService } from '@core/services/scroll-spy/scroll-spy.service';
+import { APP_CORE_CONFIG, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 import { APP_DEBUG_MODE } from '@core/tokens/debug-mode.token';
-import { SITE_CONFIG, provideSiteConfig } from '@core/tokens/site-config.token';
 
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
@@ -53,11 +53,11 @@ export const appConfig: ApplicationConfig = {
     {
       provide: LOGGER_CONFIG,
       useFactory: () => {
-        const siteConfig = inject(SITE_CONFIG);
+        const appCoreConfig = inject(APP_CORE_CONFIG);
         return {
           minLevel: inject(APP_DEBUG_MODE) ? 'debug' : 'warn',
           defaultEventProperties: {
-            ...(siteConfig.appId ? { app_id: siteConfig.appId } : {}),
+            ...(appCoreConfig.appId ? { app_id: appCoreConfig.appId } : {}),
             app_version: environment.appVersion
           },
           providers: {
@@ -85,7 +85,7 @@ export const appConfig: ApplicationConfig = {
     },
     provideGtagAnalytics(environment.gtagMeasurementId),
     // provideFirebaseAnalytics(environment.firebaseConfig),
-    provideSiteConfig(SITE_CONFIG_VALUE),
+    provideAppCoreConfig(APP_CORE_CONFIG_VALUE),
     provideTranslations({ en: EN_TRANSLATIONS }),
     provideTranslationLoader((lang) =>
       lang === 'my' ? import('@config/i18n/my').then((m) => m.MY_TRANSLATIONS) : Promise.resolve(EN_TRANSLATIONS)

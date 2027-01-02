@@ -13,7 +13,7 @@ Generate the reusable, SSR-safe, domain-agnostic Angular v22+ `AppStateService` 
 - Angular v22+: use `@Service()`, `inject()` at the top of the class (`@angular-eslint/inject-at-top`), signals (`computed`), `DestroyRef`.
 - TypeScript strict mode, inline type imports (`import { type Foo }`), `sort-imports` with `ignoreDeclarationSort: true`, no `console.*`, no `any`, no direct `window`/`document`/`localStorage` globals.
 - Prettier formatting: `printWidth: 120`, `tabWidth: 2`, `singleQuote: true`, `trailingComma: 'none'`, `endOfLine: 'lf'`.
-- Reusable layer rule: never import from `@config/*`, never import `SITE_CONFIG`, and never import sibling domain services (`ColorModeService`, `TextSizeService`, `LanguageService`, etc.).
+- Reusable layer rule: never import from `@config/*`, never import `APP_CORE_CONFIG`, and never import sibling domain services (`ColorModeService`, `TextSizeService`, `LanguageService`, etc.).
 
 ### File 1: `src/app/core/services/app-state/app-state.models.ts`
 

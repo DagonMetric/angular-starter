@@ -11,7 +11,7 @@ import { LanguageService } from '@core/services/language/language.service';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { ColorModeSwitcherComponent } from './color-mode-switcher/color-mode-switcher.component';
 import { CookieConsentComponent } from './cookie-consent/cookie-consent.component';
@@ -26,7 +26,7 @@ import { TextSizeSwitcherComponent } from './text-size-switcher/text-size-switch
 @Component({ selector: 'app-test-dummy-route', template: '' })
 class TestDummyRouteComponent {}
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestAppCoreConfig = (): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -46,7 +46,7 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.organizationName': 'Example Org',
@@ -255,8 +255,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           supportedLanguages: [
             { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' },
             { code: 'my', nativeLabel: 'မြန်မာ', englishLabel: 'Myanmar', dir: 'ltr' },
@@ -296,8 +296,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }]
         }),
         provideTranslations({
@@ -369,8 +369,8 @@ describe('Shared UI Components', () => {
         }
       } as unknown as Storage;
 
-      const reConfig: SiteConfig = {
-        ...createTestSiteConfig(),
+      const reConfig: AppCoreConfig = {
+        ...createTestAppCoreConfig(),
         cookieConsent: {
           enabled: true,
           showDecline: false,
@@ -385,7 +385,7 @@ describe('Shared UI Components', () => {
         TestBed.configureTestingModule({
           providers: [
             provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-            provideSiteConfig(reConfig),
+            provideAppCoreConfig(reConfig),
             provideTranslations({
               en: {
                 'cookieConsent.title': 'Cookie preferences',
@@ -471,8 +471,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -543,8 +543,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: false,
@@ -610,8 +610,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -675,7 +675,7 @@ describe('Shared UI Components', () => {
       TestBed.configureTestingModule({
         providers: [
           provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-          provideSiteConfig(createTestSiteConfig()),
+          provideAppCoreConfig(createTestAppCoreConfig()),
           provideTranslations({
             en: {
               'settings.title': 'Settings',
@@ -736,8 +736,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -817,8 +817,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -875,8 +875,8 @@ describe('Shared UI Components', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyRouteComponent }]),
-        provideSiteConfig({
-          ...createTestSiteConfig(),
+        provideAppCoreConfig({
+          ...createTestAppCoreConfig(),
           cookieConsent: {
             enabled: true,
             showDecline: true,
@@ -940,7 +940,7 @@ describe('Shared UI Components', () => {
               events: EMPTY
             }
           },
-          provideSiteConfig(createTestSiteConfig()),
+          provideAppCoreConfig(createTestAppCoreConfig()),
           provideTranslations({ en: { 'common.loadingPage': 'Loading page' } }),
           { provide: LOCAL_STORAGE, useValue: null }
         ]

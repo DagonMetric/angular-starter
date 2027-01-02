@@ -384,9 +384,9 @@ export function applyRebrandToDir(rootDir, options) {
     content.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtmlText(options.title)}</title>`)
   );
 
-  // 4. src/app/config/site.config.ts
+  // 4. src/app/config/app-core.config.ts
   const resolvedAppId = options.appId?.trim() || options.domain;
-  updateFile('src/app/config/site.config.ts', (content) => {
+  updateFile('src/app/config/app-core.config.ts', (content) => {
     let next = content
       .replace(/appId:\s*'[^']*'/, () => `appId: '${escapeSingleQuotedTs(resolvedAppId)}'`)
       .replace(/storagePrefix:\s*'[^']*'/, () => `storagePrefix: '${escapeSingleQuotedTs(options.storagePrefix)}'`);
@@ -582,7 +582,7 @@ Options:
   --description <text>       English site description for README, SEO & PWA manifest (optional)
   --description-my <text>    Myanmar site description (defaults to --description)
   --domain <hostname>        Production domain without protocol (e.g. my-app.example.com)
-  --app-id <id>              Application ID in site.config.ts (default: <domain>)
+  --app-id <id>              Application ID in app-core.config.ts (default: <domain>)
   --site-term <website|app>  Site terminology used in copy & {{siteTerm}} placeholders (default: "website")
   --org <text>               English organization / author name (e.g. "Acme Corp")
   --org-my <text>            Myanmar organization name (defaults to --org)

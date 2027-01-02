@@ -369,7 +369,7 @@ function verifyIndexHtmlContract(queryParamConsts) {
     }
   }
 
-  // Verify PWA manifest and index.html PWA tags match SITE_CONFIG.pwa and default i18n dictionary
+  // Verify PWA manifest and index.html PWA tags match APP_CORE_CONFIG.pwa and default i18n dictionary
   try {
     const pwaSyncResult = syncPwaFiles(ROOT, { check: true });
     if (!pwaSyncResult.inSync) {
@@ -584,8 +584,8 @@ function verifyScriptsAndRoutes() {
     }
   }
 
-  // Verify non-default languages in site.config.ts exist in app.routes.ts and server route files
-  const siteConfigText = readFileSync(join(ROOT, 'src', 'app', 'config', 'site.config.ts'), 'utf8');
+  // Verify non-default languages in app-core.config.ts exist in app.routes.ts and server route files
+  const appCoreConfigText = readFileSync(join(ROOT, 'src', 'app', 'config', 'app-core.config.ts'), 'utf8');
   const appRoutesText = readFileSync(join(ROOT, 'src', 'app', 'app.routes.ts'), 'utf8');
   const serverRouteFiles = [
     'src/app/app.routes.server.ts',
@@ -593,21 +593,21 @@ function verifyScriptsAndRoutes() {
     'src/app/app.routes.server.static.ts'
   ].filter((relPath) => existsSync(join(ROOT, relPath)));
 
-  const defaultLangMatch = /defaultLanguage:\s*'([^']+)'/.exec(siteConfigText);
+  const defaultLangMatch = /defaultLanguage:\s*'([^']+)'/.exec(appCoreConfigText);
   const defaultLang = defaultLangMatch?.[1];
-  const langCodes = [...siteConfigText.matchAll(/code:\s*'([^']+)'/g)].map((m) => m[1]);
+  const langCodes = [...appCoreConfigText.matchAll(/code:\s*'([^']+)'/g)].map((m) => m[1]);
 
   for (const code of langCodes) {
     if (code === defaultLang) {
       continue;
     }
     if (!appRoutesText.includes(`path: '${code}'`)) {
-      fail(`Supported language '${code}' in site.config.ts is missing a prefixed route in src/app/app.routes.ts.`);
+      fail(`Supported language '${code}' in app-core.config.ts is missing a prefixed route in src/app/app.routes.ts.`);
     }
     for (const relRouteFile of serverRouteFiles) {
       const routeText = readFileSync(join(ROOT, relRouteFile), 'utf8');
       if (!routeText.includes(`path: '${code}'`)) {
-        fail(`Supported language '${code}' in site.config.ts is missing a server route entry in ${relRouteFile}.`);
+        fail(`Supported language '${code}' in app-core.config.ts is missing a server route entry in ${relRouteFile}.`);
       }
     }
   }

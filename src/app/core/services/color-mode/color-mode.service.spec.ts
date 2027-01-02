@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { provideColorModeConfig } from './color-mode.models';
 import { ColorModeService } from './color-mode.service';
@@ -13,7 +13,7 @@ import { ColorModeService } from './color-mode.service';
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
 
-const createTestSiteConfig = (defaultColorMode: SiteConfig['defaultColorMode'] = 'system'): SiteConfig => ({
+const createTestAppCoreConfig = (defaultColorMode: AppCoreConfig['defaultColorMode'] = 'system'): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -60,10 +60,13 @@ describe('ColorModeService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('initializes from SITE_CONFIG default and applies data-color-mode to documentElement', () => {
+  it('initializes from APP_CORE_CONFIG default and applies data-color-mode to documentElement', () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig('system')), { provide: LOCAL_STORAGE, useValue: storage }]
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig('system')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
     });
 
     const service = TestBed.inject(ColorModeService);
@@ -76,7 +79,7 @@ describe('ColorModeService', () => {
   it('restores valid persisted color mode from storage', () => {
     const storage = createMemoryStorage({ 'test:color-mode': 'dark' });
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig('light')), { provide: LOCAL_STORAGE, useValue: storage }]
+      providers: [provideAppCoreConfig(createTestAppCoreConfig('light')), { provide: LOCAL_STORAGE, useValue: storage }]
     });
 
     const service = TestBed.inject(ColorModeService);
@@ -89,7 +92,7 @@ describe('ColorModeService', () => {
     const storage = createMemoryStorage({ 'test:color-mode': 'light' });
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('system')),
+        provideAppCoreConfig(createTestAppCoreConfig('system')),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -117,7 +120,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
-        provideSiteConfig(createTestSiteConfig('system')),
+        provideAppCoreConfig(createTestAppCoreConfig('system')),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -148,7 +151,7 @@ describe('ColorModeService', () => {
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
         { provide: REQUEST, useValue: mockRequest },
-        provideSiteConfig(createTestSiteConfig('light'))
+        provideAppCoreConfig(createTestAppCoreConfig('light'))
       ]
     });
 
@@ -164,7 +167,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -186,7 +189,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -208,7 +211,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         provideColorModeConfig({ storageKey: 'custom.theme', queryParam: 'theme' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -235,7 +238,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -255,7 +258,7 @@ describe('ColorModeService', () => {
   it('persists updates and cycles through light -> dark -> system', () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig('light')), { provide: LOCAL_STORAGE, useValue: storage }]
+      providers: [provideAppCoreConfig(createTestAppCoreConfig('light')), { provide: LOCAL_STORAGE, useValue: storage }]
     });
 
     const service = TestBed.inject(ColorModeService);
@@ -289,7 +292,7 @@ describe('ColorModeService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('system')),
+        provideAppCoreConfig(createTestAppCoreConfig('system')),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() },
         { provide: WINDOW, useValue: mockWindow }
       ]
@@ -318,7 +321,7 @@ describe('ColorModeService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('system')),
+        provideAppCoreConfig(createTestAppCoreConfig('system')),
         provideColorModeConfig({ themeColors: { light: '#ffffff', dark: '#101418' } }),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() },
         { provide: WINDOW, useValue: mockWindow }
@@ -358,7 +361,7 @@ describe('ColorModeService', () => {
     try {
       TestBed.configureTestingModule({
         providers: [
-          provideSiteConfig(createTestSiteConfig('system')),
+          provideAppCoreConfig(createTestAppCoreConfig('system')),
           { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
         ]
       });
@@ -390,7 +393,7 @@ describe('ColorModeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         provideColorModeConfig({ cleanupQueryParam: true }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -411,7 +414,7 @@ describe('ColorModeService', () => {
     // Default: trackEvent is disabled
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
       ]
     });
@@ -426,7 +429,7 @@ describe('ColorModeService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('light')),
+        provideAppCoreConfig(createTestAppCoreConfig('light')),
         provideColorModeConfig({ trackEvent: true, eventName: 'theme_changed' }),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
       ]

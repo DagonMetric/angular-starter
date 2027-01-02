@@ -2,7 +2,7 @@ import { DOCUMENT, Service, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { LanguageService } from '@core/services/language/language.service';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG } from '@core/tokens/app-core-config.token';
 
 import {
   type JsonLdNode,
@@ -46,11 +46,11 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly languageService = inject(LanguageService);
 
   getJsonLdIds(path: string, canonicalPath?: string): SeoJsonLdIds {
-    const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
+    const origin = this.resolveOrigin();
     const normalizedPath = this.normalizeRoutePath(path);
     const activeLocalizedUrl = this.languageService.localizeUrl(normalizedPath);
     const defaultSelfCanonicalHref = `${origin}${activeLocalizedUrl}`;
@@ -65,7 +65,7 @@ export class SeoService {
   }
 
   updatePageMeta(options: SeoPageOptions): void {
-    const brandName = this.languageService.translate(this.siteConfig.titleKey).trim();
+    const brandName = this.languageService.translate(this.appCoreConfig.titleKey).trim();
     const pageTitle = (
       options.titleKey ? this.languageService.translate(options.titleKey) : (options.title ?? '')
     ).trim();
@@ -73,13 +73,13 @@ export class SeoService {
       options.descriptionKey ? this.languageService.translate(options.descriptionKey) : (options.description ?? '')
     ).trim();
 
-    const titleSeparator = this.siteConfig.titleSeparator?.trim() || '|';
+    const titleSeparator = this.appCoreConfig.titleSeparator?.trim() || '|';
     const brandTitlePosition: SeoBrandTitlePosition =
       options.brandTitlePosition ?? (options.appendBrandTitle === false ? 'none' : 'suffix');
     const shouldAppendOrganization =
-      options.appendOrganizationName ?? this.siteConfig.appendOrganizationNameToTitle === true;
-    const organizationName = this.languageService.hasTranslation(this.siteConfig.organizationNameKey)
-      ? this.languageService.translate(this.siteConfig.organizationNameKey).trim()
+      options.appendOrganizationName ?? this.appCoreConfig.appendOrganizationNameToTitle === true;
+    const organizationName = this.languageService.hasTranslation(this.appCoreConfig.organizationNameKey)
+      ? this.languageService.translate(this.appCoreConfig.organizationNameKey).trim()
       : '';
 
     const titleParts: string[] = [];
@@ -99,7 +99,7 @@ export class SeoService {
       titleParts.push(organizationName);
     }
     const fullTitle = titleParts.join(` ${titleSeparator} `);
-    const origin = this.siteConfig.siteUrl.replace(/\/+$/, '');
+    const origin = this.resolveOrigin();
     const normalizedPath = this.normalizeRoutePath(options.path);
     const activeLocalizedUrl = this.languageService.localizeUrl(normalizedPath);
     const defaultSelfCanonicalHref = `${origin}${activeLocalizedUrl}`;
@@ -118,7 +118,7 @@ export class SeoService {
       this.meta.removeTag('name="description"');
     }
 
-    const siteBlocksIndexing = this.siteConfig.allowSearchIndexing === false;
+    const siteBlocksIndexing = this.appCoreConfig.allowSearchIndexing === false;
     const isPageNoIndex = Boolean(options.noIndex);
     const isNoIndex = siteBlocksIndexing || isPageNoIndex;
     const customRobots = options.robots?.trim();
@@ -131,7 +131,7 @@ export class SeoService {
     this.meta.updateTag({ name: 'robots', content: robotsContent });
 
     const hasDistinctAlternateLanguageUrls =
-      this.siteConfig.supportedLanguages.length > 1 && this.languageService.routingStrategy !== 'none';
+      this.appCoreConfig.supportedLanguages.length > 1 && this.languageService.routingStrategy !== 'none';
     const includeHreflang =
       options.includeHreflang ?? (!isNoIndex && isSelfCanonical && hasDistinctAlternateLanguageUrls);
     const includeCanonical = !isPageNoIndex || Boolean(options.canonicalPath?.trim());
@@ -144,19 +144,19 @@ export class SeoService {
       this.removeOpenGraphAndTwitterTags();
     } else {
       const openGraph = options.openGraph;
-      const allowDefaultOgFallback = this.siteConfig.useDefaultOpenGraphFallback !== false;
+      const allowDefaultOgFallback = this.appCoreConfig.useDefaultOpenGraphFallback !== false;
       const customOgImagePath = openGraph?.imagePath?.trim();
       const usesSiteDefaultOgImage =
-        allowDefaultOgFallback && !customOgImagePath && Boolean(this.siteConfig.ogImagePath?.trim());
+        allowDefaultOgFallback && !customOgImagePath && Boolean(this.appCoreConfig.ogImagePath?.trim());
       ogImageUrl = this.resolveAbsoluteUrl(
         origin,
-        customOgImagePath || (allowDefaultOgFallback ? this.siteConfig.ogImagePath : undefined)
+        customOgImagePath || (allowDefaultOgFallback ? this.appCoreConfig.ogImagePath : undefined)
       );
       ogImageWidth = this.resolvePositiveInt(
-        usesSiteDefaultOgImage ? (openGraph?.imageWidth ?? this.siteConfig.ogImageWidth) : openGraph?.imageWidth
+        usesSiteDefaultOgImage ? (openGraph?.imageWidth ?? this.appCoreConfig.ogImageWidth) : openGraph?.imageWidth
       );
       ogImageHeight = this.resolvePositiveInt(
-        usesSiteDefaultOgImage ? (openGraph?.imageHeight ?? this.siteConfig.ogImageHeight) : openGraph?.imageHeight
+        usesSiteDefaultOgImage ? (openGraph?.imageHeight ?? this.appCoreConfig.ogImageHeight) : openGraph?.imageHeight
       );
 
       const ogTitle =
@@ -189,7 +189,7 @@ export class SeoService {
       const alternateLocales = includeHreflang
         ? Array.from(
             new Set(
-              this.siteConfig.supportedLanguages
+              this.appCoreConfig.supportedLanguages
                 .map((lang) =>
                   this.formatOpenGraphLocale(lang.intlLocale?.trim() || lang.hreflang?.trim() || lang.code)
                 )
@@ -211,7 +211,7 @@ export class SeoService {
         ogImageHeight,
         ogImageType,
         ogImageAlt,
-        twitterSite: this.siteConfig.twitterSite?.trim() || null,
+        twitterSite: this.appCoreConfig.twitterSite?.trim() || null,
         twitterCreator: openGraph?.twitterCreator?.trim() || null,
         article: articleMeta
       });
@@ -252,8 +252,22 @@ export class SeoService {
     }
   }
 
+  private resolveOrigin(): string {
+    const configured = this.appCoreConfig.siteUrl?.trim().replace(/\/+$/, '');
+    if (configured) {
+      return configured;
+    }
+
+    const docOrigin = this.document.defaultView?.location.origin;
+    if (docOrigin && docOrigin !== 'null') {
+      return docOrigin.replace(/\/+$/, '');
+    }
+
+    return '';
+  }
+
   private buildJsonLdIds(origin: string, canonicalHref: string): SeoJsonLdIds {
-    const publisherType = this.siteConfig.organizationType ?? 'Organization';
+    const publisherType = this.appCoreConfig.organizationType ?? 'Organization';
 
     return {
       publisherId: `${origin}/#${publisherType.toLowerCase()}`,
@@ -391,9 +405,9 @@ export class SeoService {
       }
     }
 
-    if (params.usesSiteDefaultOgImage && this.siteConfig.ogImageAltKey) {
-      if (this.languageService.hasTranslation(this.siteConfig.ogImageAltKey)) {
-        const translated = this.languageService.translate(this.siteConfig.ogImageAltKey).trim();
+    if (params.usesSiteDefaultOgImage && this.appCoreConfig.ogImageAltKey) {
+      if (this.languageService.hasTranslation(this.appCoreConfig.ogImageAltKey)) {
+        const translated = this.languageService.translate(this.appCoreConfig.ogImageAltKey).trim();
         if (translated) {
           return translated;
         }
@@ -600,7 +614,7 @@ export class SeoService {
       return;
     }
 
-    for (const lang of this.siteConfig.supportedLanguages) {
+    for (const lang of this.appCoreConfig.supportedLanguages) {
       const localizedUrl = this.languageService.localizeUrl(`${basePath}${canonicalQuery}`, lang.code);
       const href = `${origin}${localizedUrl}`;
       this.appendAlternateLink(lang.hreflang?.trim() || lang.code, href);
@@ -608,7 +622,7 @@ export class SeoService {
 
     const defaultLocalizedUrl = this.languageService.localizeUrl(
       `${basePath}${canonicalQuery}`,
-      this.siteConfig.defaultLanguage
+      this.appCoreConfig.defaultLanguage
     );
     const defaultHref = `${origin}${defaultLocalizedUrl}`;
     this.appendAlternateLink('x-default', defaultHref);
@@ -644,18 +658,18 @@ export class SeoService {
     const graph: JsonLdNode[] = [];
     const includePublisher = params.includePublisher !== false;
     const includeWebSite = params.includeWebSite !== false;
-    const publisherType = this.siteConfig.organizationType ?? 'Organization';
+    const publisherType = this.appCoreConfig.organizationType ?? 'Organization';
     const { publisherId, logoId, webSiteId, webPageId, primaryImageId, breadcrumbId } = params.ids;
 
     if (includePublisher) {
       const publisher: JsonLdNode = {
         '@type': publisherType,
         '@id': publisherId,
-        name: this.languageService.translate(this.siteConfig.organizationNameKey),
+        name: this.languageService.translate(this.appCoreConfig.organizationNameKey),
         url: params.origin
       };
 
-      const logoUrl = this.resolveAbsoluteUrl(params.origin, this.siteConfig.organizationLogoPath);
+      const logoUrl = this.resolveAbsoluteUrl(params.origin, this.appCoreConfig.organizationLogoPath);
       if (logoUrl) {
         const logoObject: JsonLdNode = {
           '@type': 'ImageObject',
@@ -671,12 +685,12 @@ export class SeoService {
         }
       }
 
-      if (this.siteConfig.organizationSameAs?.length) {
-        publisher['sameAs'] = this.siteConfig.organizationSameAs;
+      if (this.appCoreConfig.organizationSameAs?.length) {
+        publisher['sameAs'] = this.appCoreConfig.organizationSameAs;
       }
 
-      const contactEmail = this.siteConfig.contactEmail?.trim();
-      const contactTelephone = this.siteConfig.contactTelephone?.trim();
+      const contactEmail = this.appCoreConfig.contactEmail?.trim();
+      const contactTelephone = this.appCoreConfig.contactTelephone?.trim();
 
       if (contactTelephone) {
         publisher['telephone'] = contactTelephone;
@@ -719,8 +733,8 @@ export class SeoService {
         inLanguage: params.inLanguage
       };
 
-      if (this.languageService.hasTranslation(this.siteConfig.descriptionKey)) {
-        const siteDescription = this.languageService.translate(this.siteConfig.descriptionKey).trim();
+      if (this.languageService.hasTranslation(this.appCoreConfig.descriptionKey)) {
+        const siteDescription = this.languageService.translate(this.appCoreConfig.descriptionKey).trim();
         if (siteDescription) {
           webSite['description'] = siteDescription;
         }
@@ -878,7 +892,7 @@ export class SeoService {
   }
 
   private buildPostalAddress(): JsonLdNode | null {
-    const addr = this.siteConfig.address;
+    const addr = this.appCoreConfig.address;
     if (!addr) {
       return null;
     }
@@ -898,7 +912,7 @@ export class SeoService {
   }
 
   private buildWebSiteSearchAction(origin: string): JsonLdNode | null {
-    const template = this.siteConfig.searchUrlTemplate?.trim();
+    const template = this.appCoreConfig.searchUrlTemplate?.trim();
     if (!template?.includes('{search_term_string}')) {
       return null;
     }

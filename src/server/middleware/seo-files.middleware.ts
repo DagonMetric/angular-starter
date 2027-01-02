@@ -83,7 +83,7 @@ function defaultReadFile(filePath: string): string | null {
 
 /**
  * Serves `/robots.txt` and `/sitemap.xml` with URLs synchronized to the active
- * `siteUrl` (sourced from `SITE_CONFIG_VALUE.siteUrl` / `environment.siteUrl`
+ * `siteUrl` (sourced from `APP_CORE_CONFIG_VALUE.siteUrl` / `environment.siteUrl`
  * with optional runtime `SITE_URL` override).
  */
 export function createSeoFilesMiddleware(options: SeoFilesMiddlewareOptions) {

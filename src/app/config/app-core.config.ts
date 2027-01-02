@@ -1,8 +1,8 @@
-import type { SiteConfig } from '@core/tokens/site-config.token';
+import type { AppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { environment } from '../../environments/environment';
 
-export const SITE_CONFIG_VALUE: SiteConfig = {
+export const APP_CORE_CONFIG_VALUE: AppCoreConfig = {
   appId: 'angular-starter.dagonmetric.dev',
   siteUrl: environment.siteUrl,
   siteTerm: 'website',

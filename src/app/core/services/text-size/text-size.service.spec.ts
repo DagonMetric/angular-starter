@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { provideTextSizeConfig } from './text-size.models';
 import { TextSizeService } from './text-size.service';
@@ -13,7 +13,7 @@ import { TextSizeService } from './text-size.service';
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
 
-const createTestSiteConfig = (defaultTextSize: SiteConfig['defaultTextSize'] = 'default'): SiteConfig => ({
+const createTestAppCoreConfig = (defaultTextSize: AppCoreConfig['defaultTextSize'] = 'default'): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -60,10 +60,10 @@ describe('TextSizeService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('initializes from SITE_CONFIG default and applies data-text-size', () => {
+  it('initializes from APP_CORE_CONFIG default and applies data-text-size', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
       ]
     });
@@ -78,7 +78,10 @@ describe('TextSizeService', () => {
   it('restores valid persisted text size from storage', () => {
     const storage = createMemoryStorage({ 'test:text-size': 'large' });
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig('default')), { provide: LOCAL_STORAGE, useValue: storage }]
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
+        { provide: LOCAL_STORAGE, useValue: storage }
+      ]
     });
 
     const service = TestBed.inject(TextSizeService);
@@ -90,7 +93,7 @@ describe('TextSizeService', () => {
     const storage = createMemoryStorage({ 'test:text-size': 'small' });
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -118,7 +121,7 @@ describe('TextSizeService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: storage },
         {
           provide: PlatformLocation,
@@ -146,7 +149,7 @@ describe('TextSizeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -168,7 +171,7 @@ describe('TextSizeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
     });
@@ -190,7 +193,7 @@ describe('TextSizeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         provideTextSizeConfig({ storageKey: 'custom.font', queryParam: 'font' }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -215,7 +218,7 @@ describe('TextSizeService', () => {
   it('updates, persists, and cycles small -> default -> large', () => {
     const storage = createMemoryStorage();
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(createTestSiteConfig('small')), { provide: LOCAL_STORAGE, useValue: storage }]
+      providers: [provideAppCoreConfig(createTestAppCoreConfig('small')), { provide: LOCAL_STORAGE, useValue: storage }]
     });
 
     const service = TestBed.inject(TextSizeService);
@@ -238,7 +241,7 @@ describe('TextSizeService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         provideTextSizeConfig({ cleanupQueryParam: true }),
         { provide: LOCAL_STORAGE, useValue: storage }
       ]
@@ -259,7 +262,7 @@ describe('TextSizeService', () => {
     // Default: trackEvent is disabled
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
       ]
     });
@@ -274,7 +277,7 @@ describe('TextSizeService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig('default')),
+        provideAppCoreConfig(createTestAppCoreConfig('default')),
         provideTextSizeConfig({ trackEvent: true, eventName: 'font_scale_changed' }),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() }
       ]

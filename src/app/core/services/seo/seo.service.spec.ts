@@ -6,12 +6,12 @@ import { provideRouter } from '@angular/router';
 import { provideLanguageConfig, provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { SEO_JSON_LD_SCRIPT_ID, SEO_JSON_LD_TRUSTED_TYPES_POLICY_NAME } from './seo.models';
 import { SeoService } from './seo.service';
 
-const createTestSiteConfig = (overrides?: Partial<SiteConfig>): SiteConfig => ({
+const createTestAppCoreConfig = (overrides?: Partial<AppCoreConfig>): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -38,7 +38,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -96,7 +96,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({ en: { 'site.title': 'Starter App', 'pages.notFound.title': '404' } }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -122,7 +122,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig({ allowSearchIndexing: false })),
+        provideAppCoreConfig(createTestAppCoreConfig({ allowSearchIndexing: false })),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -153,8 +153,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             ogImagePath: '/images/og-default.png'
           })
         ),
@@ -206,8 +206,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             contactEmail: 'support@example.test',
             organizationLogoPath: '/images/logo-512.png',
             organizationSameAs: ['https://github.com/example'],
@@ -308,11 +308,11 @@ describe('SeoService', () => {
     expect(doc.getElementById(SEO_JSON_LD_SCRIPT_ID)).toBeNull();
   });
 
-  it('uses custom titleSeparator from SITE_CONFIG for fullTitle across title, meta, and JSON-LD', () => {
+  it('uses custom titleSeparator from APP_CORE_CONFIG for fullTitle across title, meta, and JSON-LD', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig({ titleSeparator: '-' })),
+        provideAppCoreConfig(createTestAppCoreConfig({ titleSeparator: '-' })),
         provideTranslations({
           en: {
             'site.title': 'Starter App',
@@ -350,8 +350,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             ogImagePath: '/images/og-default.png',
             ogImageWidth: 1200,
             ogImageHeight: 630
@@ -414,8 +414,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             useDefaultOpenGraphFallback: false,
             ogImagePath: '/images/og-default.png',
             ogImageWidth: 1200,
@@ -481,8 +481,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             ogImagePath: '/images/og-default.png',
             ogImageWidth: 1200,
             ogImageHeight: 630
@@ -542,8 +542,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             organizationType: 'Person',
             organizationLogoPath: '/images/avatar.png',
             contactEmail: 'author@example.test'
@@ -677,8 +677,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             ogImagePath: '/images/og-default.jpg',
             ogImageAltKey: 'site.ogImageAlt'
           })
@@ -758,7 +758,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'site.title': 'Starter App'
@@ -808,8 +808,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             organizationType: 'EmploymentAgency',
             twitterSite: '@starterjobs',
             contactEmail: 'jobs@example.test',
@@ -919,8 +919,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             supportedLanguages: [
               { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
               {
@@ -978,8 +978,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }]
           })
         ),
@@ -1004,8 +1004,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             titleSeparator: '-',
             appendOrganizationNameToTitle: true
           })
@@ -1051,8 +1051,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             supportedLanguages: [
               { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
               {
@@ -1098,7 +1098,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({ en: { 'site.title': 'Starter App', 'pages.home.title': 'Home' } }),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -1139,8 +1139,8 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             searchUrlTemplate: '/?q={search_term_string}'
           })
         ),
@@ -1192,7 +1192,7 @@ describe('SeoService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig({ titleSeparator: '-' })),
+        provideAppCoreConfig(createTestAppCoreConfig({ titleSeparator: '-' })),
         provideTranslations({
           en: {
             'site.title': 'DagonMetric',

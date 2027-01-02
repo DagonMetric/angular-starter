@@ -13,18 +13,18 @@ import {
   enum as zEnum
 } from 'zod';
 
-import type { SiteConfig, SiteOrganizationType } from './site-config.token';
+import type { AppCoreConfig, SiteOrganizationType } from './app-core-config.token';
 
-let cachedSiteConfigSchema: ZodType<SiteConfig> | null = null;
+let cachedAppCoreConfigSchema: ZodType<AppCoreConfig> | null = null;
 
 /**
- * Lazily builds and caches the Zod v4 `SiteConfig` validation schema on first use with
+ * Lazily builds and caches the Zod v4 `AppCoreConfig` validation schema on first use with
  * `config({ jitless: true })` so strict CSP never triggers `new Function()` and browser
- * production bundles that only read `SITE_CONFIG` can tree-shake `zod` out completely.
+ * production bundles that only read `APP_CORE_CONFIG` can tree-shake `zod` out completely.
  */
-export function getSiteConfigSchema(): ZodType<SiteConfig> {
-  if (cachedSiteConfigSchema) {
-    return cachedSiteConfigSchema;
+export function getAppCoreConfigSchema(): ZodType<AppCoreConfig> {
+  if (cachedAppCoreConfigSchema) {
+    return cachedAppCoreConfigSchema;
   }
 
   // Disable Zod v4 JIT (`new Function`) so strict CSP without `'unsafe-eval'` never emits securitypolicyviolation events.
@@ -219,9 +219,9 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
     useInverseColorMode: boolean().default(true)
   });
 
-  cachedSiteConfigSchema = object({
+  cachedAppCoreConfigSchema = object({
     appId: string().trim().min(1).optional(),
-    siteUrl: url(),
+    siteUrl: url().optional(),
     siteTerm: siteTermSchema.optional(),
     siteTermLabel: siteTermLabelSchema.optional(),
     storagePrefix: string().min(1),
@@ -271,9 +271,9 @@ export function getSiteConfigSchema(): ZodType<SiteConfig> {
       }
     );
 
-  return cachedSiteConfigSchema;
+  return cachedAppCoreConfigSchema;
 }
 
-export function validateSiteConfig(siteConfig: SiteConfig): SiteConfig {
-  return getSiteConfigSchema().parse(siteConfig);
+export function validateAppCoreConfig(appCoreConfig: AppCoreConfig): AppCoreConfig {
+  return getAppCoreConfigSchema().parse(appCoreConfig);
 }

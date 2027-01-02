@@ -7,7 +7,7 @@ import { LOG_SINK } from '@core/services/logger/logger.models';
 import { GTAG_LOG_SINK_NAME } from '@core/services/logger/providers/gtag-logger.sink';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
 import { provideDebugModeConfig } from '@core/tokens/debug-mode.token';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import {
   GTAG_TRUSTED_TYPES_POLICY_NAME,
@@ -16,7 +16,7 @@ import {
   provideGtagAnalytics
 } from './gtag.adapter';
 
-const TEST_SITE_CONFIG: SiteConfig = {
+const TEST_APP_CORE_CONFIG: AppCoreConfig = {
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -192,7 +192,7 @@ describe('gtag.adapter', () => {
         { provide: WINDOW, useValue: window },
         { provide: LOCAL_STORAGE, useValue: null },
         { provide: CSP_NONCE, useValue: 'consent-nonce-1' },
-        provideSiteConfig(TEST_SITE_CONFIG),
+        provideAppCoreConfig(TEST_APP_CORE_CONFIG),
         provideDebugModeConfig({ forceEnabled: false }),
         provideGtagAnalytics('G-DEFER99')
       ]
@@ -267,7 +267,7 @@ describe('gtag.adapter', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: WINDOW, useValue: window },
         { provide: LOCAL_STORAGE, useValue: null },
-        provideSiteConfig(TEST_SITE_CONFIG),
+        provideAppCoreConfig(TEST_APP_CORE_CONFIG),
         provideDebugModeConfig({ forceEnabled: false }),
         provideGtagAnalytics('G-SYNC99')
       ]

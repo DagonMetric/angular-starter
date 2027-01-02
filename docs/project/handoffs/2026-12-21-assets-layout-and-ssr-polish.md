@@ -8,7 +8,7 @@
 
 ## 1. Goal & Context
 
-Refreshed the starter's brand media assets (`media-files/` and `public/images/`), expanded `MasterLayoutComponent` and `SITE_CONFIG.layout` for wordmark logos and flexible brand/footer alignment, locked layout chrome geometry across text-size changes, formalized SSR-first zero-flicker/zero-CLS rules, and performed a full project-wide doc-code audit.
+Refreshed the starter's brand media assets (`media-files/` and `public/images/`), expanded `MasterLayoutComponent` and `APP_CORE_CONFIG.layout` for wordmark logos and flexible brand/footer alignment, locked layout chrome geometry across text-size changes, formalized SSR-first zero-flicker/zero-CLS rules, and performed a full project-wide doc-code audit.
 
 ## 2. Key Decisions & Findings (Distilled from Discussion)
 
@@ -27,7 +27,7 @@ Refreshed the starter's brand media assets (`media-files/` and `public/images/`)
 ## 3. Changes Made
 
 - `media-files/`, `public/icons/favicon.svg`, `public/images/{logo-32h.svg,wordmark-logo-22h.svg,og-image-wide.jpg}` — Reorganized source media, fixed missing `x="4.69"` in full-canvas SVG favicon, and served brand logos & OG image.
-- `src/app/core/tokens/site-config.token.ts`, `src/app/config/site.config.ts`, `src/app/config/i18n/{en,my}.ts` — Moved `logo` under `layout`, added `wordMarkLogo`, `useWordMarkLogo`, `topToolbarTitlePositionSchema`, and `ogImagePath`.
+- `src/app/core/tokens/app-core-config.token.ts`, `src/app/config/app-core.config.ts`, `src/app/config/i18n/{en,my}.ts` — Moved `logo` under `layout`, added `wordMarkLogo`, `useWordMarkLogo`, `topToolbarTitlePositionSchema`, and `ogImagePath`.
 - `src/app/layouts/master-layout/*`, `src/app/pages/home/home.page.{ts,html}` — Implemented wordmark switching, `content-container-left` title, non-flipping footer links, fixed-`px` chrome, and HomePage playground controls.
 - `src/app/styles/{_tokens,_mixins,_base}.scss`, `src/app/pages/*/*.page.scss` — Set `$breakpoint-desktop: 1440px`, locked container gutters/article widths in `px`, added `scrollbar-gutter: stable`, and added `table-layout: fixed` on `AboutPage`.
 - `AGENTS.md`, `README.md`, `docs/**`, `.agents/skills/starter-architecture/SKILL.md` — Added SSR zero-flicker/zero-CLS rules and reconciled all remaining doc drift (including pre-ADR-0004 references in `docs/starter/services/seo/`).

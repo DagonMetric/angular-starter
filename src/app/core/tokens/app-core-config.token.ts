@@ -6,9 +6,9 @@ import {
   makeEnvironmentProviders
 } from '@angular/core';
 
-import { getSiteConfigSchema, validateSiteConfig } from './site-config.schema';
+import { getAppCoreConfigSchema, validateAppCoreConfig } from './app-core-config.schema';
 
-export { getSiteConfigSchema, validateSiteConfig };
+export { getAppCoreConfigSchema, validateAppCoreConfig };
 
 export type SiteTerm = 'app' | 'website';
 export type ColorModePreference = 'light' | 'dark' | 'system';
@@ -176,9 +176,9 @@ export interface SiteCookieConsentConfig {
   useInverseColorMode: boolean;
 }
 
-export interface SiteConfig {
+export interface AppCoreConfig {
   appId?: string;
-  siteUrl: string;
+  siteUrl?: string;
   siteTerm?: SiteTerm;
   siteTermLabel?: SiteTermLabelConfig;
   storagePrefix: string;
@@ -268,9 +268,9 @@ export const DEFAULT_FOOTER_CONFIG: SiteFooterConfig = {
   linkGroups: []
 };
 
-export const SITE_CONFIG = new InjectionToken<SiteConfig>('SITE_CONFIG');
+export const APP_CORE_CONFIG = new InjectionToken<AppCoreConfig>('APP_CORE_CONFIG');
 
-export interface ServerSiteConfigContext {
+export interface ServerAppCoreConfigContext {
   readonly siteUrl?: string;
   readonly allowSearchIndexing?: boolean;
 }
@@ -294,32 +294,32 @@ function normalizeServerSiteUrl(rawUrl: unknown): string | undefined {
 }
 
 /**
- * Provides the static compile-time `SiteConfig` through Angular DI without bundling Zod into
- * browser production chunks. Full Zod schema validation runs in `provideServerSiteConfig()`
- * (SSR / prerender) and unit tests (`validateSiteConfig(SITE_CONFIG_VALUE)`).
+ * Provides the static compile-time `AppCoreConfig` through Angular DI without bundling Zod into
+ * browser production chunks. Full Zod schema validation runs in `provideServerAppCoreConfig()`
+ * (SSR / prerender) and unit tests (`validateAppCoreConfig(APP_CORE_CONFIG_VALUE)`).
  */
-export function provideSiteConfig(config: SiteConfig): EnvironmentProviders {
+export function provideAppCoreConfig(config: AppCoreConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     {
-      provide: SITE_CONFIG,
+      provide: APP_CORE_CONFIG,
       useValue: config
     }
   ]);
 }
 
 /**
- * Validates `config` via Zod and overrides `SITE_CONFIG` during SSR requests with runtime
+ * Validates `config` via Zod and overrides `APP_CORE_CONFIG` during SSR requests with runtime
  * `siteUrl` and `allowSearchIndexing` values passed via `REQUEST_CONTEXT` from `src/server.ts`.
  * Falls back cleanly to the validated build-time `config` during prerendering.
  */
-export function provideServerSiteConfig(config: SiteConfig): EnvironmentProviders {
-  const validatedConfig = validateSiteConfig(config);
+export function provideServerAppCoreConfig(config: AppCoreConfig): EnvironmentProviders {
+  const validatedConfig = validateAppCoreConfig(config);
 
   return makeEnvironmentProviders([
     {
-      provide: SITE_CONFIG,
-      useFactory: (): SiteConfig => {
-        const ctx = inject(REQUEST_CONTEXT, { optional: true }) as ServerSiteConfigContext | null;
+      provide: APP_CORE_CONFIG,
+      useFactory: (): AppCoreConfig => {
+        const ctx = inject(REQUEST_CONTEXT, { optional: true }) as ServerAppCoreConfigContext | null;
         if (!ctx || typeof ctx !== 'object') {
           return validatedConfig;
         }

@@ -4,7 +4,7 @@
 - **Accessibility Test File**: `src/app/accessibility.spec.ts`
 - **E2E Test Files**: `e2e/accessibility.spec.ts`, `e2e/appearance-and-i18n.spec.ts`
 - **Unit Runner**: Vitest (`npm test`) with Angular `TestBed` and `axe-core`
-- **Isolation Rule**: Never import from `@config/*`. Provide `provideSiteConfig(...)`, `provideTranslations(...)`, `{ provide: LOCAL_STORAGE, useValue: null }`, and reset cookies + `TestBed.resetTestingModule()` in `afterEach`.
+- **Isolation Rule**: Never import from `@config/*`. Provide `provideAppCoreConfig(...)`, `provideTranslations(...)`, `{ provide: LOCAL_STORAGE, useValue: null }`, and reset cookies + `TestBed.resetTestingModule()` in `afterEach`.
 
 ## Unit & Component Axe Test Matrix
 

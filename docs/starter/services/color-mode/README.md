@@ -6,14 +6,14 @@ Reusable, SSR-safe Angular v22+ service managing user color mode preference (`'l
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads defaults and `storagePrefix` from `SITE_CONFIG`, and allows overriding `storageKey` and `queryParam` via optional `COLOR_MODE_CONFIG` (`provideColorModeConfig()`).
+1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads defaults and `storagePrefix` from `APP_CORE_CONFIG`, and allows overriding `storageKey` and `queryParam` via optional `COLOR_MODE_CONFIG` (`provideColorModeConfig()`).
 2. **State Modes**:
    - User preference (`mode()`): `'light' | 'dark' | 'system'`.
    - Resolved visual mode (`resolvedMode()`): `'light' | 'dark'` (resolves `'system'` dynamically via `(prefers-color-scheme: dark)`).
 3. **Initialization Precedence (SSR, Prerender, and SPA)**:
    1. Valid URL query param `?color-mode=light|dark|system` (or custom `queryParam`), matched **case-insensitively** for both key and value (read from `Router.url` or `PlatformLocation.search`).
-   2. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${siteConfig.storagePrefix}color-mode`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
-   3. `SITE_CONFIG.defaultColorMode`.
+   2. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${appCoreConfig.storagePrefix}color-mode`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
+   3. `APP_CORE_CONFIG.defaultColorMode`.
 4. **Live Synchronization**:
    - Applies `data-color-mode="<mode>"` to `document.documentElement` immediately on construction and on every change.
    - Syncs `<meta name="color-scheme">` (`'light dark'` for `'system'`, else `mode`) when `syncColorSchemeMeta !== false`, and syncs `<meta name="theme-color">` using `COLOR_MODE_CONFIG.themeColors` or the media-qualified `meta[name="theme-color"][media="(prefers-color-scheme: light|dark)"]` tags in `document.head` (reading `data-theme-color` preserved by `appearance-init` before fallback to `content`, updating both media tags in explicit `light`/`dark` mode and restoring distinct light/dark values in `system` mode, or upserting `meta[name="theme-color"]:not([media])` when only `COLOR_MODE_CONFIG.themeColors` is provided without media tags).
@@ -47,7 +47,7 @@ src/app/core/services/color-mode/
 | `DestroyRef`                                                                     | `@angular/core`                         | No            | Clean up `matchMedia` listener and `Router` subscription |
 | `WINDOW`                                                                         | `@core/tokens/browser-tokens`           | No (nullable) | Access `matchMedia` safely                               |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No            | Persist/read preference (localStorage + SSR cookie)      |
-| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No            | `storagePrefix`, `defaultColorMode`                      |
+| `APP_CORE_CONFIG`                                                                | `@core/tokens/app-core-config.token`    | No            | `storagePrefix`, `defaultColorMode`                      |
 | `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No            | Track `change_color_mode` user preference events         |
 | `COLOR_MODE_CONFIG`                                                              | `./color-mode.models`                   | Yes           | Optional custom `storageKey` and `queryParam` overrides  |
 | `Router`                                                                         | `@angular/router`                       | Yes           | Listen to `NavigationEnd` and sync `?color-mode=`        |
@@ -75,7 +75,7 @@ The managed inline anti-FOUC `<script nonce="__CSP_NONCE__">` block in `src/inde
 
 ### Service (`ColorModeService`)
 
-- `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}color-mode`).
+- `readonly storageKey: string` — resolved preference storage key (defaults to `${appCoreConfig.storagePrefix}color-mode`).
 - `readonly queryParam: string` — resolved URL query parameter name (defaults to `COLOR_MODE_QUERY_PARAM`).
 - `readonly eventName: string` — resolved analytics event name when `trackEvent: true` (defaults to `COLOR_MODE_EVENT_NAME`).
 - `readonly mode: Signal<ColorMode>` — current preference signal.

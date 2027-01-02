@@ -46,7 +46,7 @@ Export:
    - `destroyRef = inject(DestroyRef)`
    - `storage = inject(PREFERENCE_STORAGE)`
    - `navigatorRef = inject(NAVIGATOR)`
-   - `siteConfig = inject(SITE_CONFIG)`
+   - `appCoreConfig = inject(APP_CORE_CONFIG)`
    - `logger = inject(LoggerService)`
    - `directionality = inject(Directionality, { optional: true })` (from `@angular/cdk/bidi`)
    - `request = inject(REQUEST, { optional: true })`
@@ -56,8 +56,8 @@ Export:
    - `initialDictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true })`
    - `translationLoader = inject(TRANSLATION_LOADER, { optional: true })`
 4. Public readonly fields & signals:
-   - `storageKey`, `queryParam`, `eventName`, `routingStrategy` (default `'prefix-except-default'`), `isMultiLanguage` (`supportedLanguages.length > 1`), `supportedLanguages`, `defaultSiteTerm` (`siteConfig.siteTerm ?? DEFAULT_SITE_TERM`)
-   - `language`, `siteTerm` (`Signal<SiteTerm>`), `activeLanguageOption`, `direction`, `isRtl`, `hreflang` (`active.hreflang?.trim() || active.code`), `intlLocale` (`active.intlLocale?.trim() || active.hreflang?.trim() || active.code`), `isLoading`, `loadedLanguages`, `siteTermLabel` (computed from `siteTerm()` + `siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL` in active -> default dictionary -> `siteTerm()`)
+   - `storageKey`, `queryParam`, `eventName`, `routingStrategy` (default `'prefix-except-default'`), `isMultiLanguage` (`supportedLanguages.length > 1`), `supportedLanguages`, `defaultSiteTerm` (`appCoreConfig.siteTerm ?? DEFAULT_SITE_TERM`)
+   - `language`, `siteTerm` (`Signal<SiteTerm>`), `activeLanguageOption`, `direction`, `isRtl`, `hreflang` (`active.hreflang?.trim() || active.code`), `intlLocale` (`active.intlLocale?.trim() || active.hreflang?.trim() || active.code`), `isLoading`, `loadedLanguages`, `siteTermLabel` (computed from `siteTerm()` + `appCoreConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL` in active -> default dictionary -> `siteTerm()`)
 5. Public methods:
    - `setLanguage(code: string, options?: SetLanguageOptions): void` (case-insensitive canonical resolution; awaits `loadLanguage` with latest-wins request guard if lazy chunk is unloaded, else synchronous; respects `routingStrategy` and `replaceUrl`)
    - `cycleLanguage(options?: SetLanguageOptions): void`

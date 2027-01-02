@@ -6,12 +6,12 @@ Reusable, SSR-safe Angular v22+ service managing user typography scale preferenc
 
 ## 1. Requirements
 
-1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads `storagePrefix` and `defaultTextSize` from `SITE_CONFIG`, and allows overriding `storageKey` and `queryParam` via optional `TEXT_SIZE_CONFIG` (`provideTextSizeConfig()`).
+1. **White-Label Portability**: Zero hardcoded brand values or storage prefixes; reads `storagePrefix` and `defaultTextSize` from `APP_CORE_CONFIG`, and allows overriding `storageKey` and `queryParam` via optional `TEXT_SIZE_CONFIG` (`provideTextSizeConfig()`).
 2. **Supported Scales**: `'small' | 'default' | 'large'` (mapped to CSS custom property scales in `src/app/styles/_text-size.scss`).
 3. **Initialization Precedence (SSR, Prerender, and SPA)**:
    1. Valid URL query param `?text-size=small|default|large` (or custom `queryParam`), matched **case-insensitively** for both key and value (read from `Router.url` or `PlatformLocation.search`).
-   2. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${siteConfig.storagePrefix}text-size`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
-   3. `SITE_CONFIG.defaultTextSize`.
+   2. Valid persisted preference via `PREFERENCE_STORAGE` at `storageKey` (default `${appCoreConfig.storagePrefix}text-size`; browser `localStorage` with cookie mirror, or SSR `REQUEST` `Cookie` header).
+   3. `APP_CORE_CONFIG.defaultTextSize`.
 4. **Live Synchronization**:
    - Applies `data-text-size="<size>"` to `document.documentElement` immediately on construction and on every change.
    - If initialized from a valid query param in the browser, persists that value to `PREFERENCE_STORAGE` (and strips the query param via `replaceUrl: true` when `cleanupQueryParam: true`).
@@ -42,7 +42,7 @@ src/app/core/services/text-size/
 | `PLATFORM_ID`                                                                    | `@angular/core`                         | No       | Guard browser-only URL cleanup navigation               |
 | `DestroyRef`                                                                     | `@angular/core`                         | No       | Clean up `Router` subscription                          |
 | `PREFERENCE_STORAGE`                                                             | `@core/tokens/preference-storage.token` | No       | Persist/read preference (localStorage + SSR cookie)     |
-| `SITE_CONFIG`                                                                    | `@core/tokens/site-config.token`        | No       | `storagePrefix`, `defaultTextSize`                      |
+| `APP_CORE_CONFIG`                                                                | `@core/tokens/app-core-config.token`    | No       | `storagePrefix`, `defaultTextSize`                      |
 | `LoggerService`                                                                  | `@core/services/logger/logger.service`  | No       | Track `change_text_size` user preference events         |
 | `TEXT_SIZE_CONFIG`                                                               | `./text-size.models`                    | Yes      | Optional custom `storageKey` and `queryParam` overrides |
 | `Router`                                                                         | `@angular/router`                       | Yes      | Listen to `NavigationEnd` and sync `?text-size=`        |
@@ -69,7 +69,7 @@ The managed inline anti-FOUC `<script nonce="__CSP_NONCE__">` block in `src/inde
 
 ### Service (`TextSizeService`)
 
-- `readonly storageKey: string` — resolved preference storage key (defaults to `${siteConfig.storagePrefix}text-size`).
+- `readonly storageKey: string` — resolved preference storage key (defaults to `${appCoreConfig.storagePrefix}text-size`).
 - `readonly queryParam: string` — resolved URL query parameter name (defaults to `TEXT_SIZE_QUERY_PARAM`).
 - `readonly eventName: string` — resolved analytics event name when `trackEvent: true` (defaults to `TEXT_SIZE_EVENT_NAME`).
 - `readonly textSize: Signal<TextSize>` — current text size scale signal.

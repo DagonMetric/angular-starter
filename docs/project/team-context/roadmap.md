@@ -5,7 +5,7 @@ High-level milestone plan for human developers and AI agents. Keep tactical day-
 ## Milestone 1: White-Label Angular SSR Foundation — Completed (`v0.1.0`–`v0.2.0`)
 
 - [x] Angular v22.3 standalone + Signals + Material Design 3 design system (`src/app/styles/`)
-- [x] Strict reusable vs. project-specific layer separation with Zod-validated `SITE_CONFIG`
+- [x] Strict reusable vs. project-specific layer separation with Zod-validated `APP_CORE_CONFIG`
 - [x] Configurable `MasterLayoutComponent` _(renamed to `StarterLayoutComponent` in Milestone 4)_, `SettingsDialogComponent`, and reusable appearance/i18n UI components
 - [x] 11 SSR-safe core services with co-located models, unit tests, and `docs/starter/services/` specs _(expanded to 13 with `CookieConsentService` and `RouteAnnouncerService` in Milestone 4)_
 - [x] Hybrid SSR, Full SSR, Prerendered (SSG), and Pure SPA build modes + Express 5 middleware

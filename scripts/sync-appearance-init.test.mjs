@@ -51,14 +51,19 @@ function createTempProject() {
   writeFixture(
     tempDir,
     'src/app/app.config.ts',
-    ['export const appConfig = {', '  providers: [', '    provideSiteConfig(SITE_CONFIG_VALUE),', '  ]', '};', ''].join(
-      '\n'
-    )
+    [
+      'export const appConfig = {',
+      '  providers: [',
+      '    provideAppCoreConfig(APP_CORE_CONFIG_VALUE),',
+      '  ]',
+      '};',
+      ''
+    ].join('\n')
   );
   writeFixture(
     tempDir,
-    'src/app/config/site.config.ts',
-    ['export const SITE_CONFIG_VALUE = {', "  storagePrefix: 'app:'", '};', ''].join('\n')
+    'src/app/config/app-core.config.ts',
+    ['export const APP_CORE_CONFIG_VALUE = {', "  storagePrefix: 'app:'", '};', ''].join('\n')
   );
   writeFixture(
     tempDir,
@@ -79,7 +84,7 @@ function createTempProject() {
 }
 
 describe('sync-appearance-init generator', () => {
-  it('reads defaults from site.config.ts, _theme.scss, and service models/services', () => {
+  it('reads defaults from app-core.config.ts, _theme.scss, and service models/services', () => {
     const tempDir = createTempProject();
     try {
       const config = readAppearanceConfig(tempDir);
@@ -137,11 +142,11 @@ describe('sync-appearance-init generator', () => {
     try {
       const initial = syncAppearanceInit(tempDir);
 
-      // Change storagePrefix in site.config.ts
-      const siteConfigPath = join(tempDir, 'src', 'app', 'config', 'site.config.ts');
+      // Change storagePrefix in app-core.config.ts
+      const appCoreConfigPath = join(tempDir, 'src', 'app', 'config', 'app-core.config.ts');
       writeFileSync(
-        siteConfigPath,
-        readFileSync(siteConfigPath, 'utf8').replace("storagePrefix: 'app:'", "storagePrefix: 'acme:'"),
+        appCoreConfigPath,
+        readFileSync(appCoreConfigPath, 'utf8').replace("storagePrefix: 'app:'", "storagePrefix: 'acme:'"),
         'utf8'
       );
 
@@ -150,9 +155,9 @@ describe('sync-appearance-init generator', () => {
       writeFileSync(
         appConfigPath,
         readFileSync(appConfigPath, 'utf8').replace(
-          'provideSiteConfig(SITE_CONFIG_VALUE),',
+          'provideAppCoreConfig(APP_CORE_CONFIG_VALUE),',
           [
-            'provideSiteConfig(SITE_CONFIG_VALUE),',
+            'provideAppCoreConfig(APP_CORE_CONFIG_VALUE),',
             "provideColorModeConfig({ queryParam: 'theme', storageKey: 'custom:theme', syncColorSchemeMeta: false }),",
             "provideTextSizeConfig({ queryParam: 'font' }),"
           ].join('\n    ')

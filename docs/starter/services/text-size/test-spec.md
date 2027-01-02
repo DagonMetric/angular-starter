@@ -2,7 +2,7 @@
 
 - **Test File**: `src/app/core/services/text-size/text-size.service.spec.ts`
 - **Runner**: Vitest (`npm test`) with Angular `TestBed`
-- **Isolation Rule**: Never import from `@config/*`. Define local `createTestSiteConfig(defaultTextSize)` and `createMemoryStorage(initial)` helpers inside the spec file. Always call `TestBed.resetTestingModule()` in `afterEach`.
+- **Isolation Rule**: Never import from `@config/*`. Define local `createTestAppCoreConfig(defaultTextSize)` and `createMemoryStorage(initial)` helpers inside the spec file. Always call `TestBed.resetTestingModule()` in `afterEach`.
 
 ## Test Matrix
 

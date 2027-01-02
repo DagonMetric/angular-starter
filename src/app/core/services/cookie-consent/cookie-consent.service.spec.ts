@@ -4,12 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { LOG_SINK } from '@core/services/logger/logger.models';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { provideCookieConsentConfig } from './cookie-consent.models';
 import { CookieConsentService } from './cookie-consent.service';
 
-const createTestSiteConfig = (cookieConsent?: SiteConfig['cookieConsent']): SiteConfig => ({
+const createTestAppCoreConfig = (cookieConsent?: AppCoreConfig['cookieConsent']): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -29,11 +29,11 @@ describe('CookieConsentService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('allows analytics by default when cookieConsent is disabled in SITE_CONFIG', () => {
+  it('allows analytics by default when cookieConsent is disabled in APP_CORE_CONFIG', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(
-          createTestSiteConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
+        provideAppCoreConfig(
+          createTestAppCoreConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
         ),
         { provide: LOCAL_STORAGE, useValue: null }
       ]
@@ -49,8 +49,8 @@ describe('CookieConsentService', () => {
   it('blocks analytics until accepted when cookieConsent is enabled, and persists accept/decline/reset', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             enabled: true,
             showDecline: true,
             learnMorePath: '/privacy',
@@ -95,8 +95,8 @@ describe('CookieConsentService', () => {
   it('supports provideCookieConsentConfig overrides', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(
-          createTestSiteConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
+        provideAppCoreConfig(
+          createTestAppCoreConfig({ enabled: false, showDecline: true, position: 'right', useInverseColorMode: true })
         ),
         provideCookieConsentConfig({
           enabled: true,
@@ -125,8 +125,8 @@ describe('CookieConsentService', () => {
   it('allows analytics without prior consent when showDecline is false, hides banner and blocks analytics when declined', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(
-          createTestSiteConfig({
+        provideAppCoreConfig(
+          createTestAppCoreConfig({
             enabled: true,
             showDecline: false,
             position: 'right',
@@ -179,7 +179,7 @@ describe('CookieConsentService', () => {
         }
       } as unknown as Storage;
 
-      const config = createTestSiteConfig({
+      const config = createTestAppCoreConfig({
         enabled: true,
         showDecline: false,
         repromptDeclinedAfterDays: 30,
@@ -188,7 +188,7 @@ describe('CookieConsentService', () => {
       });
 
       TestBed.configureTestingModule({
-        providers: [provideSiteConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
+        providers: [provideAppCoreConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
       });
 
       const service = TestBed.inject(CookieConsentService);
@@ -201,7 +201,7 @@ describe('CookieConsentService', () => {
       nowSpy.mockReturnValue(baseTime + thirtyDaysMs - 1000);
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideSiteConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
+        providers: [provideAppCoreConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
       });
       const beforeExpiry = TestBed.inject(CookieConsentService);
       expect(beforeExpiry.decision()).toBe('declined');
@@ -213,7 +213,7 @@ describe('CookieConsentService', () => {
       nowSpy.mockReturnValue(baseTime + thirtyDaysMs);
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideSiteConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
+        providers: [provideAppCoreConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
       });
       const afterExpiry = TestBed.inject(CookieConsentService);
       expect(afterExpiry.decision()).toBe('declined');
@@ -233,7 +233,7 @@ describe('CookieConsentService', () => {
       nowSpy.mockReturnValue(baseTime + thirtyDaysMs * 10);
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideSiteConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
+        providers: [provideAppCoreConfig(config), { provide: LOCAL_STORAGE, useValue: fakeStorage }]
       });
       const acceptedLater = TestBed.inject(CookieConsentService);
       expect(acceptedLater.decision()).toBe('accepted');
@@ -248,8 +248,8 @@ describe('CookieConsentService', () => {
   it('avoids circular DI when a LOG_SINK factory injects CookieConsentService', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(
-          createTestSiteConfig({ enabled: true, showDecline: true, position: 'right', useInverseColorMode: true })
+        provideAppCoreConfig(
+          createTestAppCoreConfig({ enabled: true, showDecline: true, position: 'right', useInverseColorMode: true })
         ),
         { provide: LOCAL_STORAGE, useValue: null },
         {

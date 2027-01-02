@@ -7,12 +7,12 @@ import { Subject } from 'rxjs';
 import { provideTranslations } from '@core/services/language/language.models';
 import { LanguageService } from '@core/services/language/language.service';
 import { LOCAL_STORAGE } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { provideNotificationConfig } from './notification.models';
 import { NotificationService } from './notification.service';
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestAppCoreConfig = (): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -40,7 +40,7 @@ describe('NotificationService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: { 'msg.saved': 'Saved {{item}}', 'action.undo': 'Undo' }
         }),
@@ -98,7 +98,7 @@ describe('NotificationService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideTranslations({
           en: {
             'common.updateAvailable': 'A new version is available. Reload to update.',
@@ -163,7 +163,7 @@ describe('NotificationService', () => {
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
         provideRouter([]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: null },
         { provide: MatSnackBar, useValue: { open: openSpy, dismiss: vi.fn() } }
       ]

@@ -21,12 +21,12 @@ import { LoggerService } from '@core/services/logger/logger.service';
 import { NAVIGATOR } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
 import {
+  APP_CORE_CONFIG,
   DEFAULT_SITE_TERM,
   DEFAULT_SITE_TERM_LABEL,
-  SITE_CONFIG,
   type SiteLanguageOption,
   type SiteTerm
-} from '@core/tokens/site-config.token';
+} from '@core/tokens/app-core-config.token';
 import {
   readQueryParamFromLocation,
   readQueryParamFromUrl,
@@ -128,7 +128,7 @@ export class LanguageService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly storage = inject(PREFERENCE_STORAGE);
   private readonly navigatorRef = inject(NAVIGATOR);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly logger = inject(LoggerService);
   private readonly directionality = inject(Directionality, { optional: true });
   private readonly request = inject(REQUEST, { optional: true });
@@ -138,28 +138,28 @@ export class LanguageService {
   private readonly initialDictionaries = inject(TRANSLATION_DICTIONARIES, { optional: true });
   private readonly translationLoader = inject(TRANSLATION_LOADER, { optional: true });
 
-  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}language`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.appCoreConfig.storagePrefix}language`;
   readonly queryParam = this.config?.queryParam?.trim() || LANGUAGE_QUERY_PARAM;
   readonly eventName = this.config?.eventName?.trim() || LANGUAGE_EVENT_NAME;
   readonly routingStrategy: LanguageRoutingStrategy = this.config?.routingStrategy ?? 'prefix-except-default';
-  readonly isMultiLanguage = this.siteConfig.supportedLanguages.length > 1;
-  readonly supportedLanguages: readonly SiteLanguageOption[] = this.siteConfig.supportedLanguages;
-  readonly defaultSiteTerm: SiteTerm = this.siteConfig.siteTerm ?? DEFAULT_SITE_TERM;
+  readonly isMultiLanguage = this.appCoreConfig.supportedLanguages.length > 1;
+  readonly supportedLanguages: readonly SiteLanguageOption[] = this.appCoreConfig.supportedLanguages;
+  readonly defaultSiteTerm: SiteTerm = this.appCoreConfig.siteTerm ?? DEFAULT_SITE_TERM;
 
   private readonly autoRedirect: LanguageAutoRedirectMode = this.config?.autoRedirect ?? false;
   private readonly cleanupQueryParam = this.config?.cleanupQueryParam === true;
   private readonly trackEvent = this.config?.trackEvent === true;
   private readonly detectBrowserLanguage = this.config?.detectBrowserLanguage === true;
 
-  private readonly supportedCodes = this.siteConfig.supportedLanguages.map((lang) => lang.code);
+  private readonly supportedCodes = this.appCoreConfig.supportedLanguages.map((lang) => lang.code);
   private readonly canonicalCodeByLower = new Map<string, string>(
-    this.siteConfig.supportedLanguages.map((lang) => [lang.code.toLowerCase(), lang.code])
+    this.appCoreConfig.supportedLanguages.map((lang) => [lang.code.toLowerCase(), lang.code])
   );
   private readonly languageOptionByCode = new Map<string, SiteLanguageOption>(
-    this.siteConfig.supportedLanguages.map((lang) => [lang.code, lang])
+    this.appCoreConfig.supportedLanguages.map((lang) => [lang.code, lang])
   );
   private readonly defaultLanguageOption =
-    this.languageOptionByCode.get(this.siteConfig.defaultLanguage) ?? this.siteConfig.supportedLanguages[0];
+    this.languageOptionByCode.get(this.appCoreConfig.defaultLanguage) ?? this.appCoreConfig.supportedLanguages[0];
   private readonly defaultIntlLocale =
     this.defaultLanguageOption.intlLocale?.trim() ||
     this.defaultLanguageOption.hreflang?.trim() ||
@@ -209,12 +209,12 @@ export class LanguageService {
 
   readonly siteTermLabel = computed<string>(() => {
     const term = this.siteTermSignal();
-    const labelConfig = this.siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
+    const labelConfig = this.appCoreConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
     const key = term === 'app' ? labelConfig.appNameKey : labelConfig.websiteNameKey;
     const dictionaries = this.dictionariesSignal();
     const activeLang = this.languageSignal();
 
-    return dictionaries[activeLang]?.[key] ?? dictionaries[this.siteConfig.defaultLanguage]?.[key] ?? term;
+    return dictionaries[activeLang]?.[key] ?? dictionaries[this.appCoreConfig.defaultLanguage]?.[key] ?? term;
   });
 
   constructor() {
@@ -287,7 +287,7 @@ export class LanguageService {
       }
     }
 
-    return this.siteConfig.defaultLanguage;
+    return this.appCoreConfig.defaultLanguage;
   }
 
   localizePath(path: string, language?: string): string {
@@ -295,7 +295,7 @@ export class LanguageService {
     return buildLocalizedPath(
       path,
       targetLang,
-      this.siteConfig.defaultLanguage,
+      this.appCoreConfig.defaultLanguage,
       this.supportedCodes,
       this.routingStrategy
     );
@@ -303,7 +303,7 @@ export class LanguageService {
 
   localizeUrl(url: string, language?: string): string {
     const targetLang = this.resolveSupportedLanguage(language ?? null) ?? language ?? this.languageSignal();
-    return buildLocalizedUrl(url, targetLang, this.siteConfig.defaultLanguage, this.supportedCodes, {
+    return buildLocalizedUrl(url, targetLang, this.appCoreConfig.defaultLanguage, this.supportedCodes, {
       routingStrategy: this.routingStrategy,
       queryParam: this.queryParam
     });
@@ -321,11 +321,11 @@ export class LanguageService {
       return true;
     }
 
-    if (options?.includeFallback === false || targetLang === this.siteConfig.defaultLanguage) {
+    if (options?.includeFallback === false || targetLang === this.appCoreConfig.defaultLanguage) {
       return false;
     }
 
-    const fallbackDict = dictionaries[this.siteConfig.defaultLanguage];
+    const fallbackDict = dictionaries[this.appCoreConfig.defaultLanguage];
     return Boolean(fallbackDict && Object.hasOwn(fallbackDict, key) && fallbackDict[key] !== undefined);
   }
 
@@ -333,7 +333,7 @@ export class LanguageService {
     const dictionaries = this.dictionariesSignal();
     const activeLang = this.languageSignal();
     const activeDict = dictionaries[activeLang];
-    const fallbackDict = dictionaries[this.siteConfig.defaultLanguage];
+    const fallbackDict = dictionaries[this.appCoreConfig.defaultLanguage];
     const rawValue = activeDict?.[key] ?? fallbackDict?.[key] ?? fallback ?? key;
 
     return interpolateTranslation(rawValue, this.withDefaultParams(rawValue, params));
@@ -344,9 +344,9 @@ export class LanguageService {
     const activeLang = this.languageSignal();
     const activeTemplate = this.lookupPluralTemplate(dictionaries[activeLang], baseKey, count, this.intlLocale());
     const fallbackTemplate =
-      activeTemplate === undefined && activeLang !== this.siteConfig.defaultLanguage
+      activeTemplate === undefined && activeLang !== this.appCoreConfig.defaultLanguage
         ? this.lookupPluralTemplate(
-            dictionaries[this.siteConfig.defaultLanguage],
+            dictionaries[this.appCoreConfig.defaultLanguage],
             baseKey,
             count,
             this.defaultIntlLocale
@@ -843,7 +843,7 @@ export class LanguageService {
       return this.resolvePreferredLanguage();
     }
 
-    return this.siteConfig.defaultLanguage;
+    return this.appCoreConfig.defaultLanguage;
   }
 
   private readStoredLanguage(): string | null {
@@ -868,7 +868,7 @@ export class LanguageService {
       candidates.push(...parseAcceptLanguageHeader(this.request.headers.get('accept-language')));
     }
 
-    return matchSupportedLanguage(candidates, this.siteConfig.supportedLanguages);
+    return matchSupportedLanguage(candidates, this.appCoreConfig.supportedLanguages);
   }
 
   private resolveCurrentUrl(): string {
@@ -936,7 +936,7 @@ export class LanguageService {
           const resolvedLang = extractLanguageFromUrl(
             event.urlAfterRedirects,
             this.supportedCodes,
-            this.siteConfig.defaultLanguage
+            this.appCoreConfig.defaultLanguage
           );
           this.commitLanguageFromRouter(resolvedLang);
           return;
@@ -957,7 +957,7 @@ export class LanguageService {
 
         if (this.routingStrategy === 'query-param' && isPlatformBrowser(this.platformId) && this.router) {
           const active = this.languageSignal();
-          if (active !== this.siteConfig.defaultLanguage) {
+          if (active !== this.appCoreConfig.defaultLanguage) {
             const targetUrl = this.localizeUrl(event.urlAfterRedirects, active);
             if (targetUrl !== event.urlAfterRedirects) {
               void this.router.navigateByUrl(targetUrl, { replaceUrl: true, scroll: 'manual', focusReset: 'manual' });
@@ -1018,7 +1018,7 @@ export class LanguageService {
 
       this.initialAutoRedirectHandled = true;
       const preferred = this.resolvePreferredLanguage();
-      if (preferred !== this.siteConfig.defaultLanguage) {
+      if (preferred !== this.appCoreConfig.defaultLanguage) {
         this.setLanguage(preferred, { persist: false, replaceUrl: true });
         return true;
       }
@@ -1043,7 +1043,7 @@ export class LanguageService {
     let targetUrl = cleanedUrl;
     if (this.routingStrategy === 'prefix-except-default' || this.routingStrategy === 'prefix-always') {
       targetUrl = this.localizePath(cleanedUrl, active);
-    } else if (this.routingStrategy === 'query-param' && active !== this.siteConfig.defaultLanguage) {
+    } else if (this.routingStrategy === 'query-param' && active !== this.appCoreConfig.defaultLanguage) {
       return;
     }
 

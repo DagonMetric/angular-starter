@@ -2,14 +2,14 @@ import { REQUEST_CONTEXT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
-  SITE_CONFIG,
-  type SiteConfig,
-  provideServerSiteConfig,
-  provideSiteConfig,
-  validateSiteConfig
-} from './site-config.token';
+  APP_CORE_CONFIG,
+  type AppCoreConfig,
+  provideAppCoreConfig,
+  provideServerAppCoreConfig,
+  validateAppCoreConfig
+} from './app-core-config.token';
 
-const createValidSiteConfig = (): SiteConfig => ({
+const createValidAppCoreConfig = (): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -95,40 +95,40 @@ const createValidSiteConfig = (): SiteConfig => ({
   defaultTextSize: 'default'
 });
 
-describe('site-config.token', () => {
-  it('validates a well-formed SiteConfig', () => {
-    const config = createValidSiteConfig();
-    const parsed = validateSiteConfig(config);
+describe('app-core-config.token', () => {
+  it('validates a well-formed AppCoreConfig', () => {
+    const config = createValidAppCoreConfig();
+    const parsed = validateAppCoreConfig(config);
 
     expect(parsed.defaultLanguage).toBe('en');
     expect(parsed.supportedLanguages.map((lang) => lang.code)).toEqual(['en', 'my']);
   });
 
-  it('provides validated SITE_CONFIG through Angular DI', () => {
-    const config = createValidSiteConfig();
+  it('provides validated APP_CORE_CONFIG through Angular DI', () => {
+    const config = createValidAppCoreConfig();
 
     TestBed.configureTestingModule({
-      providers: [provideSiteConfig(config)]
+      providers: [provideAppCoreConfig(config)]
     });
 
-    const injected = TestBed.inject(SITE_CONFIG);
+    const injected = TestBed.inject(APP_CORE_CONFIG);
 
     expect(injected.siteUrl).toBe(config.siteUrl);
     expect(injected.storagePrefix).toBe(config.storagePrefix);
   });
 
   it('throws when defaultLanguage is not in supportedLanguages', () => {
-    const invalidConfig: SiteConfig = {
-      ...createValidSiteConfig(),
+    const invalidConfig: AppCoreConfig = {
+      ...createValidAppCoreConfig(),
       defaultLanguage: 'fr'
     };
 
-    expect(() => validateSiteConfig(invalidConfig)).toThrow(/defaultLanguage/);
+    expect(() => validateAppCoreConfig(invalidConfig)).toThrow(/defaultLanguage/);
   });
 
   it('throws when supportedLanguages contains duplicate language codes', () => {
-    const base = createValidSiteConfig();
-    const duplicateLangConfig: SiteConfig = {
+    const base = createValidAppCoreConfig();
+    const duplicateLangConfig: AppCoreConfig = {
       ...base,
       supportedLanguages: [
         ...base.supportedLanguages,
@@ -141,37 +141,44 @@ describe('site-config.token', () => {
       ]
     };
 
-    expect(() => validateSiteConfig(duplicateLangConfig)).toThrow(/unique/);
+    expect(() => validateAppCoreConfig(duplicateLangConfig)).toThrow(/unique/);
   });
 
-  it('throws when siteUrl is not a valid URL', () => {
-    const invalidUrlConfig: SiteConfig = {
-      ...createValidSiteConfig(),
+  it('allows omitting siteUrl and throws when provided siteUrl is not a valid URL', () => {
+    const withoutSiteUrl: AppCoreConfig = {
+      ...createValidAppCoreConfig(),
+      siteUrl: undefined
+    };
+
+    expect(validateAppCoreConfig(withoutSiteUrl).siteUrl).toBeUndefined();
+
+    const invalidUrlConfig: AppCoreConfig = {
+      ...createValidAppCoreConfig(),
       siteUrl: 'not-a-url'
     };
 
-    expect(() => validateSiteConfig(invalidUrlConfig)).toThrow();
+    expect(() => validateAppCoreConfig(invalidUrlConfig)).toThrow();
   });
 
   it('validates optional appId and rejects whitespace-only values', () => {
-    const valid = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const valid = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       appId: '  angular-starter.dagonmetric.dev  '
     });
 
     expect(valid.appId).toBe('angular-starter.dagonmetric.dev');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         appId: '   '
       })
     ).toThrow();
   });
 
   it('validates optional siteTerm and siteTermLabel and rejects invalid values', () => {
-    const websiteConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const websiteConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       siteTerm: 'website',
       siteTermLabel: {
         websiteNameKey: 'site.term.website',
@@ -185,23 +192,23 @@ describe('site-config.token', () => {
       appNameKey: 'site.term.app'
     });
 
-    const appConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const appConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       siteTerm: 'app'
     });
 
     expect(appConfig.siteTerm).toBe('app');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
-        siteTerm: 'portal' as SiteConfig['siteTerm']
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
+        siteTerm: 'portal' as AppCoreConfig['siteTerm']
       })
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         siteTermLabel: {
           websiteNameKey: '',
           appNameKey: 'site.term.app'
@@ -211,8 +218,8 @@ describe('site-config.token', () => {
   });
 
   it('validates optional allowSearchIndexing boolean flag', () => {
-    const blockedConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const blockedConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       allowSearchIndexing: false
     });
 
@@ -220,8 +227,8 @@ describe('site-config.token', () => {
   });
 
   it('validates optional pwa boolean flag and shortTitleKey', () => {
-    const pwaConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const pwaConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       pwa: true,
       shortTitleKey: 'site.shortTitle'
     });
@@ -229,8 +236,8 @@ describe('site-config.token', () => {
     expect(pwaConfig.pwa).toBe(true);
     expect(pwaConfig.shortTitleKey).toBe('site.shortTitle');
 
-    const disabledPwaConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const disabledPwaConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       pwa: false
     });
 
@@ -238,24 +245,24 @@ describe('site-config.token', () => {
   });
 
   it('validates optional titleSeparator and rejects whitespace-only values', () => {
-    const customConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const customConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       titleSeparator: ' - '
     });
 
     expect(customConfig.titleSeparator).toBe('-');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         titleSeparator: '   '
       })
     ).toThrow();
   });
 
   it('validates optional useDefaultOpenGraphFallback, ogImageWidth, ogImageHeight, and ogImageAltKey', () => {
-    const validConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const validConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       useDefaultOpenGraphFallback: false,
       ogImagePath: '/images/og-default.png',
       ogImageWidth: 1200,
@@ -269,23 +276,23 @@ describe('site-config.token', () => {
     expect(validConfig.ogImageAltKey).toBe('site.ogImageAlt');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         ogImageWidth: 0
       })
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         ogImageHeight: 630.5
       })
     ).toThrow();
   });
 
   it('validates optional organizationType, organizationLogoPath, and organizationSameAs', () => {
-    const personConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const personConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       organizationType: 'Person',
       organizationLogoPath: '/images/logo-512.png',
       organizationSameAs: ['https://github.com/example']
@@ -295,29 +302,29 @@ describe('site-config.token', () => {
     expect(personConfig.organizationLogoPath).toBe('/images/logo-512.png');
     expect(personConfig.organizationSameAs).toEqual(['https://github.com/example']);
 
-    const agencyConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const agencyConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       organizationType: 'EmploymentAgency'
     });
 
     expect(agencyConfig.organizationType).toBe('EmploymentAgency');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         organizationType: 'invalid type'
       })
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         organizationSameAs: ['not-a-url']
       })
     ).toThrow();
 
-    const richPublicConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const richPublicConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       twitterSite: '@dagonmetric',
       contactTelephone: '+95-9-123456789',
       address: {
@@ -333,23 +340,23 @@ describe('site-config.token', () => {
     expect(richPublicConfig.searchUrlTemplate).toBe('/jobs?q={search_term_string}');
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         twitterSite: 'missing_at_sign'
       })
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         searchUrlTemplate: '/jobs?q=fixed'
       })
     ).toThrow();
   });
 
   it('supports ISO 639-3, BCP-47 script/region language codes, optional hreflang, and case-insensitive uniqueness', () => {
-    const multilingualConfig = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const multilingualConfig = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       supportedLanguages: [
         { code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr', intlLocale: 'en-US' },
         { code: 'shn', nativeLabel: 'တႆး', englishLabel: 'Shan', dir: 'ltr', intlLocale: 'shn-MM' },
@@ -368,8 +375,8 @@ describe('site-config.token', () => {
     expect(multilingualConfig.supportedLanguages.map((l) => l.code)).toEqual(['en', 'shn', 'zh-hans', 'es-419']);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         supportedLanguages: [
           { code: 'pt-BR', nativeLabel: 'Português', englishLabel: 'Portuguese', dir: 'ltr' },
           { code: 'pt-br', nativeLabel: 'Português 2', englishLabel: 'Portuguese 2', dir: 'ltr' }
@@ -380,10 +387,10 @@ describe('site-config.token', () => {
   });
 
   it('validates layout topNavigation, topToolbar, and secondaryToolbar config', () => {
-    const parsed = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const parsed = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       layout: {
-        ...createValidSiteConfig().layout,
+        ...createValidAppCoreConfig().layout,
         useContentContainer: true,
         topNavigation: {
           showNavIn: 'secondaryToolbar',
@@ -472,14 +479,14 @@ describe('site-config.token', () => {
     });
     expect(parsed.layout?.footer?.textColorMode).toBe('muted');
 
-    const validBase = createValidSiteConfig();
+    const validBase = createValidAppCoreConfig();
     const baseTopToolbar = validBase.layout?.topToolbar;
     const baseSecondaryToolbar = validBase.layout?.secondaryToolbar;
     if (!baseTopToolbar || !baseSecondaryToolbar) {
       throw new Error('Expected default topToolbar and secondaryToolbar in test fixture');
     }
 
-    const scrollUpSticky = validateSiteConfig({
+    const scrollUpSticky = validateAppCoreConfig({
       ...validBase,
       layout: {
         ...validBase.layout,
@@ -502,7 +509,7 @@ describe('site-config.token', () => {
     expect(scrollUpSticky.layout?.secondaryToolbar?.stickyOnMobile).toBe(false);
 
     expect(() =>
-      validateSiteConfig({
+      validateAppCoreConfig({
         ...validBase,
         layout: {
           ...validBase.layout,
@@ -516,7 +523,7 @@ describe('site-config.token', () => {
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
+      validateAppCoreConfig({
         ...validBase,
         layout: {
           ...validBase.layout,
@@ -532,10 +539,10 @@ describe('site-config.token', () => {
 
   it('rejects unsafe javascript:, data:, and protocol-relative URL schemes in nav, footer, and logo paths', () => {
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
-          ...createValidSiteConfig().layout,
+          ...createValidAppCoreConfig().layout,
           useContentContainer: true,
           topNavigation: {
             showNavIn: 'topToolbar',
@@ -548,10 +555,10 @@ describe('site-config.token', () => {
     ).toThrow(/path/);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
-          ...createValidSiteConfig().layout,
+          ...createValidAppCoreConfig().layout,
           useContentContainer: true,
           footer: {
             showFooter: true,
@@ -568,10 +575,10 @@ describe('site-config.token', () => {
     ).toThrow(/path/);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
-          ...createValidSiteConfig().layout,
+          ...createValidAppCoreConfig().layout,
           useContentContainer: true,
           footer: {
             showFooter: true,
@@ -588,10 +595,10 @@ describe('site-config.token', () => {
     ).toThrow(/path/);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
-          ...createValidSiteConfig().layout,
+          ...createValidAppCoreConfig().layout,
           useContentContainer: true,
           logo: { path: 'data:image/svg+xml,<svg/>', altKey: 'site.logoAlt', width: 32, height: 32 }
         }
@@ -599,10 +606,10 @@ describe('site-config.token', () => {
     ).toThrow(/path/);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
-          ...createValidSiteConfig().layout,
+          ...createValidAppCoreConfig().layout,
           useContentContainer: true,
           footer: {
             showFooter: true,
@@ -620,12 +627,12 @@ describe('site-config.token', () => {
     ).toThrow(/path/);
   });
 
-  it('overrides SITE_CONFIG siteUrl and allowSearchIndexing from SSR REQUEST_CONTEXT via provideServerSiteConfig()', () => {
-    const config = createValidSiteConfig();
+  it('overrides APP_CORE_CONFIG siteUrl and allowSearchIndexing from SSR REQUEST_CONTEXT via provideServerAppCoreConfig()', () => {
+    const config = createValidAppCoreConfig();
 
     TestBed.configureTestingModule({
       providers: [
-        provideServerSiteConfig(config),
+        provideServerAppCoreConfig(config),
         {
           provide: REQUEST_CONTEXT,
           useValue: {
@@ -636,23 +643,23 @@ describe('site-config.token', () => {
       ]
     });
 
-    const injected = TestBed.inject(SITE_CONFIG);
+    const injected = TestBed.inject(APP_CORE_CONFIG);
     expect(injected.siteUrl).toBe('https://staging.example.test');
     expect(injected.allowSearchIndexing).toBe(false);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideServerSiteConfig(config)]
+      providers: [provideServerAppCoreConfig(config)]
     });
 
-    const fallback = TestBed.inject(SITE_CONFIG);
+    const fallback = TestBed.inject(APP_CORE_CONFIG);
     expect(fallback.siteUrl).toBe(config.siteUrl);
     expect(fallback.allowSearchIndexing).toBe(config.allowSearchIndexing);
   });
 
   it('validates optional footer.linkGroups and footer.linksLayout', () => {
-    const validGrouped = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const validGrouped = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       layout: {
         useContentContainer: true,
         footer: {
@@ -687,8 +694,8 @@ describe('site-config.token', () => {
     expect(validGrouped.layout?.footer?.links).toEqual([]);
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
           useContentContainer: true,
           footer: {
@@ -707,8 +714,8 @@ describe('site-config.token', () => {
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         layout: {
           useContentContainer: true,
           footer: {
@@ -731,8 +738,8 @@ describe('site-config.token', () => {
   });
 
   it('validates optional cookieConsent.repromptDeclinedAfterDays as a positive integer or null', () => {
-    const withDays = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const withDays = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       cookieConsent: {
         enabled: true,
         showDecline: false,
@@ -743,8 +750,8 @@ describe('site-config.token', () => {
     });
     expect(withDays.cookieConsent?.repromptDeclinedAfterDays).toBe(30);
 
-    const withNull = validateSiteConfig({
-      ...createValidSiteConfig(),
+    const withNull = validateAppCoreConfig({
+      ...createValidAppCoreConfig(),
       cookieConsent: {
         enabled: true,
         showDecline: false,
@@ -756,8 +763,8 @@ describe('site-config.token', () => {
     expect(withNull.cookieConsent?.repromptDeclinedAfterDays).toBeNull();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         cookieConsent: {
           enabled: true,
           showDecline: false,
@@ -769,8 +776,8 @@ describe('site-config.token', () => {
     ).toThrow();
 
     expect(() =>
-      validateSiteConfig({
-        ...createValidSiteConfig(),
+      validateAppCoreConfig({
+        ...createValidAppCoreConfig(),
         cookieConsent: {
           enabled: true,
           showDecline: false,

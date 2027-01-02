@@ -7,7 +7,7 @@ Reusable, SSR-safe Angular v22+ **Decoupled Signal Slice Registry** that provide
 ### Why a Decoupled Signal Slice Registry (`APP_STATE_SLICE` Multi-Provider)?
 
 1. **Zero Mutual References (Dependency Inversion)**:
-   - `AppStateService` imports **no** domain services (`LanguageService`, `ColorModeService`, `TextSizeService`, etc.) and **no** `SITE_CONFIG`.
+   - `AppStateService` imports **no** domain services (`LanguageService`, `ColorModeService`, `TextSizeService`, etc.) and **no** `APP_CORE_CONFIG`.
    - Domain services import **no** `AppStateService` and remain 100% standalone, cherry-pickable services.
    - Project-level wiring lives exclusively in `src/app/config/app-state.config.ts` (`provideAppStateSlices()`) and `src/app/app.config.ts` using Angular's `APP_STATE_SLICE` multi-provider token.
 2. **100% Single Source of Truth (Zero Duplicate State)**:

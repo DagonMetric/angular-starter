@@ -4,7 +4,8 @@ import { Title } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 
 import { type PageViewEventParams, type TrackEventInfo, provideLogSink } from '@core/services/logger/logger.models';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { WINDOW } from '@core/tokens/browser-tokens';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { provideScreenTrackingConfig } from './screen-tracking.models';
 import { ScreenTrackingService } from './screen-tracking.service';
@@ -33,7 +34,7 @@ class MangledSelectorlessStubPage {}
 
 Object.defineProperty(MangledSelectorlessStubPage, 'name', { value: 'e' });
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestAppCoreConfig = (overrides?: Partial<AppCoreConfig>): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -42,7 +43,8 @@ const createTestSiteConfig = (): SiteConfig => ({
   defaultLanguage: 'en',
   supportedLanguages: [{ code: 'en', nativeLabel: 'English', englishLabel: 'English', dir: 'ltr' }],
   defaultColorMode: 'system',
-  defaultTextSize: 'default'
+  defaultTextSize: 'default',
+  ...overrides
 });
 
 describe('ScreenTrackingService', () => {
@@ -55,7 +57,7 @@ describe('ScreenTrackingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideRouter([
           { path: '', component: HomeStubPage, data: { screenName: 'Home' } },
           { path: 'about', component: AboutStubPage }
@@ -101,7 +103,7 @@ describe('ScreenTrackingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideLogSink({
           name: 'test',
           write: () => undefined,
@@ -137,7 +139,7 @@ describe('ScreenTrackingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideScreenTrackingConfig({ deduplicateConsecutivePaths: false }),
         provideLogSink({
           name: 'test',
@@ -157,7 +159,7 @@ describe('ScreenTrackingService', () => {
     TestBed.resetTestingModule();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: PLATFORM_ID, useValue: 'server' }, provideSiteConfig(createTestSiteConfig())]
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }, provideAppCoreConfig(createTestAppCoreConfig())]
     });
 
     const serverTracking = TestBed.inject(ScreenTrackingService);
@@ -170,7 +172,7 @@ describe('ScreenTrackingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideRouter([{ path: 'about', component: AboutStubPage }]),
         provideLogSink({
           name: 'test',
@@ -199,7 +201,7 @@ describe('ScreenTrackingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideRouter([
           { path: 'explicit', component: MinifiedStubPage, data: { screenClass: 'ExplicitOrderPage' } },
           { path: 'minified', component: MinifiedStubPage },
@@ -240,7 +242,7 @@ describe('ScreenTrackingService', () => {
     const customPrefixViews: PageViewEventParams[] = [];
     TestBed.configureTestingModule({
       providers: [
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         provideScreenTrackingConfig({ selectorPrefix: 'app-custom' }),
         provideRouter([{ path: 'report', component: CustomReportPage }]),
         provideLogSink({
@@ -259,5 +261,72 @@ describe('ScreenTrackingService', () => {
     await customRouter.navigateByUrl('/report');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(customPrefixViews[0].screen_class).toBe('ReportPage');
+  });
+
+  it('falls back to window.location.origin or normalized path when siteUrl is omitted', () => {
+    const originFallbackViews: PageViewEventParams[] = [];
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig({ siteUrl: undefined })),
+        { provide: WINDOW, useValue: { location: { origin: 'https://runtime.test/', pathname: '/about' } } },
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            originFallbackViews.push(params);
+          }
+        })
+      ]
+    });
+
+    const originTracking = TestBed.inject(ScreenTrackingService);
+    const originResult = originTracking.trackCurrentPage('/about');
+    expect(originResult?.page_location).toBe('https://runtime.test/about');
+    expect(originFallbackViews[0].page_location).toBe('https://runtime.test/about');
+
+    TestBed.resetTestingModule();
+
+    const pathFallbackViews: PageViewEventParams[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig({ siteUrl: undefined })),
+        { provide: WINDOW, useValue: null },
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            pathFallbackViews.push(params);
+          }
+        })
+      ]
+    });
+
+    const pathTracking = TestBed.inject(ScreenTrackingService);
+    const pathResult = pathTracking.trackCurrentPage('pricing');
+    expect(pathResult?.page_location).toBe('/pricing');
+    expect(pathFallbackViews[0].page_location).toBe('/pricing');
+
+    TestBed.resetTestingModule();
+
+    const configuredViews: PageViewEventParams[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppCoreConfig(createTestAppCoreConfig({ siteUrl: 'https://example.test/' })),
+        { provide: WINDOW, useValue: null },
+        provideLogSink({
+          name: 'test',
+          write: () => undefined,
+          trackPageView: (params) => {
+            configuredViews.push(params);
+          }
+        })
+      ]
+    });
+
+    const configuredTracking = TestBed.inject(ScreenTrackingService);
+    const configuredResult = configuredTracking.trackCurrentPage('/about');
+    expect(configuredResult?.page_location).toBe('https://example.test/about');
+    expect(configuredViews[0].page_location).toBe('https://example.test/about');
   });
 });

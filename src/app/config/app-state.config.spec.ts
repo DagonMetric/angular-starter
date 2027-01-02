@@ -7,14 +7,14 @@ import { ColorModeService } from '@core/services/color-mode/color-mode.service';
 import { LanguageService } from '@core/services/language/language.service';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import { LOCAL_STORAGE, WINDOW } from '@core/tokens/browser-tokens';
-import { type SiteConfig, provideSiteConfig } from '@core/tokens/site-config.token';
+import { type AppCoreConfig, provideAppCoreConfig } from '@core/tokens/app-core-config.token';
 
 import { type ColorModeSliceState, type LanguageSliceState, provideAppStateSlices } from './app-state.config';
 
 @Component({ selector: 'app-test-dummy', template: '' })
 class TestDummyComponent {}
 
-const createTestSiteConfig = (): SiteConfig => ({
+const createTestAppCoreConfig = (): AppCoreConfig => ({
   siteUrl: 'https://example.test',
   storagePrefix: 'test:',
   titleKey: 'site.title',
@@ -58,7 +58,7 @@ describe('provideAppStateSlices', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: createMemoryStorage() },
         ...provideAppStateSlices()
       ]
@@ -109,7 +109,7 @@ describe('provideAppStateSlices', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: TestDummyComponent }]),
-        provideSiteConfig(createTestSiteConfig()),
+        provideAppCoreConfig(createTestAppCoreConfig()),
         { provide: LOCAL_STORAGE, useValue: storage },
         { provide: WINDOW, useValue: mockWindow },
         ...provideAppStateSlices()

@@ -1,7 +1,7 @@
 import { type EnvironmentProviders, InjectionToken, makeEnvironmentProviders } from '@angular/core';
 import type { Observable } from 'rxjs';
 
-import type { SiteLanguageOption } from '@core/tokens/site-config.token';
+import type { SiteLanguageOption } from '@core/tokens/app-core-config.token';
 import { removeQueryParamFromUrl } from '@core/utils/url-query-params';
 
 export type TranslationParamValue = string | number | boolean;

@@ -2,7 +2,7 @@
 /**
  * Synchronizes PWA assets (`public/manifest.webmanifest`) and PWA HTML tags
  * (`<!-- pwa:start -->` ... `<!-- pwa:end -->` in `src/index.html`) with
- * `SITE_CONFIG` (`src/app/config/site.config.ts`) and the default language
+ * `APP_CORE_CONFIG` (`src/app/config/app-core.config.ts`) and the default language
  * translation dictionary (`src/app/config/i18n/<defaultLanguage>.ts`).
  *
  * When `pwa: true`, ensures `public/manifest.webmanifest` and PWA HTML tags exist
@@ -119,7 +119,7 @@ export function extractTranslationValue(dictSource, key) {
 }
 
 /**
- * Reads PWA configuration from `src/app/config/site.config.ts` and the default
+ * Reads PWA configuration from `src/app/config/app-core.config.ts` and the default
  * language i18n dictionary under `src/app/config/i18n/`.
  * @param {string} [rootDir]
  * @returns {{
@@ -133,21 +133,21 @@ export function extractTranslationValue(dictSource, key) {
  * }}
  */
 export function readPwaConfig(rootDir = DEFAULT_ROOT, options = {}) {
-  const siteConfigPath = join(rootDir, 'src', 'app', 'config', 'site.config.ts');
-  const siteConfigSource = stripTsComments(readFileSync(siteConfigPath, 'utf8'));
+  const appCoreConfigPath = join(rootDir, 'src', 'app', 'config', 'app-core.config.ts');
+  const appCoreConfigSource = stripTsComments(readFileSync(appCoreConfigPath, 'utf8'));
 
-  const enabled = extractBooleanProp(siteConfigSource, 'pwa') === true;
-  const defaultLanguage = extractStringProp(siteConfigSource, 'defaultLanguage') || 'en';
-  const titleKey = extractStringProp(siteConfigSource, 'titleKey');
-  const shortTitleKey = extractStringProp(siteConfigSource, 'shortTitleKey');
-  const descriptionKey = extractStringProp(siteConfigSource, 'descriptionKey');
+  const enabled = extractBooleanProp(appCoreConfigSource, 'pwa') === true;
+  const defaultLanguage = extractStringProp(appCoreConfigSource, 'defaultLanguage') || 'en';
+  const titleKey = extractStringProp(appCoreConfigSource, 'titleKey');
+  const shortTitleKey = extractStringProp(appCoreConfigSource, 'shortTitleKey');
+  const descriptionKey = extractStringProp(appCoreConfigSource, 'descriptionKey');
   const themeColors = readThemeColorsFromScss(rootDir);
 
   if (!titleKey) {
-    throw new Error(`Could not extract titleKey from ${siteConfigPath}.`);
+    throw new Error(`Could not extract titleKey from ${appCoreConfigPath}.`);
   }
   if (!descriptionKey) {
-    throw new Error(`Could not extract descriptionKey from ${siteConfigPath}.`);
+    throw new Error(`Could not extract descriptionKey from ${appCoreConfigPath}.`);
   }
 
   const dictPath = join(rootDir, 'src', 'app', 'config', 'i18n', `${defaultLanguage}.ts`);
@@ -246,7 +246,7 @@ export function buildPwaHeadBlock(config, indent = '    ') {
 
 /**
  * Synchronizes `public/manifest.webmanifest` and PWA HTML tags in `src/index.html`
- * with `SITE_CONFIG` (`pwa`, `titleKey`, `shortTitleKey`, `descriptionKey`, `themeColors`).
+ * with `APP_CORE_CONFIG` (`pwa`, `titleKey`, `shortTitleKey`, `descriptionKey`, `themeColors`).
  *
  * @param {string} [rootDir]
  * @param {{ check?: boolean; dryRun?: boolean }} [options]
@@ -304,25 +304,25 @@ export function syncPwaFiles(rootDir = DEFAULT_ROOT, options = {}) {
       nextManifestContent = `${JSON.stringify(manifest, null, 2)}\n`;
       if (nextManifestContent !== raw) {
         updatedManifest = true;
-        issues.push('public/manifest.webmanifest is out of sync with site.config.ts and default i18n dictionary.');
+        issues.push('public/manifest.webmanifest is out of sync with app-core.config.ts and default i18n dictionary.');
       }
     } else {
       manifest = buildDefaultManifest(config);
       nextManifestContent = `${JSON.stringify(manifest, null, 2)}\n`;
       updatedManifest = true;
-      issues.push('public/manifest.webmanifest is missing while SITE_CONFIG.pwa is true.');
+      issues.push('public/manifest.webmanifest is missing while APP_CORE_CONFIG.pwa is true.');
     }
 
     if (updatedIndexHtml) {
-      issues.push('src/index.html PWA tags are out of sync with site.config.ts (pwa: true).');
+      issues.push('src/index.html PWA tags are out of sync with app-core.config.ts (pwa: true).');
     }
   } else {
     if (manifestExists) {
       removedManifest = true;
-      issues.push('public/manifest.webmanifest exists while SITE_CONFIG.pwa is false.');
+      issues.push('public/manifest.webmanifest exists while APP_CORE_CONFIG.pwa is false.');
     }
     if (updatedIndexHtml) {
-      issues.push('src/index.html contains PWA tags while SITE_CONFIG.pwa is false.');
+      issues.push('src/index.html contains PWA tags while APP_CORE_CONFIG.pwa is false.');
     }
   }
 

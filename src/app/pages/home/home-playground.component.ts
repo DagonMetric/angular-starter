@@ -15,9 +15,9 @@ import { LanguageService } from '@core/services/language/language.service';
 import { TEXT_SIZES, type TextSize } from '@core/services/text-size/text-size.models';
 import { TextSizeService } from '@core/services/text-size/text-size.service';
 import {
+  APP_CORE_CONFIG,
   DEFAULT_SITE_TERM_LABEL,
   type LogoColorMode,
-  SITE_CONFIG,
   SITE_TERMS,
   type SecondaryToolbarNavPosition,
   type SiteTerm,
@@ -31,7 +31,7 @@ import {
   type TopToolbarLogoSheenCount,
   type TopToolbarNavPosition,
   type TopToolbarTitleMobileMode
-} from '@core/tokens/site-config.token';
+} from '@core/tokens/app-core-config.token';
 import {
   StarterLayoutConfigService,
   type StarterLayoutOverrides
@@ -61,7 +61,7 @@ const COLOR_MODE_ICONS: Record<ColorMode, string> = {
   styleUrl: './home-playground.component.scss'
 })
 export class HomePlaygroundComponent {
-  protected readonly siteConfig = inject(SITE_CONFIG);
+  protected readonly appCoreConfig = inject(APP_CORE_CONFIG);
   protected readonly appState = inject(AppStateService);
   protected readonly languageService = inject(LanguageService);
   protected readonly colorModeService = inject(ColorModeService);
@@ -72,14 +72,14 @@ export class HomePlaygroundComponent {
   private readonly colorModeSlice = this.appState.selectSlice<ColorModeSliceState>('colorMode');
   private readonly textSizeSlice = this.appState.selectSlice<TextSize>('textSize');
 
-  protected readonly language = computed(() => this.languageSlice()?.code ?? this.siteConfig.defaultLanguage);
+  protected readonly language = computed(() => this.languageSlice()?.code ?? this.appCoreConfig.defaultLanguage);
   protected readonly supportedLanguages = computed(
-    () => this.languageSlice()?.supportedLanguages ?? this.siteConfig.supportedLanguages
+    () => this.languageSlice()?.supportedLanguages ?? this.appCoreConfig.supportedLanguages
   );
   protected readonly colorMode = computed<ColorMode>(
-    () => this.colorModeSlice()?.mode ?? this.siteConfig.defaultColorMode
+    () => this.colorModeSlice()?.mode ?? this.appCoreConfig.defaultColorMode
   );
-  protected readonly textSize = computed<TextSize>(() => this.textSizeSlice() ?? this.siteConfig.defaultTextSize);
+  protected readonly textSize = computed<TextSize>(() => this.textSizeSlice() ?? this.appCoreConfig.defaultTextSize);
 
   protected readonly colorModes = COLOR_MODES;
   protected readonly colorModeIcons = COLOR_MODE_ICONS;
@@ -110,12 +110,12 @@ export class HomePlaygroundComponent {
   protected readonly toolbarStickyModes: readonly ToolbarStickyMode[] = [true, 'scroll-up', false];
   protected readonly toolbarMobileStickyModes: readonly (ToolbarStickyMode | null)[] = [null, true, 'scroll-up', false];
   protected readonly logoColorModes: readonly LogoColorMode[] = ['original', 'monochrome'];
-  protected readonly hasBrandLogo = Boolean(this.siteConfig.layout?.logo || this.siteConfig.layout?.wordMarkLogo);
+  protected readonly hasBrandLogo = Boolean(this.appCoreConfig.layout?.logo || this.appCoreConfig.layout?.wordMarkLogo);
 
   protected readonly defaultQueryParams = {
-    [this.languageService.queryParam]: this.siteConfig.defaultLanguage,
-    [this.colorModeService.queryParam]: this.siteConfig.defaultColorMode,
-    [this.textSizeService.queryParam]: this.siteConfig.defaultTextSize
+    [this.languageService.queryParam]: this.appCoreConfig.defaultLanguage,
+    [this.colorModeService.queryParam]: this.appCoreConfig.defaultColorMode,
+    [this.textSizeService.queryParam]: this.appCoreConfig.defaultTextSize
   };
 
   protected readonly darkLargeMyanmarQueryParams = {
@@ -147,7 +147,7 @@ export class HomePlaygroundComponent {
   }
 
   protected siteTermOptionLabel(term: SiteTerm): string {
-    const labelConfig = this.siteConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
+    const labelConfig = this.appCoreConfig.siteTermLabel ?? DEFAULT_SITE_TERM_LABEL;
     const key = term === 'app' ? labelConfig.appNameKey : labelConfig.websiteNameKey;
     const localized = this.languageService.translate(key, undefined, term);
     return localized.toLowerCase() === term.toLowerCase() ? localized : `${localized} (${term})`;

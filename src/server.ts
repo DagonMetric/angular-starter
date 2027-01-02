@@ -1,13 +1,13 @@
 import { join } from 'node:path';
 
-import { SITE_CONFIG_VALUE } from './app/config/site.config';
+import { APP_CORE_CONFIG_VALUE } from './app/config/app-core.config';
 import { environment } from './environments/environment';
 import { createStarterServer, startStarterServerIfMain } from './server/create-starter-server';
 
 const { app, reqHandler } = createStarterServer({
   browserDistFolder: join(import.meta.dirname, '../browser'),
-  siteUrl: SITE_CONFIG_VALUE.siteUrl,
-  allowSearchIndexing: SITE_CONFIG_VALUE.allowSearchIndexing,
+  siteUrl: APP_CORE_CONFIG_VALUE.siteUrl ?? environment.siteUrl,
+  allowSearchIndexing: APP_CORE_CONFIG_VALUE.allowSearchIndexing,
   enableGtag: Boolean(environment.gtagMeasurementId?.trim()),
   enableFirebaseAnalytics: Boolean(
     environment.firebaseConfig?.apiKey.trim() &&

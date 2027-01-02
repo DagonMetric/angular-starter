@@ -176,13 +176,13 @@ function extractStringConst(source, constName) {
 
 /**
  * Extracts the default storage suffix from a service expression like:
- * `` `${this.siteConfig.storagePrefix}color-mode` ``
+ * `` `${this.appCoreConfig.storagePrefix}color-mode` ``
  * @param {string} source
  * @param {string} fallback
  * @returns {string}
  */
 function extractDefaultStorageSuffix(source, fallback) {
-  const match = /\$\{this\.siteConfig\.storagePrefix\}([^`]+)`/.exec(source);
+  const match = /\$\{this\.(?:appCoreConfig|siteConfig)\.storagePrefix\}([^`]+)`/.exec(source);
   return match?.[1]?.trim() || fallback;
 }
 
@@ -269,19 +269,19 @@ function extractProviderConfigOverrides(cleanAppConfig, providerFnName) {
  * @param {{ storagePrefixOverride?: string }} [options]
  */
 export function readAppearanceConfig(rootDir = DEFAULT_ROOT, options = {}) {
-  const siteConfigPath = join(rootDir, 'src', 'app', 'config', 'site.config.ts');
+  const appCoreConfigPath = join(rootDir, 'src', 'app', 'config', 'app-core.config.ts');
   const colorModeModelsPath = join(rootDir, 'src', 'app', 'core', 'services', 'color-mode', 'color-mode.models.ts');
   const colorModeServicePath = join(rootDir, 'src', 'app', 'core', 'services', 'color-mode', 'color-mode.service.ts');
   const textSizeModelsPath = join(rootDir, 'src', 'app', 'core', 'services', 'text-size', 'text-size.models.ts');
   const textSizeServicePath = join(rootDir, 'src', 'app', 'core', 'services', 'text-size', 'text-size.service.ts');
   const appConfigPath = join(rootDir, 'src', 'app', 'app.config.ts');
 
-  const siteConfigSource = stripTsComments(readFileSync(siteConfigPath, 'utf8'));
+  const appCoreConfigSource = stripTsComments(readFileSync(appCoreConfigPath, 'utf8'));
   let storagePrefix = options.storagePrefixOverride?.trim();
   if (!storagePrefix) {
-    const storagePrefixMatch = /\bstoragePrefix\s*:\s*['"]([^'"]+)['"]/.exec(siteConfigSource);
+    const storagePrefixMatch = /\bstoragePrefix\s*:\s*['"]([^'"]+)['"]/.exec(appCoreConfigSource);
     if (!storagePrefixMatch?.[1]) {
-      throw new Error(`Could not extract storagePrefix from ${siteConfigPath}.`);
+      throw new Error(`Could not extract storagePrefix from ${appCoreConfigPath}.`);
     }
     storagePrefix = storagePrefixMatch[1];
   }

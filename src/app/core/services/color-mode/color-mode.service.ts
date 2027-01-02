@@ -7,7 +7,7 @@ import { filter } from 'rxjs';
 import { LoggerService } from '@core/services/logger/logger.service';
 import { WINDOW } from '@core/tokens/browser-tokens';
 import { PREFERENCE_STORAGE } from '@core/tokens/preference-storage.token';
-import { SITE_CONFIG } from '@core/tokens/site-config.token';
+import { APP_CORE_CONFIG } from '@core/tokens/app-core-config.token';
 import {
   readQueryParamFromLocation,
   readQueryParamFromUrl,
@@ -35,13 +35,13 @@ export class ColorModeService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly windowRef = inject(WINDOW);
   private readonly storage = inject(PREFERENCE_STORAGE);
-  private readonly siteConfig = inject(SITE_CONFIG);
+  private readonly appCoreConfig = inject(APP_CORE_CONFIG);
   private readonly logger = inject(LoggerService);
   private readonly config = inject(COLOR_MODE_CONFIG, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly platformLocation = inject(PlatformLocation, { optional: true });
 
-  readonly storageKey = this.config?.storageKey?.trim() || `${this.siteConfig.storagePrefix}color-mode`;
+  readonly storageKey = this.config?.storageKey?.trim() || `${this.appCoreConfig.storagePrefix}color-mode`;
   readonly queryParam = this.config?.queryParam?.trim() || COLOR_MODE_QUERY_PARAM;
   readonly eventName = this.config?.eventName?.trim() || COLOR_MODE_EVENT_NAME;
   private readonly trackEvent = this.config?.trackEvent === true;
@@ -112,7 +112,7 @@ export class ColorModeService {
       // Ignore storage access errors (e.g., private browsing restrictions)
     }
 
-    return this.siteConfig.defaultColorMode;
+    return this.appCoreConfig.defaultColorMode;
   }
 
   private readQueryParamMode(): ColorMode | null {
