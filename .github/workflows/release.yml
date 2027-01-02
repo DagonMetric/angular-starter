@@ -121,3 +121,14 @@ jobs:
       contents: read
       pages: write
       id-token: write
+
+  deploy-cloudflare:
+    name: Deploy to Cloudflare
+    needs: release
+    if: ${{ vars.DEPLOY_CLOUDFLARE == 'true' || vars.DEPLOY_CLOUDFLARE == '1' }}
+    uses: ./.github/workflows/deploy-cloudflare.yml
+    with:
+      deploy_target: ${{ vars.CLOUDFLARE_DEPLOY_TARGET || 'workers' }}
+      build_mode: ${{ vars.CLOUDFLARE_BUILD_MODE || 'static' }}
+      skip_checks: true
+    secrets: inherit

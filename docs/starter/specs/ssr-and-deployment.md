@@ -122,8 +122,8 @@ Verify:
   - **Cloud Run / Docker** (Node LTS running `node dist/app/server/server.mjs`)
 - **Prerendered SSG / Pure SPA (`dist/app/browser/`)**:
   - **Classic Firebase Hosting** (`public: "dist/app/browser"`, free Spark tier supported)
-  - **Cloudflare Pages / Netlify / GitHub Pages / S3 + CloudFront**
+  - **Cloudflare Workers (Static Assets) / Cloudflare Pages / Netlify / GitHub Pages / S3 + CloudFront**
 
 ### Automated Release & GitHub Actions Pipeline
 
-Cut versioned releases via `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` (`scripts/release.mjs`). Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies, generates structured release notes (`scripts/generate-release-notes.mjs`), publishes the GitHub Release, and conditionally deploys to Firebase Hosting / Firebase App Hosting based on GitHub Actions repository variables. See [`release-guide.md`](../guides/release-guide.md) (full CLI options, workflow details, and manual fallback) and [`environment-variables-guide.md`](../guides/environment-variables-guide.md) (all build, SSR runtime, and CI/CD variables).
+Cut versioned releases via `npm run release:patch`, `npm run release:minor`, `npm run release:major`, or `npm run release -- <x.y.z>` (`scripts/release.mjs`). Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies, generates structured release notes (`scripts/generate-release-notes.mjs`), publishes the GitHub Release, and conditionally deploys to Firebase Hosting, Firebase App Hosting, GitHub Pages, or Cloudflare Workers & Pages based on GitHub Actions repository variables. See [`release-guide.md`](../guides/release-guide.md) (full CLI options, workflow details, and manual fallback) and [`environment-variables-guide.md`](../guides/environment-variables-guide.md) (all build, SSR runtime, and CI/CD variables).

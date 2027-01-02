@@ -16,7 +16,7 @@ Operational guide for cutting versioned releases, keeping `appVersion` synchroni
    - Checks out full git history (`fetch-depth: 0`) and re-verifies docs-sync, lint, formatting, script tests (`test:scripts`), unit tests, and production SSR build
    - Generates structured release notes via `scripts/generate-release-notes.mjs` (custom highlights from the annotated tag message or an automatic summary, breaking changes, categorized Conventional Commits since the previous tag, and the `Full Changelog` compare link)
    - Creates the GitHub Release from the generated `release-notes.md` (automatically marked as prerelease if the tag contains `-`, e.g. `v0.3.0-rc.1`)
-   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: vars.FIREBASE_HOSTING_BUILD_MODE || 'static'`, `skip_checks: true`) when Actions variable `DEPLOY_FIREBASE_HOSTING` is `true` or `1`, and `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) when `DEPLOY_FIREBASE_APP_HOSTING` is `true` or `1` (in parallel)
+   - Calls `.github/workflows/deploy-firebase-hosting.yml` (`build_mode: vars.FIREBASE_HOSTING_BUILD_MODE || 'static'`, `skip_checks: true`) when Actions variable `DEPLOY_FIREBASE_HOSTING` is `true` or `1`, `.github/workflows/deploy-firebase-apphosting.yml` (`skip_checks: true`) when `DEPLOY_FIREBASE_APP_HOSTING` is `true` or `1`, `.github/workflows/deploy-github-pages.yml` (`build_mode: vars.GITHUB_PAGES_BUILD_MODE || 'static'`, `skip_checks: true`) when `DEPLOY_GITHUB_PAGES` is `true` or `1`, and `.github/workflows/deploy-cloudflare.yml` (`deploy_target: vars.CLOUDFLARE_DEPLOY_TARGET || 'workers'`, `build_mode: vars.CLOUDFLARE_BUILD_MODE || 'static'`, `skip_checks: true`) when `DEPLOY_CLOUDFLARE` is `true` or `1` (in parallel)
 
 ## 2. Prerequisites (One-Time CI/CD Setup)
 
@@ -110,7 +110,7 @@ If you ever need to perform a release manually without `scripts/release.mjs`:
 
 ## 5. Manual Deploy & Rollback Tips
 
-- **Re-deploy without a new version tag**: Open GitHub **Actions** and trigger **Deploy to Firebase Hosting** (`deploy-firebase-hosting.yml`) or **Deploy to Firebase App Hosting** (`deploy-firebase-apphosting.yml`) via **Run workflow** (`workflow_dispatch`).
+- **Re-deploy without a new version tag**: Open GitHub **Actions** and trigger **Deploy to Firebase Hosting** (`deploy-firebase-hosting.yml`), **Deploy to Firebase App Hosting** (`deploy-firebase-apphosting.yml`), **Deploy to GitHub Pages** (`deploy-github-pages.yml`), or **Deploy to Cloudflare Workers & Pages** (`deploy-cloudflare.yml`) via **Run workflow** (`workflow_dispatch`).
 - **Undo a local release before pushing** (when using `--no-push`):
 
   ```bash

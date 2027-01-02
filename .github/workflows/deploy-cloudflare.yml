@@ -1,0 +1,280 @@
+name: Deploy to Cloudflare Workers & Pages
+
+on:
+  workflow_call:
+    inputs:
+      deploy_target:
+        description: 'Cloudflare deployment target (workers = Workers with Static Assets, pages = Cloudflare Pages)'
+        required: false
+        default: 'workers'
+        type: string
+      project_name:
+        description: 'Optional Cloudflare Worker name or Pages project name override (defaults to CLOUDFLARE_PROJECT_NAME)'
+        required: false
+        default: ''
+        type: string
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: false
+        default: 'static'
+        type: string
+      branch:
+        description: 'Optional Cloudflare Pages branch override (Pages target only; defaults to CLOUDFLARE_PAGES_BRANCH or main)'
+        required: false
+        default: ''
+        type: string
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests (e.g., when already verified by caller workflow)'
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: 'Cloudflare deployment target (workers = Workers with Static Assets, pages = Cloudflare Pages)'
+        required: true
+        default: 'workers'
+        type: choice
+        options:
+          - workers
+          - pages
+      project_name:
+        description: 'Optional Cloudflare Worker name or Pages project name override (defaults to CLOUDFLARE_PROJECT_NAME)'
+        required: false
+        default: ''
+        type: string
+      build_mode:
+        description: 'Static output build mode (static = Prerendered SSG, spa = Pure SPA)'
+        required: true
+        default: 'static'
+        type: choice
+        options:
+          - static
+          - spa
+      branch:
+        description: 'Optional Cloudflare Pages branch override (Pages target only; defaults to CLOUDFLARE_PAGES_BRANCH or main)'
+        required: false
+        default: ''
+        type: string
+      skip_checks:
+        description: 'Skip lint, docs-sync, formatting, and unit tests'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare-${{ inputs.deploy_target || vars.CLOUDFLARE_DEPLOY_TARGET || 'workers' }}-${{ inputs.project_name || vars.CLOUDFLARE_PROJECT_NAME || 'default' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to Cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Validate credentials and inputs
+        env:
+          DEPLOY_TARGET: ${{ inputs.deploy_target || vars.CLOUDFLARE_DEPLOY_TARGET || 'workers' }}
+          BUILD_MODE: ${{ inputs.build_mode || vars.CLOUDFLARE_BUILD_MODE || 'static' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT_NAME: ${{ inputs.project_name || vars.CLOUDFLARE_PROJECT_NAME || secrets.CLOUDFLARE_PROJECT_NAME }}
+        run: |
+          case "$DEPLOY_TARGET" in
+            workers|pages) ;;
+            *)
+              echo "::error::Invalid deploy_target \"$DEPLOY_TARGET\". Expected \"workers\" or \"pages\"."
+              exit 1
+              ;;
+          esac
+          case "$BUILD_MODE" in
+            static|spa) ;;
+            *)
+              echo "::error::Invalid build_mode \"$BUILD_MODE\". Expected \"static\" or \"spa\"."
+              exit 1
+              ;;
+          esac
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing required secret CLOUDFLARE_API_TOKEN."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing required variable or secret CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+          HAS_WRANGLER_CONFIG=false
+          if [ -f "wrangler.jsonc" ] || [ -f "wrangler.json" ] || [ -f "wrangler.toml" ]; then
+            HAS_WRANGLER_CONFIG=true
+          fi
+          if [ -z "$PROJECT_NAME" ] && { [ "$DEPLOY_TARGET" = "pages" ] || [ "$HAS_WRANGLER_CONFIG" = "false" ]; }; then
+            echo "::error::Missing Cloudflare Worker or Pages project name. Set CLOUDFLARE_PROJECT_NAME (variable or secret) or pass project_name input."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint, docs-sync, and tests
+        if: ${{ !inputs.skip_checks }}
+        run: |
+          npm run verify:docs-sync
+          npm run lint
+          npm run prettier:check
+          npm run test:scripts
+          npm test
+
+      - name: Build static output
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || vars.CLOUDFLARE_BUILD_MODE || 'static' }}
+          ALLOW_SEARCH_INDEXING: ${{ vars.CLOUDFLARE_ALLOW_SEARCH_INDEXING || vars.ALLOW_SEARCH_INDEXING }}
+          SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || vars.SITE_URL }}
+        run: npm run "build:${BUILD_MODE}"
+
+      - name: Prepare Cloudflare static files, headers, and Wrangler config
+        env:
+          DEPLOY_TARGET: ${{ inputs.deploy_target || vars.CLOUDFLARE_DEPLOY_TARGET || 'workers' }}
+          BUILD_MODE: ${{ inputs.build_mode || vars.CLOUDFLARE_BUILD_MODE || 'static' }}
+          PROJECT_NAME: ${{ inputs.project_name || vars.CLOUDFLARE_PROJECT_NAME || secrets.CLOUDFLARE_PROJECT_NAME }}
+          ALLOW_SEARCH_INDEXING: ${{ vars.CLOUDFLARE_ALLOW_SEARCH_INDEXING || vars.ALLOW_SEARCH_INDEXING }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const distDir = path.resolve("dist/app/browser");
+            const buildMode = process.env.BUILD_MODE;
+            const deployTarget = process.env.DEPLOY_TARGET;
+            const projectName = (process.env.PROJECT_NAME || "").trim();
+            const rawIndexing = (process.env.ALLOW_SEARCH_INDEXING || "").trim().toLowerCase();
+            const disableIndexing = rawIndexing === "false" || rawIndexing === "0" || rawIndexing === "no";
+
+            if (buildMode === "static") {
+              const my404Src = path.join(distDir, "my", "404", "index.html");
+              const my404Dst = path.join(distDir, "my", "404.html");
+              if (fs.existsSync(my404Src) && !fs.existsSync(my404Dst)) {
+                fs.copyFileSync(my404Src, my404Dst);
+              }
+            } else if (buildMode === "spa") {
+              const indexPath = path.join(distDir, "index.html");
+              const csrIndexPath = path.join(distDir, "index.csr.html");
+              if (!fs.existsSync(indexPath) && fs.existsSync(csrIndexPath)) {
+                fs.copyFileSync(csrIndexPath, indexPath);
+              }
+              const root404Path = path.join(distDir, "404.html");
+              if (fs.existsSync(root404Path)) {
+                fs.rmSync(root404Path, { force: true });
+              }
+            }
+
+            const headersPath = path.join(distDir, "_headers");
+            if (!fs.existsSync(headersPath)) {
+              let cspValue = "";
+              if (fs.existsSync("firebase.json")) {
+                const firebaseCfg = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+                const catchAll = (firebaseCfg?.hosting?.headers || []).find((rule) => rule?.source === "**");
+                const cspHeader = (catchAll?.headers || []).find(
+                  (header) => typeof header?.key === "string" && header.key.toLowerCase() === "content-security-policy"
+                );
+                if (typeof cspHeader?.value === "string") {
+                  cspValue = cspHeader.value;
+                }
+              }
+
+              const globalHeaders = [
+                "  X-Content-Type-Options: nosniff",
+                "  Referrer-Policy: strict-origin-when-cross-origin",
+                "  X-Frame-Options: DENY",
+                "  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+                "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
+                "  Cross-Origin-Opener-Policy: same-origin-allow-popups",
+                "  Cross-Origin-Resource-Policy: same-origin"
+              ];
+              if (cspValue) {
+                globalHeaders.push(`  Content-Security-Policy: ${cspValue}`);
+              }
+              if (disableIndexing) {
+                globalHeaders.push("  X-Robots-Tag: noindex, nofollow");
+              }
+
+              const blocks = [
+                `/*\n${globalHeaders.join("\n")}`,
+                "/robots.txt\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400",
+                "/sitemap.xml\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400",
+                "/icons/*\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400",
+                "/images/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+                "/media/*\n  Cache-Control: public, max-age=31536000, immutable",
+                "/chunk-*\n  Cache-Control: public, max-age=31536000, immutable",
+                "/main-*\n  Cache-Control: public, max-age=31536000, immutable",
+                "/polyfills-*\n  Cache-Control: public, max-age=31536000, immutable",
+                "/scripts-*\n  Cache-Control: public, max-age=31536000, immutable",
+                "/styles-*\n  Cache-Control: public, max-age=31536000, immutable"
+              ];
+
+              if (!disableIndexing) {
+                blocks.push(
+                  "/404\n  X-Robots-Tag: noindex, nofollow",
+                  "/404.html\n  X-Robots-Tag: noindex, nofollow",
+                  "/my/404\n  X-Robots-Tag: noindex, nofollow",
+                  "/my/404.html\n  X-Robots-Tag: noindex, nofollow"
+                );
+              }
+
+              fs.writeFileSync(headersPath, `${blocks.join("\n\n")}\n`, "utf8");
+            }
+
+            const hasWranglerConfig =
+              fs.existsSync("wrangler.jsonc") || fs.existsSync("wrangler.json") || fs.existsSync("wrangler.toml");
+
+            if (deployTarget === "workers" && !hasWranglerConfig) {
+              const cfg = {
+                name: projectName,
+                compatibility_date: "2026-01-01",
+                assets: {
+                  directory: "./dist/app/browser",
+                  html_handling: "drop-trailing-slash",
+                  not_found_handling: buildMode === "spa" ? "single-page-application" : "404-page"
+                }
+              };
+              fs.writeFileSync("wrangler.cloudflare.tmp.json", `${JSON.stringify(cfg, null, 2)}\n`, "utf8");
+            }
+          '
+
+      - name: Deploy to Cloudflare
+        env:
+          DEPLOY_TARGET: ${{ inputs.deploy_target || vars.CLOUDFLARE_DEPLOY_TARGET || 'workers' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT_NAME: ${{ inputs.project_name || vars.CLOUDFLARE_PROJECT_NAME || secrets.CLOUDFLARE_PROJECT_NAME }}
+          INPUT_PROJECT_NAME: ${{ inputs.project_name }}
+          PAGES_BRANCH: ${{ inputs.branch || vars.CLOUDFLARE_PAGES_BRANCH || 'main' }}
+        run: |
+          if [ "$DEPLOY_TARGET" = "workers" ]; then
+            if [ -f "wrangler.cloudflare.tmp.json" ]; then
+              npx -y wrangler@latest deploy --config "wrangler.cloudflare.tmp.json"
+            elif [ -n "$INPUT_PROJECT_NAME" ]; then
+              npx -y wrangler@latest deploy --name "$INPUT_PROJECT_NAME"
+            else
+              npx -y wrangler@latest deploy
+            fi
+          else
+            npx -y wrangler@latest pages deploy dist/app/browser \
+              --project-name "$PROJECT_NAME" \
+              --branch "$PAGES_BRANCH" \
+              --commit-dirty=true
+          fi
+
+      - name: Clean up temporary files
+        if: always()
+        run: rm -f "wrangler.cloudflare.tmp.json"
