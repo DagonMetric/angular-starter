@@ -63,7 +63,7 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     const banner = page.getByRole('region', { name: 'Cookie preferences' });
     await expect(banner).toBeVisible();
 
-    await banner.getByRole('button', { name: 'Accept' }).click();
+    await banner.getByRole('button', { name: /^(Accept|OK, Got it)$/ }).click();
     await expect(banner).toBeHidden();
 
     // Reload and verify consent stays persisted
