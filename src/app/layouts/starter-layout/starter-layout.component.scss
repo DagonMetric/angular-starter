@@ -102,13 +102,13 @@
     --_hr: var(--_t-hdr);
   }
 
-  &--scroll-up-hidden:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--scroll-up-hidden:where(:not(:has(:focus-visible, [aria-expanded='true']))) {
     --_hx: translateY(-100%);
     --_hs: none;
     --_he: none;
   }
 
-  &--scroll-up-topbar-only:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--scroll-up-topbar-only:where(:not(:has(.topbar :focus-visible, .topbar [aria-expanded='true']))) {
     --_hx: translateY(calc(-1 * var(--app-topbar-height)));
 
     &.layout-header--mobile-secondary {
@@ -149,13 +149,13 @@
     --_mhe: auto;
   }
 
-  &--mobile-scroll-up-hidden:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--mobile-scroll-up-hidden:where(:not(:has(:focus-visible, [aria-expanded='true']))) {
     --_mhx: translateY(-100%);
     --_mhs: none;
     --_mhe: none;
   }
 
-  &--mobile-scroll-up-topbar-only:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--mobile-scroll-up-topbar-only:where(:not(:has(.topbar :focus-visible, .topbar [aria-expanded='true']))) {
     --_mhx: translateY(calc(-1 * var(--app-topbar-height)));
     --_mhs: var(--_hdr-shadow);
     --_mhe: auto;
@@ -619,7 +619,7 @@
     --_sr: var(--_t-bg), transform var(--app-transition-normal);
   }
 
-  &--scroll-up-hidden:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--scroll-up-hidden:where(:not(:has(:focus-visible, [aria-expanded='true']))) {
     --_sx: translateY(-100%);
     --_ss: none;
     --_se: none;
@@ -662,13 +662,13 @@
     --_mse: auto;
   }
 
-  &--mobile-scroll-up-hidden:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--mobile-scroll-up-hidden:where(:not(:has(:focus-visible, [aria-expanded='true']))) {
     --_msx: translateY(-100%);
     --_mss: none;
     --_mse: none;
   }
 
-  &--mobile-shift-to-top:where(:not(:focus-within):not(:has([aria-expanded='true']))) {
+  &--mobile-shift-to-top {
     --_msx: translateY(calc(-1 * var(--app-topbar-height)));
     --_mss: var(--_hdr-shadow);
     --_mse: auto;
@@ -683,6 +683,10 @@
       }
     }
   }
+}
+
+.layout-header:where(:has(:focus-visible, [aria-expanded='true'])) + .secondary-toolbar--mobile-shift-to-top {
+  --_msx: none;
 }
 
 .secondary-toolbar__inner {

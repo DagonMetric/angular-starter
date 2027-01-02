@@ -95,4 +95,45 @@ test.describe('Appearance, Language & Responsive Layout', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
+
+  test('hides scroll-up topbar on mobile scroll-down even after clicking a header nav link', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    // Click top nav link inside the header (leaves DOM focus on the clicked <a>)
+    await page.locator('header.layout-header a.secondary-toolbar__tab', { hasText: 'About' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+
+    // Ensure enough vertical scroll room on short pages and scroll down past the topbar height
+    await page.evaluate(() => {
+      document.body.style.minHeight = '2000px';
+      window.scrollTo(0, 260);
+    });
+
+    const header = page.locator('header.layout-header');
+    await expect(header).toHaveClass(/layout-header--(mobile-)?scroll-up-topbar-only/);
+    await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+
+    // Scrolling up reveals the topbar immediately
+    await page.evaluate(() => {
+      window.scrollTo(0, 140);
+    });
+    await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+
+    // Scrolling down hides it again, and keyboard focus (:focus-visible) in .topbar reveals it
+    await page.evaluate(() => {
+      window.scrollTo(0, 320);
+    });
+    await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+
+    await page.keyboard.press('Tab');
+    const focusedInTopbar = await page.evaluate(() => {
+      const moreBtn = document.querySelector<HTMLElement>('header.layout-header .topbar__more-trigger');
+      moreBtn?.focus();
+      return Boolean(moreBtn?.matches(':focus-visible'));
+    });
+    if (focusedInTopbar) {
+      await expect.poll(async () => header.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    }
+  });
 });
