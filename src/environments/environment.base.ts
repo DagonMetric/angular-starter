@@ -32,8 +32,8 @@ export interface EnvironmentConfig {
 }
 
 export const BASE_ENVIRONMENT: EnvironmentConfig = {
-  appVersion: '2.0.1',
-  releaseDate: '2026-12-30T18:02:50Z',
+  appVersion: '2.1.0',
+  releaseDate: '2027-01-02T00:30:46Z',
   production: false,
   siteUrl: resolveSiteUrl('http://localhost:4200'),
   allowSearchIndexing: resolveAllowSearchIndexing(false),
